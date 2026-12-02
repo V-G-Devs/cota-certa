@@ -1,0 +1,14 @@
+{
+  "versao": 1,
+  "casos": [
+    {"nome":"ordem de chaves e aninhamento","entrada":{"b":2,"a":{"d":[3,1],"c":"x"}},"canonico":"{\"a\":{\"c\":\"x\",\"d\":[3,1]},\"b\":2}","sha256":"e73304b60000ad0445c16ee65086f01a4749edfbca110d6ba9d6592ceed2aa1c"},
+    {"nome":"escapes e unicode","entrada":{"t":"\u0007\n\"\\é😀/\u001f"},"canonico":"{\"t\":\"\\u0007\\n\\\"\\\\é😀/\\u001f\"}","sha256":"e5892d48a040637e78f4f92ac67cb1bfb5a79cb1fdf9543333e910c04a742306"},
+    {"nome":"chaves nao ascii ordenadas por UTF-16","entrada":{"é":1,"Z":2,"a":3,"😀":4,"￿":5},"canonico":"{\"Z\":2,\"a\":3,\"é\":1,\"😀\":4,\"￿\":5}","sha256":"f90f0a2b59de65587e93f09bb512f1dd55cc71395bcb9297a8e0c9e24592f743"},
+    {"nome":"literais e negativos","entrada":[null,true,false,0,-7,9007199254740991,""],"canonico":"[null,true,false,0,-7,9007199254740991,\"\"]","sha256":"f68f4c7005da26508d6f69cf4a1f77e3b69b1933c3accf1c8c5cc51a57293f7b"}
+  ],
+  "invalidos": [
+    {"nome":"decimal","entrada":{"x":1.5},"erro":"numero_nao_inteiro"},
+    {"nome":"fora do inteiro seguro","entrada":{"x":9007199254740992},"erro":"numero_nao_inteiro"},
+    {"nome":"surrogate sozinho","entrada":{"t":"\ud800"},"erro":"texto_invalido"}
+  ]
+}

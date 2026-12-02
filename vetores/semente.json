@@ -1,0 +1,22 @@
+{
+  "versao": 1,
+  "compromisso": [
+    {"nome":"compromisso da semente de teste","entrada":{"bolaoId":"00000000-0000-0000-0000-000000000001","sementeHex":"000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f"},"canonico":"[\"semente-v1\",\"00000000-0000-0000-0000-000000000001\",\"000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f\"]","esperado":"8c7873f3837eb6f395dca5b42348e0a9db0542fbbe59d3ad8c35b36651acdae4"}
+  ],
+  "entradaHash": [
+    {"nome":"entrada do fechamento (votos por dezena, sem semente)","entrada":{"compromissoHex":"8c7873f3837eb6f395dca5b42348e0a9db0542fbbe59d3ad8c35b36651acdae4","formato":"so6","modoNumeros":"sugestoes","ranking":[[6,2],[10,4],[17,3],[23,3],[41,1],[58,1]]},"canonico":"{\"compromisso\":\"8c7873f3837eb6f395dca5b42348e0a9db0542fbbe59d3ad8c35b36651acdae4\",\"formato\":\"so6\",\"modo_numeros\":\"sugestoes\",\"ranking\":[[6,2],[10,4],[17,3],[23,3],[41,1],[58,1]],\"v\":\"entrada-v1\"}","esperado":"cbb4bba7b8b01df00b498e74c12c6da840f30eccb79d1eedbf872b6a33613efb"},
+    {"nome":"pares fora de ordem canonizam igual","entrada":{"compromissoHex":"8c7873f3837eb6f395dca5b42348e0a9db0542fbbe59d3ad8c35b36651acdae4","formato":"so6","modoNumeros":"sugestoes","ranking":[[58,1],[10,4],[6,2],[41,1],[23,3],[17,3]]},"canonico":"{\"compromisso\":\"8c7873f3837eb6f395dca5b42348e0a9db0542fbbe59d3ad8c35b36651acdae4\",\"formato\":\"so6\",\"modo_numeros\":\"sugestoes\",\"ranking\":[[6,2],[10,4],[17,3],[23,3],[41,1],[58,1]],\"v\":\"entrada-v1\"}","esperado":"cbb4bba7b8b01df00b498e74c12c6da840f30eccb79d1eedbf872b6a33613efb"}
+  ],
+  "primeiroBloco": {"entrada":"[\"sorteio-v1\",\"000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f\",\"teste\",0]","sha256":"aaed3798d1aaa7fa636b003b4817dceb8150903d009e2f3949512c4ef971cefb"},
+  "surpresinha": [
+    {"nome":"tres jogos de 6","entrada":{"sementeHex":"000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f","contexto":"teste","quantidade":3},"esperado":[[30,33,48,51,56,58],[1,13,24,40,48,60],[2,10,21,25,41,56]]},
+    {"nome":"jogo de 9 dezenas","entrada":{"sementeHex":"000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f","contexto":"jogo-1-0","quantidade":1,"dezenas":9},"esperado":[[7,15,26,35,37,52,53,59,60]]},
+    {"nome":"contexto de montagem jogo 3","entrada":{"sementeHex":"000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f","contexto":"jogo-3-0","quantidade":1},"esperado":[[9,20,22,31,44,57]]},
+    {"nome":"outra semente","entrada":{"sementeHex":"ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff","contexto":"jogo-1-0","quantidade":2},"esperado":[[15,24,28,34,38,56],[11,16,22,43,49,50]]},
+    {"nome":"universo pequeno forca rejeicao (universo 7, 6 dezenas)","entrada":{"sementeHex":"000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f","contexto":"teste","quantidade":2,"universo":7,"dezenas":6},"esperado":[[1,2,3,4,6,7],[1,2,3,4,5,6]]}
+  ],
+  "invalidos": [
+    {"nome":"semente curta","entrada":{"sementeHex":"abc"},"erro":"semente_invalida"},
+    {"nome":"semente nao hex","entrada":{"sementeHex":"zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"},"erro":"semente_invalida"}
+  ]
+}

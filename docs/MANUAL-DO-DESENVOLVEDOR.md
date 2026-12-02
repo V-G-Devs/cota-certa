@@ -48,6 +48,8 @@ Bug achado depois: primeiro um teste que reproduz o bug (vermelho), depois a cor
 
 Exigências por área:
 - **Domínio TS (F01+)**: unitários por função com os **vetores de ouro** de `vetores/*.json` como especificação; integração = o port Dart roda **os mesmos vetores** e chega aos mesmos bytes/hashes; fumaça = importar todos os módulos do domínio e rodar um caso de ponta a ponta (montagem → selo → conferência → rateio).
+  - Os vetores ficam em `vetores/` na raiz (fora do pacote do app). Deno importa com `with { type: "json" }`; o Dart lê nos testes com `lerVetor(nome)` (`app/test/dominio/verificacao/vetores.dart`, `dart:io`, caminho `../vetores/<nome>.json`, porque `flutter test` roda em `app/`). O app não empacota os vetores. Paridade TS ↔ Dart em `app/test/integracao/`.
+  - Vetor é contrato: mudar valor esperado exige nova versão do algoritmo (`lista-v2`, `sorteio-v2`, `montagem-v2`…).
 - **Banco (F02+)**: unitários pgTAP por função/tabela; integração = cenários que exercitam RLS e grants **como os papéis reais** (`set local role authenticated` + `request.jwt.claims`, `anon`, `cota_equipe`, `service_role`), transições com trava e a cadeia de auditoria; fumaça = `supabase db reset` aplica todas as migrações e o seed, e um teste confere que as tabelas/funções centrais existem e o seed da Virada 2026 está lá.
 - **App (Flutter)**: unitários de funções puras; widget tests das telas; fumaça = o app monta a raiz sem configuração e com configuração sem lançar exceção.
 - Casos do **Review Focus** de cada plano viram testes explícitos (nomeie o teste com o item).
