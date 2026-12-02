@@ -15,11 +15,25 @@ const _generica = 'Algo deu errado. Tente de novo.';
 /// Códigos lançados pelas RPCs (`raise exception '<codigo>'`). Cada fase acrescenta os seus.
 const Map<String, String> _mensagens = {
   'erro_inesperado': _generica,
+  // F02 — banco base
+  'nao_autenticado': 'Entre com seu celular para continuar.',
+  'perfil_inexistente': 'Sua conta ainda não está pronta. Entre de novo.',
   'bolao_inexistente': 'Bolão não encontrado.',
-  'sem_permissao': 'Você não tem permissão para isso.',
+  'sem_permissao': 'Você não tem permissão para fazer isso.',
+  'papel_invalido': _generica,
+  'config_indisponivel': 'Configuração indisponível. Tente mais tarde.',
+  'config_invalida': _generica,
+  'config_imutavel': _generica,
+  'auditoria_imutavel': _generica,
+  'jcs_valor_invalido': _generica,
+  'dados_pessoais_no_evento': _generica,
+  'idempotencia_conflito': 'Esta ação já foi feita com outros dados. Recarregue a página.',
 };
 
 String mensagemDoCodigo(String codigo) => _mensagens[codigo] ?? _generica;
+
+/// Se o código tem entrada própria no catálogo (mesmo que a mensagem seja a genérica).
+bool codigoConhecido(String codigo) => _mensagens.containsKey(codigo);
 
 /// As RPCs sinalizam erros de negócio com SQLSTATE P0001 e o código na mensagem.
 /// Qualquer outro erro do Postgres vira `erro_inesperado`, sem expor o texto cru.
