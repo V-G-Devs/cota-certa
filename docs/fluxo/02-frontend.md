@@ -1,0 +1,1193 @@
+# Mapeamento do Frontend — Cota Certa (Flutter + Web do Convite)
+
+Documento de referência do frontend do **Cota Certa** (Android, iOS e Web com a mesma base Flutter), alinhado ao plano do sistema (`docs/fluxo/00-fonte/plano-cota-certa.md`) e ao inventário de telas do canvas (`docs/fluxo/00-fonte/telas-do-canvas.md`).
+
+Regras invariantes refletidas em toda a interface:
+
+- O app nunca recebe, guarda ou movimenta o dinheiro do bolão. Textos proibidos: "compre sua cota", "checkout", "o Cota Certa recebeu", "R$ 1 bilhão" e qualquer menção visual à marca da CAIXA.
+- O app não registra apostas nem paga prêmios automaticamente.
+- Valores monetários trafegam em centavos (inteiros) e são formatados na camada de apresentação. Parâmetros de loteria (preço da aposta, prazos, faixas, alíquota de IR) vêm de tabela de configuração no backend.
+- LGPD: participantes veem apenas nome curto e quantidade de cotas de quem pagou. Telefone, comprovante e CPF de outros participantes nunca são exibidos a terceiros.
+- Status sempre comunicados por cor + texto (nunca só cor). Toque mínimo de 44 px e contraste mínimo de 4,5:1.
+
+---
+
+## 1. Mapa de navegação completo
+
+O diagrama abaixo separa os quatro domínios de navegação: **Entrada**, **Web do convite e verificação sem conta**, **Visão do organizador** e **Visão do participante**.
+
+```mermaid
+flowchart TD
+    subgraph WEB["Web sem conta (convite e verificacao)"]
+        C01["C01 · Convite no WhatsApp (externo)"]
+        C02["C02 / T12 · Pagina do convite (/b/:codigo)"]
+        C04["C04 · Convite lotado ou pede aprovacao (/b/:codigo)"]
+        F05["F05 / T22 · Verificacao publica (/v/:codigo)"]
+    end
+
+    subgraph ENTRADA["Entrada e inicio (App e Web)"]
+        A01["A01 · Splash (/)"]
+        A02["A02 · Onboarding (/onboarding)"]
+        A03["A03 / T02 · Login celular (/entrar)"]
+        A04["A04 / T03 · Codigo SMS/WhatsApp (/entrar/codigo)"]
+        A05["A05 · Inicio / Boloes (/inicio)"]
+    end
+
+    subgraph ORG["Visao do organizador"]
+        B01["B01 / T05 · Criar: Nome (/bolao/novo/nome)"]
+        B02["B02 / T06 · Criar: Cotas e jogos (/bolao/novo/cotas)"]
+        B03["B03 / T07 · Criar: Modo pagamento (/bolao/novo/pagamento)"]
+        B04["B04 / T07a · Conectar AbacatePay (/config/abacatepay)"]
+        B05["B05 / T09 · Criar: Combinados (/bolao/novo/combinados)"]
+        B06["B06 · Bolao publicado (/bolao/:id/publicado)"]
+        A06["A06 · Painel do organizador (/bolao/:id)"]
+        C05["C05 / T17 · Limite do plano gratis (/bolao/:id/passe)"]
+        D03["D03 / T23 · Pessoas modo simples (/bolao/:id/pessoas)"]
+        D04["D04 / T23 · Pessoas modo automatico (/bolao/:id/pessoas)"]
+        D05["D05 / T25 · Cobrar no grupo (/bolao/:id/cobrar)"]
+        E02["E02 / T30 · Jogos montados (/bolao/:id/fechamento)"]
+        E03["E03 / T31 · Lista selada (/bolao/:id/selado)"]
+        E04["E04 / T32 · Folha: Volante (/bolao/:id/registro/volante)"]
+        E05["E05 / T33 · Folha: Digitacao/Ditado (/bolao/:id/registro/digitacao)"]
+        E06["E06 / T34 · Folha: PDF A4 (/bolao/:id/registro/pdf)"]
+        F03["F03 / T36 · Camera foto bilhete (/bolao/:id/fotos/capturar)"]
+        G03["G03 / T43 · Divisao do premio / Rateio (/bolao/:id/rateio)"]
+        G04["G04 / T45 · Pagar premios (/bolao/:id/pagar-premios)"]
+    end
+
+    subgraph PART["Visao do participante (autenticado)"]
+        C03["C03 / T14 · Reservar cotas (/b/:codigo/reservar)"]
+        D01["D01 / T18 · Pix simples (/bolao/:id/pix/:cotaId)"]
+        D02["D02 / T18 · Pix automatico (/bolao/:id/pix/:cotaId)"]
+        D06["D06 · Alerta chave Pix mudou (/bolao/:id/alerta-chave)"]
+        E01["E01 / T27 · Sugerir numeros (/bolao/:id/sugerir)"]
+        F01["F01 / T20 · Carteira de bilhetes (/bilhetes)"]
+        F02["F02 / T20 · Meu bilhete (/bilhetes/:cotaId)"]
+        F04["F04 / T38 · Transparencia (/bolao/:id/transparencia)"]
+        G01["G01 / T40 · Contagem sorteio (/bolao/:id/contagem)"]
+        G02["G02 / T41 · Resultado sorteio (/bolao/:id/resultado)"]
+        G05["G05 / T44 · Meu premio (/bolao/:id/meu-premio)"]
+        G06["G06 / T46 · Bolao encerrado (/bolao/:id/encerrado)"]
+    end
+
+    %% Fluxo Entrada
+    A01 --> A02
+    A01 --> A05
+    A02 --> A03
+    A03 --> A04
+    A04 --> A05
+
+    %% Fluxo Web Convite
+    C01 --> C02
+    C01 --> C04
+    C02 --> C03
+    C03 --> A04
+    A04 --> D01
+    A04 --> D02
+    C03 --> D01
+    C03 --> D02
+    C03 --> C04
+    C03 -.->|"push ao organizador, plano cheio"| C05
+
+    %% Fluxo Organizador
+    A05 --> B01
+    A05 --> A06
+    B01 --> B02
+    B02 --> B03
+    B03 --> B04
+    B04 --> B03
+    B03 --> B05
+    B05 --> B06
+    B06 --> C01
+    B06 --> A06
+
+    A06 --> D03
+    A06 --> D04
+    A06 --> D05
+    A06 --> C05
+    A06 --> E02
+    A06 --> E03
+    A06 --> E04
+    A06 --> F03
+    A06 --> F04
+    A06 --> G01
+    A06 --> G02
+    A06 --> G03
+    A06 --> G04
+    A06 --> G06
+
+    D03 --> D05
+    D04 --> D05
+    D05 --> C01
+    D04 --> B04
+
+    E02 --> E03
+    E02 --> C05
+    E03 --> C01
+    E03 --> F04
+    E03 --> E04
+    E04 --> E05
+    E04 --> E06
+    E05 --> E04
+    E05 --> E06
+    E04 --> F03
+    F03 --> F04
+
+    G03 --> G04
+    G03 --> G05
+    G04 --> G06
+
+    %% Fluxo Participante
+    A05 --> F01
+    A05 --> F02
+    A05 --> C02
+    D01 --> F02
+    D02 --> F02
+    D01 --> D06
+    D02 --> D06
+    D06 --> D01
+    D06 --> C01
+    F01 --> F02
+    F02 --> F05
+    F02 --> D01
+    F02 --> D02
+    F02 --> E01
+    F02 --> F04
+    F02 --> G01
+    F02 --> G02
+    F02 --> G05
+    G01 --> G02
+    G01 --> F01
+    G02 --> G03
+    G02 --> G05
+    G02 --> C01
+    G05 --> G06
+    G06 --> B01
+    G06 --> A05
+```
+
+---
+
+## 2. Rotas do aplicativo (Flutter + Web)
+
+As rotas usam `go_router` com suporte a links universais (Android App Links / iOS Universal Links) e URLs limpas na Web. Rotas de convite (`/b/:codigo`) e verificação (`/v/:codigo`) também são atendidas por Edge Functions do Supabase para renderizar metatags Open Graph (prévia dinâmica no WhatsApp) antes de carregar o app Flutter Web.
+
+| Rota | Tela Canvas | Tela Plano | Etapa | Quem acessa | Exige login |
+|---|---|---|---|---|---|
+| `/` | `A01` | — | Entrada | Todos | Não |
+| `/onboarding` | `A02` | — | Entrada | Novo usuário (app) | Não |
+| `/entrar` | `A03` | `T02` | Entrada / 3 | Visitante | Não |
+| `/entrar/codigo` | `A04` | `T03` | Entrada / 3 | Visitante em verificação | Não |
+| `/inicio` | `A05` | — | Entrada | Organizador e participante | Sim |
+| `/bilhetes` | `F01` | `T20` | 3–12 | Participante | Sim |
+| `/bilhetes/:cotaId` | `F02` | `T20`–`T21` | 3–12 | Titular da cota | Sim |
+| `/avisos` | *(sem artboard)* | — | Transversal | Organizador e participante | Sim |
+| `/perfil` | *(sem artboard)* | — | Transversal | Organizador e participante | Sim |
+| `/bolao/novo/nome` | `B01` | `T05` | 1 | Organizador | Sim |
+| `/bolao/novo/cotas` | `B02` | `T06` | 1 | Organizador | Sim |
+| `/bolao/novo/pagamento` | `B03` | `T07` | 1 | Organizador | Sim |
+| `/config/abacatepay` | `B04` | `T07a` | 1 | Organizador | Sim |
+| `/bolao/novo/combinados` | `B05` | `T08`–`T09` | 1 | Organizador | Sim |
+| `/bolao/:id/publicado` | `B06` | — (o plano não dá código T; `T11` é o convite `C01`) | 1–2 | Organizador | Sim |
+| `/b/:codigo` | `C02` ou `C04` | `T12` (`C04` sem código T; `T13` por suposição) | 2 | Qualquer pessoa com o link | Não |
+| `/b/:codigo/reservar` | `C03` | `T14`–`T16` | 3 | Convidado / participante | Não na abertura; autentica por SMS/WhatsApp ao confirmar |
+| `/bolao/:id` | `A06` | — | 2–12 | Organizador e co-organizador | Sim |
+| `/bolao/:id/passe` | `C05` | `T17` | 3 / 7 | Organizador | Sim |
+| `/bolao/:id/pix/:cotaId` | `D01` ou `D02` | `T18`–`T19` | 4 | Participante (titular da cota) | Sim (ver lacuna 15: um Pix cobre a reserva inteira, não uma cota) |
+| `/bolao/:id/pessoas` | `D03` ou `D04` | `T23` | 5 | Organizador (controle) e participante (leitura restrita: só nome curto e quantidade de quem pagou; versão do participante não desenhada) | Sim |
+| `/bolao/:id/cobrar` | `D05` | `T25`–`T26` | 5 | Organizador e co-organizador | Sim |
+| `/bolao/:id/alerta-chave` | `D06` | — | 4–5 | Participante | Sim |
+| `/bolao/:id/sugerir` | `E01` | `T27`–`T28` | 6 | Participante com cota paga | Sim |
+| `/bolao/:id/fechamento` | `E02` | `T29`–`T30` | 7 | Organizador | Sim |
+| `/bolao/:id/selado` | `E03` | `T31` | 7 | Organizador (e leitura pelo grupo) | Sim |
+| `/bolao/:id/registro/volante` | `E04` | `T32` | 8 | Organizador e co-organizador | Sim |
+| `/bolao/:id/registro/digitacao` | `E05` | `T33` | 8 | Organizador e co-organizador | Sim |
+| `/bolao/:id/registro/pdf` | `E06` | `T34`–`T35` | 8 | Organizador e co-organizador | Sim |
+| `/bolao/:id/fotos/capturar` | `F03` | `T36`–`T37` | 9 | Organizador e co-organizador | Sim |
+| `/bolao/:id/transparencia` | `F04` | `T38`–`T39` | 7–12 | Organizador e participantes | Sim |
+| `/v/:codigo` | `F05` | `T22` | 3–12 | Qualquer pessoa com QR/código | Não |
+| `/verificar` | `F05` (busca) | `T22` | 7–12 | Qualquer pessoa | Não |
+| `/bolao/:id/contagem` | `G01` | `T40` | 10 | Organizador e participantes | Sim |
+| `/bolao/:id/resultado` | `G02` | `T41`–`T42` | 10 | Organizador e participantes | Sim |
+| `/bolao/:id/rateio` | `G03` | `T43` (`T47` por suposição, L-44) | 11 | Organizador (edição/confirmação) e participantes (leitura) | Sim |
+| `/bolao/:id/pagar-premios` | `G04` | `T45` | 12 | Organizador | Sim |
+| `/bolao/:id/meu-premio` | `G05` | `T44` | 12 | Participante com cota paga | Sim |
+| `/bolao/:id/encerrado` | `G06` | `T46` | 12 | Organizador e participantes | Sim |
+| `/bolao/:id/caixa` | *(sem artboard)* | *(Debate #10)* | 5–12 | Organizador e participantes | Sim |
+| `/bolao/:id/denuncia` | *(sem artboard)* | *(Debate #7)* | 4–12 | Participante | Sim |
+| `/bolao/:id/historico` | *(sem artboard)* | `T39` por suposição (também atribuído a `F04`) | 7–12 | Organizador e participantes | Sim |
+
+Observações sobre rotas externas e protótipo:
+- `C01` representa a visualização no WhatsApp (app externo) gerada por `share_plus` / `url_launcher` (`wa.me`) com prévia Open Graph servida pela Edge Function `/b/:codigo`.
+- Na Web aberta pelo link do convite (`/b/:codigo`), o app pula `A01`/`A02` e renderiza diretamente `C02` (ou `C04`).
+
+---
+
+## 3. Detalhamento tela a tela
+
+Todas as 40 telas do canvas (`A01`–`G06`) e as telas complementares previstas no plano/tabbar. Os nomes de tabelas e RPCs são referência funcional para integração com o backend (Supabase). São sugestões, não decisões: o catálogo de operações de `01-backend.md` (seção 4) prevalece ao implementar (ex.: `criar_bolao`/`editar_rascunho`, `publicar_bolao`, `selar_lista`, `concluir_registro`, `informar_pagamento`, `aplicar_resultado`, `encerrar_bolao`).
+
+### Grupo A — Entrada e início
+
+#### A01 — Splash (`/` · Entrada)
+- **Objetivo:** apresentar a identidade do Cota Certa enquanto inicializa o SDK do Supabase, restaura sessão local e resolve eventual deep link pendente.
+- **Dados que mostra:** símbolo animado (`M01`), wordmark "Cota Certa", slogan "Bolão entre amigos, tudo certinho.", selo do concurso ativo ("Mega da Virada 2026").
+- **De onde vêm:** ativos locais (bundle) + `config_loteria` (em cache local, atualizado em segundo plano) + `Supabase.instance.client.auth.currentSession`.
+- **Ações e backend:**
+  - Automática na montagem: verifica sessão (`auth.currentSession`), flag local `onboarding_visto` e rota inicial de deep link (`app_links`).
+  - Toque na tela (se animação já concluiu): avança imediatamente.
+- **Estados de interface:**
+  - *Carregando:* animação `M01` em execução enquanto verifica sessão.
+  - *Vazio:* não se aplica.
+  - *Erro:* falha ao renovar token expirado limpa sessão e envia para `A03`.
+  - *Sem conexão:* usa sessão em cache local e permite abrir `A05` / `F01` em modo leitura offline.
+  - *Sucesso:* redireciona automaticamente.
+- **Próxima tela:** deep link pendente (`/b/:codigo` -> `C02`/`C04`, `/v/:codigo` -> `F05`, etc.); senão, `A05` (se autenticado), `A03` (se já viu onboarding) ou `A02` (primeiro acesso).
+
+#### A02 — Onboarding (`/onboarding` · Entrada)
+- **Objetivo:** explicar em 3 passos curtos a proposta de valor e deixar claro que o dinheiro vai direto ao organizador.
+- **Dados que mostra:** 3 slides: (1) "Organize o bolão da galera" (prévia de convite e status Pago/Pendente); (2) "O dinheiro vai direto para quem organiza" (Pix direto ao organizador); (3) "Tudo selado e conferido" (código público, foto antes das 22h de 31/12, conferência automática).
+- **De onde vêm:** conteúdo estático local.
+- **Ações e backend:**
+  - `Pular` / `Começar`: grava `onboarding_visto = true` em armazenamento local (`SharedPreferences`).
+  - `Continuar` / gesto horizontal: avança o slide.
+- **Estados de interface:**
+  - *Carregando / Vazio / Erro / Sem conexão:* não depende de rede; sempre disponível offline.
+  - *Sucesso:* grava preferência local e navega.
+- **Próxima tela:** `A03` (Login).
+
+#### A03 / T02 — Entrar com celular (`/entrar` · Entrada e Etapa 3)
+- **Objetivo:** iniciar autenticação sem senha via celular brasileiro (+55) com envio de código OTP por SMS ou WhatsApp.
+- **Dados que mostra:** campo de telefone (+55), seletor de canal (SMS ou WhatsApp), aviso de maioridade (18+) e links para Termos de uso e Política de privacidade.
+- **De onde vêm:** entrada do usuário; textos legais de `config_legal` ou bundle local.
+- **Ações e backend:**
+  - `Receber código`: valida formato E.164 (`+55`), chama `auth.signInWithOtp(phone, channel)` (Supabase Auth / Edge Function de OTP).
+  - Links `Termos de uso` e `Política de privacidade`: abrem modal/folha de leitura.
+- **Estados de interface:**
+  - *Carregando:* botão desabilitado com indicador de envio.
+  - *Vazio:* botão `Receber código` desabilitado até telefone válido (11 dígitos com DDD).
+  - *Erro:* número inválido, limite de tentativas atingido (rate limit com contagem regressiva) ou falha do provedor de SMS/WhatsApp com sugestão de alternar canal.
+  - *Sem conexão:* banner "Sem internet. Conecte-se para receber o código."
+  - *Sucesso:* navega para `A04` levando telefone e canal escolhido.
+- **Próxima tela:** `A04` (Código).
+
+#### A04 / T03 — Código de verificação (`/entrar/codigo` · Entrada e Etapa 3)
+- **Objetivo:** confirmar a posse do celular com código de 6 dígitos, prevenindo fraude e criando a conta automaticamente (inclusive vindo da reserva `C03`).
+- **Dados que mostra:** telefone mascarado/formatado, link "trocar", 6 caixas numéricas (com suporte a preenchimento automático de SMS), temporizador de reenvio (`0:42`), opção "Receber pelo WhatsApp", aviso de segurança ("Ninguém do Cota Certa pede este código, nem o organizador").
+- **De onde vêm:** parâmetros da rota (`phone`, `channel`, `redirectTo`, `reservaPayload` opcional).
+- **Ações e backend:**
+  - `Confirmar` (ou auto-envio no 6º dígito): chama `auth.verifyOTP(phone, token)`. Se veio de `C03`, executa em seguida a RPC `reservar_cotas`.
+  - `Reenviar` / `Receber pelo WhatsApp`: chama `auth.signInWithOtp` após zerar o contador.
+  - `Voltar` / `Trocar`: retorna para `A03` (ou `C03`).
+- **Estados de interface:**
+  - *Carregando:* desabilita campos e exibe estado "Verificando código...".
+  - *Vazio:* botão `Confirmar` desabilitado até 6 dígitos.
+  - *Erro:* código incorreto (limpa ou destaca caixas em vermelho), código expirado (habilita reenvio), excesso de tentativas (bloqueio temporário).
+  - *Sem conexão:* mantém os 6 dígitos preenchidos e exibe botão "Tentar novamente".
+  - *Sucesso:* sessão salva, registra token FCM (`rpc_registrar_push_token`) e avança.
+- **Próxima tela:** `A05` (fluxo normal) ou `D01`/`D02` (quando veio de `C03` com reserva pendente) ou rota original do deep link.
+
+#### A05 — Início / Bolões (`/inicio` · Entrada)
+- **Objetivo:** tela inicial do usuário logado, reunindo o bolão em destaque, a lista de bolões (como organizador e como participante) e atalhos para criar ou entrar por código.
+- **Dados que mostra:** saudação ("Oi, Bruno"), card de destaque (contagem de dias para fechar, data do sorteio, barra pagas/reservadas, aviso "registre até 30/12" a partir de 28/12), lista "Seus bolões" com papel (`organiza` / `participa`), status do bolão e progresso, barra inferior (`Bolões`, `Bilhetes`, `Avisos`, `Perfil`).
+- **De onde vêm:** tabelas `usuarios`, `boloes`, `participantes`, `cotas`, `config_loteria` via query + canal Realtime em `boloes` e `cotas` do usuário.
+- **Ações e backend:**
+  - `Criar bolão`: abre `B01`.
+  - `Entrar com código` (`#entrar-codigo`): abre modal para digitar código (ex.: `FIRMA26`) e chama RPC `buscar_bolao_por_codigo` (ou navega para `/b/:codigo`). Código errado: "código não encontrado"; limite de tentativas contra varredura (L-24).
+  - Toque em card de bolão em `rascunho` (organizador): retoma o assistente no passo em que parou (`B01`–`B05`). Rascunho fica no servidor desde `B01` (ver `03`, Etapa 1; expiração de rascunho abandonado: L-18).
+  - Toque em card onde o usuário **organiza**: abre `A06`.
+  - Toque em card onde o usuário **participa**: abre `F02` (ou `D01`/`D02` se cota ainda não paga, ou `G02`/`G05` se sorteado/premiado).
+  - Pull-to-refresh: revalida listas no Supabase.
+  - Barra inferior: navega para `/inicio`, `/bilhetes` (`F01`), `/avisos`, `/perfil`.
+- **Estados de interface:**
+  - *Carregando:* esqueletos (`cc-skel`) no card de destaque e na lista.
+  - *Vazio:* ilustração discreta + "Você ainda não está em nenhum bolão" + botões `Criar meu primeiro bolão` e `Entrar com código`.
+  - *Erro:* card de erro com botão `Tentar novamente`.
+  - *Sem conexão:* exibe última lista em cache local com faixa "Modo offline — dados podem estar desatualizados".
+  - *Sucesso:* lista ordenada por urgência/status ativo primeiro, encerrados ao final.
+- **Próxima tela:** `B01`, `A06`, `F01`, `F02`, `C02`, `/avisos`, `/perfil`.
+
+#### A06 — Painel do organizador (`/bolao/:id` · Etapas 2–12)
+- **Objetivo:** centro de comando do organizador (e co-organizador) para acompanhar arrecadação, linha de etapas e executar a próxima ação prioritária do bolão.
+- **Dados que mostra:** nome do bolão, código (`FIRMA26`), abas internas (`Resumo`, `Pessoas`, `Jogos`, `Transparência`), total pago em reais ("direto na sua conta"), contagem de cotas (pagas, reservadas, livres), linha do tempo de etapas (Aberto -> Fechamento -> Registro -> Fotos até 31/12 22h -> Sorteio), pendências (ex.: "Confirmar 3 pagamentos informados", fila de espera, alertas de limite do plano).
+- **De onde vêm:** `boloes`, `cotas`, `pagamentos`, `lista_espera`, `jogos`, `bilhetes_fotos` + Realtime na linha do bolão e nas cotas.
+- **Ações e backend:**
+  - Aba `Pessoas`: abre `D03` (simples) ou `D04` (automático).
+  - Aba `Jogos`: abre `E02` (se fechado), `E03` (se selado) ou prévia de sugestões/configuração (se aberto).
+  - Aba `Transparência`: abre `F04`.
+  - `Confirmar X pagamentos informados`: abre `D03` filtrado em `informado`.
+  - `Enviar convite no WhatsApp`: abre folha de compartilhamento com link `cotacerta.app/b/:codigo` e texto pronto (`C01`).
+  - `Cobrar quem falta`: abre `D05`.
+  - `Fechar e montar jogos`: botão desabilitado até o horário de fechamento marcado (canvas: "abre em 30/12 18:00"); o fechamento também ocorre sozinho no horário (pg_cron). Ao tocar, chama RPC `fechar_bolao` (com lock na linha do bolão) após confirmação e abre `E02`. Fechamento antecipado pelo organizador não está definido no plano (ver lacuna 16).
+  - `Ir para folha da lotérica` (após selar): abre `E04`.
+  - `Enviar fotos dos bilhetes`: abre `F03`.
+  - `Ver resultado` / `Rateio` / `Pagar prêmios` (após sorteio): abre `G02`, `G03` ou `G04`.
+  - Menu do bolão: gerenciar co-organizador, trocar chave Pix (dispara pausa de 24h e `D06` nos participantes), ligar/desligar "aprovar cada participante", gerar novo código de convite, cancelar bolão (se permitido), abrir `C05` (Passe do Bolão), acessar Caixa do Bolão. Nenhuma dessas telas de gestão (co-organizador, troca de chave pelo organizador, aprovação de pedidos, cadastro manual, cancelamento) tem artboard; ver L-16, L-21 e a tabela de telas complementares.
+- **Estados de interface:**
+  - *Carregando:* esqueleto dos KPIs e da linha de etapas.
+  - *Vazio:* "Nenhuma cota reservada ainda" com destaque no botão `Enviar convite no WhatsApp`.
+  - *Erro:* erro de permissão (usuário não é organizador -> redireciona para visão de participante) ou falha na transição de estado (ex.: tentar fechar com 0 cotas pagas).
+  - *Sem conexão:* mostra último snapshot em cache e desabilita ações mutáveis com aviso.
+  - *Sucesso:* painel atualizado em tempo real conforme Pix/reservas entram.
+- **Próxima tela:** `D03`, `D04`, `D05`, `C05`, `E02`, `E03`, `E04`, `F03`, `F04`, `G01`, `G02`, `G03`, `G04`, `G06`, `A05` (voltar).
+
+---
+
+### Grupo B — Criar bolão (organizador · Etapa 1 e Etapa 2)
+
+#### B01 / T05 — Criar bolão: Nome (`/bolao/novo/nome` · Etapa 1)
+- **Objetivo:** iniciar o assistente de 4 passos definindo identidade do bolão, concurso e cor do cartão.
+- **Dados que mostra:** barra de progresso (25% · Passo 1 de 4), campo "Nome do bolão", seletor de concurso ("Mega da Virada 2026 · concurso 3100 · sorteio 01/01/2027 11h"), seletor de cor (Floresta, Esmeralda, Ouro, Menta), opção "Repetir um bolão anterior" (se houver bolões passados).
+- **De onde vêm:** `config_loteria` (concurso ativo), histórico `boloes` do organizador (para "Repetir"), rascunho do bolão no servidor (estado `rascunho`) espelhado no provider `criarBolaoProvider`.
+- **Ações e backend:**
+  - `Repetir um bolão anterior`: carrega regras, valor da cota, chave Pix e grupo do bolão selecionado para pré-preencher os passos 1–4. Prioridade "Depois do MVP" no plano ("O que é automático", Etapa 1); no MVP pode ficar oculto.
+  - `Continuar`: valida nome (limites de tamanho a definir; não constam do plano) e, no primeiro avanço, chama RPC `criar_bolao` (cria o bolão em `rascunho` e gera o código curto, como no `03`, Etapa 1, passo 2); nos passos seguintes, `editar_rascunho`.
+- **Estados de interface:**
+  - *Carregando:* carrega concurso ativo de `config_loteria`.
+  - *Vazio:* botão `Continuar` desabilitado sem nome.
+  - *Erro:* falha ao carregar concurso ativo oferece recarregar.
+  - *Sem conexão:* usa `config_loteria` em cache e guarda as escolhas localmente; sincroniza o rascunho com o servidor quando a rede voltar (publicar em `B05` exige conexão).
+  - *Sucesso:* avança para `B02`.
+- **Próxima tela:** `B02` (Continuar), `A05` (Voltar).
+
+#### B02 / T06 — Criar bolão: Cotas e jogos (`/bolao/novo/cotas` · Etapa 1)
+- **Objetivo:** configurar valor da cota, quantidade de cotas e limite por pessoa com simulação em tempo real da quantidade de jogos comprados.
+- **Dados que mostra:** progresso (50% · Passo 2 de 4), abas `Pelo valor da cota` | `Pelos jogos`, valor da cota com chips rápidos (R$ 10, 20, 25, 50, 100) ou valor livre, quantidade de cotas (`−/+`), máximo por pessoa (`−/+`), card de simulação (arrecadação total, quantidade de jogos de 6 dezenas, custo dos jogos, sobra em centavos), avisos de bolão elástico e nota educativa ("Jogos com mais dezenas não aumentam a chance por real").
+- **De onde vêm:** estado local `criarBolaoProvider` + preço da aposta simples (`config_loteria.preco_aposta_simples_centavos`, ex.: 600 centavos = R$ 6,00) + limites de teto de participantes/cotas.
+- **Ações e backend:**
+  - Cálculos 100% locais em inteiros (centavos) sem chamada de rede.
+  - `Continuar`: valida valor mínimo (cota > 0, arrecadação >= 1 aposta simples, máx. por pessoa <= total de cotas; o bloqueio por arrecadação mínima é suposição, L-12) e salva no rascunho (`editar_rascunho`).
+  - Simulação: a nota obrigatória "jogos maiores não aumentam sua chance por real" é fixa; nunca vender formato como "aumenta a chance".
+- **Estados de interface:**
+  - *Carregando:* não há (cálculo instantâneo).
+  - *Vazio:* valores pré-preenchidos (os do protótipo são R$ 25, 40 cotas, máx. 4; o padrão real não está definido no plano).
+  - *Erro:* aviso inline se arrecadação mínima não compra 1 jogo, se ultrapassar teto de cotas do modo Bolão CAIXA (100 cotas) ou teto do MVP.
+  - *Sem conexão:* funciona offline.
+  - *Sucesso:* avança para `B03`.
+- **Próxima tela:** `B03` (Continuar), `B01` (Voltar).
+
+#### B03 / T07 — Criar bolão: Modo de pagamento e prazo (`/bolao/novo/pagamento` · Etapa 1)
+- **Objetivo:** definir como o organizador receberá o Pix direto dos participantes, travar a chave Pix do bolão e escolher a data de fechamento.
+- **Dados que mostra:** progresso (75% · Passo 3 de 4), banner informativo ("O dinheiro vai direto para você por Pix. O Cota Certa não toca no dinheiro."), escolha entre **Simples** ("Padrão para a Virada, sem taxa") e **Automático** (AbacatePay, marcado como beta quando habilitado via feature flag), campo de chave Pix (CPF, celular, e-mail ou aleatória) + nome completo do recebedor (como aparece no banco), aviso de chave travada, campo de data/hora de fechamento (padrão sugerido `30/12/2026 18:00`) e dica para não deixar para 31/12.
+- **De onde vêm:** `criarBolaoProvider`, `organizadores_integracoes` (status da conexão AbacatePay do usuário), `config_loteria` (data limite das apostas `31/12/2026 22:00`), feature flag `abacatepay_beta_ativo`.
+- **Ações e backend:**
+  - `Conectar AbacatePay`: abre `B04`.
+  - `Alterar` (fechamento): abre seletor de data/hora com teto lido da configuração (o plano só recomenda 30/12 18:00; o teto exato é suposição, L-13).
+  - Modo automático: declarar antes do aceite se a taxa do AbacatePay por Pix é paga pelo organizador ou descontada do orçamento dos jogos (nunca somada à cota). Campo não desenhado no canvas (L-05).
+  - `Continuar`: valida formato da chave Pix (no modo simples) ou existência de chave AbacatePay validada (no modo automático), além de data futura dentro do teto da configuração. Grava a chave como versão 1 no rascunho (`editar_rascunho`).
+  - Nome do recebedor: o canvas mostra "recebe Carlos A. Silva", mas o plano não diz se o nome é digitado pelo organizador ou obtido de fonte confiável. Como o participante confere esse nome no banco (`D01`), isso é decisão de segurança em aberto (ver lacuna 14).
+- **Estados de interface:**
+  - *Carregando:* verifica se o organizador já possui conta AbacatePay conectada.
+  - *Vazio:* campo de chave Pix vazio (ou pré-preenchido do perfil/bolão anterior).
+  - *Erro:* chave Pix em formato inválido; data de fechamento acima do teto da configuração; tentativa de escolher Automático sem conectar AbacatePay.
+  - *Sem conexão:* permite preencher e validar localmente; conexão AbacatePay exige rede.
+  - *Sucesso:* avança para `B05`.
+- **Próxima tela:** `B04` (Conectar AbacatePay), `B05` (Continuar), `B02` (Voltar).
+
+#### B04 / T07a — Conectar AbacatePay (`/config/abacatepay` · Etapa 1)
+- **Objetivo:** guiar o organizador a conectar sua própria conta AbacatePay com uma chave de API restrita (sem permissão de saque) para confirmação automática de Pix.
+- **Dados que mostra:** badge "Beta", passo a passo (1. criar conta com CPF, 2. gerar chave marcando só "criar e ler cobrança Pix" e "criar webhook", 3. colar chave), campo mascarado da chave API, card de segurança verde ("Sem permissão de saque"), status do teste ("Testando conexão... Pix de teste de R$ 0,01" -> "Conexão ok"), rodapé sobre armazenamento criptografado e desconexão.
+- **De onde vêm:** `organizadores_integracoes` (estado atual), entrada do usuário.
+- **Ações e backend:**
+  - `Conectar e testar`: chama Edge Function `conectar-abacatepay`, que valida escopos da chave (rejeita chave com permissão de saque ou envio de Pix se a API permitir detectar; não confirmado, L-04), cria cobrança de teste de R$ 0,01, registra webhook e salva chave criptografada no servidor (nunca retorna a chave em texto claro ao cliente; o app nunca guarda a chave localmente).
+  - `Desconectar` (se já conectada): chama Edge Function `desconectar-abacatepay`.
+- **Estados de interface:**
+  - *Carregando:* etapa visual "Testando conexão com o AbacatePay...".
+  - *Vazio:* botão `Conectar e testar` desabilitado sem chave colada.
+  - *Erro:* chave inválida, permissões faltando (sem permissão de Pix ou webhook), erro de permissão excessiva (chave com saque), indisponibilidade do AbacatePay (sugere usar modo Simples).
+  - *Sem conexão:* bloqueia teste e informa necessidade de internet.
+  - *Sucesso:* mostra card "Conexão ok" e retorna para `B03` com modo Automático selecionado.
+- **Próxima tela:** `B03` (Voltar / após sucesso).
+
+#### B05 / T08–T09 — Criar bolão: Combinados e publicação (`/bolao/novo/combinados` · Etapa 1)
+- **Objetivo:** revisar as regras do bolão, definir modo de escolha dos números e tipo de bolão (entre amigos ou Bolão CAIXA oficial) e publicar.
+- **Dados que mostra:** progresso (100% · Passo 4 de 4), lista dos combinados obrigatórios (divisão por cota paga, prêmio pequeno divide com votação opcional, sobra de centavos no caixa, devolução até o fechamento / depois só transferência, regras travam no 1º pagamento, sem taxa do organizador), seletor de escolha de números (`Sugestões do grupo` | `Surpresinha` | `Eu escolho`), seletor de tipo de bolão (`Bolão entre amigos` | `Bolão CAIXA oficial`; padrão não decidido, plano "O que falta você decidir" item 1 e L-02). A opção "Aprovar cada participante" não aparece em `B05` no canvas; o plano a cita como ação do organizador quando o link vaza (Etapa 2). Colocá-la também aqui é sugestão.
+- **De onde vêm:** `criarBolaoProvider` + regras padrão de `config_loteria`.
+- **Ações e backend:**
+  - Ao escolher `Bolão CAIXA oficial`: valida limites (ex.: até 100 cotas, limite de jogos de mesma quantidade de dezenas) e alerta se a configuração do passo `B02` precisa ajuste.
+  - `Publicar bolão`: chama RPC `publicar_bolao` sobre o rascunho já existente (trava a linha, valida campos, muda `rascunho` -> `aberto`, grava hash dos combinados e versão 1 da chave Pix no log encadeado e ativa o convite com o código gerado em `B01`). Se o Passe tiver de ser mostrado antes de publicar (proposta do debate #2), entra aqui; modelo não decidido (L-01).
+- **Estados de interface:**
+  - *Carregando:* botão em estado "Publicando bolão...".
+  - *Vazio:* todas as opções possuem padrão selecionado.
+  - *Erro:* incompatibilidade com regras do Bolão CAIXA, falha de validação no servidor ou erro de rede (mantém rascunho intacto para tentar novamente).
+  - *Sem conexão:* exibe aviso "Conecte-se à internet para publicar seu bolão" sem perder os dados preenchidos.
+  - *Sucesso:* limpa rascunho local e navega para `B06`.
+- **Próxima tela:** `B06` (Publicar bolão), `B03` (Voltar).
+
+#### B06 — Bolão publicado (`/bolao/:id/publicado` · Etapa 2)
+- **Objetivo:** confirmar a criação do bolão e impulsionar o primeiro compartilhamento do convite no WhatsApp.
+- **Dados que mostra:** título "Bolão publicado! Agora é só chamar a galera.", prévia visual do cartão como aparecerá no WhatsApp (0 de N cotas), link `cotacerta.app/b/:codigo`, código curto (`FIRMA26`) com botão copiar, aviso "Só convide quem você conhece".
+- **De onde vêm:** `boloes` (registro recém-criado).
+- **Ações e backend:**
+  - `Enviar no WhatsApp`: aciona `share_plus` / `url_launcher` (`https://wa.me/?text=...`) com a mensagem pronta e o link do convite (`C01`).
+  - `Copiar link` / `Copiar código`: copia para a área de transferência (`Clipboard.setData`) e mostra snackbar de confirmação.
+  - `Mostrar QR para imprimir`: abre modal/PDF simples com QR do link `/b/:codigo` para mural da firma/família.
+  - `Fechar` / `Ir para o painel`: navega para `A06`.
+- **Estados de interface:**
+  - *Carregando:* não aplicável (dados recebidos da resposta de `B05` ou lidos do cache).
+  - *Vazio:* não se aplica.
+  - *Erro:* WhatsApp não instalado faz fallback para folha nativa de compartilhamento ou copiar texto.
+  - *Sem conexão:* copiar link e gerar QR funcionam offline.
+  - *Sucesso:* feedback imediato ao copiar/compartilhar.
+- **Próxima tela:** `C01` (WhatsApp externo), `A06` (Painel do organizador).
+
+---
+
+### Grupo C — Convite e reserva (Web sem conta e participante · Etapas 2 e 3)
+
+#### C01 / T11 — Convite no WhatsApp (externo · Etapa 2)
+- **Objetivo:** exibir no grupo do WhatsApp a mensagem pronta do organizador com prévia Open Graph dinâmica (capa + contagem atualizada de cotas restantes).
+- **Dados que mostra:** imagem OG gerada sob demanda (nome do bolão, valor da cota, data de fechamento, barra de progresso "28 de 40 reservadas"), título e descrição da prévia, texto pronto com 3 passos, link `cotacerta.app/b/:codigo` e aviso obrigatório ("O app só organiza. O pagamento é direto comigo.").
+- **De onde vêm:** Edge Function `og-convite` (lê dados públicos resumidos de `boloes` e contagem agregada de `cotas` sem expor dados pessoais).
+- **Ações e backend:**
+  - Toque no link ou na prévia: abre `cotacerta.app/b/:codigo`. Se o app estiver instalado, link universal abre no Flutter nativo; senão, abre diretamente a versão Flutter Web no navegador do WhatsApp.
+- **Estados de interface:**
+  - *Carregando / Vazio / Erro / Sem conexão:* controlados pelo WhatsApp; caso a Edge Function falhe ao gerar imagem dinâmica, retorna imagem OG estática de fallback da marca.
+  - *Sucesso:* abre `C02` (ou `C04`).
+- **Próxima tela:** `C02` (se há vagas e aberto) ou `C04` (se lotado ou exige aprovação).
+
+#### C02 / T12 — Página do convite (sem conta) (`/b/:codigo` · Etapa 2)
+- **Objetivo:** permitir que o convidado entenda em 5 segundos quem organiza, quanto custa, quantas cotas restam e os combinados, sem instalar o app nem criar conta.
+- **Dados que mostra:** badge `Convite`, nome do bolão, concurso e data limite das apostas, organizador (iniciais, nome curto, "celular verificado"), valor da cota, cotas restantes, contagem regressiva para fechar, barra "reservadas / pagas", card "Como funciona" (3 passos), "Já estão dentro" (o canvas e o T12 mostram "Ana P., Bruno L., Dona Cida e mais 19" para visitante sem conta; isso conflita com a regra LGPD de só mostrar nome curto de quem **pagou** e vale apenas como contagem até decisão, L-52), combinados resumidos, rodapé legal ("O Cota Certa não recebe dinheiro nem registra apostas.") e aviso para só participar se conhecer o organizador.
+- **De onde vêm:** RPC pública `obter_convite_publico(codigo)` (retorna apenas dados públicos seguros; nunca telefones ou comprovantes) + atualização periódica ou Realtime público do contador de cotas.
+- **Ações e backend:**
+  - `Quero participar`: verifica estado do bolão e limite do plano grátis; navega para `C03` (ou exibe estado de limite cheio se aplicável).
+  - Se o usuário já estiver logado e já tiver cota neste bolão: exibe banner "Você já está neste bolão" com atalho para `F02` (ou `D01`/`D02` se pagamento pendente).
+- **Estados de interface:**
+  - *Carregando:* esqueleto da capa e dos contadores.
+  - *Vazio:* bolão ainda com 0 participantes ("Seja o primeiro a reservar").
+  - *Erro:* código inexistente, convite revogado/trocado pelo organizador ("Link expirado — peça o link novo ao organizador"). Bolão em `rascunho`, `fechado`, `encerrado` ou `cancelado`: mostra o estado sem botão de participar (textos são suposição, L-23).
+  - *Pausado por troca de chave Pix:* não é erro da página; mostra aviso da pausa de 24h e mantém a leitura do convite (reserva bloqueada, ver `C03`).
+  - *Sem conexão:* mensagem "Sem internet para carregar este convite" + botão `Tentar novamente`.
+  - *Sucesso:* exibe página pronta com botão fixo `Quero participar`.
+- **Próxima tela:** `C03` (Reservar cotas), `C04` (se lotou ou exige aprovação), `F02` (se já participa).
+
+#### C03 / T14–T16 — Reservar cotas (`/b/:codigo/reservar` · Etapa 3)
+- **Objetivo:** reservar de 1 até o máximo permitido de cotas por 48 horas, coletar nome e celular e registrar maioridade (18+) e aceite dos combinados.
+- **Dados que mostra:** resumo do bolão e valor por cota, seletor de quantidade (`−/+`, respeitando máximo por pessoa e cotas restantes), total calculado em reais, campo "Seu nome", campo "Seu celular" (pré-preenchido e bloqueado se já logado), checkbox opcional "Esta cota é dividida com outra pessoa" (com campo de nome do parceiro e aviso de que o prêmio vai para o titular), checkboxes obrigatórios "Tenho 18 anos ou mais" e "Li e aceito os combinados do bolão" (link `ler`), prévia do bilhete em estado reservado com faixa "NÃO VÁLIDO ATÉ O PAGAMENTO", rodapé sobre validade de 48h.
+- **De onde vêm:** dados públicos de `boloes` + sessão atual (`usuarios` se logado).
+- **Ações e backend:**
+  - Link `ler` combinados: abre modal com o texto integral dos combinados e do Termo de Rateio.
+  - `Reservar e ver o Pix`:
+    - Se usuário **não** autenticado: chama `auth.signInWithOtp` e vai para `A04` carregando o payload da reserva; após validar o código, executa a RPC travada `reservar_cotas(bolao_id, qtd, nome, dividida_com, aceitou_18, aceitou_combinados)`.
+    - Se usuário **já** autenticado: chama diretamente a RPC `reservar_cotas`.
+- **Estados de interface:**
+  - *Carregando:* botão "Reservando suas cotas...".
+  - *Vazio:* validação inline ("Marque os dois aceites para continuar", "Informe seu nome e celular").
+  - *Erro (casos de borda):*
+    - *Concorrência / última cota tomada:* "As cotas acabaram agora" -> oferece entrar na lista de espera (`C04`).
+    - *Plano grátis cheio (convidado N+1):* exibe tela/estado "Este bolão chegou ao limite do plano grátis. Avisamos o [Organizador] para liberar mais vagas." e dispara notificação push ao organizador para abrir `C05`.
+    - *Limite por pessoa atingido:* informa quantas cotas o usuário ainda pode reservar (se uma segunda reserva soma à primeira: L-27).
+    - *Reserva perto do fechamento:* o relógio mostra o que vencer primeiro, 48h ou o fechamento (suposição, L-08).
+    - *Bolão pausado por troca de chave Pix:* bloqueia reserva até o fim da pausa de 24h.
+  - *Sem conexão:* mantém formulário preenchido e avisa que é preciso conexão para reservar.
+  - *Sucesso:* reserva criada com validade de 48h; navega para tela de Pix.
+- **Próxima tela:** `A04` (se precisa confirmar celular), `D01` (modo simples), `D02` (modo automático), `C02` (Voltar).
+
+#### C04 — Convite lotado ou exige aprovação (sem código T no plano) (`/b/:codigo` · Etapa 2)
+- **Objetivo:** tratar os dois estados de restrição do convite: bolão com 100% das cotas ocupadas (lista de espera) ou bolão com aprovação manual ligada (proteção contra link vazado).
+- **Dados que mostra:** cabeçalho do convite (`Bolão da Firma 2026`), estado "Bolão lotado (40 de 40)" com posição na fila ("Você seria o 3º da fila") OU estado "Pede aprovação" explicando que o organizador verá apenas nome e celular para aprovar, aviso de segurança contra links de desconhecidos.
+- **De onde vêm:** RPC `obter_convite_publico(codigo)` + contagem de `lista_espera`.
+- **Ações e backend:**
+  - `Entrar na lista de espera`: pede nome + celular (OTP se não logado) e chama RPC `entrar_lista_espera(bolao_id)`. Quando abre vaga, o chamado recebe push e vai a `C03`; prazo para reservar antes de passar ao próximo não definido (L-26).
+  - `Pedir para participar`: pede nome + celular (OTP se não logado) e chama RPC `solicitar_aprovacao_bolao(bolao_id)`. A tela onde o organizador aprova ou recusa não está desenhada (L-21); ao ser aprovado, o convidado recebe push e segue para `C03`.
+- **Estados de interface:**
+  - *Carregando:* esqueleto inicial e spinner no botão ao enviar.
+  - *Vazio:* não se aplica.
+  - *Erro:* usuário já está na lista de espera (mostra posição atual) ou pedido já foi enviado/recusado.
+  - *Sem conexão:* aviso de falta de rede ao tentar enviar pedido.
+  - *Sucesso:* muda botão para estado confirmado ("Você é o 3º da fila — avisaremos se liberar vaga" ou "Pedido enviado ao Carlos").
+- **Próxima tela:** permanece na tela em estado confirmado ou vai para `A05` (se usuário logado); depois, `C03` quando a vaga abrir ou o pedido for aprovado (via push).
+
+#### C05 / T17 — Limite do plano grátis / Passe do Bolão (`/bolao/:id/passe` · Etapas 3 e 7)
+- **Nota:** o Passe é pagamento do organizador **ao app** (software), sem relação com as cotas. Não usar "compre"/"checkout" nem aqui; preferir "Liberar mais vagas" e "Passe do Bolão". Preço, faixas e momento do bloqueio não estão decididos (L-01).
+- **Objetivo:** apresentar ao organizador a liberação de vagas/recursos do bolão (Passe do Bolão, pagamento único) quando o limite grátis enche ou antes de selar a lista.
+- **Dados que mostra:** faixa dourada "Seu bolão está bombando!", lista de pessoas aguardando liberação (ex.: "3 pessoas estão esperando: Igor G., Juliana T., Marcos V."), faixas de passe conforme decisão vigente (no protótipo: até 10 = R$ 4,90; até 25 = R$ 9,90 `mais escolhido`; até 50 = R$ 19,90; até 100 = R$ 39,90; acima de 100 = R$ 79,00 — ver Lacunas), benefícios incluídos (lista selada, prova dos bilhetes, termo em PDF), rodapé explicando o canal de pagamento (loja no Android/iOS via RevenueCat; Pix via AbacatePay na Web; sem relação com as cotas).
+- **De onde vêm:** `boloes`, `lista_espera`, `config_planos` + produtos da loja (`purchases_flutter` / RevenueCat no mobile) ou Edge Function `criar-cobranca-passe` (Web).
+- **Ações e backend:**
+  - `Liberar mais vagas`:
+    - *Android/iOS:* inicia compra in-app via `purchases_flutter` (RevenueCat); webhook/validação libera o limite em `planos_compras` e `boloes`.
+    - *Web:* chama Edge Function `criar-cobranca-passe` (conta AbacatePay do **app**), exibe QR Pix do passe e aguarda webhook via Realtime para liberar vagas.
+  - `Agora não`: fecha a tela e volta ao painel.
+- **Estados de interface:**
+  - *Carregando:* carrega ofertas da loja ou gera QR Pix na Web.
+  - *Vazio:* se o bolão já tem passe ativo suficiente, exibe status "Passe ativo" com opção de upgrade de faixa.
+  - *Erro:* pagamento cancelado na loja, falha no gateway ou Pix do passe expirado (permite gerar novo).
+  - *Sem conexão:* bloqueia compra e solicita conexão.
+  - *Sucesso:* vagas liberadas imediatamente, notifica pessoas da fila de espera e retorna para `A06` (ou `E02` se veio do fechamento).
+- **Próxima tela:** `A06` (Painel do organizador) ou `E02` (se acionado antes de selar).
+
+---
+
+### Grupo D — Pagamento e controle (Etapas 4 e 5)
+
+#### D01 / T18 — Pague sua cota: Modo simples (`/bolao/:id/pix/:cotaId` · Etapa 4)
+- **Objetivo:** apresentar ao participante o QR Code e Pix copia e cola gerados no padrão do Banco Central com a chave do organizador, para pagamento fora do app.
+- **Dados que mostra:** faixa dourada com contagem regressiva da reserva ("Reserva válida por 47:59"), valor total e quantidade de cotas, card "Para" com nome completo do organizador em destaque ("Confira esse nome no seu banco"), QR Code Pix (`qr_flutter`), código Pix copia e cola com identificador da cota (`FIRMA26C07`), aviso obrigatório no rodapé ("O pagamento vai direto para o organizador. O Cota Certa não recebe nem guarda dinheiro.").
+- **De onde vêm:** `cotas`, `boloes` (chave Pix versão ativa e nome do recebedor); payload EMV Pix gerado localmente ou por Edge Function `gerar-pix-estatico` + Realtime na linha da cota.
+- **Ações e backend:**
+  - `Copiar Pix copia e cola`: copia código EMV para a área de transferência (`Clipboard`) e mostra estado "Pix copiado".
+  - `Já paguei`: chama RPC `informar_pagamento(cota_id)` (muda status de `reservada` para `informado`, grava timestamp e notifica organizador). É só declaração do participante; quem confirma é o organizador. Campo de observação ("paguei de conta de terceiro") não está no canvas nem no plano: sugestão.
+  - `Voltar`: retorna para `C03` (link do canvas) ou para a tela de origem (`F02` / `A05`) quando aberto pelo bilhete.
+  - Um Pix cobre todas as cotas da reserva (canvas: R$ 50,00 por 2 cotas com um só identificador `FIRMA26C07`); a chave da rota (`:cotaId`) deve apontar para a reserva/pagamento (lacuna 15).
+- **Estados de interface:**
+  - *Carregando:* carrega dados da cota e gera QR.
+  - *Vazio:* não se aplica.
+  - *Erro (casos de borda):*
+    - *Reserva vencida:* substitui QR por aviso "Sua reserva de 48h venceu e a cota voltou para o bolão" com botão `Reservar novamente` (se houver vaga).
+    - *Chave Pix trocada pelo organizador:* bloqueia QR e redireciona para `D06`.
+    - *Pagamento marcado como "Não encontrei" ou "Divergente":* mostra banner amarelo/vermelho explicando o motivo e orientando falar com o organizador.
+  - *Sem conexão:* QR já carregado continua visível e copiável; botão `Já paguei` exige conexão.
+  - *Sucesso:* após `Já paguei`, exibe card "Você avisou que pagou. O [Organizador] vai conferir no extrato" + botão `Ver meu bilhete`.
+- **Próxima tela:** `F02` (Ver meu bilhete), `D06` (se chave mudou), `C03` (Voltar).
+
+#### D02 / T18–T19 — Pague sua cota: Modo automático (`/bolao/:id/pix/:cotaId` · Etapa 4)
+- **Objetivo:** exibir cobrança Pix dinâmica emitida pela conta AbacatePay do organizador e confirmar a cota automaticamente em tempo real assim que o webhook chegar.
+- **Dados que mostra:** selo `Automático`, contagem regressiva ("Este Pix vale por 47:59"), valor e cotas, card "Para" com nome do organizador ("via AbacatePay · confira no seu banco"), QR Code Pix dinâmico, botão copiar, card de status em tempo real ("Esperando seu Pix..." com pulso visual; ou "Verificando pagamento..." em caso de atraso de conciliação; ou estado confirmado com animação `M02`: "Pix recebido na conta do organizador · confirmado às 10:07"). Sem botão "Já paguei".
+- **De onde vêm:** Edge Function `criar-cobranca-cota-abacatepay` (cria cobrança na conta do organizador com expiração igual à reserva) + `pagamentos` + Realtime em `cotas` e `pagamentos`.
+- **Ações e backend:**
+  - `Copiar Pix copia e cola`: copia o código Pix dinâmico.
+  - Fallback de conciliação: o plano prevê nova consulta da cobrança pelo servidor quando o aviso falha (pg_cron, Debate #3). Um botão `Verificar agora` para o participante não está no canvas nem no plano: sugestão; se existir, chama Edge Function `consultar-cobranca-abacatepay` e nunca confirma duas vezes.
+  - O botão "Demonstração: simular Pix pago" do canvas é só do protótipo e não existe no app.
+  - `Ver meu bilhete` (após confirmação): abre `F02`.
+- **Estados de interface:**
+  - *Carregando:* gerando cobrança Pix na conta do organizador.
+  - *Vazio:* não se aplica.
+  - *Erro (casos de borda):*
+    - *Pix expirado:* QR invalidado (não aceita pagamento atrasado); oferece `Reservar novamente` se houver vaga. Pix pago depois de expirar (webhook tardio): tratamento não definido (L-06).
+    - *AbacatePay fora do ar ou chave revogada pelo organizador:* exibe aviso claro e orienta falar com o organizador.
+    - *Webhook atrasado:* exibe estado "Verificando pagamento..." (nunca perde o Pix nem conta duas vezes).
+    - *Pagamento duplicado ou a mais:* exibe aviso de divergência e orienta devolução pelo organizador, pelo banco dele, fora do app (o app não devolve dinheiro no MVP; L-07).
+  - *Sem conexão:* QR permanece visível se já carregado; reconecta Realtime ao voltar a rede e faz consulta única para não perder confirmação.
+  - *Sucesso:* dispara animação `M02`, atualiza bilhete para `paga` e habilita `Ver meu bilhete`.
+- **Próxima tela:** `F02` (Ver meu bilhete), `D06` (se conta/chave mudou), `C03` (Voltar).
+
+#### D03 / T23 — Pessoas: Modo simples (`/bolao/:id/pessoas` · Etapa 5)
+- **Objetivo:** permitir que o organizador concilie pagamentos recebidos no extrato bancário (individualmente ou em lote), registre pagamentos em dinheiro e acompanhe pendentes. Participantes que abrem a aba `Pessoas` veem uma versão somente leitura e protegida por LGPD (só nome curto e quantidade de quem pagou).
+- **Dados que mostra:** abas do bolão (`Resumo`, `Pessoas` ativa, `Jogos`, `Transparência`), resumo de progresso ("22 de 40 cotas pagas · R$ 550 · 55%"), faixa de pendências ("Confirme 3 pagamentos informados"), filtros (`Todos`, `Informados`, `Reservados`, `Pagos`, `Divergentes`), lista de participantes com iniciais, nome curto, quantidade de cotas, identificador Pix (`FIRMA26C07`), status em cor + texto (`reservada` cinza, `informado` amarelo, `pago` verde, `divergente` vermelho, `em dinheiro`, `autodeclarada` para cotas do organizador).
+- **De onde vêm:** `cotas`, `participantes`, `pagamentos` via RLS (organizador vê nome, quantidade, valor e identificador Pix para achar no extrato; o canvas não mostra telefone em `D03` e a exposição do telefone ao organizador fora do modo "aprovar cada participante" não está definida, lacuna 17; participante vê apenas a view de pagos: nome curto e quantidade) + Realtime em `cotas`.
+- **Ações e backend (organizador):**
+  - `Confirmar` (item ou em lote): chama RPC `confirmar_pagamento_manual(cota_id, metodo)` (trava linha, muda para `pago`, grava log de auditoria, envia push ao participante).
+  - `Não encontrei`: chama RPC `rejeitar_pagamento_informado(cota_id, motivo)` (volta para `reservada`/pendente, mantendo o prazo original da reserva, suposição L-09, e envia aviso educado ao participante).
+  - `Marcar divergente` (ex.: pagou valor diferente ou a mais): chama RPC `marcar_pagamento_divergente(cota_id, valor_recebido_centavos, nota)`.
+  - `Adicionar participante manual` (para quem não tem smartphone ou pagou em dinheiro): chama RPC `cadastrar_participante_manual(bolao_id, nome, qtd_cotas, pago_dinheiro)`. Botão e formulário não desenhados (L-21).
+  - `Marcar minhas cotas` (cotas do próprio organizador): registra como `autodeclarada`, visível a todos. Se entram na soma e no rateio: L-36. Ação não desenhada.
+  - `Aprovar` / `Recusar` pedido de entrada (quando "aprovar cada participante" está ligado; destino do push "Novo pedido"): RPC `decidir_entrada`. Tela não desenhada (L-21).
+  - `Registrar devolução` (desistência antes do fechamento): o organizador devolve o dinheiro **pelo banco dele, fora do app**, e só registra no app (RPC `registrar_devolucao`), o que libera a vaga e chama a lista de espera. Tela não desenhada (L-30).
+  - `Desfazer confirmação` (confirmou por engano): não desenhado; recomendação do `03` é permitir até o fechamento com evento visível (L-31).
+  - `Cobrar no grupo`: abre `D05`.
+- **Estados de interface:**
+  - *Carregando:* esqueleto da barra e dos cards da lista.
+  - *Vazio:* filtro sem resultados ("Nenhum pagamento informado pendente").
+  - *Erro:* tentativa de confirmar cota já expirada ou bolão já fechado exibe mensagem explicativa e atualiza lista.
+  - *Sem conexão:* exibe lista em cache; desabilita botões de confirmação com aviso de offline.
+  - *Sucesso:* item muda de cor/badge em tempo real e atualiza barra de progresso.
+- **Próxima tela:** `D05` (Cobrar no grupo), `A06` (Voltar / aba Resumo), `F04` (aba Transparência), `E02`/`E03` (aba Jogos).
+
+#### D04 / T23 — Pessoas: Modo automático (`/bolao/:id/pessoas` · Etapa 5)
+- **Objetivo:** exibir ao organizador o painel de cotas confirmadas automaticamente via webhook do AbacatePay, com ações apenas para exceções.
+- **Dados que mostra:** progresso ("31 de 40 cotas pagas · R$ 775 · 78%"), faixa "Pagamentos confirmados automaticamente pelo seu AbacatePay", lista de pessoas com status (`pago` com horário do Pix, `aguardando` com tempo restante, `verificando`, `expirou · cota liberada`), card "Saldo na sua conta AbacatePay" (`R$ 775,00 − taxas`), botão `Lembrar quem falta`.
+- **De onde vêm:** `cotas`, `pagamentos`, `organizadores_integracoes` + Realtime em `cotas` e `pagamentos`. O card "Saldo na sua conta AbacatePay" deve ser a soma das cobranças confirmadas menos taxas, calculada pelo app: a chave do organizador só cria e lê cobranças Pix, então ler o saldo real da conta não é garantido (confirmar na API, L-04).
+- **Ações e backend (organizador):**
+  - `Lembrar quem falta`: abre `D05`.
+  - Exceção: `Registrar pago em dinheiro` (participante presencial) via RPC `confirmar_pagamento_manual`.
+  - Exceção: `Verificar Pix` (em itens com status `verificando`) chama Edge Function `consultar-cobranca-abacatepay`.
+  - Exceção (pós-MVP, plano "O que é automático"): `Devolver` prepara reembolso ao próprio pagador se a chave tiver a permissão opcional de reembolso. No MVP o organizador devolve pelo banco e registra (`registrar_devolucao`).
+- **Estados de interface:**
+  - *Carregando / Vazio / Sem conexão:* equivalentes a `D03`.
+  - *Erro:* alerta se webhook do AbacatePay estiver falhando ou chave expirada, com link para `B04`.
+  - *Sucesso:* cotas ficam verdes automaticamente sem ação do organizador.
+- **Próxima tela:** `D05` (Lembrar quem falta), `B04` (se erro na integração), `A06` (Voltar).
+
+#### D05 / T24–T26 (suposição) — Cobrar no grupo (`/bolao/:id/cobrar` · Etapa 5)
+- **Objetivo:** gerar mensagem gentil e editável para o grupo do WhatsApp, respeitando LGPD (por padrão mostra apenas quem já pagou e quantas cotas faltam, sem expor inadimplentes).
+- **Dados que mostra:** campo de texto editável pré-preenchido ("22 de 40 cotas pagas. Faltam 18 cotas... cotacerta.app/b/FIRMA26"), toggle `Incluir lista de quem já pagou` (estado inicial não definido no canvas; só lista nomes curtos de quem pagou, nunca de quem não pagou), nota explicativa "Por padrão ninguém é exposto".
+- **De onde vêm:** contagem atual de `boloes` e lista de nomes curtos pagos de `cotas`.
+- **Ações e backend:**
+  - Toggle `Incluir lista de quem já pagou`: regenera texto localmente.
+  - `Enviar no WhatsApp`: abre `wa.me/?text=...` / `share_plus` (`C01`).
+  - `Copiar texto`: copia para área de transferência.
+- **Estados de interface:**
+  - *Carregando:* rápido (usa dados já carregados em `D03`/`D04`).
+  - *Vazio:* se 100% das cotas já estão pagas, informa "Todas as cotas já foram pagas!".
+  - *Erro:* fallback para copiar texto se WhatsApp não abrir.
+  - *Sem conexão:* funciona offline para gerar e copiar o texto com último estado em cache.
+  - *Sucesso:* texto enviado ou copiado.
+- **Próxima tela:** `C01` (WhatsApp externo), `D03`/`D04` (Voltar).
+
+#### D06 — Alerta de segurança: A chave Pix mudou (`/bolao/:id/alerta-chave` · Etapas 4 e 5)
+- **Objetivo:** proteger o participante contra golpe de troca de chave Pix, pausando pagamentos por 24 horas e exigindo conferência direta com o organizador (Debate #1).
+- **Dados que mostra:** aviso em destaque com data/hora da troca ("Carlos trocou a chave em 05/12 14:20"), comparação visual `Antes` (mascarada, ex.: celular `••••4321`) vs `Agora` (e-mail `c••••@email.com`), contagem da pausa de 24h ("Pagamentos voltam em 06/12 14:20").
+- **De onde vêm:** `bolao_chave_pix_versoes` e `eventos_auditoria` + Realtime.
+- **Ações e backend:**
+  - `Confirmar com o organizador no WhatsApp`: abre WhatsApp (`url_launcher`) com mensagem pronta perguntando sobre a troca.
+  - `Está tudo certo`: chama RPC `confirmar_ciencia_troca_chave(bolao_id, versao_chave_id)` (libera visualização do Pix após o término da pausa de 24h ou conforme regra de desbloqueio).
+  - `Algo estranho? Denunciar`: abre `/bolao/:id/denuncia` (vai direto para a equipe do Cota Certa, sem passar pelo organizador, com número de protocolo — Debate #7).
+- **Estados de interface:**
+  - *Carregando:* carrega histórico das versões da chave.
+  - *Vazio:* não se aplica (tela só aparece quando há troca de chave).
+  - *Erro:* falha ao registrar ciência ou denúncia permite tentar novamente. Quem já pagou na chave antiga durante a troca: o organizador confirma manualmente (suposição, L-29). QRs gerados com a chave antiga deixam de ser mostrados.
+  - *Sem conexão:* exibe o alerta em cache e mantém bloqueio de pagamento por segurança.
+  - *Sucesso:* ciência registrada ou denúncia protocolada.
+- **Próxima tela:** `C01` (WhatsApp), `D01`/`D02` (se pausa encerrada e confirmado), `/bolao/:id/denuncia`, `A05` (Voltar).
+
+---
+
+### Grupo E — Números, fechamento e lotérica (Etapas 6, 7 e 8)
+
+#### E01 / T27–T28 — Sugerir números (`/bolao/:id/sugerir` · Etapa 6)
+- **Objetivo:** permitir que cada participante com cota paga sugira até 6 dezenas para o ranking secreto do grupo (revelado apenas no fechamento).
+- **Dados que mostra:** instrução ("Sugira até 6 dezenas. Ninguém vê as dos outros antes do fechamento."), contador coletivo ("18 pessoas já sugeriram · 108 dezenas"), grade interativa de `01` a `60` em bolas tocáveis (>= 44 px), resumo das dezenas selecionadas ("6 de 6"), data limite para alteração ("Dá para trocar até 30/12 às 18:00").
+- **De onde vêm:** `sugestoes` (apenas a do próprio usuário + contagem agregada via RPC/view, respeitando sigilo antes do fechamento) e `boloes.data_fechamento`.
+- **Ações e backend:**
+  - Toque em bola `01`–`60`: alterna seleção no estado local (máximo 6; ao tentar marcar a 7ª, exibe aviso "Já tem 6 dezenas escolhidas").
+  - `Salvar minhas dezenas`: chama RPC `salvar_sugestao_dezenas(bolao_id, dezenas[])` (valida que usuário tem cota paga e bolão está `aberto`).
+  - `Deixar no surpresinha`: chama RPC `optar_surpresinha(bolao_id)` (limpa sugestão individual).
+- **Estados de interface:**
+  - *Carregando:* carrega sugestão anterior (se houver) e contador.
+  - *Vazio:* nenhuma dezena selecionada; botão `Salvar` desabilitado até selecionar pelo menos 1 (ou tocar `Deixar no surpresinha`). Mínimo de dezenas não definido no plano ("até 6"): sugestão.
+  - Sigilo: nem o organizador vê as sugestões antes do fechamento (suposição, L-33).
+  - *Erro:* cota ainda não paga ("Pague sua cota primeiro para sugerir números"), prazo encerrado ("O bolão já fechou"), modo do bolão é "Surpresinha total" ou "Organizador escolhe".
+  - *Sem conexão:* mantém dezenas selecionadas na tela e pede conexão para salvar.
+  - *Sucesso:* banner "Dezenas salvas. Dá para trocar até [data/hora]".
+- **Próxima tela:** `F02` ou `A06` (Voltar).
+
+#### E02 / T29–T30 — Jogos montados / Revisar e selar (`/bolao/:id/fechamento` · Etapa 7)
+- **Objetivo:** permitir ao organizador revisar o valor efetivamente pago no fechamento, escolher o formato de distribuição dos jogos e selar definitivamente a lista.
+- **Dados que mostra:** horário de fechamento, total efetivamente pago ("36 cotas · R$ 900,00"), abas de formato (`Só de 6` | `Equilibrado` | `Concentrado` | `Manual`), resumo do formato escolhido (ex.: "150 jogos de 6 dezenas · R$ 900,00 · sobra R$ 0,00"), nota educativa sobre chance por real, quantidade de dezenas sugeridas usadas, informação da surpresinha auditável ("Hash da semente publicado"), prévia dos primeiros jogos + "... e mais 147 jogos", rodapé ("Depois de selada, qualquer alteração fica registrada e visível a todos.").
+- **De onde vêm:** `boloes`, `cotas` (somente `paga` e não reembolsada), RPC `simular_montagem_jogos(bolao_id, estrategia)` (executa algoritmo no servidor sem repetir combinação de 6+ dezenas).
+- **Ações e backend:**
+  - Trocar aba (`Só de 6`, `Equilibrado`, `Concentrado`, `Manual`): chama RPC `simular_montagem_jogos` (ou ajusta manualmente respeitando orçamento).
+  - Formato: o plano diz que, no automático, a montagem usa o formato escolhido na criação; `E02` permite trocar antes de selar (conflito, L-11). O canvas `B01`–`B05` não tem campo de formato.
+  - `Selar lista e avisar o grupo`: verifica se o Passe do Bolão está ativo (o plano diz "no mais tardar antes de selar"; regra final em L-01; se faltar, direciona para `C05`). Com cotas em `informado`, `divergente` ou "verificando", o selo fica bloqueado até decisão (recomendação, L-10). Chama RPC travada `selar_lista(bolao_id, estrategia)` (muda status `fechado` -> `montado`, gera hash público `A3F9-77C2`, revela semente da surpresinha, grava log encadeado, agenda push para todos).
+- **Estados de interface:**
+  - *Carregando:* calculando combinações ou selando lista.
+  - *Vazio:* se 0 cotas pagas ou o pago não compra nem uma aposta simples (preço lido de `config_loteria`, nunca fixo no código), bloqueia o selo. O que fazer não está definido: recomendação do `03` é oferecer cancelamento com devolução fora do app (L-12). "Estender prazo" não consta do plano.
+  - *Erro:* tentativa de selar lista já selada (redireciona para `E03`), ou erro de regra do Bolão CAIXA (mais de 10 jogos com a mesma quantidade de dezenas; limites a confirmar, L-02/L-03).
+  - *Sem conexão:* exige conexão para selar (operação crítica no servidor).
+  - *Sucesso:* dispara animação `M03` (Selo da lista) e avança para `E03`.
+- **Próxima tela:** `E03` (Lista selada), `C05` (se exigir Passe), `A06` (Voltar).
+
+#### E03 / T31 — Lista selada (`/bolao/:id/selado` · Etapa 7)
+- **Objetivo:** confirmar o selamento imutável dos jogos com código público, revelar a semente da surpresinha e direcionar o organizador para avisar o grupo e registrar na lotérica.
+- **Dados que mostra:** selo com código público (`A3F9-77C2`), data/hora do selamento (`30/12 18:04`), quantidade de jogos e valor total, semente revelada da surpresinha auditável, aviso "Ninguém, nem o organizador, troca um jogo sem que todos vejam."
+- **De onde vêm:** `boloes` (hash público, timestamp, semente revelada), `jogos`.
+- **Ações e backend:**
+  - `Verificar`: abre `F04` / `F05` para conferir o hash e a semente.
+  - `Avisar o grupo no WhatsApp`: abre `share_plus` / `wa.me` com mensagem pronta contendo o código `A3F9-77C2` (`C01`).
+  - `Ir para a folha da lotérica`: abre `E04`.
+- **Estados de interface:**
+  - *Carregando:* leitura rápida de `boloes`.
+  - *Vazio / Erro:* se bolão ainda não foi selado, volta para `E02`.
+  - *Sem conexão:* exibe dados do selo em cache local.
+  - *Sucesso:* tela estável após conclusão da animação `M03`.
+- **Próxima tela:** `E04` (Folha da lotérica), `F04` (Verificar), `C01` (WhatsApp), `E02` (Voltar, link do canvas; com a lista já selada, mostra só leitura) ou `A06`.
+
+#### E04 / T32 — Folha para a lotérica: Modo Volante (`/bolao/:id/registro/volante` · Etapa 8)
+- **Objetivo:** ajudar o organizador a preencher volantes de papel sem erro, mostrando cada jogo na grade exata de 01 a 60.
+- **Dados que mostra:** abas `Volante` (ativa) | `Digitação` | `PDF`, contador "Registrados 4 de 150", número do volante (`Volante 1`), barra de progresso, card `JOGO 05` com badge de dezenas, grade `01`–`60` com dezenas destacadas, bolas grandes embaixo, aviso "Registre até 30/12" (a partir de 28/12), controles `Jogo anterior`, `Marquei no volante`, `Próximo jogo`, e menu de exceções ("Jogo registrado errado", "Informar valor pago na lotérica").
+- **De onde vêm:** `jogos` (carregados e persistidos em cache local offline para uso dentro da lotérica com sinal fraco).
+- **Ações e backend:**
+  - `Marquei no volante`: marca jogo localmente e enfileira chamada à RPC `marcar_jogo_registrado(jogo_id, volante_num)`.
+  - `Jogo registrado errado` (caso de borda): abre modal para digitar as dezenas reais impressas no bilhete e chama RPC `corrigir_jogo_registrado(jogo_id, dezenas_reais[])` (marca jogo como `corrigido`, grava log encadeado e notifica todos).
+  - `Informar valor pago na lotérica` (conferência final; tela não desenhada no canvas, L-37): compara com o esperado; se diferente, destaca jogos não marcados; se algum não foi registrado, calcula a devolução proporcional (a devolução é feita pelo organizador, fora do app). Quando tudo bate, chama RPC travada `concluir_registro(bolao_id, valor_pago_centavos)`, que muda `montado` -> `registrado` e avisa os participantes ("150 de 150 jogos registrados"). Registro incompleto até 31/12 22h: transição não definida (L-14).
+  - No modo Bolão CAIXA: associar cada recibo oficial a um participante (tela não desenhada, L-03).
+  - Ao completar todos os jogos e concluir o registro: botão para `Ir para fotos dos bilhetes` (`F03`). As fotos podem começar antes, em paralelo.
+- **Estados de interface:**
+  - *Carregando:* sincroniza lista de jogos ao abrir.
+  - *Vazio:* não se aplica (só abre após selar).
+  - *Erro:* falha ao sincronizar marcação fica na fila offline sem perder progresso.
+  - *Sem conexão:* **funciona 100% offline** (leitura dos jogos e marcação local com sincronização automática quando o sinal voltar).
+  - *Sucesso:* barra de progresso avança; ao atingir 100%, sugere `F03`.
+- **Próxima tela:** `E05` (aba Digitação), `E06` (aba PDF), `F03` (Fotos dos bilhetes), `E03`/`A06` (Voltar).
+
+#### E05 / T33 — Folha para a lotérica: Digitação e ditado (`/bolao/:id/registro/digitacao` · Etapa 8)
+- **Objetivo:** otimizar o registro por ditado ao atendente da lotérica ou cópia para o app Loterias CAIXA, com números enormes e tela sempre acesa.
+- **Dados que mostra:** cabeçalho `Jogo 05 de 150`, abas `Volante` | `Digitação` (ativa) | `PDF`, dezenas em fonte gigante (grade 3x2), indicador de progresso por bolinhas, aviso "Confira no cupom antes de seguir" e "Tela sempre acesa enquanto você registra".
+- **De onde vêm:** `jogos` (cache local + sincronização).
+- **Ações e backend:**
+  - Ao entrar na tela: ativa `wakelock_plus` (mantém tela acesa); desativa ao sair.
+  - `Ler em voz alta`: usa `flutter_tts` (pt-BR) para ditar as dezenas pausadamente.
+  - `Copiar números`: copia dezenas formatadas para a área de transferência (uso no app oficial).
+  - `Registrei este jogo`: marca jogo via RPC `marcar_jogo_registrado` (com fila offline), exibe snackbar "Jogo X registrado" com ação `Desfazer`, e avança ao próximo jogo.
+  - `Desfazer`: chama RPC `desmarcar_jogo_registrado(jogo_id)`.
+- **Estados de interface:**
+  - *Carregando / Erro / Sem conexão:* idênticos a `E04` (operação plena offline na lotérica; fallback se TTS não estiver disponível no dispositivo).
+  - *Sucesso:* avança fluidamente até concluir os jogos e sugerir `F03`.
+- **Próxima tela:** `E04` (aba Volante), `E06` (aba PDF), `F03` (Fotos), `A06` (Voltar).
+
+#### E06 / T34–T35 — Folha para a lotérica: PDF A4 (`/bolao/:id/registro/pdf` · Etapa 8)
+- **Objetivo:** gerar, visualizar, imprimir ou compartilhar a folha A4 com todos os jogos selados, total esperado e QR de acesso ao checklist.
+- **Dados que mostra:** pré-visualização do documento A4 com cabeçalho (organizador, bolão, concurso, data de selamento e código `A3F9-77C2`), instruções em 3 passos, tabela (`Nº`, `Dezenas`, `Volante`, `Reg.`, `Nº no bilhete`), total esperado (`R$ 900,00 = 150 x R$ 6,00`), QR para abrir o checklist no celular e paginação ("Página 1 de 7").
+- **De onde vêm:** `boloes` e `jogos` (geração local via pacotes `pdf` + `printing`, ou download de Edge Function `gerar-pdf-folha`).
+- **Ações e backend:**
+  - `Imprimir` / `Compartilhar PDF`: aciona `printing` / `share_plus`.
+  - No modo `Bolão CAIXA oficial`: inclui coluna/seção para anotar o número do recibo oficial de cada cota.
+- **Estados de interface:**
+  - *Carregando:* gerando páginas do PDF.
+  - *Vazio:* não se aplica.
+  - *Erro:* falha ao gerar PDF oferece gerar novamente ou usar modo Volante/Digitação.
+  - *Sem conexão:* geração local via pacote `pdf` funciona offline se os jogos estiverem em cache.
+  - *Sucesso:* PDF exibido e pronto para impressão/envio.
+- **Próxima tela:** `E04` (aba Volante), `E05` (aba Digitação), `F03` (Fotos).
+
+---
+
+### Grupo F — Bilhetes, fotos e transparência (Etapas 3–12)
+
+#### F01 / T20 — Carteira de bilhetes (`/bilhetes` · Etapas 3–12)
+- **Objetivo:** concentrar todos os bilhetes digitais de cotas do participante em formato de carteira empilhada, mostrando o estado atual de cada um.
+- **Dados que mostra:** pilha de bilhetes (ativos na frente, encerrados atrás) com nome do bolão, número da cota, titular, quantidade de jogos, código do selo e status (`reservada` com faixa vermelha "NÃO VÁLIDO ATÉ O PAGAMENTO", `pagamento informado`, `paga`, `registrada`, `premiada`, `prêmio enviado`, `recebido`), legenda "Caminho do bilhete", barra inferior (`Bolões`, `Bilhetes` ativa, `Avisos`, `Perfil`).
+- **De onde vêm:** `cotas` do usuário + `boloes` + `rateios` + Realtime em `cotas` (com cache local offline).
+- **Ações e backend:**
+  - Toque em qualquer bilhete: abre `F02` com o `cotaId`.
+  - Barra inferior: alterna entre abas principais.
+- **Estados de interface:**
+  - *Carregando:* esqueleto de cartões de bilhete.
+  - *Vazio:* "Você ainda não tem bilhetes. Entre em um bolão por link ou código." + botão `Entrar com código`.
+  - *Erro:* botão `Tentar novamente`.
+  - *Sem conexão:* exibe todos os bilhetes salvos em cache local (leitura garantida offline).
+  - *Sucesso:* bilhetes ordenados com os mais urgentes/ativos no topo.
+- **Próxima tela:** `F02` (Meu bilhete), `A05`, `/avisos`, `/perfil`.
+
+#### F02 / T20–T21 — Meu bilhete digital (`/bilhetes/:cotaId` · Etapas 3–12)
+- **Objetivo:** servir como comprovante individual e vivo da cota do participante da etapa 3 à etapa 12, dando acesso rápido a todas as provas e ações do bolão.
+- **Dados que mostra:** cabeçalho "COTA CERTA · BILHETE DE COTA", nome do bolão, concurso, número da cota (`07 de 36`), badge de status (muda aparência conforme estado via `M06`), titular, valor, texto de origem da confirmação ("Marcado como pago pelo organizador em 03/12" ou "Pix recebido na conta do organizador"), participação percentual (`1/36 = 2,78%`), nome de "cota dividida com" (se informado), número do recibo oficial (se modo Bolão CAIXA), resumo dos jogos selados + código público (`A3F9-77C2`), resultado/prêmio (se premiado), QR de verificação + código `CC-FIRMA26-07-K7Q2` (`cotacerta.app/v/K7Q2`).
+- **De onde vêm:** `cotas`, `boloes`, `jogos`, `bilhetes_fotos`, `resultados`, `rateios` + Realtime na cota e no bolão (armazenado em cache local para consulta offline).
+- **Ações e backend:**
+  - `Compartilhar`: gera imagem estilizada do bilhete para status do WhatsApp (regra obrigatória: **nunca** inclui fotos dos bilhetes oficiais da lotérica nem telefone/CPF).
+  - `Combinados`: abre modal com os combinados aceitos e versão do Termo de Rateio.
+  - Toque no QR / link `cotacerta.app/v/:codigo`: abre `F05`.
+  - Ações contextuais conforme etapa do bolão:
+    - Se `reservada`: `Ver Pix para pagar` (`D01`/`D02`) ou `Desistir da cota` (até o fechamento, RPC `desistir_cota`).
+    - Se `paga` e bolão `aberto` (modo sugestões): `Sugerir números` (`E01`).
+    - Se `montado` ou `registrado`: `Ver transparência e fotos` (`F04`).
+    - Se 31/12 após 12h sem fotos: botão `Cobrar o organizador` (dispara push ao organizador e co-organizador, RPC `cobrar_fotos_organizador`).
+    - Se `registrado` na manhã do sorteio: `Contagem para o sorteio` (`G01`).
+    - Se `sorteado`: `Ver resultado` (`G02`).
+    - Se `rateado` e premiado: `Ver meu prêmio` (`G05`).
+- **Estados de interface:**
+  - *Carregando:* esqueleto do bilhete.
+  - *Vazio:* antes do fechamento, seção de jogos exibe "Os jogos serão montados no fechamento em [data]".
+  - *Erro:* cota cancelada/expirada mostra selo cinza "Cota expirada / cancelada".
+  - *Sem conexão:* exibe bilhete completo e jogos selados em cache offline; marca horário da última sincronização.
+  - *Sucesso:* transição visual suave (`M06`) quando o status muda em tempo real.
+- **Próxima tela:** `F05`, `D01`/`D02`, `E01`, `F04`, `G01`, `G02`, `G05`, `F01` (Voltar).
+
+#### F03 / T36–T37 — Câmera: Foto do bilhete (`/bolao/:id/fotos/capturar` · Etapa 9)
+- **Objetivo:** capturar as fotos dos bilhetes físicos da lotérica (ou prints do app oficial) antes das 22h de 31/12, calculando hash SHA-256 e vinculando os jogos cobertos.
+- **Dados que mostra:** contador ("Foto 7 de 30"), contagem regressiva até o prazo (`31/12 22h · faltam 12h18`), visor da câmera com moldura de enquadramento, instrução "Enquadre o bilhete inteiro, com o código visível", seletor dos jogos cobertos por aquele bilhete (ex.: jogos 01–05), miniaturas já enviadas (`+3`).
+- **De onde vêm:** pacote `camera` / `image_picker`, `jogos`, `bilhetes_fotos`.
+- **Ações e backend:**
+  - `Disparar foto` (ou `Importar print do app oficial`): captura imagem, calcula hash SHA-256 local (`crypto`) para conferência de integridade, sobe para Supabase Storage (bucket privado `bilhetes-originais`), chama Edge Function `registrar-foto-bilhete` (recalcula hash no servidor, gera versão com código de controle **borrado** para participantes no bucket `bilhetes-publicos`, grava no log encadeado e solicita carimbo de tempo externo). A foto não muda o estado do bolão: a passagem para `registrado` é feita por `concluir_registro` em `E04`; as fotos têm trilha própria (`01-backend`, seção 3). Como o código de controle é localizado para o borrão (automático ou marcado pelo organizador) não está definido (lacuna 18).
+  - `Concluir`: fecha câmera e abre `F04`.
+- **Estados de interface:**
+  - *Carregando:* barra de upload por foto ("Enviando e gerando carimbo de hora...").
+  - *Vazio:* nenhuma foto enviada ainda ("Comece fotografando o primeiro bilhete").
+  - *Erro (casos de borda):*
+    - *Permissão de câmera negada:* orienta abrir configurações do sistema ou usar `Importar print`.
+    - *Foto enviada depois do sorteio:* aceita o envio, mas exibe aviso claro de que receberá **selo vermelho permanente** (plano, Etapa 9).
+    - *Foto entre 22h de 31/12 e o sorteio:* o plano não define selo; recomendação do `03` é selo amarelo "depois do encerramento" (L-39).
+    - *`Importar print do app oficial`:* aceitar print ou galeria é suposição; o plano diz "foto tirada pela câmera do app" (L-40).
+    - *Upload falhou:* salva foto na fila local criptografada/privada e mostra botão `Reenviar`.
+  - *Sem conexão:* permite tirar as fotos e enfileira o upload localmente; avisa que o carimbo de hora oficial do servidor só vale quando o envio concluir.
+  - *Sucesso:* miniatura ganha confirmação e contagem atualiza.
+- **Próxima tela:** `F04` (Transparência), `A06` (Voltar).
+
+#### F04 / T38–T39 — Transparência (`/bolao/:id/transparencia` · Etapas 7–12)
+- **Objetivo:** oferecer a todos os participantes a linha do tempo auditável do bolão, a galeria de fotos com código borrado e o acesso ao histórico completo e canal de denúncia.
+- **Dados que mostra:** abas do bolão (`Resumo`, `Pessoas`, `Jogos`, `Transparência` ativa), linha do tempo com datas/horários do servidor (Jogos selados + código `A3F9-77C2`, Jogos registrados, Fotos publicadas antes do encerramento ou com selo vermelho se atrasadas, Sorteio), galeria de fotos dos bilhetes (versão borrada para participantes; original apenas para organizador), nota "Código do bilhete borrado para participantes. Cada foto tem hash e horário do servidor.", botão de acesso ao Caixa do Bolão.
+- **De onde vêm:** `boloes`, `bilhetes_fotos`, `eventos_auditoria` + URLs assinadas do Supabase Storage + Realtime.
+- **Ações e backend:**
+  - `Ver todas` / toque na miniatura: abre visualizador de imagem em tela cheia com hash SHA-256, horário do servidor e selo de carimbo de tempo.
+  - `Ver histórico completo`: abre `/bolao/:id/historico` (log encadeado completo sem edição/exclusão).
+  - `Algo não bate? Avisar`: abre `/bolao/:id/denuncia` (canal direto com o suporte do Cota Certa, sem notificar o organizador).
+  - Se 31/12 após 12h e sem fotos (participante): botão `Cobrar o organizador`.
+- **Estados de interface:**
+  - *Carregando:* esqueleto da linha do tempo e grade de miniaturas.
+  - *Vazio:* antes do fechamento, mostra itens pendentes ("Aguardando fechamento em 30/12 18:00").
+  - *Erro:* falha ao carregar URL assinada de imagem exibe botão `Recarregar foto`.
+  - *Sem conexão:* exibe linha do tempo e miniaturas já cacheadas.
+  - *Sucesso:* visão completa de confiança em camadas.
+- **Próxima tela:** `/bolao/:id/historico`, `/bolao/:id/denuncia`, `/bolao/:id/caixa`, `F01`/`A06` (Voltar).
+
+#### F05 / T22 — Verificação pública (`/v/:codigo` e `/verificar` · Etapas 3–12)
+- **Objetivo:** permitir que qualquer pessoa (sem conta) verifique a autenticidade de uma cota pelo QR do bilhete e refaça matematicamente a surpresinha auditável com a semente revelada.
+- **Dados que mostra:** URL `cotacerta.app/v/K7Q2`, selo "Esta cota é verdadeira", número da cota, status (`paga e incluída nos jogos` ou `reservada — não paga`), código da lista selada (`A3F9-77C2`), contagem de fotos registradas antes das 22h de 31/12, nota de privacidade ("Sem telefone, valores nem fotos dos bilhetes"), bloco interativo "Refaça o sorteio você mesmo" exibindo hash publicado antes, semente revelada depois e conferência local determinística ("Igual ao jogo 03 da lista selada").
+- **De onde vêm:** Edge Function / RPC pública `verificar_cota_publica(codigo)` (somente leitura, sem dados pessoais).
+- **Ações e backend:**
+  - `Refazer sorteio`: executa localmente no cliente (Flutter/Web) o mesmo PRNG determinístico a partir da semente revelada e compara o resultado com os jogos selados, sem precisar confiar no servidor.
+  - Na rota `/verificar`: campo de busca para digitar um código de cota (`K7Q2`) ou código de selo (`A3F9-77C2`).
+- **Estados de interface:**
+  - *Carregando:* consultando código.
+  - *Vazio:* na rota `/verificar`, campo de busca pronto.
+  - *Erro:* código inválido ou não encontrado ("Código não encontrado. Confira se digitou certo.").
+  - *Sem conexão:* exige conexão na primeira carga; verificação da semente roda localmente após carregar.
+  - *Sucesso:* selo verde de autenticidade + resultado da auditoria da semente.
+- **Próxima tela:** `A01`/`A05` (tocar no logo Cota Certa) ou `F02` (se aberto de dentro do app).
+
+---
+
+### Grupo G — Sorteio, rateio e prêmios (Etapas 10, 11 e 12)
+
+#### G01 / T40 — Contagem para o sorteio (`/bolao/:id/contagem` · Etapa 10)
+- **Objetivo:** tranquilizar o grupo na manhã do sorteio mostrando a contagem regressiva e que todos os jogos, selos e fotos estão em ordem.
+- **Dados que mostra:** título "Hoje é o dia.", relógio regressivo (`HH:MM:SS`) até 01/01/2027 11:00, checklist de integridade (150 jogos registrados, lista selada `A3F9-77C2`, 30 fotos com hash, 36 cotas pagas · R$ 900,00), mensagem "Vamos conferir tudo sozinhos e te avisar."
+- **De onde vêm:** `boloes`, `config_loteria.data_sorteio`, contagens de `jogos`, `bilhetes_fotos`, `cotas` + Realtime em `resultados` (para transicionar automaticamente quando sair o resultado).
+- **Ações e backend:**
+  - `Ver meus jogos`: abre `F01`/`F02`.
+  - Automática: quando o evento Realtime de `resultados` chega, oferece transição imediata para `G02`.
+- **Estados de interface:**
+  - *Carregando:* carrega resumo do bolão.
+  - *Vazio:* não se aplica.
+  - *Erro (caso de borda):* se houver fotos pendentes ou jogos não registrados, o checklist exibe item em alerta (amarelo/vermelho) com transparência total.
+  - *Sem conexão:* contagem regressiva continua rodando pelo relógio local usando último snapshot; ao reconectar, busca resultado.
+  - *Sucesso:* ao zerar o relógio, exibe "Aguardando apuração oficial das dezenas..." até o servidor publicar.
+- **Próxima tela:** `G02` (Resultado), `F01`/`F02` (Ver meus jogos).
+
+#### G02 / T41–T42 — Resultado do sorteio (`/bolao/:id/resultado` · Etapa 10)
+- **Objetivo:** revelar as dezenas sorteadas com animação (`M04` e `M05`), listar os jogos premiados e acionar a conferência do rateio ou o encerramento.
+- **Dados que mostra:** concurso e data, 6 dezenas sorteadas em bolas douradas, badge `Resultado oficial · conferido às 11:17` OU `Provisório · aguardando confirmação` (enquanto não houver dupla confirmação oficial), banner de destaque ("O bolão foi premiado! 1 quina · 3 quadras" ou "Não foi dessa vez"), lista de jogos premiados com acertos destacados (incluindo jogos com > 6 dezenas detalhando múltiplas faixas via combinatória), jogos corrigidos conferidos pelo bilhete real, e eventual aviso de jogo não registrado ("Teria acertado, mas não foi registrado").
+- **De onde vêm:** `resultados`, `conferencia_jogos`, `jogos` + Realtime (atualiza automaticamente quando resultado `provisorio` vira `oficial`).
+- **Ações e backend:**
+  - `Repetir animação`: executa novamente `M04` (queda das bolas e marcação de acertos).
+  - `Ver divisão do prêmio`: abre `G03` (organizador ou participante) ou `G05` (atalho direto ao prêmio individual).
+  - `Avisar o grupo`: abre `share_plus` / `wa.me` com mensagem pronta do resultado (`C01`).
+  - Se não houve prêmio: botão `Ver resumo e encerrar` (`G06`) / `Repetir este bolão` (`B01`).
+- **Estados de interface:**
+  - *Carregando:* busca resultado e conferência.
+  - *Vazio:* caso nenhum jogo tenha acertado quadra/quina/sena, exibe tela calma "Não foi dessa vez — 150 jogos conferidos" com botão `Repetir no próximo concurso`.
+  - *Erro (caso de borda):* resultado ainda `provisorio` desabilita confirmação definitiva do rateio e exibe aviso claro "Valores oficiais entram após confirmação".
+  - *Sem conexão:* exibe resultado já conferido em cache local.
+  - *Sucesso:* se premiado, dispara `M04` seguida de `M05` na primeira abertura.
+- **Próxima tela:** `G03` (Divisão do prêmio), `G05` (Meu prêmio), `G06` (Encerrado, se sem prêmio), `C01` (WhatsApp), `G01` (Voltar).
+
+#### G03 / T43 (T47 por suposição, L-44) — Divisão do prêmio / Rateio (`/bolao/:id/rateio` · Etapa 11)
+- **Objetivo:** mostrar com transparência ao centavo de onde vem cada valor (bruto, IR 30% retido na fonte, líquido e valor por cota) e permitir ao organizador informar o valor real resgatado com comprovante.
+- **Dados que mostra:** chips de estágio (`Estimado` | `Oficial` | `Recebido`), card "De onde vem o dinheiro" (faixas premiadas, prêmio bruto, IR retido 30%, líquido do bolão, eventual sobra do caixa), card de divisão (cotas pagas elegíveis, valor por cota calculado em centavos, regra de arredondamento), lista "Quem recebe quanto" (nome curto, cotas, valor), nota do Termo de Rateio, guia de prêmio alto (`T47`, exibido quando acima do limite de resgate em lotérica: guardar bilhete original, agência Caixa, prazo de 90 dias, consultar contador). Para o organizador: campo `Valor recebido da Caixa` + upload de comprovante de resgate + campo obrigatório de justificativa se o valor diferir do calculado.
+- **De onde vêm:** `rateios`, `rateio_itens`, `resultados`, `cotas`, `config_loteria` (alíquota IR e limite de resgate em lotérica) + Realtime.
+- **Ações e backend (organizador):**
+  - `Anexar comprovante de resgate`: sobe foto/PDF para Supabase Storage (`comprovantes-resgate`, bucket privado). Quem vê o comprovante (só organizador e suporte, ou o grupo com dados bancários mascarados) não está definido (L-45); a diferença em relação ao calculado e a justificativa são visíveis a todos (plano, Etapa 11).
+  - `Confirmar rateio`: chama RPC travada `confirmar_rateio(bolao_id, valor_liquido_recebido_centavos, comprovante_url, justificativa)` (calcula divisão final ao centavo, muda bolão para `rateado`, notifica todos os participantes).
+  - `Ver as N cotas`: expande ou navega para lista completa (`G04` no organizador).
+  - Nota: no modo `Bolão CAIXA oficial`, esta tela exibe orientação de resgate individual com o recibo oficial de cada participante (sem etapa de repasse pelo organizador).
+- **Estados de interface:**
+  - *Carregando:* carrega cálculos do rateio.
+  - *Vazio:* antes dos valores oficiais saírem, exibe `R$ [oficial]` nos campos ainda não divulgados.
+  - *Erro:* valor informado diferente do calculado sem justificativa bloqueia confirmação; falha no upload do comprovante permite tentar novamente.
+  - *Sem conexão:* visualização em cache; confirmação do rateio exige conexão.
+  - *Sucesso:* rateio confirmado e publicado; organizador segue para `G04`.
+- **Próxima tela:** `G04` (Pagar prêmios, organizador), `G05` (Meu prêmio, participante), `G02` (Voltar).
+
+#### G04 / T45 — Pagar os prêmios (`/bolao/:id/pagar-premios` · Etapa 12)
+- **Objetivo:** dar ao organizador um checklist prático para pagar cada ganhador por Pix no próprio banco, anexar comprovantes e acompanhar as confirmações de recebimento.
+- **Dados que mostra:** barra de progresso ("12 de 36 cotas pagas · R$ X de R$ L · 33%"), abas `A pagar` | `Enviados` | `Confirmados`, lista de participantes com quantidade de cotas, valor exato a transferir, chave Pix do participante (ou status `sem chave`), aviso "Você paga pelo seu banco. O Cota Certa não movimenta dinheiro."
+- **De onde vêm:** `rateio_itens`, `usuarios` (chave Pix informada pelo próprio participante para receber prêmio), `pagamentos_premio` + Realtime.
+- **Ações e backend (organizador):**
+  - `Copiar chave` e `Copiar valor`: copiam para a área de transferência.
+  - `Marcar como pago · anexar comprovante`: abre seletor de imagem/PDF, sobe comprovante para Storage (visível apenas ao organizador e ao respectivo participante — LGPD) e chama RPC `marcar_premio_enviado(rateio_item_id, comprovante_url)`.
+  - `Pedir chave no WhatsApp` (quando `sem chave`): abre `wa.me` com mensagem pronta pedindo que o participante cadastre a chave Pix no app.
+  - Quando todas as cotas premiadas estão em `recebido`, o servidor encerra o bolão sozinho (`encerrar_bolao`, suposição L-17, coerente com `G05` e com o `03`) e a tela mostra atalho para `G06`. Não há botão manual de encerrar. Participante que nunca toca `Recebi`: regra em aberto (L-17).
+- **Estados de interface:**
+  - *Carregando:* esqueleto da lista de repasses.
+  - *Vazio:* aba `A pagar` vazia exibe "Todos os prêmios foram enviados! Aguardando confirmações."
+  - *Erro:* participante marcou `Não recebi` destaca o item em vermelho com observação para revisão do comprovante.
+  - *Sem conexão:* permite visualizar chaves já carregadas; anexar comprovante e marcar pago exigem rede.
+  - *Sucesso:* item move de `A pagar` para `Enviados` e, após confirmação do participante, para `Confirmados`.
+- **Próxima tela:** `G06` (Bolão encerrado), `G03` (Voltar).
+
+#### G05 / T44 — Meu prêmio (`/bolao/:id/meu-premio` · Etapa 12)
+- **Objetivo:** mostrar ao participante o valor líquido da sua parte, permitir informar sua chave Pix de recebimento, ver o comprovante do organizador e encerrar o ciclo tocando em `Recebi`.
+- **Dados que mostra:** valor em destaque dourado (líquido com IR já retido), proporção das cotas ("1 cota de 36"), campo para cadastrar/confirmar chave Pix própria (se ainda não cadastrada), linha do tempo (Bolão premiado -> Rateio oficial divulgado -> Organizador recebeu + comprovante -> Organizador enviou sua parte + comprovante -> Confirme que recebeu), rodapé ("O Cota Certa registra tudo, mas não decide disputas entre participantes.").
+- **De onde vêm:** `rateio_itens` (do usuário), `rateios`, `pagamentos_premio` + Realtime.
+- **Ações e backend (participante):**
+  - `Salvar minha chave Pix`: chama RPC `informar_chave_pix_premio(bolao_id, chave_pix)` (visível apenas ao organizador deste bolão e ao próprio; onde e como a chave é informada ainda é lacuna, L-49).
+  - No modo Bolão CAIXA não há repasse: a tela mostra só a orientação de resgate com o recibo individual.
+  - `Ver comprovante`: abre imagem/PDF via URL assinada temporária.
+  - `Recebi`: chama RPC travada `confirmar_recebimento_premio(rateio_item_id)` (muda cota para `recebido`, encerra ciclo individual e verifica se todas as cotas confirmaram para encerrar o bolão).
+  - `Não recebi`: abre formulário curto para informar o problema, chama RPC `reportar_premio_nao_recebido(rateio_item_id, motivo)` e avisa organizador. O que acontece depois (protocolo à equipe, suspensão do encerramento) não está definido (L-50); o app não decide disputas.
+  - *Caso de borda — Organizador some (plano: "depois de 5 dias"; o `03` conta a partir do sorteio, inclusive quando o organizador nem confirma o rateio; marco exato em aberto, lacuna 19):* exibe faixa "Prêmio pendente há mais de 5 dias", botão `Cobrar organizador`, contato do co-organizador e botão `Baixar dossiê em PDF` (com combinados, pagos, jogos selados, fotos com horário, rateio e histórico).
+- **Estados de interface:**
+  - *Carregando:* carrega linha do tempo e valores.
+  - *Vazio:* se o participante não tinha cota paga, informa que apenas cotas pagas participam do rateio.
+  - *Erro:* falha ao confirmar `Recebi` permite tentar novamente sem duplicar registro.
+  - *Sem conexão:* exibe linha do tempo em cache; confirmar `Recebi` exige conexão.
+  - *Sucesso:* exibe "Ciclo encerrado. Obrigado por confiar!" e botão `Ver resumo do bolão`.
+- **Próxima tela:** `G06` (Bolão encerrado), `A05` (Voltar).
+
+#### G06 / T46 (suposição) — Bolão encerrado (`/bolao/:id/encerrado` · Etapa 12)
+- **Objetivo:** consolidar a prestação de contas final, disponibilizar o dossiê em PDF e incentivar a retenção com "Repetir este bolão" no próximo concurso.
+- **Dados que mostra:** resumo final (cotas pagas, valor apostado, jogos realizados, resultado, divisão ao centavo, "36 de 36 confirmaram", código do selo `A3F9-77C2`, fotos e comprovantes arquivados), selo/resumo factual do organizador (nota: ver Lacunas sobre exibição em 2026 vs 2027), card "Repetir este bolão" com seleção do próximo concurso.
+- **De onde vêm:** `boloes`, `rateios`, `eventos_auditoria`, `config_loteria` (próximos concursos).
+- **Ações e backend:**
+  - `Baixar dossiê em PDF`: chama Edge Function `gerar-dossie-pdf(bolao_id)` (reúne combinados, lista de pagos, jogos selados, hashes/horários das fotos, rateio e log encadeado) e abre/compartilha via `printing` / `share_plus`.
+  - `Repetir este bolão` (organizador): abre `B01` pré-preenchido com o bolão encerrado. Prioridade "Depois do MVP"/2027 no plano; exige revisar chave Pix, prazo e novo aceite.
+  - Reputação "Carlos organizou 3 bolões · prêmios pagos" (canvas): em 2026 o debate decidiu só gravar os eventos, sem selo; não exibir até decisão (L-51 e lacuna 7).
+  - `Voltar ao início`: abre `A05`.
+- **Estados de interface:**
+  - *Carregando:* carrega resumo final ou gera PDF do dossiê.
+  - *Vazio:* em bolão sem prêmio, omite bloco de rateio e mantém dossiê completo de provas.
+  - *Erro:* falha na geração do PDF oferece `Tentar novamente`.
+  - *Sem conexão:* exibe resumo final em cache; gerar PDF do dossiê exige conexão (ou usa arquivo já baixado).
+  - *Sucesso:* PDF baixado ou novo rascunho iniciado em `B01`.
+- **Próxima tela:** `B01` (Repetir este bolão), `A05` (Voltar).
+
+---
+
+### Telas complementares do plano e da barra inferior (sem artboard no canvas)
+
+As telas abaixo aparecem na barra inferior (`A05`/`F01`), nas ações de telas existentes ou no top 10 do debate do plano, mas ainda não possuem artboard dedicado (`A01`–`G06`).
+
+| Tela / Rota | Etapa | Objetivo e comportamento principal |
+|---|---|---|
+| **Avisos** (`/avisos`) | Transversal | Lista cronológica de notificações in-app (`notificacoes` + Realtime): confirmações de Pix, troca de chave (`D06`), lembretes de prazo, jogos selados, fotos publicadas, resultado e prêmios. Tocar em um aviso marca como lido (`marcar_notificacao_lida`) e abre o deep link correspondente. |
+| **Perfil** (`/perfil`) | Transversal | Nome curto, telefone verificado, chave Pix padrão para receber prêmios, conexão AbacatePay (`B04`), preferências de notificação, recuperação de conta segura (Debate #8), termos/privacidade, exportação de dados (LGPD) e sair da conta. |
+| **Caixa do bolão** (`/bolao/:id/caixa`) | 5–12 | Previsto no Debate #10: demonstrativo ao centavo de entradas (cotas pagas), saídas (custo real dos jogos registrados, devoluções por desistência/não registro) e sobra de centavos, fechando exatamente em zero ou no saldo a devolver/ratear. |
+| **Denúncia** (`/bolao/:id/denuncia`) | 4–12 | Previsto no Debate #7 e linkado em `D06` e `F04`: formulário simples (motivo + descrição + anexos opcionais) que chama RPC `abrir_denuncia`, gera número de protocolo e envia direto ao painel de suporte (nunca notifica o organizador). |
+| **Histórico completo** (`/bolao/:id/historico` · `T39`) | 7–12 | Linkado em `F04`: lista somente leitura de `eventos_auditoria` encadeados (data/hora do servidor, ator, ação, hash anterior e hash atual), sem edição ou exclusão. |
+| **Modal Entrar com código** (`#entrar-codigo` em `A05`) | 2 | Campo curto para código do bolão (ex.: `FIRMA26`) + leitura opcional de QR; valida código e navega para `/b/:codigo` (`C02`/`C04`). |
+| **Modal Combinados e Termo de Rateio** | 1, 3, 11 | Linkado em `B05`, `C03`, `F02`, `G03`: exibe versão travada dos combinados aceitos pelo grupo, data/hora do aceite do usuário e resumo do Termo de Rateio. Momento do aceite do Termo: L-48. |
+| **Aprovar pedidos de entrada** (organizador) | 2–3 | Lista de pedidos com nome e celular; `Aprovar` / `Recusar` (RPC `decidir_entrada`). Não desenhada (L-21). |
+| **Cadastro manual de participante** (organizador) | 2–5 | Nome, quantidade de cotas, "pago em dinheiro"; sem telefone verificado. Não desenhada (L-21). |
+| **Co-organizador** (organizador) | 2–12 | Convidar, definir e remover co-organizador; permissões em aberto (lacuna 12). Não desenhada (L-21). |
+| **Trocar chave Pix** (organizador) | 4–5 | Nova chave + nome do recebedor, confirmação forte, aviso da pausa de 24h e de que todos serão avisados (`D06`). Não desenhada. |
+| **Conferência do valor pago na lotérica** (organizador) | 8 | Valor pago x esperado, jogos não marcados, devolução proporcional e `concluir_registro`. Não desenhada (L-37). |
+| **Associar recibos do Bolão CAIXA** (organizador) | 8 | Um recibo oficial por cota, ligado a cada participante. Não desenhada (L-03). |
+| **Devolução / transferência de cota** | 3–7 | Registro de devolução feita fora do app (antes do fechamento) e transferência de titular (depois). Não desenhadas (L-30). |
+| **Lista de pagos (visão do participante)** | 5–12 | Só nome curto e quantidade de cotas de quem pagou, sem telefone, comprovante ou CPF. Não desenhada. |
+| **Cancelar bolão** (organizador) | 1–8 | Motivo, devoluções a registrar, aviso a todos. Regras em aberto (L-16). Não desenhada. |
+
+---
+
+## 4. Notificações (push) e links do WhatsApp
+
+Regra do plano: **avisos individuais** saem por notificação push (`firebase_messaging` / FCM) e ficam salvos na aba `Avisos`. **Mensagens no grupo** são sempre enviadas pelo próprio usuário via link do WhatsApp (`wa.me/?text=...` / `share_plus`), pois a política da Meta proíbe disparo automático com conteúdo de loteria na WhatsApp Business API.
+
+### 4.1 Notificações push (FCM)
+
+Horários e textos citados pelo plano: reserva vencendo (6h antes), vaga na lista de espera, dica de registro a partir de 28/12, cobrança de fotos às 12h de 31/12 e prêmio pendente após 5 dias. Os demais horários e textos abaixo são sugestões. Para quem usa só a Web sem app instalado, como os avisos chegam é lacuna aberta (L-20).
+
+| Evento / Etapa | Quando dispara | Para quem | Título e corpo sugeridos | Deep link de abertura |
+|---|---|---|---|---|
+| **Reserva vencendo** (Etapa 3) | 6h antes de vencer as 48h da reserva sem pagamento | Participante | **Sua reserva vence em 6h** — Pague o Pix direto ao organizador para garantir suas cotas no [Bolão]. | `/bolao/:id/pix/:cotaId` (`D01`/`D02`) |
+| **Reserva vencida** (Etapa 3) | Ao completar 48h sem pagamento (pg_cron) | Participante | **Reserva expirada** — Suas cotas no [Bolão] voltaram para o grupo. | `/b/:codigo` (`C02`) |
+| **Vaga na lista de espera** (Etapa 3) | Quando uma reserva vence ou há desistência | Próximo da `lista_espera` | **Abriu vaga no [Bolão]** — Uma cota ficou livre. Reserve agora pelo link. | `/b/:codigo/reservar` (`C03`) |
+| **Limite do plano grátis atingido** (Etapa 3) | Quando o convidado N+1 tenta entrar | Organizador | **Seu bolão está bombando** — Tem gente querendo entrar no [Bolão]. Libere mais vagas. | `/bolao/:id/passe` (`C05`) |
+| **Pedido de aprovação** (Etapa 2) | Convidado pede entrada com aprovação ligada | Organizador | **Novo pedido no [Bolão]** — [Nome] pediu para participar. | `/bolao/:id/pessoas` (`D03`/`D04`) |
+| **Pagamento informado (simples)** (Etapa 4–5) | Participante toca `Já paguei` em `D01` | Organizador | **[Nome] avisou que pagou** — Confira R$ [valor] ([Pix ID]) no seu extrato. | `/bolao/:id/pessoas` (`D03`) |
+| **Cota confirmada** (Etapa 4–5) | Organizador confirma (`D03`) ou webhook AbacatePay (`D02`) | Participante | **Cota confirmada no [Bolão]** — Seu bilhete já está atualizado como pago. | `/bilhetes/:cotaId` (`F02`) |
+| **Pagamento não encontrado / divergente** (Etapa 5) | Organizador toca `Não encontrei` ou marca divergência | Participante | **Confira seu pagamento no [Bolão]** — [Organizador] não localizou o Pix de R$ [valor]. Fale com ele. | `/bolao/:id/pix/:cotaId` (`D01`) |
+| **Chave Pix alterada (alerta de segurança)** (Etapa 4–5) | Organizador troca chave Pix ou conta conectada | Todos os participantes | **Alerta: a chave Pix mudou** — Pagamentos do [Bolão] pausados por 24h. Confira com [Organizador]. | `/bolao/:id/alerta-chave` (`D06`) |
+| **Lembrete de sugerir dezenas** (Etapa 6) | 24h antes do fechamento (se modo sugestões e não sugeriu) | Participantes pagos sem sugestão | **Escolha suas dezenas** — Sugira até 6 números no [Bolão] antes de [data/hora]. | `/bolao/:id/sugerir` (`E01`) |
+| **Bolão fechado** (Etapa 7) | No horário de fechamento (`fechar_bolao`) | Participantes; organizador recebe "seus jogos estão prontos" | **[Bolão] fechou** — [N] cotas pagas. Os jogos serão selados em seguida. (Organizador: **Seus jogos estão prontos** — revise e sele.) | Participante: `/bilhetes/:cotaId` (`F02`); organizador: `/bolao/:id/fechamento` (`E02`) |
+| **Jogos selados** (Etapa 7) | Ao selar a lista (`E02` -> `E03`) | Todos os participantes e organizador | **Jogos selados no [Bolão]** — [N] jogos montados. Código público: [HASH]. | `/bolao/:id/transparencia` (`F04`) |
+| **Lembrete de registro na lotérica** (Etapa 8) | A partir de 28/12 (diário até registrar) | Organizador e co-organizador | **Registre até 30/12** — Evite filas no dia 31. Sua folha do [Bolão] está pronta. | `/bolao/:id/registro/volante` (`E04`) |
+| **Registro concluído** (Etapa 8) | `concluir_registro` (`montado` -> `registrado`) | Todos os participantes | **Jogos registrados no [Bolão]** — [N] de [N] jogos registrados na lotérica. | `/bolao/:id/transparencia` (`F04`) |
+| **Jogo corrigido no registro** (Etapa 8) | Organizador informa dezenas reais de um jogo errado | Todos os participantes | **Jogo [N] corrigido no [Bolão]** — O bilhete oficial teve dezenas diferentes. Veja em Transparência. | `/bolao/:id/transparencia` (`F04`) |
+| **Cobrança de fotos (31/12 12h)** (Etapa 9) | 31/12 às 12h sem fotos (pg_cron) ou toque em `Cobrar organizador` | Organizador e co-organizador | **Faltam as fotos dos bilhetes** — Envie as fotos do [Bolão] antes das 22h de hoje. | `/bolao/:id/fotos/capturar` (`F03`) |
+| **Fotos publicadas** (Etapa 9) | Organizador conclui envio das fotos (`F03`) | Todos os participantes | **Fotos dos bilhetes publicadas** — [N] fotos com hash e horário no [Bolão]. | `/bolao/:id/transparencia` (`F04`) |
+| **Manhã do sorteio** (Etapa 10) | 01/01 às 09:00 (pg_cron) | Todos | **Hoje é o dia do sorteio** — Seus [N] jogos do [Bolão] estão registrados e conferimos sozinhos. | `/bolao/:id/contagem` (`G01`) |
+| **Resultado conferido** (Etapa 10) | Servidor confere o resultado **oficial** (dupla confirmação). Push de prêmio com resultado provisório não deve sair (recomendação, L-43) | Todos | **Resultado do [Bolão] saiu** — [Resumo: ex. "1 quina e 3 quadras" ou "150 jogos conferidos"]. | `/bolao/:id/resultado` (`G02`) |
+| **Rateio oficial publicado** (Etapa 11) | Organizador confirma rateio em `G03` | Participantes pagos | **Divisão do prêmio pronta** — Veja sua parte no [Bolão] e informe sua chave Pix. | `/bolao/:id/meu-premio` (`G05`) |
+| **Prêmio enviado** (Etapa 12) | Organizador marca pago + comprovante em `G04` | Participante | **Sua parte foi enviada** — Confira o comprovante do [Bolão] e toque em Recebi. | `/bolao/:id/meu-premio` (`G05`) |
+| **Participante confirmou Recebi** (Etapa 12) | Participante toca `Recebi` em `G05` | Organizador | **[Nome] confirmou recebimento** — [X] de [Y] cotas encerradas no [Bolão]. | `/bolao/:id/pagar-premios` (`G04`) |
+| **Prêmio pendente (> 5 dias)** (Etapa 12) | 5 dias sem envio registrado (pg_cron); marco inicial (sorteio, resultado oficial ou rateio) em aberto, lacuna 19 | Participantes pagos e co-organizador | **Prêmio pendente no [Bolão]** — Você já pode cobrar o organizador ou baixar o dossiê em PDF. | `/bolao/:id/meu-premio` (`G05`) |
+
+### 4.2 Links e mensagens prontas para WhatsApp
+
+Todas as mensagens são disparadas por ação manual do usuário (`url_launcher` com `https://wa.me/?text=...` ou `share_plus`), com URL universal `https://cotacerta.app/...`.
+
+| Origem (Tela / Etapa) | Destinatário | Texto modelo | Link incluído (abre onde) |
+|---|---|---|---|
+| **Convite inicial** (`B06`, `A06` · Etapa 2) | Grupo do WhatsApp | "Bolão da Mega da Virada: [Nome]. Cada cota custa R$ [valor], são [N] cotas (até [M] por pessoa). 1. Reserve sua cota no link. 2. Pague por Pix direto pra mim. 3. Acompanhe quem pagou, os jogos e a foto dos bilhetes. Prazo: [data/hora]. [LINK]. Organização: [Nome]. O app só organiza. O pagamento é direto comigo. Só participe se conhecer quem organiza." | `https://cotacerta.app/b/:codigo` (`C02` / `C04`) |
+| **Cobrar no grupo / Lembrar quem falta** (`D05` · Etapa 5) | Grupo do WhatsApp | "[X] de [Y] cotas pagas no [Nome]. Faltam [Z] cotas e fecha em [data/hora]. [Opcional: lista de nomes curtos de quem já pagou — nunca expõe quem não pagou por padrão]. Reserve ou acompanhe: [LINK]." | `https://cotacerta.app/b/:codigo` (`C02`) |
+| **Confirmar troca de chave Pix** (`D06` · Etapa 4–5) | Organizador (chat privado) | "Oi [Organizador], recebi no Cota Certa o aviso de que a chave Pix do [Nome] mudou para [chave mascarada]. Foi você mesmo quem trocou?" | Sem link obrigatório (chat direto) |
+| **Avisar lista selada** (`E03` · Etapa 7) | Grupo do WhatsApp | "Lista selada no [Nome]! Montamos [N] jogos com as [X] cotas pagas (R$ [total]). Código público: [HASH]. Confira os jogos e a semente: [LINK]." | `https://cotacerta.app/b/:codigo` ou `/bolao/:id/transparencia` (`F04`) |
+| **Compartilhar bilhete (imagem)** (`F02` · Etapa 3–12) | Status ou grupo | Imagem gerada localmente (sem fotos dos bilhetes oficiais, sem telefone/CPF) + link de verificação pública. | `https://cotacerta.app/v/:codigo` (`F05`) |
+| **Avisar resultado no grupo** (`G02` · Etapa 10) | Grupo do WhatsApp | "Saiu o resultado do [Nome]! Dezenas: [04 10 17 29 44 55]. Conferimos os [N] jogos: [resumo das faixas]. Veja todos os detalhes no app: [LINK]." | `https://cotacerta.app/bolao/:id/resultado` (`G02`) |
+| **Pedir chave Pix do prêmio** (`G04` · Etapa 12) | Participante (chat privado) | "Oi [Nome], o [Bolão] foi premiado e sua parte está pronta para repasse. Cadastre sua chave Pix no Cota Certa para eu fazer o Pix: [LINK]." | `https://cotacerta.app/bolao/:id/meu-premio` (`G05`) |
+
+---
+
+## 5. Estado do app e arquitetura Flutter sugerida
+
+Base única em **Flutter** (Android, iOS e Web) conectada ao **Supabase** (`supabase_flutter`).
+
+### 5.1 Estrutura de pastas por funcionalidade (`feature-first`)
+
+```text
+lib/
+  main.dart
+  app/
+    app.dart                     # MaterialApp.router, tema, localização pt-BR
+    router/
+      app_router.dart            # GoRouter, guards de auth, deep links
+      route_paths.dart           # Constantes de rotas (/b/:codigo, /v/:codigo...)
+    theme/
+      cc_colors.dart             # Tinta Floresta, Esmeralda, Menta, Ouro, Nuvem
+      cc_typography.dart         # Clash Display + Satoshi, suporte a fonte grande
+      cc_motion.dart             # Curvas ease-out, spring, respect disableAnimations
+      cc_theme.dart              # ThemeData claro (dia a dia) e escuro (festa)
+  core/
+    supabase/
+      supabase_client.dart       # URL e chave anon (públicas) via --dart-define vindos do Infisical no CI; nunca service_role, chaves AbacatePay ou segredos de webhook no app
+    storage/
+      local_cache.dart           # Cache offline (Hive/Drift/SQLite ou IndexedDB na Web)
+      offline_queue.dart         # Fila de ações offline (registro de jogos e upload de fotos)
+    money/
+      centavos.dart              # Tipo/helpers para dinheiro sempre em int (centavos)
+    sharing/
+      whatsapp_share.dart        # wa.me + share_plus + gerador de imagem do bilhete
+    notifications/
+      push_service.dart          # firebase_messaging + navegação por payload
+    widgets/
+      cc_screen.dart             # Scaffold padrão (safe-top, header, body, foot/tabbar)
+      cc_status_badge.dart       # Status sempre cor + texto
+      cc_ball.dart               # Bola de dezena (normal, selecionada, acerto)
+      cc_ticket_card.dart        # Cartão de bilhete com picote e estados
+      cc_async_view.dart         # Padrão único para carregando, vazio, erro e offline
+  features/
+    auth/                        # A01, A02, A03, A04
+      data/ domain/ presentation/
+    inicio/                      # A05, modal entrar com código, Avisos, Perfil
+      data/ domain/ presentation/
+    criar_bolao/                 # B01, B02, B03, B04, B05, B06
+      data/ domain/ presentation/
+    convite_reserva/             # C02, C03, C04, C05
+      data/ domain/ presentation/
+    pagamentos/                  # D01, D02, D03, D04, D05, D06, Caixa do bolão
+      data/ domain/ presentation/
+    jogos_fechamento/            # E01, E02, E03
+      data/ domain/ presentation/
+    registro_loterica/           # E04, E05, E06 (volante, TTS/wakelock, PDF A4)
+      data/ domain/ presentation/
+    bilhetes_transparencia/      # F01, F02, F03, F04, F05, Histórico, Denúncia
+      data/ domain/ presentation/
+    sorteio_premios/             # G01, G02, G03, G04, G05, G06
+      data/ domain/ presentation/
+```
+
+### 5.2 Gerência de estado (`flutter_riverpod`)
+
+- **Sessão e usuário:** `authSessionProvider` (`StreamProvider` ouvindo `auth.onAuthStateChange`) + `usuarioAtualProvider`.
+- **Configuração dinâmica:** `configLoteriaProvider` (`FutureProvider` com cache local para preço da aposta simples, datas oficiais, IR, limites de faixas).
+- **Estado por bolão (`.family` por `bolaoId`):**
+  - `bolaoStreamProvider(bolaoId)`: escuta Realtime da tabela `boloes` para reagir instantaneamente a mudanças de estado (`rascunho` -> `aberto` -> `fechado` -> `montado` -> `registrado` -> `sorteado` -> `rateado` -> `encerrado`, mais `cancelado`), pausa por troca de chave Pix e selo.
+  - `cotasBolaoProvider(bolaoId)`: stream Realtime de `cotas` (no participante, lê a view restrita por LGPD; no organizador, lê a tabela com RLS de organizador).
+  - `minhaCotaProvider(cotaId)`: stream Realtime usado em `D01`, `D02`, `F02` e `G05` (dispara animação `M02` ao mudar para `pago`, com o texto conforme o modo, e `M06` em cada transição).
+- **Fluxos multi-passo:** `criarBolaoNotifierProvider` (`NotifierProvider`) mantém o rascunho entre `B01`–`B05` em memória e limpa após sucesso em `B05`.
+- **Ações assíncronas:** `AsyncNotifier` por caso de uso (reservar cota, confirmar Pix, selar lista, confirmar rateio), garantindo proteção contra duplo clique (botão travado enquanto `AsyncLoading`).
+
+### 5.3 Estratégia de cache offline e resiliência
+
+| Domínio | Comportamento offline | Mecanismo |
+|---|---|---|
+| **Bilhetes (`F01`, `F02`) e jogos selados** | Leitura completa garantida sem internet (ex.: na lotérica ou na virada com rede congestionada). | Persistência local (Drift/SQLite no mobile; IndexedDB no Flutter Web) atualizada a cada leitura bem-sucedida. |
+| **Folha da lotérica (`E04`, `E05`, `E06`)** | 100% operacional offline: visualizar grade 1–60, ditar com TTS, marcar `Marquei no volante` / `Registrei este jogo` e gerar PDF A4 localmente. | Marcação salva localmente + `offline_queue` envia RPCs `marcar_jogo_registrado` em ordem assim que a rede retornar (idempotente). |
+| **Fotos dos bilhetes (`F03`)** | Permite fotografar na lotérica sem sinal e guarda a imagem + hash local na fila privada. | Ao recuperar rede, faz upload ao Storage e chama `registrar-foto-bilhete`. Interface deixa claro que o carimbo de hora oficial só é emitido no recebimento pelo servidor. |
+| **Ações críticas de estado** (`reservar_cotas`, `selar_lista`, `confirmar_rateio`, `Recebi`, compra do Passe) | Bloqueadas offline com aviso claro. | Exigem lock transacional no Postgres; não podem ser simuladas localmente. |
+
+### 5.4 Roteamento com deep links na Web e Mobile
+
+- **Pacotes:** `go_router` (roteamento declarativo, URLs limpas com `usePathUrlStrategy()` na Web) + `app_links` (captura de Android App Links e iOS Universal Links).
+- **Links universais:**
+  - `https://cotacerta.app/b/:codigo`: no celular com app instalado, abre direto em `C02`/`C04` no app; sem app, o servidor entrega a Edge Function `og-convite` (com metatags Open Graph dinâmicas para WhatsApp) que carrega o Flutter Web já na rota `/b/:codigo`, sem passar por Splash/Onboarding.
+  - `https://cotacerta.app/v/:codigo` e `/verificar`: sempre públicas, sem exigir login.
+- **Redirecionamento pós-login:** se o usuário abre uma rota autenticada via push (ex.: `/bolao/:id/meu-premio`) sem sessão ativa, `go_router` guarda `redirectTo` na query string de `/entrar`, realiza OTP (`A03` -> `A04`) e devolve o usuário diretamente à rota original.
+- **Canal de monetização por plataforma:** abstração `PassePagamentoService` (sem a palavra "checkout", proibida pelo plano) com duas implementações escolhidas por `kIsWeb`:
+  - `kIsWeb == true`: Pix via Edge Function (conta AbacatePay do app).
+  - Android / iOS: `purchases_flutter` (RevenueCat / billing oficial das lojas).
+
+### 5.5 Pacotes Flutter previstos no plano
+
+| Pacote | Uso no frontend |
+|---|---|
+| `supabase_flutter` | Auth por telefone (OTP), Postgres/RPCs, Storage (fotos/comprovantes), Realtime. |
+| `go_router` + `app_links` | Navegação, guarda de rotas, URLs Web e links universais. |
+| `flutter_riverpod` | Gerência de estado reativa, streams e cache de providers. |
+| `qr_flutter` | Renderização do QR Code do Pix (`D01`, `D02`) e do QR de verificação (`F02`, `E06`). |
+| `camera` + `image_picker` + `crypto` | Captura dos bilhetes (`F03`), seleção de prints/comprovantes e hash SHA-256 local. |
+| `pdf` + `printing` | Geração e impressão da folha A4 da lotérica (`E06`) e exibição do dossiê (`G06`). |
+| `flutter_tts` + `wakelock_plus` | Ditado em voz alta e tela sempre acesa no modo Digitação (`E05`). |
+| `share_plus` + `url_launcher` | Envio de mensagens prontas e links no WhatsApp (`B06`, `D05`, `D06`, `E03`, `F02`, `G02`, `G04`). |
+| `firebase_messaging` | Recebimento de push notifications e roteamento por deep link. |
+| `purchases_flutter` | Venda do Passe do Bolão nas lojas Android e iOS (RevenueCat). |
+
+---
+
+## 6. Animações (`M01`–`M06`) e em que momento aparecem
+
+Princípios de motion do manual da marca (`Main.dc.html`):
+
+1. **Rápido e macio no dia a dia:** 200–600 ms, curva `Cubic(0.2, 0.8, 0.2, 1)` (`ease-out`). Entrada rápida e acomodação suave.
+2. **Mola só em momentos de festa:** curva `Cubic(0.34, 1.56, 0.64, 1)` (`spring`) reservada para selo (`M03`), sorteio (`M04`) e prêmio (`M05`). No dia a dia nada quica.
+3. **Toda animação explica mudança de estado:** confirmar, selar, sortear. Sem movimento decorativo sem função.
+4. **Acessibilidade obrigatória:** quando `MediaQuery.of(context).disableAnimations` (ou `prefers-reduced-motion: reduce` na Web) está ativo, a tela renderiza diretamente no estado final sem perder nenhuma informação.
+
+| Código | Nome | Quando e onde aparece | Sequência visual e parâmetros | Comportamento em "reduzir movimento" |
+|---|---|---|---|---|
+| **M01** | **Animação do logo ("da bola ao check")** | Na abertura do app (`A01` Splash), enquanto inicializa sessão e deep link. | Ponto de luz -> 30 partículas de dezenas girando em órbita -> anel desenhado -> esfera branca -> corte laser em Menta formando o check -> separação em 3 fatias (Ouro, Esmeralda, Menta) -> entrada letra a letra de "Cota Certa" com sublinhado em Menta e slogan. No protótipo: ciclo de 8 s; no app real: versão compacta (1,5–2,5 s) que libera a navegação assim que a sessão resolve. | Exibe logo final estático, wordmark e slogan imediatamente. |
+| **M02** | **Pix recebido na conta do organizador** | Em `D02` (Modo automático, Etapa 4), no instante em que o Realtime entrega a confirmação do webhook AbacatePay (e opcionalmente em `F02` se o usuário estiver com o bilhete aberto quando o organizador confirmar no modo simples; nesse caso o texto é "Marcado como pago pelo organizador", nunca "Pix recebido na conta do organizador", porque o app não vê o Pix no modo simples). | Ícone circular amarelo pulsante ("Esperando seu Pix...") contrai e vira círculo Esmeralda com `spring`, traço branco de confirmação desenha em 0,6 s (`ease-out`), onda de anel Menta expande, card da cota muda de cinza para verde (`Aguardando` -> `Paga`) e a barra de cotas pagas avança suavemente. | Troca instantânea para o card verde confirmado com barra atualizada. |
+| **M03** | **Selo da lista de jogos** | Na transição `E02` -> `E03` (Etapa 7), logo após a RPC `selar_lista` retornar sucesso e o código público (`A3F9-77C2`). | Tela escura (Tinta Floresta): linhas dos jogos entram lateralmente e se empilham ao centro -> carimbo circular com código `A3F9-77C2` e data/hora cai de cima com impacto em 0,7 s (`spring`), leve vibração do conjunto + anel Menta + brilho diagonal no selo -> título troca de "Fechando a lista..." para "Lista selada". | Exibe diretamente "Lista selada" com o selo estático e código público. |
+| **M04** | **Sorteio e conferência** | Na primeira abertura de `G02` (Etapa 10) após o resultado sair, e sob demanda ao tocar em `Repetir animação`. | Tela escura: 6 bolas douradas caem nos encaixes com gravidade e quique (0,5 s cada, intervalo de 280 ms entre bolas) -> cards dos jogos premiados sobem -> dezenas acertadas em cada jogo acendem em Ouro em sequência (120 ms) -> badges `Quina`/`Quadra` aparecem com `spring` -> resumo final ("1 quina · 3 quadras") sobe. | Exibe todas as 6 bolas, jogos com acertos em Ouro e resumo imediatamente. |
+| **M05** | **Celebração de prêmio** | Em `G02` / `G05` (Etapas 10–12) somente quando o bolão foi premiado (logo após `M04` ou na primeira visita à tela de prêmio). | Tela escura: confetes discretos nas cores da marca caem no fundo -> título "O bolão foi premiado!" entra com `spring` (0,8 s) -> cartão dourado sobe com contagem rolante (odômetro em 1,8 s `ease-out`) das cotas pagas que dividem o prêmio + brilho diagonal -> nota fixa reforçando que o organizador paga por Pix direto. | Exibe cartão dourado final sem confetes e com números estáticos. |
+| **M06** | **Transição de estados do bilhete** | Em `F02` (Meu bilhete) e `F01` (Carteira), sempre que o status da cota avança (`reservada` -> `paga` -> `registrada` -> `premiada` -> `recebido`) em tempo real. | Barra de progresso de etapas preenche o próximo passo -> cabeçalho do bilhete faz transição suave de cor (0,2 s `ease-out`: cinza -> Esmeralda -> Tinta Floresta -> Ouro -> Azul) -> ícone do status entra com leve rotação (`spring`) -> faixa diagonal "RESERVADA · AGUARDANDO PIX" desaparece ao pagar -> em `premiada`, brilho diagonal passa pelo cabeçalho e dezenas acertadas acendem em Ouro. | Aplica imediatamente cores, texto e ícone do novo estado sem transição. |
+
+---
+
+## 7. Lacunas e decisões em aberto
+
+Itens encontrados no cruzamento entre o plano (`plano-cota-certa.md`) e o canvas (`telas-do-canvas.md`) que ainda não estão fechados e impactam diretamente o frontend:
+
+| # | Tema / Tela afetada | Pergunta em aberto | Recomendação |
+|---|---|---|---|
+| 1 | **Telas da barra inferior e do Debate sem artboard** (`Avisos`, `Perfil`, `Caixa do bolão`, `Denúncia`, `Histórico completo` / `T39`, modal `Entrar com código`) | Essas 6 telas/modais entram no MVP da Virada 2026 com design derivado do kit (`cc-kit.css`) ou terão artboards próprios antes do desenvolvimento? | Derivar diretamente do kit no Flutter usando os componentes já definidos (`cc-item`, `cc-card`, `cc-banner`), priorizando `Avisos`, `Perfil`, `Denúncia` (Debate #7), `Caixa do bolão` (Debate #10) e `Histórico completo` (`T39`). |
+| 2 | **Modo padrão do bolão na criação** (`B05` / `T09`, `E06`, `G03`) | O padrão pré-selecionado em `B05` será **Bolão CAIXA oficial** (recomendado pelo jurídico e pelo roadmap para grupos presenciais) ou **Bolão entre amigos** (informal)? | Decisão do dono do produto (plano, "O que falta você decidir" item 1; `03` L-02). Alinhado ao `03` e ao roadmap: "Bolão entre amigos" como padrão técnico e "Bolão CAIXA oficial" pré-selecionado em grupos presenciais, com 1 linha explicando o recibo individual. |
+| 3 | **Modelo de cobrança do Passe do Bolão** (`C05` / `T17`, `E02`) | Conflito aberto no plano: cobrar por **faixa de participantes** (R$ 4,90 a R$ 79, grátis até 3) ou **preço fixo por bolão** independente do número de participantes (Debate #2, 7 votos, menor risco jurídico)? E o aviso de preço aparece já na criação (`B05`) ou só ao encher (`C05`)? | Adotar o meio-termo citado no plano: **preço fixo por bolão** (mostrado com clareza antes de publicar em `B05`, grátis até 3 participantes como teste) e validar com advogado antes de subir `C05`. |
+| 4 | **AbacatePay automático na Virada 2026** (`B03`, `B04`, `D02`, `D04`) | Como o modo automático está em beta fechado sujeito a aceite escrito do AbacatePay, a opção "Automático" em `B03` ficará oculta atrás de feature flag no lançamento geral? | Sim: esconder ou marcar como "Em breve / Beta por convite" via `feature_flags` remota no Supabase, mantendo o **modo Simples** como padrão sem fricção em `B03`. |
+| 5 | **Teto de participantes no MVP** (`B02`, `C03`, `C05`) | O limite máximo no seletor de `B02` será **50** ou **100** participantes/cotas na Virada 2026? | Ler o teto da tabela `config_loteria` (iniciar em 50 e subir para 100 só se o teste de carga passar, sem precisar atualizar o app nas lojas). |
+| 6 | **Método de arredondamento do rateio** (`G03` / `T43`) | O plano cita "maior resto" na Etapa 11 e "truncamento" no documento jurídico. Qual regra única o app exibirá em `G03` e no Termo de Rateio? | Usar **maior resto** (o canvas `G03` já mostra "maior resto"; soma fecha exatamente no líquido), como recomenda o `03` (L-46), e garantir que o texto do Termo e o cálculo do backend sejam idênticos. |
+| 7 | **Reputação do organizador no convite e encerramento** (`C02`, `G06`) | O canvas `C02` e `G06` mostram "organizou 3 bolões · prêmios pagos", mas o Debate decidiu: em 2026 **só gravar os eventos, sem selo** (exibir fatos numéricos apenas em 2027). Qual regra prevalece na UI de 2026? | Seguir a decisão do Debate: em 2026 exibir apenas **"celular verificado"** em `C02` e ocultar o contador/selo de reputação até 2027, gravando os eventos no banco desde já. |
+| 8 | **Alteração de regras após o 1º pagamento** (`A06`, `B05`) | O plano diz "Regras travam no primeiro pagamento. Mudar exige novo aceite de todos." Não há tela desenhada para fluxo de re-aceite. | No MVP 2026, **bloquear edição de regras** após a 1ª cota paga (permitindo apenas adicionar co-organizador, ligar aprovação de entrada ou trocar chave Pix com trava de 24h) e deixar re-aceite coletivo para 2027. |
+| 9 | **Fluxo de desistência e transferência de cota** (`F02`, `D03`, `D04`) | O plano permite devolução até o fechamento e "depois só transferência da cota", mas não há tela de transferência de titularidade entre participantes no canvas. | No MVP 2026, implementar `Desistir da cota` até o fechamento (com devolução pelo organizador) e registrar transferência pós-fechamento apenas via ação auditada do organizador em `D03`/`D04`, sem criar fluxo completo de revenda entre usuários. |
+| 10 | **Recuperação de conta segura** (`A03`, `Perfil`) | Debate #8 pede recuperação de conta que não passe pelo organizador (ex.: participante trocou de número de celular antes do sorteio). O fluxo de login atual (`A03`–`A04`) usa só telefone. | Adicionar no `Perfil` um **e-mail de recuperação opcional** (ou fluxo assistido pelo suporte com validação de identidade e log auditado) para evitar perda de acesso a cotas pagas. |
+| 11 | **Cadastro manual de quem não tem smartphone** (`D03`, `F02`) | Etapa 2 permite o organizador cadastrar participante sem smartphone (ex.: Dona Cida pagando em dinheiro). Como ela acessa o comprovante e confirma `Recebi` na Etapa 12? | Permitir gerar/compartilhar um **bilhete PDF/imagem com QR `/v/:codigo`** para imprimir ou enviar a um familiar, e permitir que o organizador anexe comprovante/recibo de pagamento presencial em `G04` com marcação transparente ("pago presencialmente — sem app"). |
+| 12 | **Papel e permissões do co-organizador** (`A06`, `F03`, `G05`) | O plano cita o co-organizador em `F03` (pode enviar fotos) e `G05` (contato se organizador sumir), mas não detalha quais telas ele acessa em `A06`. | Dar ao co-organizador acesso de leitura a `A06`/`D03`/`D04`, permissão para registrar jogos (`E04`–`E06`) e enviar fotos (`F03`), mas restringir ações financeiras críticas (trocar chave Pix, confirmar rateio) ao organizador titular. |
+| 13 | **Correspondência fina de códigos `T05`–`T47`** | Alguns códigos `Txx` do plano (como `T08`, `T10`, `T15`–`T16`, `T19`, `T21`, `T24`, `T26`, `T28`, `T29`, `T35`, `T37`, `T39`, `T42`, `T47`) são estados, modais ou variações absorvidas nas 40 telas `A01`–`G06`. | Tratar os códigos `A01`–`G06` como mapa oficial de rotas/telas do Flutter e manter os `Txx` apenas como rastreabilidade para `plano-cota-certa.md`. |
+| 14 | **Nome do recebedor do Pix** (`B03`, `D01`, `D02`, `D06`) | O participante confere "Para: Carlos A. Silva" no banco antes de pagar. Esse nome é digitado pelo organizador ou vem de fonte confiável? Se for digitado, um golpista pode escrever qualquer nome. | No modo simples, mostrar o nome como "informado pelo organizador" e reforçar "confira no seu banco"; no automático, usar o nome que a conta AbacatePay devolve. Validar com segurança/jurídico. |
+| 15 | **Pix por reserva ou por cota** (`D01`, `D02`, rota `/bolao/:id/pix/:cotaId`) | O canvas mostra um Pix de R$ 50,00 para 2 cotas com um identificador (`FIRMA26C07`). A rota e o `informar_pagamento(cota_id)` usam uma cota. | Endereçar o pagamento pela reserva (`/bolao/:id/pix/:reservaId` ou id do pagamento) e manter o número de cada cota só no bilhete. Alinhar com `01-backend` (`gerar_pix_cota` recebe a reserva). |
+| 16 | **Fechamento antecipado pelo organizador** (`A06`) | O canvas diz "Fechar e montar jogos (abre em 30/12 18:00)". O organizador pode fechar antes do horário marcado? | Não no MVP: o botão só habilita no horário; o pg_cron fecha sozinho. |
+| 17 | **Telefone dos participantes para o organizador** (`D03`, `D04`, `C04`) | O plano só cita o organizador vendo "nome e celular" no modo "aprovar cada participante". Em `D03`/`D04` ele vê o telefone de todos? | Mostrar só nome, quantidade, valor e identificador Pix; telefone apenas no pedido de aprovação e, se necessário, mascarado. Confirmar com o advogado (organizador é o controlador dos dados, plano item 4). |
+| 18 | **Como o código do bilhete é borrado** (`F03`, `F04`) | O servidor detecta a região do código sozinho ou o organizador marca a área na foto? | MVP: o organizador marca a área na própria tela `F03` antes de enviar; o servidor aplica o borrão na versão do grupo e guarda o original privado. |
+| 19 | **Marco dos 5 dias de "prêmio pendente"** (`G05`, push) | O plano diz "depois de 5 dias", sem dizer a partir de quê. O `03` conta a partir do sorteio. Se o organizador nunca confirmar o rateio, o prazo a partir do rateio nunca começa. | Contar a partir do resultado oficial, valor em configuração. |
+
+Correspondência com o passo a passo (`03-passo-a-passo.md`, seção L): lacuna 1 ↔ L-21; 2 ↔ L-02; 3 ↔ L-01; 4 ↔ L-54; 5 ↔ L-53; 6 ↔ L-46; 7 ↔ L-51; 8 ↔ L-32; 9 ↔ L-30; 10 ↔ L-28; 11 ↔ L-21; 12 ↔ L-21; 13 ↔ L-44. Outras lacunas do `03` citadas nas telas acima: L-03, L-04, L-05, L-06, L-07, L-08, L-09, L-10, L-11, L-12, L-13, L-14, L-16, L-17, L-18, L-20, L-23, L-24, L-26, L-27, L-29, L-31, L-33, L-36, L-37, L-39, L-40, L-43, L-45, L-48, L-49, L-50, L-52.
+
+---
+
+## Revisão (Claude, 2026-12-02)
+
+Revisão cética do mapeamento feito pelo agy/Gemini, conferida contra `BRIEF-MAPEAMENTO.md`, `plano-cota-certa.md`, `telas-do-canvas.md`, `03-passo-a-passo.md` e o catálogo de `01-backend.md`. Lista completa de achados em `docs/fluxo/revisao/revisao-frontend.md`.
+
+### O que foi corrigido neste arquivo
+
+- **Transição para `registrado`:** estava em `F03` (fotos). Agora é `concluir_registro` em `E04`, depois da conferência do valor pago na lotérica, como no `03` e no `01-backend`. Fotos têm trilha própria.
+- **Rascunho do bolão:** o assistente `B01`–`B05` guardava o rascunho só na memória e criava o bolão direto em `aberto` (`criar_e_publicar_bolao`). Agora cria o rascunho no servidor em `B01` (`criar_bolao`/`editar_rascunho`) e publica em `B05` com `publicar_bolao`; `A05` retoma rascunhos.
+- **Encerramento:** `G04` tinha botão manual "Encerrar bolão", contradizendo `G05` e o `03`. Agora o encerramento é automático quando todas as cotas premiadas estão em `recebido` (suposição L-17).
+- **Palavra proibida:** `PasseCheckoutService` virou `PassePagamentoService`. Nota no `C05` reforçando que o Passe é pagamento ao app, sem "compre"/"checkout".
+- **Devoluções:** `D03` (`cancelar_cota_com_devolucao`), `D02` e `D04` davam a entender que o app devolve dinheiro. Agora o organizador devolve pelo banco e só registra (`registrar_devolucao`); reembolso pelo app fica pós-MVP.
+- **LGPD:** `C02` mostrava nomes de quem "está dentro" a visitantes como fato (vira L-52); `D03` dizia que o organizador vê o telefone de todos (vira lacuna 17); `D05` "ligado por padrão" virou "não definido"; nota sobre credenciais no `supabase_client.dart` (só URL e chave anon).
+- **Texto do `M02`:** no modo simples não pode dizer "Pix recebido na conta do organizador".
+- **Navegação (Mermaid):** `C03 --> C05` (participante caindo na tela do organizador) virou aresta pontilhada de push; acrescentadas `C03 --> C04`, `F02 --> D01/D02`, `D01/D02 --> D06`, `E02 --> C05`, `G03 --> G05`, `D04 --> B04`, `A06 --> E03/E04`. `B06` deixou de ser `T11`. Sintaxe conferida: rótulos entre aspas, ids sem acento.
+- **Códigos T:** `B06` sem código T; `C04` sem código T; `D03`/`D04` = `T23`; `D05`, `G06`, `T47` e `T39` marcados como suposição.
+- **Fatos inventados transformados em suposição ou lacuna:** teto da data de fechamento (L-13), taxa do AbacatePay (L-05), detecção de permissão de saque (L-04), saldo AbacatePay lido pela API, "estender prazo" no fechamento sem dinheiro (L-12), preço da aposta fixo em R$ 6,00 no texto (agora vem da configuração), selo vermelho antes do sorteio (L-39), print/galeria em `F03` (L-40), botão `Verificar agora` em `D02`, observação em `D01`, valores padrão de `B02`, opção "aprovar cada participante" em `B05`, "Repetir este bolão" como MVP, reputação em `G06` (L-51).
+- **Ações e estados que faltavam:** aprovar/recusar pedidos, cadastro manual, cotas autodeclaradas, desfazer confirmação, Bolão CAIXA (recibos), fechamento só no horário, bloqueio do selo com pagamentos pendentes (L-10), conflito de formato (L-11), estados de `C02` para rascunho/fechado/cancelado (L-23), pausa por troca de chave sem tratar como erro, lista de espera (L-26), "Não recebi" (L-50).
+- **Push:** nota de que só alguns horários vêm do plano; push de resultado só com resultado oficial (L-43); novos avisos "Bolão fechado/jogos prontos" e "Registro concluído"; marco dos 5 dias em aberto.
+- **Lacunas:** recomendações 2 e 6 alinhadas ao `03` (L-02, L-46); novas lacunas 14 a 19; tabela de telas complementares com as telas de gestão não desenhadas.
+- **Nomes de RPC:** `selar_lista_jogos` → `selar_lista`, `informar_pagamento_cota` → `informar_pagamento`; nota de que o catálogo do `01-backend` prevalece.
+
+### O que ficou como lacuna (não decidido)
+
+Modelo e preço do Passe (L-01); modo padrão do bolão (L-02); Bolão CAIXA elástico e recibos (L-03); permissões da chave AbacatePay (L-04); taxa do AbacatePay (L-05); pagamento tardio, a mais ou a menos (L-06, L-07); pendências no fechamento (L-10); formato na criação x revisão (L-11); registro incompleto (L-14); cancelamento (L-16); encerramento sem "Recebi" (L-17); avisos para quem usa só a Web (L-20); telas de gestão não desenhadas (L-21, L-30, L-37); nomes "Já estão dentro" (L-52); reputação (L-51); nome do recebedor (14); Pix por reserva (15); fechamento antecipado (16); telefone ao organizador (17); borrão do código (18); marco dos 5 dias (19).
+
+Não verificado: as descrições das animações `M01`–`M06` e as cores do tema, porque `Main.dc.html` não está entre as fontes desta revisão.

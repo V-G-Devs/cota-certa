@@ -1,0 +1,10 @@
+O mapeamento completo do frontend (app Flutter + Web do convite) foi escrito em [02-frontend.md](file:///C:/dev/Cota%20Certa/docs/fluxo/02-frontend.md).
+
+### O que foi documentado
+1. **Mapa de navegação completo** em diagrama `mermaid` (`flowchart TD`), separando **Entrada** (`A01`–`A05`), **Web sem conta** (`C01`, `C02`, `C04`, `F05`), **Visão do organizador** (`A06`, `B01`–`B06`, `C05`, `D03`–`D05`, `E02`–`E06`, `F03`, `G03`–`G04`) e **Visão do participante** (`C03`, `D01`–`D02`, `D06`, `E01`, `F01`–`F02`, `F04`, `G01`–`G02`, `G05`–`G06`).
+2. **Tabela de rotas** com correspondência entre códigos do canvas (`A01`–`G06`) e do plano (`T02`, `T05`–`T47`), etapa (1–12), perfil de acesso e exigência de login.
+3. **Detalhamento exaustivo tela a tela** de todas as 40 telas do canvas e das 7 telas/modais complementares previstas no plano e na barra inferior (`Avisos`, `Perfil`, `Caixa do bolão`, `Denúncia`, `Histórico completo`, `Entrar com código` e `Combinados/Termo`), cobrindo objetivo, dados, origem (tabelas/RPCs/Edge Functions/Realtime/Storage), ações, estados (`carregando`, `vazio`, `erro`, `sem conexão`, `sucesso`), casos de borda e navegação seguinte.
+4. **Notificações push (FCM) e links do WhatsApp** com gatilho, destinatário, texto modelo aderente às regras jurídicas/LGPD e deep link de destino.
+5. **Estado do app e arquitetura Flutter** (`feature-first`, `flutter_riverpod`, estratégia de cache e fila offline para lotérica/fotos, `go_router` + `app_links` + prévia Open Graph na Web e lista de pacotes previstos).
+6. **Animações `M01`–`M06`** com sequência visual, curvas/tempos do manual da marca, momento exato de disparo e fallback para `reduzir movimento`.
+7. **13 lacunas e decisões em aberto** levantadas no cruzamento entre o plano e o canvas, cada uma com pergunta objetiva e recomendação.

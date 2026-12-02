@@ -1,0 +1,5 @@
+Criei [docs/fluxo/01-backend.md](<C:/dev/Cota Certa/docs/fluxo/01-backend.md>) com as nove seções solicitadas, três diagramas Mermaid e um catálogo de operações que cobre as etapas 1–12 com referências às telas do plano e do canvas.
+
+Marquei como propostas o esquema, os contratos de API e as frequências de agendamento. Registrei em aberto a selagem automática, o modelo do Passe, o corte para Pix em conciliação e a validação da incidência de IR.
+
+Conferi a estrutura Markdown, os links locais e os exemplos de cálculo. A verificação dos diagramas foi textual. O único arquivo criado foi o Markdown solicitado.
