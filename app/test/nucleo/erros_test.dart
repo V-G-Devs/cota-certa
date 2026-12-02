@@ -39,7 +39,7 @@ void main() {
       'nao_autenticado', 'perfil_inexistente', 'bolao_inexistente', 'sem_permissao',
       'papel_invalido', 'config_indisponivel', 'config_invalida', 'config_imutavel',
       'auditoria_imutavel', 'jcs_valor_invalido', 'dados_pessoais_no_evento',
-      'idempotencia_conflito',
+      'idempotencia_conflito', 'comando_inexistente',
     ];
     for (final c in codigosF02) {
       expect(codigoConhecido(c), isTrue, reason: c);
@@ -49,7 +49,7 @@ void main() {
   test('códigos internos da F02 usam a mensagem genérica', () {
     for (final c in [
       'papel_invalido', 'jcs_valor_invalido', 'dados_pessoais_no_evento',
-      'config_invalida', 'config_imutavel', 'auditoria_imutavel',
+      'config_invalida', 'config_imutavel', 'auditoria_imutavel', 'comando_inexistente',
     ]) {
       expect(mensagemDoCodigo(c), 'Algo deu errado. Tente de novo.', reason: c);
     }

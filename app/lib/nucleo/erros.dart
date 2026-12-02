@@ -28,6 +28,7 @@ const Map<String, String> _mensagens = {
   'jcs_valor_invalido': _generica,
   'dados_pessoais_no_evento': _generica,
   'idempotencia_conflito': 'Esta ação já foi feita com outros dados. Recarregue a página.',
+  'comando_inexistente': _generica,
 };
 
 String mensagemDoCodigo(String codigo) => _mensagens[codigo] ?? _generica;
