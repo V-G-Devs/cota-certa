@@ -5,3 +5,10 @@ design/videos/sheet.png
 *.log
 .env
 .env.*
+supabase/.branches/
+supabase/.temp/
+app/build/
+app/.dart_tool/
+.dart_tool/
+.claude/settings.local.json
+.superpowers/
