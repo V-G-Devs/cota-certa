@@ -88,7 +88,7 @@ etapas = [
     ("s5", X[3], 415, "5 · Quem pagou\nautomático (AbacatePay)\nou organizador marca", G),
     ("s6", X[2], 415, "6 · Números\nsugestões do grupo ou\nsurpresinha auditável", G),
     ("s7", X[1], 415, "7 · Fecha e sela\nmonta os jogos com o que\nfoi pago, publica o selo", B),
-    ("s8", X[0], 415, "8 · Registro na lotérica\nfolha de volantes / PDF\nou Bolão CAIXA oficial", O),
+    ("s8", X[0], 415, "8 · Registro na lotérica\nfolha de volantes / PDF\n(Bolão CAIXA: 2027)", O),
     ("s9", X[0], 655, "9 · Fotos dos bilhetes\nantes das 22h de 31/12,\nhash + carimbo de hora", G),
     ("s10", X[1], 655, "10 · Resultado\nbusca o sorteio, confere\ntodos os jogos, avisa", B),
     ("s11", X[2], 655, "11 · Rateio\nbruto, IR, líquido,\nvalor por cota ao centavo", B),

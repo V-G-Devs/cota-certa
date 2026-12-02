@@ -889,26 +889,26 @@ Cada item: pergunta e recomendação. Itens já listados no plano em "O que falt
 
 | Nº | Pergunta | Recomendação |
 |---|---|---|
-| L-01 | (plano) Passe por faixa de participantes ou preço fixo? Plano grátis até 3? Quando a cobrança bloqueia: ao passar do limite, ao selar, ou ambos? | Decidir antes de codar C05. Implementar limite e cobrança como configuração, com o bloqueio "no mais tardar antes de selar". |
-| L-02 | (plano) Qual o modo padrão: Bolão CAIXA oficial ou entre amigos? Limites oficiais do Bolão CAIXA divergem nas fontes. | Entre amigos como padrão técnico; Bolão CAIXA pré-selecionado em grupos presenciais (roadmap). Confirmar limites na Caixa. |
-| L-03 | Como o bolão elástico funciona no Bolão CAIXA (cotas e jogos definidos pela lotérica)? Onde o organizador associa cada recibo a cada participante? | Tratar Bolão CAIXA como fluxo próprio: número de cotas fixo, sem montagem elástica; desenhar tela de associação de recibos. |
+| L-01 | (plano) Passe por faixa de participantes ou preço fixo? Plano grátis até 3? Quando a cobrança bloqueia: ao passar do limite, ao selar, ou ambos? | Decidir antes de codar C05. Implementar limite e cobrança como configuração, com o bloqueio "no mais tardar antes de selar". **Decidido em 2026-12-02: ver DECISOES.md (D-06).** |
+| L-02 | (plano) Qual o modo padrão: Bolão CAIXA oficial ou entre amigos? Limites oficiais do Bolão CAIXA divergem nas fontes. | Entre amigos como padrão técnico; Bolão CAIXA pré-selecionado em grupos presenciais (roadmap). Confirmar limites na Caixa. **Decidido em 2026-12-02: ver DECISOES.md (D-03).** |
+| L-03 | Como o bolão elástico funciona no Bolão CAIXA (cotas e jogos definidos pela lotérica)? Onde o organizador associa cada recibo a cada participante? | Tratar Bolão CAIXA como fluxo próprio: número de cotas fixo, sem montagem elástica; desenhar tela de associação de recibos. **Decidido em 2026-12-02: ver DECISOES.md (D-03).** |
 | L-04 | É possível verificar pela API do AbacatePay que a chave não tem permissão de saque? | Verificar na documentação; se não for possível, exigir declaração do organizador e testar uma operação de saque esperando recusa somente se for seguro. |
 | L-05 | Taxa do AbacatePay: quem escolhe entre pagar ou descontar do orçamento, e em que tela? | Campo em B03 com texto no convite e nos combinados. |
 | L-06 | Pagamento após reserva vencida (simples) ou Pix pago fora do prazo (automático): o que o app faz? | Estado "pago fora do prazo", aviso ao organizador, ações "reativar cota" (se houver vaga) ou "devolvi fora do app". |
 | L-07 | Pagou a mais, a menos ou duas vezes no MVP: como registrar complemento e devolução? | Permitir vários pagamentos por reserva com soma; status `divergente` até fechar o valor; botão "devolvi" com comprovante. |
 | L-08 | Reserva de 48 h que ultrapassa o fechamento: vence antes? | Vence no que vier primeiro. |
 | L-09 | "Não encontrei" reinicia o prazo de 48 h? | Não reinicia; mantém o prazo original. |
-| L-10 | No fechamento, o que acontece com cotas `pagamento informado`, `divergente` ou "verificando"? | Bloquear o selo até decisão do organizador, com prazo curto e aviso ao co-organizador. |
-| L-11 | Montagem e selo: automáticos no horário (tabela "O que é automático") ou com revisão do organizador (E02)? `montado` é antes ou depois do selo? | Montagem automática com o formato da criação; organizador pode trocar e precisa tocar "Selar"; `montado` = selado. |
+| L-10 | No fechamento, o que acontece com cotas `pagamento informado`, `divergente` ou "verificando"? | Bloquear o selo até decisão do organizador, com prazo curto e aviso ao co-organizador. **Decidido em 2026-12-02: ver DECISOES.md (D-01).** |
+| L-11 | Montagem e selo: automáticos no horário (tabela "O que é automático") ou com revisão do organizador (E02)? `montado` é antes ou depois do selo? | Montagem automática com o formato da criação; organizador pode trocar e precisa tocar "Selar"; `montado` = selado. **Decidido em 2026-12-02: ver DECISOES.md (D-02).** |
 | L-12 | Valor mínimo: e se o pago não compra nenhum jogo, ou a calculadora indica menos de 1 jogo? | Bloquear na criação; no fechamento, oferecer cancelamento com devolução fora do app. |
 | L-13 | Limite máximo para a data de fechamento? | Configuração com teto (sugestão 31/12 12:00) e alerta forte após 30/12 18:00. |
-| L-14 | Bolão que não completou o registro até 31/12 22:00: vai para `registrado` parcial? Como fica a devolução proporcional? | Permitir concluir o registro com "jogos não registrados" declarados; devolução proporcional calculada e registrada antes do sorteio. |
+| L-14 | Bolão que não completou o registro até 31/12 22:00: vai para `registrado` parcial? Como fica a devolução proporcional? | Permitir concluir o registro com "jogos não registrados" declarados; devolução proporcional calculada e registrada antes do sorteio. **Decidido em 2026-12-02: ver DECISOES.md (D-05).** |
 | L-15 | Bolão sem prêmio: `sorteado` → `encerrado` direto? | Sim, automaticamente após o resultado oficial. |
 | L-16 | Cancelamento: quem pode, até quando, e o que acontece com os pagamentos? | Só organizador, até `montado`; exige registro de devolução de cada cota paga; todos avisados. |
 | L-17 | Encerramento quando alguém nunca toca "Recebi"? | Encerrar após N dias (configuração) com comprovante anexado, marcando "não confirmado pelo participante". |
 | L-18 | Rascunhos abandonados expiram? | Expirar após 30 dias sem edição. |
 | L-19 | Cache da prévia do WhatsApp impede atualização "sozinha" da contagem. | Aceitar a limitação; usar URL com versão quando a contagem mudar muito. |
-| L-20 | Avisos para participante só na Web (sem app): push web, SMS ou nada? E lembrete para "quem abriu o link e não reservou" sem conta? | Web push onde houver suporte; mensagens prontas no WhatsApp pelo organizador; lembrete só para quem tem conta. |
+| L-20 | Avisos para participante só na Web (sem app): push web, SMS ou nada? E lembrete para "quem abriu o link e não reservou" sem conta? | Web push onde houver suporte; mensagens prontas no WhatsApp pelo organizador; lembrete só para quem tem conta. **Decidido em 2026-12-02: ver DECISOES.md (D-04).** |
 | L-21 | Telas não desenhadas: aprovação de participantes, cadastro manual pelo organizador, co-organizador. | Desenhar antes do MVP. |
 | L-22 | Gerar link novo invalida reservas existentes? | Não; só o link antigo deixa de abrir o convite. |
 | L-23 | O que o convite mostra em `rascunho`, `fechado`, `cancelado`? | Mostrar estado sem botão de participar. |
@@ -943,7 +943,7 @@ Cada item: pergunta e recomendação. Itens já listados no plano em "O que falt
 | L-52 | "Já estão dentro: Ana P., Bruno L…" aparece para visitante sem conta: conflito com LGPD (só nome curto de quem pagou)? | Mostrar só nomes curtos de quem pagou, ou só a contagem para visitantes. |
 | L-53 | Teto de participantes: 50 ou 100? | Depende do ensaio de pico (debate). Valor em configuração. |
 | L-54 | (plano) Aceite escrito do AbacatePay para as duas contas e parecer jurídico/contábil. | Pré-requisito para ligar o modo automático e vender o Passe pela Web. |
-| L-55 | (plano) O que cabe nos cerca de 14 dias até a Virada. | Priorizar o caminho simples (modo simples, entre amigos, selo, fotos, resultado, rateio); deixar automático em beta. |
+| L-55 | (plano) O que cabe nos cerca de 14 dias até a Virada. | Priorizar o caminho simples (modo simples, entre amigos, selo, fotos, resultado, rateio); deixar automático em beta. **Decidido em 2026-12-02: ver DECISOES.md (D-07).** |
 | L-56 | (revisão do frontend) De onde vem o nome do recebedor mostrado no Pix? Se o organizador digita, um golpista pode pôr qualquer nome. | Mostrar o nome devolvido pela validação da chave (Pix de teste) e avisar quando a chave mudar (D06). |
 | L-57 | O Pix cobre a reserva inteira (várias cotas), mas a rota do pagamento usa uma cota só. | Pagamento ligado à reserva, com a lista de cotas que ele cobre. |
 | L-58 | O organizador pode fechar antes do horário marcado? | Só com todas as cotas pagas ou com aviso a todos e novo prazo curto. |
