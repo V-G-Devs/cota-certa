@@ -1,0 +1,17 @@
+{
+  "versao": 1,
+  "casos": [
+    {"nome":"devolucao proporcional 600 em 36 cotas (D-13.5)","entrada":{"totalCt":600,"pesos":[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],"desempate":[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36]},"esperado":[17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,17,16,16,16,16,16,16,16,16,16,16,16,16]},
+    {"nome":"100 em 3 cotas, empate decidido pelo numero","entrada":{"totalCt":100,"pesos":[1,1,1],"desempate":[1,2,3]},"esperado":[34,33,33]},
+    {"nome":"empate com entrada fora de ordem","entrada":{"totalCt":100,"pesos":[1,1,1],"desempate":[3,1,2]},"esperado":[33,34,33]},
+    {"nome":"exemplo da Virada 83999 em 36 cotas","entrada":{"totalCt":83999,"pesos":[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],"desempate":[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36]},"esperado":[2334,2334,2334,2334,2334,2334,2334,2334,2334,2334,2334,2333,2333,2333,2333,2333,2333,2333,2333,2333,2333,2333,2333,2333,2333,2333,2333,2333,2333,2333,2333,2333,2333,2333,2333,2333]},
+    {"nome":"pesos diferentes","entrada":{"totalCt":1000,"pesos":[1,2],"desempate":[1,2]},"esperado":[333,667]},
+    {"nome":"total zero","entrada":{"totalCt":0,"pesos":[1,1],"desempate":[1,2]},"esperado":[0,0]}
+  ],
+  "invalidos": [
+    {"nome":"soma dos pesos zero","entrada":{"totalCt":10,"pesos":[0,0],"desempate":[1,2]},"erro":"pesos_invalidos"},
+    {"nome":"total negativo","entrada":{"totalCt":-1,"pesos":[1],"desempate":[1]},"erro":"total_invalido"},
+    {"nome":"tamanhos diferentes","entrada":{"totalCt":10,"pesos":[1,1],"desempate":[1]},"erro":"entrada_invalida"},
+    {"nome":"desempate repetido","entrada":{"totalCt":10,"pesos":[1,1],"desempate":[1,1]},"erro":"entrada_invalida"}
+  ]
+}
