@@ -1,0 +1,53 @@
+name: ci
+
+on:
+  push:
+  pull_request:
+
+# Nenhum segredo neste arquivo (D-11). URL e chave pública vêm de vars/secrets do repositório;
+# enquanto o projeto Supabase Pro não existe, o build usa os valores do Supabase local.
+
+jobs:
+  banco:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: supabase/setup-cli@v1
+        with:
+          version: 3.5.0
+      - run: supabase db start
+      - run: supabase test db
+
+  dominio:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - run: deno fmt --check
+      - run: deno lint
+      - run: deno test supabase/functions/_shared/dominio
+
+  app:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - run: flutter pub get
+      - run: flutter analyze
+      - run: flutter test
+      - run: >-
+          flutter build web --release
+          --dart-define=SUPABASE_URL=${{ vars.SUPABASE_URL || 'http://127.0.0.1:54321' }}
+          --dart-define=SUPABASE_ANON_KEY=${{ secrets.SUPABASE_ANON_KEY || 'chave-publica-local' }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: web
+          path: app/build/web
