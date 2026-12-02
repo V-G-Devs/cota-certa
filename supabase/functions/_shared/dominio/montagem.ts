@@ -78,7 +78,7 @@ export function comporFormato(
   if (formato === "equilibrado") {
     const metade = Math.floor(orcamentoCt / 2);
     const de8 = maxDezenas >= 8 ? Math.floor(metade / custoJogo(8, precoBaseCt)) : 0;
-    const de7 = Math.floor(metade / custoJogo(7, precoBaseCt));
+    const de7 = maxDezenas >= 7 ? Math.floor(metade / custoJogo(7, precoBaseCt)) : 0;
     const [n, q] = de8 >= 1 ? [8, de8] : [7, de7];
     for (let i = 0; i < q && acrescentar(n); i++);
   } else if (formato === "concentrado") {
@@ -147,6 +147,7 @@ export type ListaMontada = {
 };
 
 const MAX_TENTATIVAS = 1000;
+const MODOS: readonly ModoNumeros[] = ["sugestoes", "surpresinha", "manual"];
 
 /** Quantas dezenas os dois jogos têm em comum. */
 export function dezenasEmComum(a: number[], b: number[]): number {
@@ -170,6 +171,7 @@ export async function montarJogos(entrada: EntradaMontagem): Promise<ListaMontad
   if (Number.isSafeInteger(entrada.orcamentoCt) && entrada.orcamentoCt < 0) {
     throw new ErroDominio("orcamento_negativo");
   }
+  if (!MODOS.includes(entrada.modoNumeros)) throw new ErroDominio("parametro_invalido", "modo");
   if (!dezenasValidas(entrada.ranking, universo)) throw new ErroDominio("dezenas_invalidas");
 
   const vazia = (
@@ -213,7 +215,13 @@ export async function montarJogos(entrada: EntradaMontagem): Promise<ListaMontad
 
   if (entrada.modoNumeros === "manual") {
     // Valida orçamento e parâmetros pela mesma porta da composição.
-    comporFormato("so6", entrada.orcamentoCt, entrada.precoBaseCt, entrada.maxDezenas);
+    comporFormato(
+      entrada.formato,
+      entrada.orcamentoCt,
+      entrada.precoBaseCt,
+      entrada.maxDezenas,
+      entrada.maxJogos,
+    );
     const manuais = entrada.jogosManuais.map((d) => [...d].sort((a, b) => a - b));
     const invalido = manuais.some((d) =>
       !dezenasValidas(d, universo) || d.length < 6 || d.length > entrada.maxDezenas

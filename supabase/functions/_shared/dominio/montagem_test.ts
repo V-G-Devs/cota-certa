@@ -150,6 +150,16 @@ Deno.test("manual recusa dezena fora do universo e jogo acima de maxDezenas", as
   assertEquals([l2.situacao, l2.jogos], ["jogo_invalido", []]);
 });
 
+Deno.test("revisão final: maxJogos inválido no manual e modo desconhecido são recusados", async () => {
+  const base = vetores.listas[3].entrada;
+  assertEquals(await codigoDe(entradaDe(base, { maxJogos: 1.5 })), "parametro_invalido");
+  assertEquals(await codigoDe(entradaDe(base, { maxJogos: -1 })), "parametro_invalido");
+  assertEquals(
+    await codigoDe(entradaDe(base, { modoNumeros: "foo" as EntradaMontagem["modoNumeros"] })),
+    "parametro_invalido",
+  );
+});
+
 Deno.test("dezenas em comum", () => {
   assertEquals(dezenasEmComum([1, 2, 3, 4, 5, 6], [6, 5, 4, 3, 2, 1]), 6);
   assertEquals(dezenasEmComum([1, 2, 3, 4, 5, 6, 7], [1, 2, 3, 4, 5, 8]), 5);

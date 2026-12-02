@@ -80,6 +80,12 @@ Deno.test("capacidade do canal conta também os jogos grandes", () => {
   assertEquals([r.custoCt, r.sobraCt, r.motivoSobra], [67_800, 22_200, "capacidade_canal"]);
 });
 
+Deno.test("revisão final: equilibrado com maxDezenas 6 não cria jogo de 7", () => {
+  const r = comporFormato("equilibrado", 90_000, 600, 6);
+  assertEquals(contar(r.tamanhos), { 6: 150 });
+  assertEquals([r.custoCt, r.sobraCt], [90_000, 0]);
+});
+
 Deno.test("capacidade atingida com sobra menor que um jogo não é capacidade do canal", () => {
   const r = comporFormato("so6", 1_000, 600, 15, 1);
   assertEquals([r.tamanhos, r.sobraCt, r.motivoSobra], [[6], 400, null]);
