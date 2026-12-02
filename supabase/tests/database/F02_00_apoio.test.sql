@@ -38,6 +38,7 @@ end $$;
 create or replace function testes.entrar_como(p_perfil_id uuid, p_autenticado_ha interval default interval '1 minute')
 returns void language plpgsql as $$
 begin
+  perform set_config('role', 'none', true);  -- volta ao dono para ler o perfil, de qualquer papel
   perform testes.definir_claims(p_perfil_id, p_autenticado_ha);
   perform set_config('role', 'authenticated', true);
 end $$;
@@ -62,6 +63,38 @@ returns void language plpgsql as $$
 begin
   perform set_config('role', 'none', true);
   perform set_config('request.jwt.claims', '', true);
+end $$;
+
+-- ===== F02.4: configuração =====
+-- Valores padrão da configuração (os da F02.5). Literais até a F02.5; depois lidos da linha megasena v1.
+create or replace function testes.config_padrao_json()
+returns table(faixas jsonb, limites_canal jsonb, politicas_prazo jsonb, flags jsonb)
+language sql as $$
+  select
+    '[{"faixa":"sena","acertos":6},{"faixa":"quina","acertos":5},{"faixa":"quadra","acertos":4}]'::jsonb,
+    '{"amigos":{"nome_min":3,"nome_max":40,"cota_padrao_ct":2500,"total_cotas_padrao":40,"max_por_pessoa_padrao":4,"participantes_max":50,"cota_min_ct":100,"total_cotas_max":100,"dezenas_min":6,"dezenas_max":15}}'::jsonb,
+    '{"fechamento_padrao":"2026-12-30T18:00:00-03:00","fechamento_maximo":"2026-12-30T20:00:00-03:00","abertura_lotericas":"2026-12-31T08:00:00-03:00","conciliacao_duracao":"02:00:00","selo_apos_fechamento":"04:00:00","reserva_validade":"48:00:00","oferta_fila_validade":"06:00:00","lembrete_reserva_antes":"06:00:00","rascunho_expira":"30 days","premio_pendente":"5 days","exclusao_prazo":"30 days","aviso_registro_desde":"2026-12-31T12:00:00-03:00","alerta_equipe_registro":"2026-12-31T15:00:00-03:00","limite_registro":"2026-12-31T17:00:00-03:00","encerrar_sem_recebi_dias":15,"prazo_repasse_dias":5}'::jsonb,
+    '{"passe_ligado": false, "abacatepay_beta": false, "otp_whatsapp": false}'::jsonb
+$$;
+
+-- Insere uma versão `publicada` com os valores padrão e os ajustes pedidos.
+create or replace function testes.inserir_config(
+  p_modalidade text, p_versao int,
+  p_vigencia tstzrange default tstzrange('2026-12-01', null),
+  p_ajuste_prazos jsonb default '{}', p_aliquota_ir_bp int default 3000,
+  p_preco_base_ct bigint default 600, p_ajuste_flags jsonb default '{}')
+returns uuid language plpgsql as $$
+declare v_id uuid;
+begin
+  insert into public.config_loteria (modalidade, versao, vigencia, estado, publicada_em, motivo,
+    universo, base, preco_base_ct, faixas, limites_canal, aliquota_ir_bp, limite_resgate_ct,
+    prazo_resgate_dias, reserva_min, politicas_prazo, flags)
+  select p_modalidade, p_versao, p_vigencia, 'publicada', now(), 'teste',
+    60, 6, p_preco_base_ct, d.faixas, d.limites_canal, p_aliquota_ir_bp, 225920,
+    90, 1, d.politicas_prazo || p_ajuste_prazos, d.flags || p_ajuste_flags
+  from testes.config_padrao_json() d
+  returning id into v_id;
+  return v_id;
 end $$;
 
 -- O padrão global (0201) tira EXECUTE de PUBLIC; o apoio é chamado por todos os papéis de teste.
