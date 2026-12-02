@@ -1,0 +1,2 @@
+-- dados de desenvolvimento; F02 acrescenta config_loteria e o concurso da Virada 2026,
+-- sorteio em 31/12/2026 20:00, número 0 até a F17 confirmar.
