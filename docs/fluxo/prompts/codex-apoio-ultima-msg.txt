@@ -1,0 +1,5 @@
+Criei [04-fluxos-de-apoio.md](</C:/dev/Cota Certa/docs/fluxo/04-fluxos-de-apoio.md>) com os seis fluxos, seis diagramas Mermaid, 19 telas novas e as lacunas L-62 a L-80.
+
+O documento combina a montagem no fechamento com a janela de duas horas para confirmar pagamentos e descreve como o Passe bloqueia apenas o selo. Os prazos de privacidade, os critérios de retenção e as regras de restauração de compras ficaram registrados como propostas a validar.
+
+Mantive os arquivos de referência intactos. Não usei a rede, não instalei ferramentas e não criei código-fonte.

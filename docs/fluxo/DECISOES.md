@@ -29,3 +29,8 @@ Por quê: não punir o participante por uma decisão do organizador e ainda gara
 ## D-07 · Escopo até a Virada (L-55)
 Primeiro o modo simples: Pix na chave do organizador e marcação manual de pagos, entre amigos, selo, fotos, resultado e rateio. O modo automático com AbacatePay entra em teste (beta), dependendo do aceite escrito do AbacatePay e de saber se dá para verificar que a chave não permite saque (L-04, L-54).
 Por quê: prazo de cerca de 14 dias.
+
+## Ajustes pendentes nos documentos antigos (anotados na revisão de 2026-12-02)
+- `01-backend.md`: `fechar_bolao` ainda congela as cotas elegíveis no fechamento; pela D-01 a lista final só fecha ao fim do prazo de 2 horas (ver `04-fluxos-de-apoio.md`, fluxo 5).
+- `01-backend.md` congela a configuração em `publicar_bolao`; o `04` propõe fixar na criação (L-69). Decidir na hora do plano de implementação.
+- Em aberto: L-81 (sem canal para pagar o Passe) e L-82 (Passe não pago no limite do selo), no `04-fluxos-de-apoio.md` e no quadro branco.

@@ -1,0 +1,393 @@
+# 04 — Fluxos de apoio
+
+[Decisões D-01 a D-07](DECISOES.md) · [Plano do sistema](00-fonte/plano-cota-certa.md) · [Canvas](00-fonte/telas-do-canvas.md) · [Backend](01-backend.md) · [Frontend](02-frontend.md) · [Passo a passo e L-01 a L-61](03-passo-a-passo.md)
+
+As decisões prevalecem sobre os exemplos anteriores. As referências T vêm do plano, A–G do canvas e X deste documento. Os contratos, tabelas e eventos novos são propostas de implementação. As escolhas de produto em aberto têm referência à lacuna correspondente.
+
+O MVP usa o bolão entre amigos e o Pix simples na chave do organizador. O fluxo próprio do Bolão CAIXA fica para 2027 pela D-03. O Pix automático de cotas fica no beta condicionado da D-07.
+
+Valores em BRL ficam em centavos inteiros com sufixo `_ct`. Prazos usam o relógio do servidor e o fuso do concurso na exibição. RPCs derivam o ator da sessão, verificam papel e escopo e travam a linha de `bolao` nas transições. A transação grava efeito, auditoria e avisos pendentes. Repetir a mesma chave de idempotência com a mesma entrada retorna o resultado anterior. Uma entrada diferente com a mesma chave gera conflito. Integrações externas usam filas e retentativas fora do lock. Segredos ficam no Infisical.
+
+O histórico do bolão é encadeado e somente de acréscimo. Os eventos novos usam referências opacas e fatos de prestação de contas. Telefone, chave Pix, CPF, comprovante bruto, texto de denúncia e nome editável ficam fora dos dados usados para calcular os hashes. Os eventos privados de conta e da equipe têm acesso próprio. A projeção do grupo mostra nome curto e quantidade de cotas pagas, além dos fatos do bolão previstos para o grupo.
+
+## 1. Conta do usuário
+
+**Objetivo.** Manter a mesma conta ao trocar de telefone, permitir editar o perfil e registrar o aceite dos documentos vigentes e a declaração de 18+.
+
+**Quem faz.** Participante e organizador autenticados. O Supabase Auth verifica o telefone. A equipe atende a recuperação prevista em L-28, com o procedimento de L-62.
+
+### Passos
+
+1. **Usuário** → confirma o telefone por OTP → A03–A04 / T02–T03 e X03, etapas 1 e 3 → Auth mantém o identificador da conta e o backend lê o conjunto vigente de documentos → visitante ainda pode ler C02 / T12, etapa 2. O grupo ainda vê apenas os dados do bolão.
+2. **Usuário** → declara ter 18 anos ou mais e aceita a versão apresentada dos Termos de Uso e da Política de Privacidade → X03, etapas 1 e 3 → `registrar_aceites_conta` grava versões, hash, horário e origem, com `documentos_conta_aceitos` e `maioridade_declarada` → outros usuários não veem a declaração. A reserva em C03 / T14, etapa 3, continua exigindo aceite dos combinados do bolão e a evidência de maioridade de `aceite_combinado`.
+3. **Titular** → altera nome curto, adiciona/remove foto ou cadastra chave Pix para receber prêmio → X01 a partir de A05, etapas 1, 3 e 12, e atalho em F02 / T20 ou G05 / T44 → `atualizar_perfil`, `publicar_foto_perfil` e `salvar_chave_premio` atualizam dados privados e versões, com eventos privados `perfil_atualizado`, `foto_perfil_atualizada` e `chave_premio_atualizada` → grupo vê o nome curto na projeção autorizada. Na proposta, a foto fica no perfil privado. Em G04 / T45, etapa 12, o organizador vê a chave do titular somente para repasse devido; alteração para um repasse pendente exige nova conferência.
+4. **Titular** → solicita troca de telefone e confirma a posse do número atual e do novo → X02, etapas 1 e 3, com OTP no padrão A04 / T03 → Auth altera o telefone no mesmo usuário; `concluir_troca_telefone` encerra o desafio, atualiza `verificado_em`, revoga as sessões anteriores e grava `telefone_alterado` → cotas, papéis e histórico continuam no mesmo titular. O grupo não recebe o telefone. Sem acesso ao número antigo, X02 encaminha para recuperação L-28/L-62.
+5. **Sistema e usuário** → publicam nova versão e pedem confirmação na próxima entrada ou ação protegida → X03, etapas 1–12 → `ler_documentos_vigentes` identifica o aceite ausente e `registrar_aceites_conta` registra o novo conjunto, preservando os anteriores → os bolões seguem visíveis aos membros autorizados. Pela proposta L-63, sem novo aceite ficam disponíveis leitura, obrigações existentes, suporte, exportação e exclusão. Novas reservas e criação/publicação de bolão ficam bloqueadas.
+6. **Usuário** → toca em Sair → X01, etapas 1–12, retorna a A03 / T02 ou ao convite C02 / T12 quando veio da Web → `sair_da_conta` desassocia o push desta sessão e grava `sessao_encerrada`. Auth revoga a sessão corrente. O cliente fecha Realtime e limpa sessão, cache privado e chaves exibidas → outros membros continuam vendo o bolão normalmente.
+
+### Telas necessárias
+
+- **X01 — Minha conta**, não desenhada. Corresponde à rota `/perfil` do [02-frontend](02-frontend.md), sem artboard. Perfil, chave para prêmio e acesso a privacidade. Entrada por A05, com atalhos F02 / T20 e G05 / T44.
+- **X02 — Trocar telefone**, não desenhada. Etapas de verificação, reenvio e recuperação. Reusa o padrão A04 / T03.
+- **X03 — Termos, privacidade e 18+**, não desenhada. Aceite inicial, revisão de versão e declaração de idade. Integra A03–A04 / T02–T03 e C03 / T14.
+
+### Operações e acesso
+
+| Operação | Quem chama | Entrada → saída | Validações |
+|---|---|---|---|
+| RPC `ler_minha_conta`, `atualizar_perfil` | Titular | Nome curto e revisão esperada na edição → perfil próprio e nova revisão | Limites do texto, normalização e conflito de revisão. Sem campos de contato na projeção do grupo. |
+| Edge `autorizar_foto_perfil`, `publicar_foto_perfil` | Titular | Arquivo ou referência do upload → autorização curta ou foto ativa | Limite de tamanho, tipo confirmado no servidor, remoção de metadados e validação do dono. Objeto não publicado expira. |
+| RPC `salvar_chave_premio`, `ler_repasses` | Titular salva, organizador lê repasses do seu bolão | Tipo, chave e escopo padrão ou bolão → versão e máscara. Parcela → destino autorizado | Valida formato, sem presumir titularidade bancária. Cifra a chave. Vincula a versão usada à declaração de repasse, sem sobrescrever envios anteriores. `chave_pix_historico` continua sendo do Pix de cota do organizador. |
+| RPC `ler_documentos_vigentes`, `registrar_aceites_conta` | Visitante lê documentos públicos, titular registra | Versões exibidas e declaração 18+ → conteúdo vigente ou recibos | Exige telefone verificado. Rejeita conjunto vencido com as versões atuais. Menor ou declaração ausente impede novas ações que exigem 18+. |
+| Edge `iniciar_troca_telefone`, `concluir_troca_telefone` e Auth nativo | Titular | Número novo, desafio e provas OTP → troca pendente ou concluída | Limite de tentativas, expiração, reautenticação, número único e verificação dos dois números. Confirma contra Auth antes de atualizar projeções. Resposta genérica para número em uso. |
+| Edge `sair_da_conta` e Auth nativo | Titular | Sessão atual → revogação e baixa do dispositivo | Operação idempotente. Invalida acesso no servidor no escopo da sessão e limpa dados locais mesmo em caso de falha de rede. |
+
+**Dados.** Acrescentar `perfil.foto_id` e `perfil.revisao`; `perfil_privado` com chave Pix padrão cifrada, máscara e versão; `documento_conta_versao` com tipo, versão, hash, texto, publicação e vigência; `aceite_documento_conta` por titular e versão; `declaracao_maioridade` com versão da declaração e horário; `troca_telefone` com desafio, referências do Auth, estado e expiração, sem guardar OTP. Reusar `participante_privado.versao_pix` para o destino por bolão e `dispositivo_push` com referência à sessão.
+
+**RLS e Storage.** Perfil privado, aceites e declaração são do próprio titular via projeção. Escrever só por RPC ou serviço autorizado. A equipe não tem acesso de rotina. Fotos ficam em bucket privado. O Auth guarda o telefone verificado. O histórico de conta é privado e não recebe valores de chaves ou números de telefone. O repasse consulta a chave conforme parcela e papel vigente.
+
+```mermaid
+sequenceDiagram
+    actor U as Usuário
+    participant A as Supabase Auth
+    participant B as Backend
+    U->>A: Confirma telefone por código
+    A-->>U: Sessão da conta
+    U->>B: Registra documentos vigentes e declaração de idade
+    B-->>U: Libera ações de entrada
+    U->>B: Edita perfil ou destino de prêmio
+    U->>A: Verifica número atual e número novo
+    A-->>B: Confirma alteração no mesmo usuário
+    B-->>U: Pede entrada com o número novo
+```
+
+**Casos de borda.** OTP vencido, reenvio e código errado mantêm o número anterior até sucesso. Saída offline limpa o dispositivo e a revogação remota depende de conexão. Troca simultânea e recuperação repetida usam um desafio ativo por conta. Uma versão publicada durante o aceite pede nova leitura. Recusar o aceite ou declarar idade inferior a 18 mantém as rotas públicas e de privacidade. Foto inválida preserva a anterior. Remover chave preserva a versão vinculada a envio já declarado. Chave ausente pede atualização em G05 / T44, etapa 12, ou mensagem pronta pelo organizador. L-62 a L-64.
+
+## 2. Exclusão da conta, dados e exportação
+
+**Objetivo.** Permitir ao titular solicitar exclusão e exportação no app e pela Web e manter as provas necessárias à prestação de contas dos bolões.
+
+**Quem faz.** Titular com identidade verificada, serviço de privacidade e equipe com papel de privacidade quando houver exceção ou recuperação.
+
+### Passos
+
+1. **Titular** → abre Privacidade no app ou acessa diretamente a página Web proposta `/privacidade/excluir-conta` → X04, transversal às etapas 1–12, a partir de X01 ou de link público → `consultar_impedimentos_exclusao` lê os vínculos após OTP ou recuperação verificada → a resposta só vai ao titular. A página pública explica o processo sem instalar o app e sem revelar se um telefone tem conta.
+2. **Titular e sistema** → conferem pendências → X04, etapas 1–12, com atalhos A06 ou F02 / T20 para os bolões envolvidos → proposta L-65: o pedido **nunca é recusado** e sempre gera protocolo. Pendências mudam só o que é feito agora e o que espera. Se o titular organiza bolão em andamento ou tem cota paga, devolução, rateio ou repasse aberto em bolão em andamento, inclusive cancelado com devolução pendente, o app avisa o que ele perde (por exemplo, confirmar “Recebi” ou receber aviso de prêmio), apaga já o que não depende dessas obrigações e agenda o restante para quando a pendência terminar, com data prevista visível. Para o organizador, a alternativa é passar a organização ao co-organizador, cancelar conforme L-16 ou aguardar o encerramento → só o titular vê o motivo, o protocolo e a condição de liberação. A exportação continua disponível. Bloquear o pedido em si pode contrariar a exigência das lojas de permitir iniciar a exclusão. Validar com jurídico e com as regras das lojas (L-65).
+3. **Titular** → lê o que será apagado ou retido e confirma com autenticação recente → X04, etapas 1–12 → `solicitar_exclusao` grava protocolo, confirmação e prazo proposto da política. Bloqueia novas ações que criem vínculos. Sem pendência, revoga sessões e push. Com pendência, mantém só leitura e as ações das obrigações abertas até a fase agendada. Evento privado `exclusao_solicitada` → demais membros veem apenas alterações nas projeções, sem aviso sobre o pedido.
+4. **Serviço** → revalida, processa e comunica a conclusão → X04, etapas 1–12, via consulta segura do protocolo → `executar_exclusao` expira reservas sem pagamento ou pendência de conciliação, revoga convites pessoais e tokens quando aplicável, limpa dados e desvincula identidade dos fatos retidos. Pede aos operadores a remoção do que guardam do titular, como o cliente da RevenueCat, preservando o registro fiscal do Passe. Registra `exclusao_executada` e confirma conclusão ou necessidade de análise → o grupo conserva jogos, valores, devoluções, estados, prova e histórico. Identidade removida vira rótulo neutro nas projeções, como “Participante removido”.
+5. **Titular** → solicita seus dados em paralelo ou antes de excluir → X05 pela Web ou X01, etapas 1–12 → `solicitar_exportacao` e `gerar_exportacao_titular` preparam arquivo privado, registram `exportacao_solicitada` e `exportacao_disponivel` e informam prazo de download → acesso exclusivo do titular com nova verificação. Inclui perfil, aceites, declaração, vínculos, cotas, pagamentos, ajustes, repasses, compras e protocolos próprios. Relatos e comprovantes entram com recorte ou mascaramento de terceiros.
+
+### Telas necessárias
+
+- **X04 — Excluir conta e acompanhar pedido**, não desenhada. Uma rota Web pública e uma entrada no app, com verificação, impedimentos, confirmação e consulta do protocolo.
+- **X05 — Exportar meus dados**, não desenhada. Solicitação, estado, validade e download autenticado na Web ou no app.
+
+### Operações e acesso
+
+| Operação | Quem chama | Entrada → saída | Validações |
+|---|---|---|---|
+| RPC `consultar_impedimentos_exclusao`, `solicitar_exclusao` | Titular verificado | Sessão, confirmação e chave de comando → impedimentos próprios ou protocolo | Revalida papéis e cotas sob lock. Sem cancelamento de obrigações. Comandos de publicação, reserva, conciliação e transferência respeitam o estado da conta e usam a mesma ordem de locks. |
+| Edge `consultar_pedido_privacidade` | Titular | Protocolo opaco e prova de identidade → estado, prazo e resumo | Limite de tentativas, sem consulta pública por telefone. Prever recibo secreto de consulta ou canal verificado que funcione após remover Auth. Consulta pós-exclusão mostra só metadados do pedido. |
+| Edge `executar_exclusao`, RPC interna `desvincular_titular` | Serviço de privacidade | Pedido apto → progresso por fase, bloqueio ou conclusão | Revalida vínculos, preservação e pedidos concorrentes. Revoga acesso antes da limpeza externa. Checkpoints para Storage, Auth e integrações. Só conclui após confirmação das fases exigidas e grava o que ficou retido por categoria. |
+| RPC `solicitar_exportacao`; Edge `gerar_exportacao_titular`, `baixar_exportacao_titular` | Titular e serviço | Pedido ou autorização curta → protocolo ou pacote protegido | Recorte por titular e mascaramento de terceiros. Arquivo criptografado em repouso, link curto e reautenticação. Se houver exclusão concorrente, define a entrega antes da remoção ou usa canal seguro aprovado, conforme L-67. |
+
+**Dados.** Criar `pedido_privacidade` com tipo, referência privada do titular, protocolo, confirmação, estado, prazo e conclusão; `pedido_privacidade_fase` com tentativa, checkpoint e motivo categorizado; `retencao_dado` com categoria, fundamento, acesso, revisão e descarte previsto; `exportacao_titular` com estado, escopo, objeto privado e validade. Separar `auth.users` e as referências históricas estáveis por mapeamento removível. Remover identidade desse mapeamento sem invalidar FKs históricas nem alterar eventos ou bytes selados. Para isso, `evento_auditoria.ator_ref`, `dados_publicaveis`, o hash de entrada do fechamento e o hash da lista selada usam apenas referências opacas (por exemplo, `participante.id` e número da cota), nunca `auth.users.id`, nome, telefone ou chave Pix. O dado pessoal fica em tabela própria, fora do cálculo do hash; a exclusão apaga a linha ou a referência, e a cadeia segue verificável byte a byte.
+
+**Apagar ou desvincular.** Retirar telefone e credenciais do Auth, foto, nome editável, chaves Pix pessoais, tokens, dispositivos e arquivos que perderam a finalidade. Apagar cópias de exportação no vencimento e caches controlados pelo app. Replicar o descarte a operadores conforme a finalidade e política. Backups expiram pelo calendário aprovado e, em restauração, reaplicam pedidos concluídos antes de disponibilizar os dados.
+
+**Preservar ou anonimizar.** Manter jogos e hash, cotas e valores, registro real, ajustes, rateio, prova e sequência de eventos. Usar vínculos opacos por contexto. Tratar referências que ainda permitam identificação como pseudonimizadas, com acesso restrito. Prova de aceite, recibo fiscal do Passe, identificação indispensável a uma disputa e comprovante necessário ficam segregados enquanto houver finalidade e fundamento aprovados. Quando o original de uma prova contiver dado pessoal, manter o original restrito apenas pelo período necessário e exibir a versão redigida. Se houver dado pessoal legado dentro de payload encadeado, suspender sua exposição e escalar para privacidade conforme L-66. A cadeia original permanece verificável conforme o recorte autorizado.
+
+**RLS e prazos propostos.** Titular lê só o próprio pedido. Serviço de privacidade executa e equipe habilitada acessa exceções com motivo auditado. O grupo vê as projeções autorizadas. L-65/L-67 propõem protocolo imediato, execução da parte sem pendência em até 30 dias corridos desde a confirmação, exportação completa em até 15 dias corridos e artefato disponível por sete dias. São prazos de produto propostos, não prazos legais: a confirmar com jurídico. Mostrar prazo e motivo de bloqueio desde o início, com andamento consultável. Prever início da exclusão em X04 dentro do app no Android e iOS e publicar o endereço Web independente para informar na Google Play. Validar a experiência nos dois canais e os requisitos de revisão da Apple e da Google Play antes do lançamento. Fundamentos, contagem, retenção e exceções legais seguem em L-65/L-66.
+
+```mermaid
+flowchart TD
+    A[Pedido no app ou na Web] --> B[Verificar identidade]
+    B --> C[Confirmar exclusão e bloquear novos vínculos]
+    C --> D{Há obrigação aberta em bolão}
+    D -->|Não| F[Apagar dados privados e preservar provas necessárias]
+    D -->|Sim| E[Apagar o que não depende e agendar o resto com data visível]
+    E -->|Pendência encerrada| F
+    F --> G[Confirmar conclusão no protocolo]
+    B --> H[Solicitar dados próprios]
+    H --> I[Entregar exportação por acesso protegido]
+```
+
+**Casos de borda.** Telefone perdido usa L-62. Participante cadastrado presencialmente pelo organizador, sem conta própria, pede pela página Web com verificação alternativa de L-62. Dados que o organizador copiou fora do app (WhatsApp, extrato bancário) não são alcançados pela exclusão; X04 avisa isso e a divisão de papéis LGPD entre app e organizador fica em L-66. Pedido duplicado reutiliza protocolo ativo. Reserva sem pagamento pode vencer no processamento; Pix informado ou em conciliação exige revisão para evitar descartar um direito em análise. Pagamento ou transferência concorrente provoca revalidação e, se impeditivo, suspende a execução. Excluir a conta não registra devolução, quita prêmio ou dispara estorno do Passe. Retenção por disputa tem revisão e acesso restrito. Falha no Auth, Storage ou operador deixa a fase pendente para nova tentativa; dados já apagados permanecem apagados. L-65 a L-67.
+
+## 3. Painel interno da equipe
+
+**Objetivo.** Triar denúncias, aplicar suspensão auditável, atender suporte, publicar configuração versionada e confirmar resultado manual.
+
+**Quem faz.** Equipe autenticada na Web com MFA (proposta). Proposta: nenhum operador modera, suspende ou consulta em suporte um bolão do qual seja organizador ou participante. Papéis propostos de triagem, moderação, suporte, configuração, resultado e auditoria. O acesso de usuário comum e de organizador do bolão segue pelos fluxos públicos do app.
+
+### Passos
+
+1. **Membro** → envia denúncia e recebe protocolo → D06 / T23–T26, etapa 5, F04 / T38, etapa 9, ou G05 / T44, etapa 12, abrindo X20 → `abrir_ocorrencia` grava relato privado em `ocorrencia` e evento `denuncia_recebida` no histórico restrito → somente o denunciante vê o protocolo e o status autorizado. A denúncia segue direto à equipe.
+2. **Triagem** → abre fila, classifica, atribui responsável e registra análise → X06, etapas 4–5, 9 e 12 → `triar_ocorrencia` grava estado, responsável e motivo, com `ocorrencia_triada` → denunciante vê o andamento previsto, preservadas as fontes e notas internas.
+3. **Moderação** → decide suspender ou reativar bolão ou organizador e fundamenta → X06, etapas 1–12 → `decidir_suspensao` grava escopo, motivo, vigência e revisão, com `suspensao_aplicada` ou `suspensao_revogada` → afetado recebe aviso e canal de revisão. Se o bolão for afetado, C02 / T12 e A06, etapas 2–12, mostram status neutro. Pela proposta L-68, suspensão do bolão pausa convite e novas reservas; suspensão do organizador pausa criação e publicação e, quando necessário, ações de risco explicitadas em cada bolão. Provas, status de pagamentos, devoluções e repasses continuam consultáveis pelas partes. Operações necessárias para cumprir obrigações seguem o escopo definido na triagem.
+4. **Suporte** → informa protocolo e identificador do bolão, consulta estado, prazos e divergências categorizadas → X07, etapas 1–12 → `consultar_bolao_suporte` devolve projeção mínima e registra `bolao_consultado_suporte` antes de entregar os dados → participantes não recebem aviso de consulta. A equipe vê somente o recorte autorizado.
+5. **Configuração** → prepara e publica nova versão de preço do Passe, limite grátis, prazos, alíquota de IR e faixas → X08, etapas 1, 3, 7–9 e 11 → `propor_configuracao` e `publicar_configuracao` gravam autor, motivo, diferenças, vigência e `configuracao_publicada` → novos bolões recebem a nova versão efetiva. Bolões já criados, inclusive rascunhos pela proposta L-69, mantêm as referências existentes. Faixas de configuração seguem o significado de `config_loteria`. Valores oficiais por faixa de um concurso vêm do resultado versionado. Preço por faixa do Passe fica para depois conforme D-06.
+6. **Operador de resultado** → propõe resultado manual com fonte → X09, etapa 10 → `propor_resultado` grava versão provisória, hash do conteúdo e evidência, com `resultado_manual_proposto` → G01 / T40 continua mostrando conferência pendente enquanto faltar confirmação.
+7. **Duas pessoas diferentes com papel de resultado** → confrontam o mesmo conteúdo (mesmo hash) com a fonte e confirmam separadamente → X09, etapa 10 → `confirmar_resultado` registra `resultado_manual_confirmado` a cada confirmação válida. A segunda confirmação, de pessoa distinta da primeira, torna a versão oficial e enfileira `aplicar_resultado` para cada bolão do concurso → G02 / T41–T42 mostra o oficial e só então saem avisos de prêmio. O mínimo inviolável é duas pessoas diferentes sobre o mesmo hash. Se o proponente pode ser uma delas fica em L-70. Edição cria outra versão e reinicia a dupla confirmação.
+8. **Auditoria** → filtra ações por protocolo, operador, escopo e período → X10, etapas 1–12 → `ler_auditoria_equipe` devolve trilha paginada e registra a própria consulta → acesso só da função de auditoria.
+
+### Telas necessárias
+
+- **X20 — Denunciar e acompanhar protocolo**, não desenhada. Lado do membro: formulário, protocolo e status autorizado. Corresponde à rota `/bolao/:id/denuncia` do [02-frontend](02-frontend.md), hoje sem artboard. Nunca avisa o organizador.
+- **X06 — Denúncias e moderação**, não desenhada. Fila, protocolo, decisão, revisão e suspensão.
+- **X07 — Consulta de suporte**, não desenhada. Consulta por protocolo e projeção mínima.
+- **X08 — Configuração e versões**, não desenhada. Diferenças, publicação, vigência e histórico.
+- **X09 — Resultado manual**, não desenhada. Proposta, fonte e dupla confirmação vinculada ao conteúdo.
+- **X10 — Auditoria interna**, não desenhada. Busca restrita por ações e leituras da equipe.
+
+### Operações e acesso
+
+| Operação | Quem chama | Entrada → saída | Validações |
+|---|---|---|---|
+| RPC `abrir_ocorrencia`, `ler_protocolo`, `triar_ocorrencia` | Membro no protocolo próprio, equipe autorizada na triagem | Tipo, bolão, relato ou decisão → protocolo e estado autorizado | Vínculo aplicável, tamanho, rate limit, escopo e estado corrente. Relato e anexos privados. |
+| RPC `decidir_suspensao` | Moderador | Protocolo, alvo, escopo, motivo, ações bloqueadas e vigência → decisão ativa ou revogada | Motivo obrigatório. Trava alvo e bolão quando aplicável, revalida ações permitidas e conserva os estados e fatos de prestação de contas. |
+| RPC `consultar_bolao_suporte`, `ler_auditoria_equipe` | Suporte ou auditoria, conforme operação | Protocolo, bolão ou filtros → projeção ou eventos | MFA e papel, justificativa, paginação e auditabilidade. Sem dados bancários, telefone, CPF, fotos originais ou comprovantes brutos no suporte de rotina. |
+| RPC `propor_configuracao`, `publicar_configuracao` | Equipe de configuração | Valores, versão base, vigência e motivo → rascunho de versão ou versão vigente | Centavos, limite de participantes, prazos coerentes com corte e registro, faixas válidas e IR entre 0 e 10000 pontos-base. Publicação atômica do conjunto, vigência sem sobreposição, preservação das referências de bolões existentes. |
+| RPC `propor_resultado`, `confirmar_resultado`; RPC interna `aplicar_resultado` | Edge autenticada da equipe, serviço na aplicação | Concurso, dezenas, faixas, fonte ou hash da versão → proposta, confirmações ou versão oficial | Concurso e calendário conferidos, dezenas distintas, faixas coerentes e origem registrada. Unicidade por operador e versão, duas pessoas distintas, conflito de interesse tratado conforme L-70 e verificação da versão atual sob lock. Divergência com API entra em revisão L-43. |
+
+**Dados e RLS.** Reusar `ocorrencia`, `config_loteria`, `plano`, `resultado` e `resultado_confirmacao`. Acrescentar responsável, versão e trilha de decisões à ocorrência; `equipe_papel` com escopo e vigência; `suspensao` com alvo, ações, motivo restrito, autor, vigência e estado; `config_versao` para agrupar plano e loteria e `bolao.config_versao_id` para fixar o conjunto na criação; `auditoria_equipe` append-only com sequência, hash anterior, operador, papel, ação, escopo, motivo e resultado. Auditar também consultas, exportações internas, alterações de papel e tentativas sensíveis negadas, sem gravar conteúdo pessoal nos eventos. Evidência restrita ao protocolo e ao papel. Rotas internas verificam MFA e papel no servidor em cada operação. Sem livre consulta às tabelas, sem chave de serviço no navegador. Mudanças relevantes ao bolão geram um evento resumido na cadeia do bolão.
+
+```mermaid
+sequenceDiagram
+    actor M as Membro do bolão
+    actor E as Equipe autorizada
+    actor C as Confirmadores
+    participant B as Backend
+    M->>B: Envia denúncia e recebe protocolo
+    E->>B: Analisa protocolo ou consulta bolão
+    B->>B: Registra leitura ou decisão
+    E->>B: Publica versão de configuração
+    E->>B: Propõe resultado com fonte
+    C->>B: Enviam duas confirmações independentes
+    B-->>M: Publica resultado oficial após validação
+```
+
+**Casos de borda.** Duas decisões sobre a mesma denúncia pedem recarregar a versão. Reativar preserva o histórico. Suspensão durante fechamento mantém o relógio e grava o impedimento de uma ação bloqueada, com escalada se houver prazo crítico. Reverter erro de configuração publica nova versão. Duas publicações concorrentes conferem versão e vigência. O mesmo operador não conta duas vezes, e aprovação de hash antigo falha. Se o resultado oficial precisar de correção após rateio ou repasse, abre ocorrência e publica revisão rastreável, conforme L-70. L-68 a L-71.
+
+## 4. Passe do bolão — D-06
+
+**Objetivo.** Cobrar do organizador um preço fixo por bolão acima do limite grátis configurado e condicionar o selo à confirmação.
+
+**Quem faz.** Organizador autenticado. AbacatePay na conta do app na Web. Google Play e Apple via RevenueCat no Android e iOS. Serviço do Passe para reconciliação e confirmação.
+
+### Passos
+
+1. **Participante e sistema** → concluem reserva acima do limite grátis → C03 / T14 e C05 / T17, etapa 3 → `reservar_cotas` mantém a reserva se houver cota física e demais condições. Atualiza a exigência do Passe em transação, com `limite_gratis_ultrapassado` quando atingido o critério de L-72 → participante segue para o Pix da cota. Organizador vê o aviso em C05 / T17 e A06, etapas 3–7. Fila apenas por lotação real ou aprovação, conforme o fluxo de entrada.
+2. **Organizador** → toca em Pagar Passe ou adia → C05 / T17, etapas 3 e 7, com novo conteúdo de preço fixo, ou X16, etapa 7 → `iniciar_compra_passe` grava intenção ligada a bolão, organizador, configuração, canal e produto, com `compra_passe_iniciada` → o participante segue acompanhando sua cota. Adiar mantém a exigência para o selo.
+3. **Organizador na Web** → abre cobrança Pix do Passe e paga pelo banco → X11, etapas 3 e 7 → Edge cria cobrança na conta AbacatePay do app e grava referência e validade em `compra` → somente o organizador vê QR, copia e cola, recebedor do Passe e status. O dinheiro das cotas segue direto ao organizador pelo fluxo das etapas 4–5.
+4. **Organizador no app** → confirma na interface nativa ou pede para recuperar um Passe já pago → X12, etapas 3 e 7, e interface da loja → o SDK RevenueCat usa a identidade estável vinculada à conta (ID opaco, nunca telefone) e a intenção do bolão. O backend recebe e reconcilia transação verificada; `restaurar_compra_passe` procura comprovante já vinculado ou intenção amarrada à transação → a mesma conta vê o direito no bolão original. Transação ambígua vai para suporte, preservando o vínculo original. Um Passe por bolão tende a ser produto consumível, e a restauração das lojas não devolve consumíveis: a recuperação vem do direito gravado no backend pela conta, não do “restaurar” da loja. Tipo de produto a confirmar em L-73.
+5. **Provedor e serviço** → entregam webhook ou confirmação por conciliação → X13, etapas 3 e 7 → `webhook_passe` para AbacatePay ou `webhook_loja` para RevenueCat autentica, persiste em `entrada_webhook` e enfileira processamento. `confirmar_compra` aplica o estado sob lock e, na primeira aprovação válida, grava `passe_comprado` e ativa o direito no bolão → Web e app leem o mesmo direito. Compra na Web aparece no app e compra de loja aparece na Web depois da confirmação, com a mesma conta.
+6. **Organizador e serviço** → acompanham recusa, cancelamento, expiração, pendência ou reversão → X13, etapas 3 e 7 → `aplicar_estado_compra_passe` grava o estado confirmado e o evento correspondente. Pendente, recusada, cancelada ou expirada mantém o selo bloqueado quando o Passe é exigido. Reembolso ou estorno revoga aquele direito e grava `passe_revertido`. Antes do selo, volta a bloquear se não houver outro direito válido. Depois do selo, o selo **nunca é desfeito**: preserva lista, hash, registro, conferência e rateio e abre pendência financeira do Passe na conta do organizador (`ocorrencia` de tipo financeiro), tratada em L-74. A pendência não bloqueia etapas do bolão já selado nem afeta participantes → organizador vê status e instrução de acompanhamento. Participante vê só o estado do bolão.
+7. **Organizador ou pg_cron** → tenta selar → E02 / T29–T30 e X16, etapa 7 → `selar_lista` verifica corte, candidata e direito vigente no mesmo lock. Aprovação posterior libera o selo manual ou enfileira nova tentativa automática se o limite já passou e ainda houver janela válida de registro → membros veem E03 / T31 e aviso quando o selo é publicado, ou o status “Aguardando selo” em A06 ou F02 / T20.
+
+### Telas necessárias
+
+- **C05 / T17**, desenhada, revisar cópia e ação. Mostrar preço fixo e bloqueio do selo.
+- **X11 — Pagar Passe na Web**, não desenhada. Cobrança AbacatePay e expiração.
+- **X12 — Passe pela loja e recuperar Passe pago**, não desenhada. Interface do app com ação nativa e estado da recuperação.
+- **X13 — Status do Passe**, não desenhada. Aprovado, pendente, recusado, cancelado, expirado, reembolsado ou estornado. Inclui canal original e ação disponível.
+- **X16 — Selo aguardando Passe ou publicação**, não desenhada, compartilhada com o fluxo 5.
+
+Textos ao usuário: “Pagar o Passe”, “Recuperar Passe pago”, “Passe ativo”. Nunca “compre”, “comprar” nem “checkout”. Os nomes internos `compra` e `iniciar_compra_passe` seguem o [01-backend](01-backend.md) e não aparecem na interface. C05 / T17 e X11 deixam claro que o Passe é pago ao app e não tem relação com o dinheiro das cotas, como no rodapé previsto no plano.
+
+### Operações e acesso
+
+| Operação | Quem chama | Entrada → saída | Validações |
+|---|---|---|---|
+| Edge `iniciar_compra_passe` e RPC interna de intenção | Organizador | Bolão, canal e chave de comando → intenção, cobrança Web ou produto da loja | Papel, estado e janela do bolão, preço fixo da versão, ambiente e direito existente. Reusar tentativa pendente aplicável e reconciliar antes de abrir outra. |
+| RPC `ler_status_passe`; Edge `restaurar_compra_passe` | Organizador | Bolão ou referência do SDK → direito, status ou protocolo de reconciliação | Conta autenticada, produto e transação verificados no servidor. Restaurar não cria direito para outro bolão, conta ou ambiente. |
+| Edge `webhook_passe`, `webhook_loja`; Edge `reconciliar_compras_passe` | Provedores autenticados e serviço | Envelope ou lote pendente → aceite técnico, reconciliação ou quarentena | Autenticar com o mecanismo disponível do provedor e validar escopo. Persistir antes de responder sucesso. Conferir conta, ambiente, evento, transação, bolão, intenção, produto e valor/moeda quando disponíveis. Na loja, validar o produto e seu mapeamento para a versão contratada. Nunca conceder pelo retorno do SDK. |
+| RPC interna `confirmar_compra`, `aplicar_estado_compra_passe` | Serviço | Evento normalizado e estado verificado → compra e direito atual | Deduplicar evento e transação original. Conciliar evento fora de ordem com estado do provedor; aprovação antiga não anula reversão. Alterar direito, auditoria e eventual tarefa de selo em transação. |
+| RPC `selar_lista` | Organizador ou serviço | Bolão e candidata → hash, publicação pendente ou impedimento | Lock do bolão compartilhado com mudanças de direito. Verifica elegibilidade da candidata e se ainda cabe registro. |
+
+**Dados e RLS.** Reusar `plano`, `compra` e `entrada_webhook`. Acrescentar a `plano` o limite grátis distinto de qualquer limite técnico, e a `compra` intenção, versão de preço, loja, ambiente, produto, conta de cobrança, referência da transação original, expiração e estado conciliado. Criar `passe_direito` com bolão, compra, ativação e revogação. Unicidades por transação original no provedor/loja e ambiente, e por evento em provedor, ambiente e conta. Guardar digest e referência, com payload bruto restrito e descarte programado. Integração do Passe usa segredo, escopo e endpoint próprios, lidos do Infisical. O `app_user_id` da RevenueCat é um ID opaco da conta, nunca telefone ou nome, para não espalhar dado pessoal no operador. Só serviço grava estado financeiro. Organizador lê compra e direito do próprio bolão. Grupo lê apenas a projeção do selo.
+
+```mermaid
+flowchart TD
+    A[Reserva ultrapassa limite grátis] --> B[Reserva segue e organizador vê Passe]
+    B --> C{Canal de pagamento do Passe}
+    C -->|Web| D[Pix na conta AbacatePay do app]
+    C -->|Android ou iOS| E[Loja via RevenueCat]
+    D --> F[Webhook e conciliação]
+    E --> F
+    F --> G{Direito confirmado para o bolão}
+    G -->|Sim| H[Libera selo em qualquer plataforma]
+    G -->|Não| I[Mantém selo bloqueado]
+    H --> J[Selagem publica hash e avisa o grupo]
+    H -->|Reversão antes do selo| I
+    J -->|Reversão depois do selo| K[Conserva selo e registra ocorrência]
+```
+
+**Casos de borda.** Webhook repetido devolve aceite técnico sem novo efeito e repete a tentativa interna se o processamento estiver pendente. Evento com mesma chave e digest distinto vai para quarentena. Webhook ausente, Pix após expiração ou evento fora de ordem exige conciliação. Troca de dispositivo usa a conta do app. Cancelamento da janela da loja não prova recusa definitiva. Em compra dupla entre canais, uma segunda confirmação vira ocorrência financeira e não estende escopo do Passe. Tratar reembolso com o provedor da compra original. Se o prazo de registro já passou, bloquear nova intenção e tratar confirmação tardia existente conforme L-74. Disponibilidade da venda Web depende da validação de L-54. A frente do Passe usa a conta do app mesmo quando o Pix de cota automático estiver fora do beta D-07. Se nenhum canal de pagamento do Passe estiver disponível para aquele organizador (Web sem aceite do AbacatePay em L-54 e app ainda fora das lojas), o selo não pode ficar bloqueado por algo impossível de pagar: ver L-81. Passe não pago até o horário limite do selo e o que acontece com o registro e o grupo ficam em L-82. Dentro do app de loja, indicar ou linkar o pagamento pela Web pode violar as regras das lojas: a confirmar em L-73. O preço fixo da configuração pode não coincidir com as faixas de preço das lojas: a confirmar em L-73. L-72 a L-74, L-81 e L-82.
+
+## 5. Conciliação, selo automático e registro incompleto — D-01, D-02 e D-05
+
+**Objetivo.** Fechar a entrada no horário, dar ao organizador duas horas por padrão para confirmar pagamentos, selar a lista no limite e registrar antes do sorteio a devolução dos jogos não registrados.
+
+**Quem faz.** Serviço agendado no Supabase e organizador. Participante acompanha a própria cota e os fatos do bolão. O Pix das devoluções é feito pelo organizador no banco.
+
+### Passos
+
+1. **Serviço** → fecha reservas e sugestões no horário marcado e monta os jogos com o formato da criação → A06, E01 / T27–T28 e E02 / T29–T30, etapas 6–7 → `fechar_bolao` muda `aberto` para `fechado`, fixa corte e `conciliacao_ate` com padrão de duas horas da configuração, congela as sugestões e preserva pendências válidas para conciliar. `montar_jogos` gera candidata a partir das cotas confirmadas no fechamento e registra `bolao_fechado` e `jogos_montados` → grupo vê bolão fechado para entrada e confirmação de pagamentos em andamento. A candidata ainda pode mudar e não tem selo.
+2. **Organizador** → confere extrato e marca pagamentos no intervalo exibido → D03 / T23 e X14, etapas 5 e 7 → `conciliar_pagamentos_manuais` aceita confirmação até o corte do servidor definido em L-75, usa o lock do bolão e registra `pagamento_confirmado` e, havendo mudança na base, nova candidata versionada com `jogos_remontados` → o titular vê a própria confirmação. O grupo só vê nomes curtos e quantidades pagas. D04 / T23–T26 mostra conciliação automática quando o beta estiver habilitado, conforme D-07 e L-75.
+3. **Serviço** → encerra a conciliação → X14, E02 / T29–T30 e X15, etapa 7 → `finalizar_conciliacao` congela `cota_elegivel`, orçamento e candidata final. Pendências não confirmadas ficam de fora e a reserva vence (D-01). Pagamento `informado` (“Já paguei”) sem confirmação vira pendência de verificação do organizador: se o Pix chegou ao extrato, gera `ajuste_cota` pendente de devolução; se não chegou, ele marca “Não encontrei”. Novos Pix identificados depois do corte também geram `ajuste_cota` pendente de devolução. A pendência de verificação é proposta (L-75). Grava `conciliacao_encerrada`, `reserva_expirada_no_fechamento` e `devolucao_pendente` quando aplicável → E02 mostra a base final para revisão. O titular vê se entrou ou se ficou de fora, com a situação da devolução na sua cota em F02 / T20.
+4. **Organizador** → devolve pelo banco um Pix de cota excluída e registra valor e comprovante → X15, etapa 7 → `registrar_devolucao` vincula o envio ao ajuste e grava `devolucao_declarada` → titular vê a atualização própria e comprovante autorizado. O grupo vê a prestação de contas com valores agregados.
+5. **Organizador ou serviço** → após a conciliação, toca Selar ou executa o selo automático no horário limite configurado → E02 / T29–T30, X16 e E03 / T31, etapa 7 → `selar_lista` valida a última candidata, o snapshot, o prazo e o Passe D-06. Em sucesso, muda `fechado` para `montado`, publica hash e prova e grava `lista_selada` com origem manual ou automática. Se o Passe bloquear, grava `selo_bloqueado_passe` uma vez por episódio e aguarda nova tentativa conforme fluxo 4 → membros veem lista selada e recebem aviso, ou veem status de espera. Para quem usa só Web, D-04 usa mensagem pronta para o organizador postar no WhatsApp, página atualizada e push de navegador onde houver suporte. O convite para instalar aparece após reserva em C03 / T14, etapa 3. SMS fica no login.
+6. **Organizador** → quando não completou o registro até 31/12 às 22h do concurso de referência, declara quais jogos ficaram sem registro e confirma o conjunto efetivamente registrado → E04–E06 / T32–T34 e X17, etapas 8–9 → `concluir_registro` valida a lista selada, versões reais, horário e consistência do checklist. Antes do sorteio, grava `registro_jogo`, o fechamento do registro e `jogos_nao_registrados_declarados`. Com aposta efetiva, muda `montado` para `registrado` e grava `registro_concluido` → grupo vê quais jogos valem e quais foram excluídos em F04 / T38–T39, etapas 9–10. `aplicar_resultado` considera somente jogos registrados para prêmio.
+7. **Backend e organizador** → calculam e acompanham devolução proporcional → X17 e X15, etapas 8–9, com acompanhamento em F02 / T20, F04 / T38–T39 e G03 / T43, etapa 11 → na mesma transação da declaração, o backend grava valor total devido, a parte de cada cota elegível e `devolucao_proporcional_calculada`. Depois o organizador paga fora do app e confirma por `registrar_devolucao` → cada titular vê seu valor e status. Grupo vê total devido e total declarado devolvido, com a trilha histórica. A obrigação calculada e registrada antes do sorteio é distinta do envio efetivo pelo banco.
+
+### Telas necessárias
+
+- **X14 — Confirmar pagamentos no prazo de fechamento**, não desenhada. Contagem até o corte, conciliados e pendentes. D03 / T23 e D04 / T23–T26 são as referências.
+- **X15 — Devoluções de cotas**, não desenhada. Organizador registra devolução externa. Titular acompanha a própria. Etapas 7–9, com F02 / T20 e F04 / T38–T39.
+- **X16 — Selo aguardando Passe ou publicação**, não desenhada. Limite, candidata, impedimento e estado da retomada. Etapa 7, a partir de E02 / T29–T30.
+- **X17 — Declarar jogos não registrados**, não desenhada. Checklist, custo e devolução calculada, confirmação pré-sorteio. Etapas 8–9, a partir de E04–E06 / T32–T34 e F04 / T38–T39.
+
+### Operações e acesso
+
+| Operação | Quem chama | Entrada → saída | Validações |
+|---|---|---|---|
+| RPC interna `fechar_bolao`, `montar_jogos`, `finalizar_conciliacao` | Serviço agendado | Bolão e tarefa de corte → estado, versões e snapshot final | Comparar relógio do servidor sob lock. Uma finalização por bolão. Candidatas referenciam a versão da entrada e o compromisso anterior à geração. Selo e folha de registro exigem a candidata final. |
+| RPC `conciliar_pagamentos_manuais`; RPC interna `aplicar_pagamento_verificado` | Organizador no simples, serviço no beta | Reserva, itens, valor, evidência ou evento verificado → status por item e versão da base | Janela, compatibilidade com a reserva e valor, sem confirmar duas vezes. Confirmações após o corte não reabrem a base final e podem gerar ajuste. |
+| RPC `selar_lista`; tarefa de tentativa automática | Organizador e serviço | Bolão e versão candidata → selo, espera ou impedimento | Conciliação concluída, lista válida para orçamento e estratégia, Passe vigente e janela de registro. Uma lista original selada. Rejeita candidata antiga aberta no cliente. |
+| RPC `concluir_registro` | Organizador | Bolão, versão selada, checklist final, motivo, evidência e custo real → versão de registro e ajustes por cota | Mesma lista e concurso, estado e prazo. Exige partição completa entre jogos registrados e excluídos, sem duplicidade. Usa prazo pré-sorteio no servidor, limitado pelo início conhecido do sorteio, sem depender da chegada do resultado. Não publica como elegível um jogo de estado indefinido. |
+| RPC `registrar_devolucao`, `ler_devolucoes` | Organizador no registro, titular e organizador nas leituras | Ajuste, valor, prova e chave de comando → estado ou projeção | Não exceder o saldo devido. Registrar fatos externos e impedir duplicatas. Titular só lê as próprias parcelas. |
+
+**Dados e RLS.** Acrescentar a `bolao` ou ao controle de fechamento a janela de conciliação, o horário limite do selo e o snapshot final. Versionar candidatas em `lista_jogos` com referência ao snapshot provisório ou final e à origem da montagem. Reusar `fechamento`, `cota_elegivel`, `registro_jogo` e `ajuste_cota`. Acrescentar ao ajuste motivo, versão de registro, valor devido, valor declarado devolvido e chave única por fato e cota. A conciliação e as declarações ficam no escopo do organizador. Participante vê a própria cota e devolução, e o grupo vê os fatos publicáveis em projeções. Comprovantes ficam no Storage privado. Provar a lista e a classificação posterior dos jogos usa versões distintas e preserva o hash da lista selada.
+
+**Proposta de cálculo de L-77.** Usar o custo em centavos dos jogos selados declarados não registrados. Distribuir esse total pelo peso das cotas elegíveis, com maior resto e desempate estável por número de cota. A soma em centavos deve fechar com o valor declarado devido. Valores divergentes do registro real, taxa, sobra original e outros ajustes aparecem em linhas próprias da prestação de contas, sem contar duas vezes a mesma devolução. A validação do resultado e do rateio considera o conjunto registrado, e a devolução parcial por registro incompleto não muda por si só o peso da cota no prêmio dos jogos registrados.
+
+```mermaid
+flowchart TD
+    A[Fechamento bloqueia entrada e monta candidata] --> B[Organizador confirma pagamentos no prazo]
+    B --> C[Corte congela as cotas pagas e a candidata final]
+    C --> D{Passe exigido e sem direito}
+    D -->|Sim| E[Aguarda confirmação do Passe]
+    E --> D
+    D -->|Não| F[Selo manual ou automático publica hash]
+    F --> G[Organizador registra apostas fora do app]
+    G --> H{Há jogos sem registro no prazo}
+    H -->|Sim| I[Declara exclusões e grava devolução antes do sorteio]
+    H -->|Não| J[Conclui registro]
+    I --> K[Resultado conta apenas jogos registrados]
+    J --> K
+```
+
+**Casos de borda.** Pagamento no instante do corte segue a regra de L-75. Job atrasado usa o prazo persistido. Uma confirmação concorrente com a finalização é aceita ou recusada na ordem transacional, com o corte sempre reavaliado. Sem dinheiro para um jogo, seguir L-12 e L-16, sem gerar selo vazio. Retentativas do selo não geram novo hash nem novo aviso de sucesso. Um Passe aprovado depois da janela útil cai em L-74. Jogo registrado com dezenas divergentes pede trilha de correção, conforme a etapa 8 do mapeamento existente. Foto atrasada continua sinalizada e não substitui a declaração pré-sorteio. Se o organizador some, o checklist fica incompleto e a equipe recebe ocorrência. Tratar ausência de declaração, zero jogos registrados ou correção pós-sorteio em L-78, sem presumir prêmio. Pagamento divergente e transferência de cota seguem L-07 e L-30. L-75 a L-78.
+
+## 6. Repetir bolão e dossiê em PDF — depois da primeira versão
+
+**Objetivo.** Reaproveitar escolhas operacionais em um novo rascunho e gerar uma prestação de contas em PDF do bolão encerrado.
+
+**Quem faz.** Organizador repete o bolão. Organizador e participantes autorizados pedem o PDF. Serviço gera e protege o arquivo.
+
+### Passos
+
+1. **Organizador** → toca em Repetir este bolão → G06 / T46 aproximada, etapa 12, abre X18 e B01–B05 / T05–T09, etapa 1 → `repetir_bolao` cria novo rascunho com nome sugerido e escolhas reutilizáveis de cotas e formato. Aplica concurso e configuração novos e grava `bolao_repetido` no novo bolão → só o organizador vê o rascunho. Ele confere chave Pix, datas e combinados antes de publicar. Convite novo e novos aceites seguem B06, C02 / T12 e C03 / T14, etapas 2–3.
+2. **Parte autorizada** → solicita dossiê a partir do resumo de encerramento → G06 / T46 aproximada e X19, etapa 12 → `gerar_dossie_pdf` fixa versão, sequência da cadeia e recorte por papel. Usa combinados, projeção de pagos, lista e hash, evidências redigidas com horário, resultado, devoluções, rateio e repasses pertinentes. Registra `dossie_solicitado` e `dossie_disponivel` em trilha restrita → cada pessoa vê só o PDF autorizado. Em G06, a primeira versão do app conserva o resumo e o acesso aos fatos em F04 / T38–T39 e G03 / T43, etapas 9–12. A referência anterior ao dossiê por atraso de prêmio passa pelo recorte de L-80.
+3. **Parte autorizada** → baixa quando estiver pronto → X19, etapa 12 → `baixar_dossie_pdf` revalida o acesso e devolve autorização curta, com `dossie_acessado` na trilha restrita → o PDF permanece privado. A verificação pública do selo continua em F05 / T20–T22, etapas 7–12.
+
+### Telas necessárias
+
+- **X18 — Revisar dados para repetir bolão**, não desenhada. Seleção do concurso e resumo de dados reaproveitados antes de B01.
+- **X19 — Dossiê em PDF**, não desenhada. Solicitação, preparação, falha e download a partir de G06.
+
+### Operações e acesso
+
+| Operação | Quem chama | Entrada → saída | Validações |
+|---|---|---|---|
+| RPC `repetir_bolao` | Organizador | Origem encerrada, concurso novo e chave de comando → rascunho | Papel, concurso elegível, configuração corrente e parâmetros revalidados. Não copiar membros, reservas, Pix, pagamentos, jogos, Passe, anexos, provas ou aceites. |
+| Edge `gerar_dossie_pdf`, `baixar_dossie_pdf` | Parte autorizada e serviço de geração | Bolão, versão e recorte → pedido, PDF privado ou URL temporária | Verificar vínculo, versão, permissão no download e redação de dados. Gerar de forma idempotente por versão e recorte. Propagar a invalidação de arquivos quando uma projeção mudar por privacidade. |
+
+**Dados e RLS.** Propor `bolao.origem_bolao_id` com acesso restrito e `dossie_pdf` com `bolao_id`, versão, papel ou titular, sequência final, arquivo, estado e validade. Reusar `arquivo` e Storage privado. Projeções e links só para os papéis autorizados. O PDF não substitui o histórico canônico nem a exportação pessoal do fluxo 2.
+
+```mermaid
+flowchart TD
+    A[G06 mostra bolão encerrado] --> B[Organizador pede para repetir]
+    B --> C[Novo rascunho com revisão e novo convite]
+    A --> D[Parte autorizada pede dossiê]
+    D --> E[Serviço gera PDF da versão e do recorte]
+    E --> F[Download com autorização temporária]
+```
+
+**Casos de borda.** Concurso indisponível pede outra escolha. Regra ou formato incompatível abre revisão no rascunho. Toques repetidos retornam o mesmo rascunho ou pedido. PDF falho permite tentar novamente. Uma correção publicada cria nova versão com referência à anterior. Exclusão do titular invalida cópias controladas pelo app que precisem ser regeneradas. L-79 e L-80.
+
+## Telas novas a desenhar
+
+Todas as telas X abaixo estão **não desenhadas**. A prioridade MVP indica o desenho para a primeira versão do fluxo. A distribuição pelas lojas depende da publicação de cada plataforma.
+
+| Código | Nome | Fluxo | Prioridade |
+|---|---|---|---|
+| X01 | Minha conta | 1 · Conta | MVP |
+| X02 | Trocar telefone | 1 · Conta | MVP |
+| X03 | Termos, privacidade e 18+ | 1 · Conta | MVP |
+| X04 | Excluir conta e acompanhar pedido | 2 · Privacidade | MVP |
+| X05 | Exportar meus dados | 2 · Privacidade | MVP |
+| X06 | Denúncias e moderação | 3 · Equipe | MVP |
+| X07 | Consulta de suporte | 3 · Equipe | MVP |
+| X08 | Configuração e versões | 3 · Equipe | MVP |
+| X09 | Resultado manual | 3 · Equipe | MVP |
+| X10 | Auditoria interna | 3 · Equipe | MVP |
+| X11 | Pagar Passe na Web | 4 · Passe | MVP |
+| X12 | Passe pela loja e recuperar Passe pago | 4 · Passe | MVP |
+| X13 | Status do Passe | 4 · Passe | MVP |
+| X14 | Confirmar pagamentos no prazo de fechamento | 5 · D-01 | MVP |
+| X15 | Devoluções de cotas | 5 · D-01 e D-05 | MVP |
+| X16 | Selo aguardando Passe ou publicação | 4 e 5 · D-02 e D-06 | MVP |
+| X17 | Declarar jogos não registrados | 5 · D-05 | MVP |
+| X18 | Revisar dados para repetir bolão | 6 · Encerramento | Depois |
+| X19 | Dossiê em PDF | 6 · Encerramento | Depois |
+| X20 | Denunciar e acompanhar protocolo | 3 · Equipe (lado do membro) | MVP |
+
+## Lacunas novas
+
+| Nº | Fluxo | Pergunta | Recomendação |
+|---|---|---|---|
+| L-62 | 1 e 2 | Como provar a titularidade com telefone perdido ou reciclado e recuperar acesso inclusive pela Web? | Complementar L-28 com reautenticação nos dispositivos ainda confiáveis, fila de verificação com evidência mínima e revisão manual para casos sem o número antigo. Definir prazo e critérios para impedir transferência de cotas por posse recente de número reciclado. |
+| L-63 | 1 | Quais mudanças pedem novo aceite e quais ações ficam disponíveis se houver recusa? | Versionar os dois documentos. Pedir novo aceite quando a versão obrigatória mudar. Preservar consulta, suporte, privacidade e cumprimento das obrigações existentes. Validar o texto e o papel do aceite da política de privacidade. |
+| L-64 | 1 | Quem pode ver a foto e quando mudar a chave padrão altera o destino de prêmio? | Manter foto no perfil privado no MVP. Usar chave padrão como sugestão, com versão e confirmação por bolão quando houver repasse a fazer. Nunca mudar o destino já declarado como enviado. |
+| L-65 | 2 | Que prazos, procedimento de bloqueio e requisitos de conta das lojas serão publicados? | Nunca recusar o pedido: protocolo imediato, execução da parte sem pendência em até 30 dias corridos (proposta de produto, não prazo legal) e a parte ligada a obrigações abertas agendada para o fim delas, com data visível. Validar LGPD, contagem, exceções e a eventual demora máxima aceitável com jurídico; não citar prazo legal sem parecer. Antes das lojas, testar exclusão no Android e iOS e a URL Web pública independente do app, e confirmar a submissão na Google Play e Apple. |
+| L-66 | 2 | O que deve ser retido, por quanto tempo e como tratar cadeia legada com dado identificável? | Aprovar tabela por categoria, finalidade e fundamento (por exemplo, legítimo interesse dos demais participantes na prestação de contas, obrigação fiscal do Passe, exercício de direitos em disputa; bases a confirmar com jurídico), incluindo prova, fiscal, litígio e backups. Definir o papel LGPD do app e do organizador (o plano supõe o organizador como controlador, item 4) e, com isso, quem responde a pedido sobre dados de um bolão. Retirar identidades das projeções e restringir conteúdo legado. Definir com jurídico e engenharia a prova disponível quando a divulgação original precisar ser suspensa. |
+| L-67 | 2 | Qual formato, prazo e entrega da exportação, especialmente se o titular também excluir a conta? | Propor ZIP com JSON ou CSV legível e anexos permitidos em até 15 dias corridos, com sete dias para download. Oferecer entrega antes da remoção ou por canal seguro verificado, conforme política, e apagar o pacote no vencimento. |
+| L-68 | 3 | Quais ações e prazos uma suspensão bloqueia, e quem atende obrigações urgentes? | Definir matriz por escopo e gravidade. Pausar novas entradas e criação conforme o alvo. Preservar provas e prever atuação delimitada do co-organizador ou revisão humana para devoluções, registro e repasses. |
+| L-69 | 3 | A configuração vale a partir da criação do rascunho ou da publicação e quem aprova alterações sensíveis? | Fixar na criação para cumprir o efeito só nos bolões novos. Atenção: o [01-backend](01-backend.md) §3 congela a referência em `publicar_bolao`; escolher um dos dois momentos e alinhar os documentos. Validar prazos e valores no painel e exigir revisão por outro operador em mudanças tributárias, de cobrança ou de calendário de corte. |
+| L-70 | 3 | O proponente pode confirmar e como corrigir resultado oficial após o rateio? | Mínimo fixo: duas pessoas diferentes confirmam o mesmo hash. Exigir um terceiro (proponente fora da contagem) só se houver equipe de plantão suficiente na madrugada de 01/01; com equipe de duas pessoas, o proponente conta como primeira confirmação e a segunda pessoa digita as dezenas de forma independente antes de ver a proposta. "Operador sem vínculo com bolões do concurso" pode ser inviável se a equipe participa de bolões: decidir. Divergência com API abre revisão. Correção oficial cria nova versão, calcula diferenças e exige análise dos repasses já declarados. |
+| L-71 | 3 | Quando suporte pode ver dado fora da projeção mínima? | Exigir protocolo, finalidade, papel específico, autorização temporária e registro de cada acesso. Manter o painel de rotina sem campos privados. |
+| L-72 | 4 | Quem conta no limite e a cobrança permanece quando uma reserva vence? | Contar titulares distintos com reserva ativa ou cota paga, incluindo o organizador se tiver cota. Recomenda-se usar o maior total simultâneo de entradas válidas no período e manter a exigência após ultrapassar o limite. Validar impacto de reservas abusivas e comunicar o critério em C05 / T17, etapas 3 e 7. |
+| L-73 | 4 | Qual produto e forma de vínculo da loja permitem compra única por bolão, nova compra para outro bolão e recuperação? | Validar catálogo, restauração e regras das lojas com L-54. Confirmar se o Passe é consumível (a loja não restaura consumíveis; a recuperação fica no backend), se o preço fixo cabe nas faixas de preço de cada loja e se o app de loja pode mencionar ou linkar o pagamento pela Web. Persistir vínculo por transação original e bolão, com identidade estável e referência de intenção verificável pelo provedor. Se a referência não estiver disponível, serializar compras sem vínculo por conta e produto e encaminhar ambiguidades para conciliação. |
+| L-74 | 4 | Como tratar duplicidade, estorno após selo e aprovação quando já não dá para registrar? | Preservar selo publicado (nunca desfazer), criar ocorrência financeira e definir atendimento pelo canal de origem. Decidir se a pendência impede o mesmo organizador de selar bolões futuros acima do limite até regularizar; nunca afetar participantes. Impedir nova cobrança fora da janela. Prever revisão e eventual reembolso de aprovação tardia sem liberar selo fora da janela útil. |
+| L-75 | 5 | Qual instante decide a confirmação no limite, como tratar atraso de webhook no beta e o que fazer com pagamento informado e não confirmado no prazo? | Aceitar marcação com horário do servidor anterior a `conciliacao_ate` sob lock. Para o beta, fechar critério de evento autenticado recebido e confirmado a tempo antes de habilitar. Depois do corte, registrar Pix identificado para devolução fora do app. Pagamento informado e não confirmado vira pendência de verificação do organizador, com aviso ao titular de que ficou de fora e de que a devolução depende de o Pix ter chegado. |
+| L-76 | 5 | Como manter a revisão e a prova quando o orçamento muda entre a montagem no fechamento e o fim da conciliação? | Montar candidata inicial no fechamento e gerar versões com confirmações novas. Usar a estratégia da criação, compromisso registrado antes de cada geração e selo só da base final. Configurar limite do selo com margem após a conciliação e antes da janela de registro. Encerrar a conciliação antes do prazo só com todas as reservas confirmadas ou vencidas, para não cortar a proteção de D-01 ao Pix feito em cima da hora (ver L-58). |
+| L-77 | 5 | Qual valor e regra de arredondamento entram na devolução proporcional? | Usar custo dos jogos não registrados, pesos das cotas elegíveis e maior resto. Conferir em separado sobra original, taxa e diferença de custo real. Mostrar a soma antes de confirmar a declaração. |
+| L-78 | 5 | O que fazer sem declaração antes do sorteio, com nenhum jogo registrado ou com evidência contraditória? | Alertar organizador e escalar à equipe antes do sorteio. Havendo zero jogos, tratar o fluxo de cancelamento e devolução com L-16. Bloquear consolidação de prêmio com evidência pendente e registrar resolução posterior em trilha própria, com marcação de atraso. |
+| L-79 | 6 | Quais preferências podem ser copiadas e qual concurso sugerir? | Copiar escolhas operacionais revalidadas. Sugerir concurso ativo compatível, exigir revisão e deixar dados pessoais, financeiros e transacionais fora da cópia. |
+| L-80 | 6 | Qual recorte do dossiê por papel e o que apoiar enquanto o PDF estiver fora do MVP, inclusive em prêmio atrasado? | Validar escopo e expiração do PDF. No MVP, manter resumo e acesso aos registros autorizados na Transparência e no Rateio, com protocolo de suporte em caso de atraso. Implementar PDF no pós-MVP, incluindo eventual versão de dossiê com pendência em aberto. |
+| L-81 | 4 | O que acontece com o selo se não houver canal para pagar o Passe? Na Virada a Web sai primeiro e as lojas dependem da revisão; a venda Web depende do aceite do AbacatePay (L-54). | Enquanto nenhum canal estiver liberado, desligar a exigência do Passe pela configuração (limite grátis alto ou Passe desativado), só para bolões novos. Nunca exigir pagamento que o organizador não consegue fazer. Decisão de produto. |
+| L-82 | 4 e 5 | Se o organizador não pagar o Passe até o horário limite do selo (D-02 × D-06), o que o grupo vê e o que acontece com o registro na lotérica? | D-06 bloqueia o selo e D-02 sela no limite; as duas não dizem o que vence. Recomendação: avisar o organizador desde o fechamento e antes do limite; no limite, manter `fechado` com “Aguardando selo”, avisar o grupo de forma neutra e, se a janela de registro acabar sem selo, tratar como cancelamento com devolução (L-16). Alternativa a decidir: selar mesmo assim e manter a cobrança como pendência do organizador, o que protege o grupo, mas enfraquece a cobrança. |
+
+## Revisão (Claude, 2026-12-02)
+
+Revisão cética contra o brief, as decisões D-01 a D-07, o plano e os documentos 01 a 03. Detalhes em [revisao/revisao-apoio.md](revisao/revisao-apoio.md).
+
+**Corrigido neste arquivo**
+
+- Exclusão de conta: o backend "bloqueava a execução" quando havia bolão em andamento, apresentado como fato. Agora é proposta (L-65): o pedido nunca é recusado; a parte sem pendência é executada e a ligada a obrigações abertas fica agendada, com data visível. Sessão só é revogada quando não há pendência. Diagrama ajustado.
+- Hash encadeado: explicitado que `ator_ref`, `dados_publicaveis`, o hash de entrada e o hash da lista usam só referências opacas; o dado pessoal fica fora do cálculo e a exclusão apaga a referência sem reescrever eventos.
+- Prazos de 30, 15 e 7 dias marcados como proposta de produto, "a confirmar com jurídico". Bases legais de retenção e papel LGPD (organizador como controlador, plano item 4) levadas a L-66.
+- Casos de borda da exclusão: participante cadastrado presencialmente sem conta; dados copiados pelo organizador fora do app; remoção nos operadores (RevenueCat) preservando o registro fiscal do Passe.
+- Resultado manual: mínimo inviolável de duas pessoas diferentes sobre o mesmo hash. "Proponente não confirma" (exigia três pessoas na madrugada de 01/01) e conflito de interesse voltaram para L-70. Trocado "papéis distintos" por "duas pessoas distintas".
+- Painel: MFA marcado como proposta; proposta de impedir operador de atuar em bolão do qual participa.
+- L-69: apontado o conflito com o 01-backend, que congela a configuração em `publicar_bolao`.
+- Passe: selo nunca desfeito após estorno; vira pendência financeira (`ocorrencia`) do organizador, sem afetar participantes. Consumível não é restaurado pela loja; recuperação pelo backend. `app_user_id` opaco na RevenueCat. Textos ao usuário sem "compre/comprar/checkout"; X12 renomeada para "Passe pela loja e recuperar Passe pago".
+- Novas lacunas L-81 (nenhum canal para pagar o Passe) e L-82 (Passe não pago até o limite do selo: D-02 × D-06). L-73 ganhou consumível, faixas de preço das lojas e menção à Web dentro do app.
+- D-01: pagamento informado e não confirmado no prazo vira pendência de verificação do organizador (proposta em L-75). L-76: encerrar a conciliação antes do prazo só com tudo confirmado ou vencido.
+- Telas: X01 ligada à rota `/perfil` do 02-frontend; nova X20 (denunciar e acompanhar protocolo, rota `/bolao/:id/denuncia` sem artboard).
+
+**Conferido e mantido**: exclusão no app e na Web pública; projeção do grupo só com nome curto e quantidade; equipe sem telefone, CPF ou comprovante na rotina; auditoria append-only da equipe; configuração só para bolões novos; Passe Web na conta AbacatePay do app e lojas via RevenueCat; reserva nunca bloqueada pelo Passe (D-06); webhooks persistidos antes do aceite e deduplicados; D-01 (2 h em configuração, só confirmado entra), D-02 (Selar manual ou automático no limite, `fechado → montado`) e D-05 (declaração e devolução proporcional antes do sorteio) coerentes com `DECISOES.md` e com os estados do 01-backend. Sem recebimento de dinheiro do bolão e sem pagamento automático de prêmio. Seis blocos Mermaid renderizados sem erro.
+
+**Fora deste arquivo (não editado)**: o 01-backend ainda tem `fila_entrada.motivo = plano` e "congela cotas elegíveis" em `fechar_bolao`, ambos anteriores a D-06 e D-01; o 02-frontend ainda usa "Libere mais vagas" no aviso de limite grátis, também anterior a D-06.

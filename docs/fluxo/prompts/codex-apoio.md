@@ -1,0 +1,15 @@
+Você é o Codex, mapeando os FLUXOS DE APOIO do app Cota Certa. Trabalhe só dentro de C:\dev\Cota Certa. Não use rede, não instale nada, não crie código-fonte: só leia e escreva Markdown.
+
+Leia primeiro: docs/fluxo/BRIEF-MAPEAMENTO.md (regras e convenções), docs/fluxo/DECISOES.md (decisões D-01 a D-07, que valem sobre tudo), docs/fluxo/00-fonte/plano-cota-certa.md (fonte de verdade) e, para manter nomes e estilo coerentes, docs/fluxo/01-backend.md, docs/fluxo/02-frontend.md e docs/fluxo/03-passo-a-passo.md (lacunas L-01…L-61). Não edite esses arquivos.
+
+Escreva docs/fluxo/04-fluxos-de-apoio.md. Para CADA fluxo abaixo: objetivo; quem faz; passo a passo numerado ("Quem → faz o quê → tela → o que o backend faz: dado gravado, função, evento de auditoria → o que os outros veem"); telas necessárias (indique "não desenhada" e dê um código novo X01, X02…); operações de backend (RPC/Edge Function, quem chama, entrada, saída, validações), tabelas/colunas novas e políticas de acesso; um diagrama ```mermaid``` (sequenceDiagram ou flowchart) — rótulos sem parênteses nem aspas problemáticas; casos de borda; lacunas novas numeradas a partir de L-62 com pergunta e recomendação.
+
+Fluxos:
+1. Conta do usuário: perfil (nome curto, foto opcional, chave Pix para receber prêmio), trocar número de telefone, sair da conta, aceite versionado dos termos de uso e da política de privacidade (e o que acontece quando a versão muda), 18+.
+2. Exclusão da conta e dos dados (LGPD; exigência da Google Play e da Apple, inclusive pedido pela Web sem o app): o que pode ser apagado e o que precisa ser mantido/anonimizado porque faz parte do histórico encadeado e da prestação de contas de bolões de outras pessoas; bloqueio se houver bolão em andamento como organizador ou participante com cota paga; prazos; confirmação; exportação dos dados do titular.
+3. Painel interno da equipe do app (Web, acesso restrito): analisar denúncias, suspender bolão/organizador, suporte (consultar bolão sem ver dados que não precisa), editar a tabela de configuração (preço do Passe, limite grátis, prazos, alíquota de IR, faixas) com histórico e efeito só para bolões novos, lançar resultado manual com dupla confirmação, auditoria de toda ação da equipe.
+4. Compra do Passe do bolão (D-06): na Web pelo AbacatePay na conta do app; no Android/iOS pela loja via RevenueCat. Cobrir: quando aparece, pagamento aprovado, recusado, pendente, reembolsado/estornado, comprado na Web e aberto no app (e vice-versa), restaurar compra, webhook do RevenueCat e do AbacatePay com idempotência, o que o bloqueio do selo faz e como é liberado.
+5. Telas e passos que vieram das decisões: prazo de 2h para marcar pagos após o fechamento (D-01), selo automático no limite (D-02), declarar jogos não registrados e devolução proporcional (D-05).
+6. Repetir bolão e dossiê em PDF no encerramento (depois da primeira versão; mapear em resumo).
+
+Termine com uma tabela "Telas novas a desenhar" (código, nome, fluxo, prioridade MVP/depois) e com "Lacunas novas".

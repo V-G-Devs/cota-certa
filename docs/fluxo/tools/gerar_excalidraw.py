@@ -135,6 +135,19 @@ arrow("asc", "sb", "cr", R, L, both=True)
 arrow("arc", "rs", "cr", T, D)
 arrow("asp", "sb", "pu", D, T)
 
+# Fluxos de apoio (04-fluxos-de-apoio.md)
+text("ap0", 40, 1700, "Fluxos de apoio (fora do caminho do bolão) · telas novas X01–X20", 32, "#0A1F1A")
+apoio = [
+    ("ap1", "Conta do usuário\nperfil, chave Pix do prêmio,\ntrocar telefone, sair, termos · X01–X03"),
+    ("ap2", "Excluir conta e dados (LGPD)\nno app e por página Web, protocolo,\nexportar dados · X04–X05"),
+    ("ap3", "Painel interno da equipe\ndenúncias, suporte, configuração,\nresultado manual 2 pessoas · X06–X10, X20"),
+    ("ap4", "Passe do bolão\nWeb: AbacatePay (conta do app)\nlojas: RevenueCat · bloqueia só o selo"),
+    ("ap5", "Telas das decisões\nconfirmar pagos em 2h, devoluções,\njogos não registrados · X14, X15, X17"),
+    ("ap6", "Depois da 1ª versão\nrepetir bolão e\ndossiê em PDF · X18–X19"),
+]
+for k, (i, lab) in enumerate(apoio):
+    box(i, 40 + (k % 3) * 490, 1770 + (k // 3) * 150, 460, 120, lab, W)
+
 doc = {"type": "excalidraw", "version": 2, "source": "https://excalidraw.com", "elements": els,
        "appState": {"viewBackgroundColor": "#ffffff", "gridSize": None}, "files": {}}
 OUT.write_text(json.dumps(doc, ensure_ascii=False, indent=1), encoding="utf-8")
