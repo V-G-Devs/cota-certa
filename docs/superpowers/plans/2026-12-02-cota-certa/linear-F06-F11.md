@@ -2,7 +2,7 @@
 
 Projeto P-PGX-3, time Jurodoc.
 
-As tarefas marcadas "não criada" falharam porque o workspace atingiu o limite de issues do plano gratuito do Linear (F08.10 em diante).
+Todas as tarefas de F06 a F11 têm issue (a última retomada, em 2026-12-02, criou F09.9 a F11.11 depois que o limite do plano gratuito foi liberado).
 
 | Tarefa | Issue | Título | URL |
 |---|---|---|---|
@@ -34,35 +34,35 @@ As tarefas marcadas "não criada" falharam porque o workspace atingiu o limite d
 | F08.7 | PGX-270 | Conciliação depois do corte (X14) e leitura de devoluções | https://linear.app/projetospgx/issue/PGX-270/f087-conciliacao-depois-do-corte-x14-e-leitura-de-devolucoes |
 | F08.8 | PGX-272 | selar_lista manual e automático no banco | https://linear.app/projetospgx/issue/PGX-272/f088-selar-lista-manual-e-automatico-no-banco |
 | F08.9 | PGX-274 | cancelar_bolao com motivo e devoluções | https://linear.app/projetospgx/issue/PGX-274/f089-cancelar-bolao-com-motivo-e-devolucoes |
-| F08.10 | não criada | Leituras ler_fechamento e ler_lista_selada | - |
-| F08.11 | não criada | App: repositório, providers e tela E02 (revisar e selar) | - |
-| F08.12 | não criada | App: X14 (confirmar pagos em 2 h) e X15 mínima | - |
-| F08.13 | não criada | App: E03, cancelar bolão e estado fechado em A06/E01 | - |
-| F09.1 | não criada | registro_jogo versionado e maior resto no banco | - |
-| F09.2 | não criada | ler_folha_registro (folha da lotérica) | - |
-| F09.3 | não criada | marcar_registro_jogo e corrigir_registro_jogo | - |
-| F09.4 | não criada | concluir_registro com devolução proporcional | - |
-| F09.5 | não criada | Alertas de 31/12 e registro não declarado | - |
-| F09.6 | não criada | Edge gerar_folha_pdf (plano B offline) | - |
-| F09.7 | não criada | App: folha no navegador e fila de marcações | - |
-| F09.8 | não criada | App: E04 volante e E05 digitação | - |
-| F09.9 | não criada | App: E06 PDF e X17 jogos não registrados | - |
-| F10.1 | não criada | Tabelas de evidência, buckets e políticas do Storage | - |
-| F10.2 | não criada | Autorização e registro do bilhete no banco | - |
-| F10.3 | não criada | Edge autorizar_upload | - |
-| F10.4 | não criada | Edge publicar_evidencia (hash no servidor e versão borrada) | - |
-| F10.5 | não criada | Carimbo de tempo externo da ponta do histórico | - |
-| F10.6 | não criada | Cobertura de fotos, cobrar_fotos_organizador e aviso | - |
-| F10.7 | não criada | App: repositório, hash local e fila de envio de fotos | - |
-| F10.8 | não criada | App: tela F03 (foto do bilhete) | - |
-| F11.1 | não criada | Tabelas de resultado, confirmação e conferência | - |
-| F11.2 | não criada | propor_resultado (API e manual) | - |
-| F11.3 | não criada | confirmar_resultado com duas pessoas sobre o mesmo hash | - |
-| F11.4 | não criada | Edge buscar_resultado com fonte de reserva | - |
-| F11.5 | não criada | Agendamento da busca e do processamento (pg_cron) | - |
-| F11.6 | não criada | aplicar_resultado: conferência, transição e avisos | - |
-| F11.7 | não criada | Edge processar_resultado com conferirLista | - |
-| F11.8 | não criada | ler_resultado_bolao (projeção para G01 e G02) | - |
-| F11.9 | não criada | Edge painel_resultado (porta da equipe para X09) | - |
-| F11.10 | não criada | Painel interno X09: resultado manual com duas pessoas | - |
-| F11.11 | não criada | Telas G01 (contagem) e G02 (resultado) | - |
+| F08.10 | PGX-291 | Leituras ler_fechamento e ler_lista_selada | https://linear.app/projetospgx/issue/PGX-291/f0810-leituras-ler-fechamento-e-ler-lista-selada |
+| F08.11 | PGX-294 | App: repositório, providers e tela E02 (revisar e selar) | https://linear.app/projetospgx/issue/PGX-294/f0811-app-repositorio-providers-e-tela-e02-revisar-e-selar |
+| F08.12 | PGX-297 | App: X14 (confirmar pagos em 2 h) e X15 mínima | https://linear.app/projetospgx/issue/PGX-297/f0812-app-x14-confirmar-pagos-em-2-h-e-x15-minima |
+| F08.13 | PGX-300 | App: E03, cancelar bolão e estado fechado em A06/E01 | https://linear.app/projetospgx/issue/PGX-300/f0813-app-e03-cancelar-bolao-e-estado-fechado-em-a06e01 |
+| F09.1 | PGX-303 | registro_jogo versionado e maior resto no banco | https://linear.app/projetospgx/issue/PGX-303/f091-registro-jogo-versionado-e-maior-resto-no-banco |
+| F09.2 | PGX-306 | ler_folha_registro (folha da lotérica) | https://linear.app/projetospgx/issue/PGX-306/f092-ler-folha-registro-folha-da-loterica |
+| F09.3 | PGX-310 | marcar_registro_jogo e corrigir_registro_jogo | https://linear.app/projetospgx/issue/PGX-310/f093-marcar-registro-jogo-e-corrigir-registro-jogo |
+| F09.4 | PGX-312 | concluir_registro com devolução proporcional | https://linear.app/projetospgx/issue/PGX-312/f094-concluir-registro-com-devolucao-proporcional |
+| F09.5 | PGX-316 | Alertas de 31/12 e registro não declarado | https://linear.app/projetospgx/issue/PGX-316/f095-alertas-de-3112-e-registro-nao-declarado |
+| F09.6 | PGX-319 | Edge gerar_folha_pdf (plano B offline) | https://linear.app/projetospgx/issue/PGX-319/f096-edge-gerar-folha-pdf-plano-b-offline |
+| F09.7 | PGX-322 | App: folha no navegador e fila de marcações | https://linear.app/projetospgx/issue/PGX-322/f097-app-folha-no-navegador-e-fila-de-marcacoes |
+| F09.8 | PGX-325 | App: E04 volante e E05 digitação | https://linear.app/projetospgx/issue/PGX-325/f098-app-e04-volante-e-e05-digitacao |
+| F09.9 | PGX-329 | App: E06 PDF e X17 jogos não registrados | https://linear.app/projetospgx/issue/PGX-329/f099-app-e06-pdf-e-x17-jogos-nao-registrados |
+| F10.1 | PGX-332 | Tabelas de evidência, buckets e políticas do Storage | https://linear.app/projetospgx/issue/PGX-332/f101-tabelas-de-evidencia-buckets-e-politicas-do-storage |
+| F10.2 | PGX-335 | Autorização e registro do bilhete no banco | https://linear.app/projetospgx/issue/PGX-335/f102-autorizacao-e-registro-do-bilhete-no-banco |
+| F10.3 | PGX-339 | Edge autorizar_upload | https://linear.app/projetospgx/issue/PGX-339/f103-edge-autorizar-upload |
+| F10.4 | PGX-342 | Edge publicar_evidencia (hash no servidor e versão borrada) | https://linear.app/projetospgx/issue/PGX-342/f104-edge-publicar-evidencia-hash-no-servidor-e-versao-borrada |
+| F10.5 | PGX-347 | Carimbo de tempo externo da ponta do histórico | https://linear.app/projetospgx/issue/PGX-347/f105-carimbo-de-tempo-externo-da-ponta-do-historico |
+| F10.6 | PGX-350 | Cobertura de fotos, cobrar_fotos_organizador e aviso | https://linear.app/projetospgx/issue/PGX-350/f106-cobertura-de-fotos-cobrar-fotos-organizador-e-aviso |
+| F10.7 | PGX-354 | App: repositório, hash local e fila de envio de fotos | https://linear.app/projetospgx/issue/PGX-354/f107-app-repositorio-hash-local-e-fila-de-envio-de-fotos |
+| F10.8 | PGX-357 | App: tela F03 (foto do bilhete) | https://linear.app/projetospgx/issue/PGX-357/f108-app-tela-f03-foto-do-bilhete |
+| F11.1 | PGX-360 | Tabelas de resultado, confirmação e conferência | https://linear.app/projetospgx/issue/PGX-360/f111-tabelas-de-resultado-confirmacao-e-conferencia |
+| F11.2 | PGX-362 | propor_resultado (API e manual) | https://linear.app/projetospgx/issue/PGX-362/f112-propor-resultado-api-e-manual |
+| F11.3 | PGX-366 | confirmar_resultado com duas pessoas sobre o mesmo hash | https://linear.app/projetospgx/issue/PGX-366/f113-confirmar-resultado-com-duas-pessoas-sobre-o-mesmo-hash |
+| F11.4 | PGX-369 | Edge buscar_resultado com fonte de reserva | https://linear.app/projetospgx/issue/PGX-369/f114-edge-buscar-resultado-com-fonte-de-reserva |
+| F11.5 | PGX-373 | Agendamento da busca e do processamento (pg_cron) | https://linear.app/projetospgx/issue/PGX-373/f115-agendamento-da-busca-e-do-processamento-pg-cron |
+| F11.6 | PGX-378 | aplicar_resultado: conferência, transição e avisos | https://linear.app/projetospgx/issue/PGX-378/f116-aplicar-resultado-conferencia-transicao-e-avisos |
+| F11.7 | PGX-381 | Edge processar_resultado com conferirLista | https://linear.app/projetospgx/issue/PGX-381/f117-edge-processar-resultado-com-conferirlista |
+| F11.8 | PGX-382 | ler_resultado_bolao (projeção para G01 e G02) | https://linear.app/projetospgx/issue/PGX-382/f118-ler-resultado-bolao-projecao-para-g01-e-g02 |
+| F11.9 | PGX-383 | Edge painel_resultado (porta da equipe para X09) | https://linear.app/projetospgx/issue/PGX-383/f119-edge-painel-resultado-porta-da-equipe-para-x09 |
+| F11.10 | PGX-384 | Painel interno X09: resultado manual com duas pessoas | https://linear.app/projetospgx/issue/PGX-384/f1110-painel-interno-x09-resultado-manual-com-duas-pessoas |
+| F11.11 | PGX-385 | Telas G01 (contagem) e G02 (resultado) | https://linear.app/projetospgx/issue/PGX-385/f1111-telas-g01-contagem-e-g02-resultado |

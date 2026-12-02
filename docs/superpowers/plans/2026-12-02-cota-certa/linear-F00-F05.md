@@ -2,7 +2,7 @@
 
 Projeto P-PGX-3 (Cota Certa), time Jurodoc. Criadas em 2026-12-02.
 
-A criação parou na F03.2: o Linear recusou com "You've exceeded the free issue limit for this workspace". As tarefas marcadas "pendente" ainda não têm issue.
+Primeira rodada parou na F03.2. Retomada em 2026-12-02: criadas F03.2 a F04.2; parou na F04.3 pelo limite do plano gratuito do Linear. Segunda retomada em 2026-12-02, com o limite liberado: criadas F04.3 a F05.12 (PGX-330 a PGX-377). Nenhuma tarefa pendente.
 
 | Tarefa | Issue (PGX-nn) | Título | URL |
 |---|---|---|---|
@@ -35,39 +35,39 @@ A criação parou na F03.2: o Linear recusou com "You've exceeded the free issue
 | F02.10 | PGX-271 | F02.10 · config_vigente e recurso_ligado pela versão congelada | https://linear.app/projetospgx/issue/PGX-271 |
 | F02.11 | PGX-273 | F02.11 · Varredura de segurança (RLS, grants, funções, equipe, Realtime) | https://linear.app/projetospgx/issue/PGX-273 |
 | F03.1 | PGX-275 | F03.1 · Auth por telefone com captcha, limites e sessão longa | https://linear.app/projetospgx/issue/PGX-275 |
-| F03.2 | pendente | F03.2 · Perfil criado a partir do Auth | — |
-| F03.3 | pendente | F03.3 · Documentos legais, aceite, declaração 18+ e conta apta | — |
-| F03.4 | pendente | F03.4 · Minha conta no banco e recursos do login | — |
-| F03.5 | pendente | F03.5 · listar_meus_boloes (versão mínima) | — |
-| F03.6 | pendente | F03.6 · Pedido de exclusão: impedimentos, protocolo e consulta | — |
-| F03.7 | pendente | F03.7 · Execução da exclusão com pg_cron | — |
-| F03.8 | pendente | F03.8 · App: sessão, repositórios e redirecionamento pós-login | — |
-| F03.9 | pendente | F03.9 · App: A01 Splash e A02 Onboarding | — |
-| F03.10 | pendente | F03.10 · App: A03 Entrar com celular e A04 Código | — |
-| F03.11 | pendente | F03.11 · App: X03 Termos, privacidade e 18+ | — |
-| F03.12 | pendente | F03.12 · App: A05 Início com meus bolões | — |
-| F03.13 | pendente | F03.13 · App: X01 Minha conta e sair | — |
-| F03.14 | pendente | F03.14 · App: X04 Excluir conta e acompanhar pedido | — |
-| F04.1 | pendente | F04.1 · Tabelas da fase, cifra da chave Pix e regras do bolão | — |
-| F04.2 | pendente | F04.2 · criar_bolao e código do convite | — |
-| F04.3 | pendente | F04.3 · editar_rascunho com chave Pix versão 1 e validação de prazos | — |
-| F04.4 | pendente | F04.4 · Simulação dos jogos (Edge simular_jogos e cálculo local em B02) | — |
-| F04.5 | pendente | F04.5 · publicar_bolao: configuração congelada e compromisso da semente | — |
-| F04.6 | pendente | F04.6 · versionar_combinados antes do primeiro pagamento | — |
-| F04.7 | pendente | F04.7 · Estende listar_meus_boloes, painel e expiração de rascunhos | — |
-| F04.8 | pendente | F04.8 · BR Code do Pix e Pix de teste de R$ 0,01 | — |
-| F04.9 | pendente | F04.9 · App: repositório de criação, B01 e B02 | — |
-| F04.10 | pendente | F04.10 · App: B03 chave e prazo, B05 publicar e B06 compartilhar | — |
-| F04.11 | pendente | F04.11 · App: A06 painel do organizador e contagens na A05 | — |
-| F05.1 | pendente | F05.1 · Tabelas de participante, fila, reserva e cota; cotas livres | — |
-| F05.2 | pendente | F05.2 · Edge obter_convite com limite por IP | — |
-| F05.3 | pendente | F05.3 · Edge gerar_previa_convite (Open Graph e capa) | — |
-| F05.4 | pendente | F05.4 · reservar_cotas, aceitar_combinados e token da cota | — |
-| F05.5 | pendente | F05.5 · Lista de espera: entrar_fila, ofertar_vaga e aceite parcial | — |
-| F05.6 | pendente | F05.6 · Aprovação de entrada e novo código de convite | — |
-| F05.7 | pendente | F05.7 · reservar_presencial (cadastro manual pelo organizador) | — |
-| F05.8 | pendente | F05.8 · Co-organizador mínimo, um por bolão | — |
-| F05.9 | pendente | F05.9 · App: repositório do convite, C02 e "Entrar com código" | — |
-| F05.10 | pendente | F05.10 · App: C03 reservar, retorno do login e tela inicial | — |
-| F05.11 | pendente | F05.11 · App: C04 bolão lotado ou pede aprovação | — |
-| F05.12 | pendente | F05.12 · App: pedidos, cadastro manual e co-organizador | — |
+| F03.2 | PGX-286 | F03.2 · Perfil criado a partir do Auth | https://linear.app/projetospgx/issue/PGX-286 |
+| F03.3 | PGX-290 | F03.3 · Documentos legais, aceite, declaração 18+ e conta apta | https://linear.app/projetospgx/issue/PGX-290 |
+| F03.4 | PGX-293 | F03.4 · Minha conta no banco e recursos do login | https://linear.app/projetospgx/issue/PGX-293 |
+| F03.5 | PGX-295 | F03.5 · listar_meus_boloes (versão mínima) | https://linear.app/projetospgx/issue/PGX-295 |
+| F03.6 | PGX-298 | F03.6 · Pedido de exclusão: impedimentos, protocolo e consulta | https://linear.app/projetospgx/issue/PGX-298 |
+| F03.7 | PGX-301 | F03.7 · Execução da exclusão com pg_cron | https://linear.app/projetospgx/issue/PGX-301 |
+| F03.8 | PGX-304 | F03.8 · App: sessão, repositórios e redirecionamento pós-login | https://linear.app/projetospgx/issue/PGX-304 |
+| F03.9 | PGX-305 | F03.9 · App: A01 Splash e A02 Onboarding | https://linear.app/projetospgx/issue/PGX-305 |
+| F03.10 | PGX-308 | F03.10 · App: A03 Entrar com celular e A04 Código | https://linear.app/projetospgx/issue/PGX-308 |
+| F03.11 | PGX-311 | F03.11 · App: X03 Termos, privacidade e 18+ | https://linear.app/projetospgx/issue/PGX-311 |
+| F03.12 | PGX-313 | F03.12 · App: A05 Início com meus bolões | https://linear.app/projetospgx/issue/PGX-313 |
+| F03.13 | PGX-315 | F03.13 · App: X01 Minha conta e sair | https://linear.app/projetospgx/issue/PGX-315 |
+| F03.14 | PGX-318 | F03.14 · App: X04 Excluir conta e acompanhar pedido | https://linear.app/projetospgx/issue/PGX-318 |
+| F04.1 | PGX-321 | F04.1 · Tabelas da fase, cifra da chave Pix e regras do bolão | https://linear.app/projetospgx/issue/PGX-321 |
+| F04.2 | PGX-323 | F04.2 · criar_bolao e código do convite | https://linear.app/projetospgx/issue/PGX-323 |
+| F04.3 | PGX-330 | F04.3 · editar_rascunho com chave Pix versão 1 e validação de prazos | https://linear.app/projetospgx/issue/PGX-330 |
+| F04.4 | PGX-331 | F04.4 · Simulação dos jogos (Edge simular_jogos e cálculo local em B02) | https://linear.app/projetospgx/issue/PGX-331 |
+| F04.5 | PGX-334 | F04.5 · publicar_bolao: configuração congelada e compromisso da semente | https://linear.app/projetospgx/issue/PGX-334 |
+| F04.6 | PGX-336 | F04.6 · versionar_combinados antes do primeiro pagamento | https://linear.app/projetospgx/issue/PGX-336 |
+| F04.7 | PGX-338 | F04.7 · Estende listar_meus_boloes, painel e expiração de rascunhos | https://linear.app/projetospgx/issue/PGX-338 |
+| F04.8 | PGX-341 | F04.8 · BR Code do Pix e Pix de teste de R$ 0,01 | https://linear.app/projetospgx/issue/PGX-341 |
+| F04.9 | PGX-344 | F04.9 · App: repositório de criação, B01 e B02 | https://linear.app/projetospgx/issue/PGX-344 |
+| F04.10 | PGX-345 | F04.10 · App: B03 chave e prazo, B05 publicar e B06 compartilhar | https://linear.app/projetospgx/issue/PGX-345 |
+| F04.11 | PGX-348 | F04.11 · App: A06 painel do organizador e contagens na A05 | https://linear.app/projetospgx/issue/PGX-348 |
+| F05.1 | PGX-351 | F05.1 · Tabelas de participante, fila, reserva e cota; cotas livres | https://linear.app/projetospgx/issue/PGX-351 |
+| F05.2 | PGX-353 | F05.2 · Edge obter_convite com limite por IP | https://linear.app/projetospgx/issue/PGX-353 |
+| F05.3 | PGX-356 | F05.3 · Edge gerar_previa_convite (Open Graph e capa) | https://linear.app/projetospgx/issue/PGX-356 |
+| F05.4 | PGX-359 | F05.4 · reservar_cotas, aceitar_combinados e token da cota | https://linear.app/projetospgx/issue/PGX-359 |
+| F05.5 | PGX-361 | F05.5 · Lista de espera: entrar_fila, ofertar_vaga e aceite parcial | https://linear.app/projetospgx/issue/PGX-361 |
+| F05.6 | PGX-363 | F05.6 · Aprovação de entrada e novo código de convite | https://linear.app/projetospgx/issue/PGX-363 |
+| F05.7 | PGX-365 | F05.7 · reservar_presencial (cadastro manual pelo organizador) | https://linear.app/projetospgx/issue/PGX-365 |
+| F05.8 | PGX-368 | F05.8 · Co-organizador mínimo, um por bolão | https://linear.app/projetospgx/issue/PGX-368 |
+| F05.9 | PGX-371 | F05.9 · App: repositório do convite, C02 e "Entrar com código" | https://linear.app/projetospgx/issue/PGX-371 |
+| F05.10 | PGX-372 | F05.10 · App: C03 reservar, retorno do login e tela inicial | https://linear.app/projetospgx/issue/PGX-372 |
+| F05.11 | PGX-375 | F05.11 · App: C04 bolão lotado ou pede aprovação | https://linear.app/projetospgx/issue/PGX-375 |
+| F05.12 | PGX-377 | F05.12 · App: pedidos, cadastro manual e co-organizador | https://linear.app/projetospgx/issue/PGX-377 |

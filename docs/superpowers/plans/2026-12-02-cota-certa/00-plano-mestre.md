@@ -173,3 +173,7 @@ F00 → F01 → F02 → **F14.1** (`enfileirar_aviso`) → **F15.1–F15.2** (ta
 33. Chave Pix aceita CPF, CNPJ, e-mail, telefone e aleatória; a F04 normaliza todas.
 34. O original da foto do bilhete é visível ao organizador e ao co-organizador (D-13.7); participantes veem a versão com o código borrado.
 35. Arquivos de teste e cenários sempre com a fase em maiúsculas (`F12_…`, `_apoio/F12_cenarios.psql`).
+
+## Issues no Linear
+
+Projeto P-PGX-3 (organização PGX, time Jurodoc): 185 issues, uma por tarefa (as seis últimas da F16 viraram uma issue com checklist). Dentro de cada fase, cada issue é bloqueada pela anterior; entre fases, a primeira issue de cada fase é bloqueada pela última da fase anterior na ordem de execução da reconciliação. Mapas: `linear-F00-F05.md`, `linear-F06-F11.md`, `linear-F12-F17.md`.
