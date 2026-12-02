@@ -67,7 +67,7 @@ R, L, T, D = (1, .5), (0, .5), (.5, 0), (.5, 1)
 
 # Cabeçalho e legenda
 text("t1", 420, -20, "Cota Certa — como o app funciona", 36, "#0A1F1A")
-text("t2", 430, 30, "12 etapas, do convite ao prêmio. O dinheiro e a aposta ficam fora do app. Decisões D-01 a D-12 aplicadas.", 18, "#555555")
+text("t2", 430, 30, "12 etapas, do convite ao prêmio. O dinheiro e a aposta ficam fora do app. Decisões D-01 a D-14 aplicadas.", 18, "#555555")
 box("lg1", 430, 70, 170, 40, "Dentro do app", G, 16)
 box("lg2", 620, 70, 200, 40, "Servidor (automático)", B, 16)
 box("lg3", 840, 70, 220, 40, "Fora do app (de propósito)", O, 16)
