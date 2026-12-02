@@ -17,3 +17,6 @@ Escolhidas com /preparar-projeto em 2026-12-02 a partir do catálogo em C:\Cofre
 - karpathy-guidelines (forrestchang/andrej-karpathy-skills): evitar complicação e explicitar suposições.
 - domain-modeling (mattpocock/skills): glossário do domínio (cota, selo, rateio, bolão elástico) e ADRs.
 - to-tickets (mattpocock/skills): quebrar o plano em tarefas verticais.
+
+## Manual do desenvolvedor
+Antes de programar, siga `docs/MANUAL-DO-DESENVOLVEDOR.md`: TDD (vermelho antes do verde), testes unitários, de integração e de fumaça em toda área tocada, e `scripts/portao-verde.sh` verde antes do PR. Uma branch por fase, PR para main, issues do Linear atualizadas.

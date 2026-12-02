@@ -17,6 +17,8 @@ Pré-requisitos: Docker, Supabase CLI, Deno 2 e Flutter estável.
 - Domínio: `deno test supabase/functions/_shared/dominio` (espera `ok | N passed | 0 failed`).
 - App: `cd app && flutter analyze && flutter test` (espera `No issues found!` e `All tests passed!`).
 
+Tudo de uma vez: `scripts/portao-verde.sh` (regras em `docs/MANUAL-DO-DESENVOLVEDOR.md`).
+
 O app recebe só `SUPABASE_URL` e `SUPABASE_ANON_KEY` por `--dart-define`.
 
 ## Convenções
