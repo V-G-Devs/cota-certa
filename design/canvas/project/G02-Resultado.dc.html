@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Resultado do sorteio</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="/_blob/dc0888baf90dcb4bb18e3f21929d2e41">
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+a{color:#0E7A57}a:hover{color:#0A5E43}
+.g2-balls{display:flex;justify-content:space-between;gap:6px;height:64px;align-items:center}
+.g2-ball{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;background:#F5B83D;color:#0A1F1A;font-family:"Clash Display",sans-serif;font-weight:600;font-size:21px;font-variant-numeric:tabular-nums;box-shadow:inset -5px -7px 0 rgba(10,31,26,.14),inset 4px 4px 0 rgba(255,255,255,.28),0 10px 22px -10px rgba(245,184,61,.7)}
+.g2-mini{display:flex;gap:4px}
+.g2-mini span{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-family:"Clash Display",sans-serif;font-weight:600;font-size:12.5px;font-variant-numeric:tabular-nums;color:#A9BDB5;box-shadow:inset 0 0 0 1.5px #24413A}
+.g2-mini span.hit{background:#F5B83D;color:#0A1F1A;box-shadow:none}
+.g2-item{display:flex;flex-direction:column;gap:8px;background:#123029;border-radius:18px;padding:12px 14px}
+.g2-prize{background:#F5B83D;color:#0A1F1A;border-radius:24px;padding:16px;display:flex;gap:14px;align-items:center;position:relative;overflow:hidden}
+.g2-prize__ic{width:52px;height:52px;border-radius:16px;background:#0A1F1A;color:#F5B83D;display:grid;place-items:center;flex:none}
+.g2-spark{position:absolute;border-radius:50%;background:rgba(10,31,26,.1)}
+.g2-seal{display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 12px;border-radius:999px;background:#3DDC97;color:#0A1F1A;font-size:12.5px;font-weight:700}
+.g2-replay{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 10px;border:0;background:transparent;color:#3DDC97;font:inherit;font-size:13px;font-weight:700;cursor:pointer;border-radius:12px}
+</style>
+</helmet>
+<div class="cc-screen cc-screen--ink">
+  <div class="cc-safe-top"></div>
+  <div class="cc-top">
+    <a href="G01-Contagem.dc.html" class="cc-iconbtn" aria-label="Voltar" style="color:#F4F1EA"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></a>
+    <span class="cc-top__title">Resultado</span>
+  </div>
+
+  <div class="cc-body" style="gap:12px">
+    <div class="cc-stack cc-a-rise" style="--d:.05s;gap:4px">
+      <span class="cc-label">Mega da Virada 2026 · concurso 3100 · 01/01/2027</span>
+      <h1 class="cc-h1">As dezenas sorteadas</h1>
+    </div>
+
+    <sc-if value="{{ runA }}" hint-placeholder-val="{{ true }}">
+      <div class="g2-balls" aria-label="Dezenas sorteadas: 04, 10, 17, 29, 44 e 55">
+        <span class="g2-ball cc-a-roll" style="--d:.2s">04</span>
+        <span class="g2-ball cc-a-roll" style="--d:.55s">10</span>
+        <span class="g2-ball cc-a-roll" style="--d:.9s">17</span>
+        <span class="g2-ball cc-a-roll" style="--d:1.25s">29</span>
+        <span class="g2-ball cc-a-roll" style="--d:1.6s">44</span>
+        <span class="g2-ball cc-a-roll" style="--d:1.95s">55</span>
+      </div>
+    </sc-if>
+    <sc-if value="{{ runB }}" hint-placeholder-val="{{ false }}">
+      <div class="g2-balls" aria-label="Dezenas sorteadas: 04, 10, 17, 29, 44 e 55">
+        <span class="g2-ball cc-a-roll" style="--d:.2s">04</span>
+        <span class="g2-ball cc-a-roll" style="--d:.55s">10</span>
+        <span class="g2-ball cc-a-roll" style="--d:.9s">17</span>
+        <span class="g2-ball cc-a-roll" style="--d:1.25s">29</span>
+        <span class="g2-ball cc-a-roll" style="--d:1.6s">44</span>
+        <span class="g2-ball cc-a-roll" style="--d:1.95s">55</span>
+      </div>
+    </sc-if>
+
+    <div class="cc-row" style="min-height:44px">
+      <sc-if value="{{ oficial }}" hint-placeholder-val="{{ true }}">
+        <span class="g2-seal cc-a-stamp" style="--d:2.3s;transform:rotate(-3deg)"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Resultado oficial · conferido às 11:17</span>
+      </sc-if>
+      <sc-if value="{{ provisorio }}" hint-placeholder-val="{{ false }}">
+        <span class="cc-st cc-st--yel cc-a-pulse">Provisório · aguardando confirmação</span>
+      </sc-if>
+      <button type="button" class="g2-replay" onClick="{{ replay }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.3-5.6"/><path d="M4 4v4h4"/></svg>Repetir animação</button>
+    </div>
+
+    <div class="g2-prize cc-a-pop" style="--d:2.5s">
+      <span class="g2-spark" aria-hidden="true" style="width:120px;height:120px;right:-40px;top:-50px"></span>
+      <span class="g2-spark" aria-hidden="true" style="width:46px;height:46px;right:56px;bottom:-22px"></span>
+      <span class="g2-prize__ic"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4h8v5a4 4 0 0 1-8 0V4z"/><path d="M8 6H5a3 3 0 0 0 3 4"/><path d="M16 6h3a3 3 0 0 1-3 4"/><path d="M12 13v4"/><path d="M8 20h8"/><path d="M10 17h4"/></svg></span>
+      <div class="cc-stack" style="gap:2px;position:relative">
+        <span class="cc-h2">O bolão foi premiado!</span>
+        <span class="cc-num" style="font-size:19px">1 quina · 3 quadras</span>
+        <span class="cc-small" style="color:#3D3000">Valores por faixa: R$ [oficial]</span>
+      </div>
+    </div>
+
+    <span class="cc-label cc-a-rise" style="--d:2.7s">Jogos premiados</span>
+    <div class="cc-list">
+      <div class="g2-item cc-a-rise" style="--d:2.8s">
+        <div class="cc-row">
+          <span style="font-weight:700">Jogo 05</span>
+          <span class="cc-st cc-st--gold">Quina · 5 acertos</span>
+        </div>
+        <div class="g2-mini" aria-label="04, 10, 17, 22, 44, 55; acertos 04, 10, 17, 44 e 55">
+          <span class="hit">04</span><span class="hit">10</span><span class="hit">17</span><span>22</span><span class="hit">44</span><span class="hit">55</span>
+        </div>
+      </div>
+      <div class="g2-item cc-a-rise" style="--d:2.9s">
+        <div class="cc-row">
+          <span style="font-weight:700">Jogo 02</span>
+          <span class="cc-st cc-st--grn">Quadra · 4 acertos</span>
+        </div>
+        <div class="g2-mini" aria-label="03, 10, 17, 29, 44, 51; acertos 10, 17, 29 e 44">
+          <span>03</span><span class="hit">10</span><span class="hit">17</span><span class="hit">29</span><span class="hit">44</span><span>51</span>
+        </div>
+      </div>
+      <p class="cc-p cc-small cc-muted cc-a-rise" style="--d:3s">… e mais 2 jogos com quadra. Os 150 jogos foram conferidos.</p>
+    </div>
+  </div>
+
+  <div class="cc-foot" style="gap:6px">
+    <a href="G03-Rateio.dc.html" class="cc-btn cc-btn--gold">Ver divisão do prêmio</a>
+    <button type="button" class="cc-btn cc-btn--ghost cc-btn--sm">Avisar o grupo</button>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844},"resultado":{"editor":"enum","options":["oficial","provisorio"],"default":"oficial"}}'>
+class Component extends DCLogic {
+renderVals() {
+const alt = !!(this.state && this.state.alt);
+const prov = !!(this.props && this.props.resultado === 'provisorio');
+return {
+runA: !alt,
+runB: alt,
+oficial: !prov,
+provisorio: prov,
+replay: () => this.setState({ alt: !alt })
+};
+}
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Divisão do prêmio</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="/_blob/dc0888baf90dcb4bb18e3f21929d2e41">
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+a{color:#0E7A57}a:hover{color:#0A5E43}
+.g3-line{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:14px}
+.g3-line b{font-family:"Clash Display",sans-serif;font-weight:600;font-variant-numeric:tabular-nums}
+.g3-parts{display:grid;grid-template-columns:repeat(36,minmax(0,1fr));gap:2px}
+.g3-parts i{display:block;height:14px;border-radius:3px;background:#3DDC97}
+.g3-who{display:flex;align-items:center;gap:10px;min-height:42px}
+.g3-who .cc-av{width:32px;height:32px;font-size:12px}
+.g3-money{display:flex;align-items:center;gap:8px}
+.g3-money .cc-input{flex:1;padding-left:44px}
+.g3-pre{position:absolute;left:16px;top:50%;transform:translateY(-50%);font-weight:700;color:#56655F}
+.g3-clip{width:52px;height:52px;border-radius:14px;border:1.5px solid #E2DDD2;background:#FFFFFF;display:grid;place-items:center;color:#0E7A57;cursor:pointer;flex:none}
+</style>
+</helmet>
+<div class="cc-screen">
+  <div class="cc-safe-top"></div>
+  <div class="cc-top">
+    <a href="G02-Resultado.dc.html" class="cc-iconbtn" aria-label="Voltar"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></a>
+    <span class="cc-top__title">Divisão do prêmio</span>
+  </div>
+
+  <div class="cc-body" style="gap:8px">
+    <div class="cc-chips cc-a-rise" style="--d:.05s" role="group" aria-label="Fase do valor">
+      <button type="button" class="cc-chip" aria-pressed="false">Estimado</button>
+      <button type="button" class="cc-chip cc-chip--on" aria-pressed="true">Oficial</button>
+      <button type="button" class="cc-chip" aria-pressed="false">Recebido</button>
+    </div>
+
+    <div class="cc-card cc-a-rise" style="--d:.1s;gap:4px;padding:12px 16px">
+      <span class="cc-label" style="padding-bottom:2px">De onde vem o dinheiro</span>
+      <div class="g3-line"><span>Quina · 1 jogo</span><b>R$ [oficial]</b></div>
+      <div class="g3-line"><span>Quadra · 3 jogos</span><b>R$ [oficial]</b></div>
+      <hr class="cc-divider" style="margin:4px 0">
+      <div class="g3-line"><span>Prêmio bruto</span><b>R$ [oficial]</b></div>
+      <div class="g3-line"><span class="cc-muted">IR retido na fonte (30%)</span><b class="cc-muted">− R$ [oficial]</b></div>
+      <div class="g3-line" style="font-size:16px;font-weight:700"><span>Líquido do bolão</span><b style="font-size:20px;color:#0E7A57">R$ [oficial]</b></div>
+    </div>
+
+    <div class="cc-card cc-card--ink cc-a-rise" style="--d:.18s;gap:8px;padding:12px 16px">
+      <div class="cc-row" style="font-weight:700">
+        <span><span class="cc-num" style="font-size:20px">36</span> cotas pagas</span>
+        <span><span class="cc-num" style="font-size:20px;color:#F5B83D">R$ [oficial]</span> por cota</span>
+      </div>
+      <div class="g3-parts" aria-hidden="true">
+        <sc-for list="{{ partes }}" as="p" hint-placeholder-count="36"><i class="cc-a-pop" style="{{ p.st }}"></i></sc-for>
+      </div>
+      <p class="cc-p cc-small cc-muted">Divisão ao centavo pelo maior resto: a soma sempre fecha.</p>
+    </div>
+
+    <div class="cc-card cc-a-rise" style="--d:.26s;gap:0;padding:6px 16px">
+      <div class="cc-row" style="min-height:30px"><span class="cc-label">Quem recebe quanto</span><a href="G04-Pagar-Premios.dc.html" class="cc-small" style="font-weight:700;min-height:30px;display:flex;align-items:center">Ver as 36 cotas</a></div>
+      <div class="g3-who">
+        <span class="cc-av cc-av--b">AP</span>
+        <div class="cc-item__main"><div style="font-weight:700;font-size:14px;line-height:1.25">Ana P.</div><div class="cc-small cc-muted" style="line-height:1.25">2 cotas = 2 partes</div></div>
+        <span class="cc-num">R$ [oficial]</span>
+      </div>
+      <div class="g3-who">
+        <span class="cc-av cc-av--a">BL</span>
+        <div class="cc-item__main"><div style="font-weight:700;font-size:14px;line-height:1.25">Bruno L.</div><div class="cc-small cc-muted" style="line-height:1.25">1 cota = 1 parte</div></div>
+        <span class="cc-num">R$ [oficial]</span>
+      </div>
+    </div>
+
+    <div class="cc-field cc-a-rise" style="--d:.32s">
+      <label for="g3-valor">Valor recebido no resgate · anexar comprovante</label>
+      <div class="g3-money">
+        <div style="position:relative;flex:1;display:flex">
+          <span class="g3-pre" aria-hidden="true">R$</span>
+          <input id="g3-valor" class="cc-input" inputmode="decimal" placeholder="0,00">
+        </div>
+        <button type="button" class="g3-clip" aria-label="Anexar comprovante"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11.5l-8.2 8.2a5 5 0 0 1-7.1-7.1l8.5-8.5a3.3 3.3 0 0 1 4.7 4.7l-8.5 8.5a1.7 1.7 0 0 1-2.4-2.4L15 7"/></svg></button>
+      </div>
+    </div>
+
+    <div class="cc-banner cc-banner--info cc-a-rise" style="--d:.38s;font-size:13px;line-height:1.38;padding:8px 12px">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none;margin-top:1px"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/><path d="M9 12l2 2 4-4"/></svg>
+      <span>Termo de Rateio aceito por todos antes do sorteio documenta que o prêmio é de todos. O Cota Certa não recebe nem guarda dinheiro.</span>
+    </div>
+  </div>
+
+  <div class="cc-foot">
+    <a href="G04-Pagar-Premios.dc.html" class="cc-btn">Confirmar rateio</a>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() {
+const partes = [];
+for (let i = 0; i < 36; i++) {
+partes.push({ st: '--d:' + (0.35 + i * 0.025).toFixed(3) + 's' });
+}
+return { partes };
+}
+}
+</script>
+</body>
+</html>

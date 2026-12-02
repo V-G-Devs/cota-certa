@@ -1,0 +1,188 @@
+/* Cota Certa — kit visual compartilhado (v1). Fontes do Fontshare: Clash Display (títulos) + Satoshi (texto). */
+@font-face{font-family:"Clash Display";src:url(../../fonts/ClashDisplay-500.woff2) format("woff2");font-weight:500;font-display:block}
+@font-face{font-family:"Clash Display";src:url(../../fonts/ClashDisplay-600.woff2) format("woff2");font-weight:600;font-display:block}
+@font-face{font-family:"Clash Display";src:url(../../fonts/ClashDisplay-700.woff2) format("woff2");font-weight:700;font-display:block}
+@font-face{font-family:"Satoshi";src:url(../../fonts/Satoshi-400.woff2) format("woff2");font-weight:400;font-display:block}
+@font-face{font-family:"Satoshi";src:url(../../fonts/Satoshi-500.woff2) format("woff2");font-weight:500;font-display:block}
+@font-face{font-family:"Satoshi";src:url(../../fonts/Satoshi-700.woff2) format("woff2");font-weight:700;font-display:block}
+
+:root{
+  /* Paleta 2026 */
+  --ink:#0A1F1A;        /* Tinta Floresta */
+  --ink-2:#123029;      /* Tinta elevada (cards no escuro) */
+  --emerald:#0E7A57;    /* Esmeralda (primária) */
+  --emerald-d:#0A5E43;  /* pressionado */
+  --mint:#3DDC97;       /* Menta Lume (acento) */
+  --gold:#F5B83D;       /* Ouro Virada (prêmio) */
+  --cloud:#F4F1EA;      /* Nuvem (fundo claro) */
+  --paper:#FFFFFF;      /* cartão */
+  --line:#E2DDD2;       /* divisória no claro */
+  --line-ink:#24413A;   /* divisória no escuro */
+  --muted:#56655F;      /* texto secundário no claro (5,4:1) */
+  --muted-ink:#A9BDB5;  /* texto secundário no escuro */
+  --mint-soft:#E1F6EC; --gold-soft:#FCF0D6; --red:#B42318; --red-soft:#FBE3DF; --blue:#1D5FA8; --blue-soft:#E3EDFA; --wa:#25D366;
+  --r-s:12px; --r-m:18px; --r-l:24px; --r-xl:32px;
+  --shadow:0 1px 0 rgba(10,31,26,.04),0 12px 32px -18px rgba(10,31,26,.28);
+  --ease:cubic-bezier(.2,.8,.2,1); --spring:cubic-bezier(.34,1.56,.64,1);
+}
+*{box-sizing:border-box}
+body{margin:0}
+
+/* ---------- Tela do app (artboard 390×844, sem barra de status falsa) ---------- */
+.cc-screen{width:390px;height:844px;overflow:hidden;position:relative;display:flex;flex-direction:column;background:var(--cloud);color:var(--ink);font-family:"Satoshi",system-ui,sans-serif;font-size:15px;line-height:1.45;-webkit-font-smoothing:antialiased}
+.cc-screen--ink{background:var(--ink);color:var(--cloud)}
+.cc-safe-top{height:54px;flex:none}               /* área do notch, vazia */
+.cc-top{display:flex;align-items:center;gap:8px;padding:0 12px 8px;min-height:52px;flex:none}
+.cc-top__title{font-family:"Clash Display",sans-serif;font-weight:600;font-size:18px;flex:1}
+.cc-iconbtn{width:44px;height:44px;border-radius:14px;border:0;background:transparent;color:inherit;display:grid;place-items:center;cursor:pointer;padding:0}
+.cc-iconbtn--soft{background:var(--paper);box-shadow:var(--shadow)}
+.cc-screen--ink .cc-iconbtn--soft{background:var(--ink-2);box-shadow:none}
+.cc-body{flex:1;min-height:0;padding:4px 20px 20px;display:flex;flex-direction:column;gap:14px;overflow:hidden}
+.cc-foot{flex:none;padding:12px 20px 34px;display:flex;flex-direction:column;gap:10px;background:linear-gradient(to top,var(--cloud) 70%,rgba(244,241,234,0))}
+.cc-screen--ink .cc-foot{background:linear-gradient(to top,var(--ink) 70%,rgba(10,31,26,0))}
+
+/* Barra de abas inferior (Bolões · Bilhetes · Avisos · Perfil) */
+.cc-tabbar{flex:none;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding:8px 10px 30px;background:var(--paper);border-top:1px solid var(--line)}
+.cc-tab{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;font-weight:500;color:var(--muted);text-decoration:none;min-height:44px;justify-content:center}
+.cc-tab--on{color:var(--emerald);font-weight:700}
+.cc-tab--on svg{stroke:var(--emerald)}
+
+/* ---------- Tipografia ---------- */
+.cc-display{font-family:"Clash Display",sans-serif;font-weight:600;font-size:40px;line-height:1.02;letter-spacing:-.02em;margin:0}
+.cc-h1{font-family:"Clash Display",sans-serif;font-weight:600;font-size:28px;line-height:1.1;letter-spacing:-.01em;margin:0}
+.cc-h2{font-family:"Clash Display",sans-serif;font-weight:600;font-size:22px;line-height:1.15;margin:0}
+.cc-h3{font-family:"Clash Display",sans-serif;font-weight:600;font-size:17px;line-height:1.2;margin:0}
+.cc-label{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.cc-screen--ink .cc-label,.cc-card--ink .cc-label{color:var(--muted-ink)}
+.cc-muted{color:var(--muted)} .cc-screen--ink .cc-muted,.cc-card--ink .cc-muted{color:var(--muted-ink)}
+.cc-small{font-size:13px}
+.cc-num{font-family:"Clash Display",sans-serif;font-weight:600;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.cc-mono{font-family:ui-monospace,"SF Mono",Menlo,monospace;font-size:12.5px;letter-spacing:.02em}
+.cc-p{margin:0}
+
+/* ---------- Botões (altura 52, toque ≥44) ---------- */
+.cc-btn{display:flex;align-items:center;justify-content:center;gap:8px;min-height:52px;padding:0 20px;border-radius:16px;border:0;font-family:"Satoshi",sans-serif;font-weight:700;font-size:16px;text-decoration:none;cursor:pointer;background:var(--emerald);color:#fff;width:100%;transition:transform .15s var(--ease),background .2s}
+.cc-btn:active{transform:scale(.98);background:var(--emerald-d)}
+.cc-btn--mint{background:var(--mint);color:var(--ink)}
+.cc-btn--gold{background:var(--gold);color:var(--ink)}
+.cc-btn--ink{background:var(--ink);color:var(--cloud)}
+.cc-btn--ghost{background:transparent;color:var(--emerald);box-shadow:inset 0 0 0 1.5px var(--emerald)}
+.cc-screen--ink .cc-btn--ghost,.cc-card--ink .cc-btn--ghost{color:var(--mint);box-shadow:inset 0 0 0 1.5px var(--mint)}
+.cc-btn--wa{background:var(--wa);color:var(--ink)}
+.cc-btn--sm{min-height:44px;font-size:14px;border-radius:13px;padding:0 14px}
+.cc-link{color:var(--emerald);font-weight:700;text-decoration:underline;text-underline-offset:3px}
+
+/* ---------- Cartões ---------- */
+.cc-card{background:var(--paper);border-radius:var(--r-l);padding:16px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:10px}
+.cc-card--flat{box-shadow:none;border:1px solid var(--line)}
+.cc-card--ink{background:var(--ink);color:var(--cloud);box-shadow:none}
+.cc-screen--ink .cc-card{background:var(--ink-2);color:var(--cloud);box-shadow:none}
+.cc-card--mint{background:var(--mint-soft);box-shadow:none}
+.cc-card--gold{background:var(--gold-soft);box-shadow:none}
+.cc-card--blue{background:var(--blue-soft);box-shadow:none}
+.cc-card--sel{box-shadow:inset 0 0 0 2px var(--emerald),var(--shadow)}
+.cc-row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.cc-stack{display:flex;flex-direction:column;gap:8px}
+.cc-divider{height:1px;background:var(--line);border:0;margin:2px 0}
+.cc-screen--ink .cc-divider{background:var(--line-ink)}
+
+/* Lista */
+.cc-list{display:flex;flex-direction:column;gap:8px}
+.cc-item{display:flex;align-items:center;gap:12px;background:var(--paper);border-radius:var(--r-m);padding:12px 14px;min-height:64px;box-shadow:var(--shadow)}
+.cc-item__main{flex:1;min-width:0}
+.cc-item__title{font-weight:700}
+.cc-av{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:14px;flex:none;color:var(--ink)}
+.cc-av--a{background:#BFE9D5}.cc-av--b{background:#F8DFA6}.cc-av--c{background:#D6E2F5}.cc-av--d{background:#F3D3CC}.cc-av--e{background:#E2DDD2}
+
+/* Status (sempre texto + cor) */
+.cc-st{display:inline-flex;align-items:center;gap:5px;height:26px;padding:0 10px;border-radius:999px;font-size:12px;font-weight:700;white-space:nowrap}
+.cc-st::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+.cc-st--gray{background:#ECE8DF;color:#4C5A54}
+.cc-st--yel{background:#FCEFC9;color:#6B4A00}
+.cc-st--grn{background:var(--mint-soft);color:#0A5E43}
+.cc-st--red{background:var(--red-soft);color:#8E1D13}
+.cc-st--gold{background:#F9E2A8;color:#5E4100}
+.cc-st--blue{background:var(--blue-soft);color:#174C8A}
+
+/* Chips / segmentado */
+.cc-chips{display:flex;flex-wrap:wrap;gap:8px}
+.cc-chip{min-height:40px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:var(--paper);display:inline-flex;align-items:center;font-weight:600;font-size:14px;color:var(--ink);cursor:pointer}
+.cc-chip--on{background:var(--ink);border-color:var(--ink);color:var(--cloud)}
+.cc-seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;background:#E9E5DC;border-radius:14px;padding:4px;gap:4px}
+.cc-seg__opt{min-height:40px;border-radius:11px;display:grid;place-items:center;font-weight:600;font-size:14px;color:var(--muted);border:0;background:transparent;cursor:pointer}
+.cc-seg__opt--on{background:var(--paper);color:var(--ink);box-shadow:0 2px 8px -4px rgba(10,31,26,.3)}
+
+/* Campos */
+.cc-field{display:flex;flex-direction:column;gap:6px}
+.cc-field label{font-size:13px;font-weight:700}
+.cc-input{min-height:52px;border-radius:14px;border:1.5px solid var(--line);background:var(--paper);padding:0 16px;font:inherit;font-size:16px;color:var(--ink);width:100%}
+.cc-input--focus{border-color:var(--emerald);box-shadow:0 0 0 4px rgba(14,122,87,.14)}
+.cc-check{display:flex;gap:12px;align-items:flex-start;font-size:14px;min-height:44px}
+.cc-check input{width:22px;height:22px;accent-color:var(--emerald);margin:1px 0 0;flex:none}
+.cc-stepper{display:flex;align-items:center;gap:6px}
+.cc-stepper button{width:44px;height:44px;border-radius:14px;border:1px solid var(--line);background:var(--paper);font-size:22px;font-weight:600;color:var(--ink);cursor:pointer}
+
+/* Progresso */
+.cc-prog{height:8px;border-radius:999px;background:#E6E1D6;overflow:hidden}
+.cc-prog > i{display:block;height:100%;border-radius:inherit;background:var(--emerald)}
+.cc-screen--ink .cc-prog,.cc-card--ink .cc-prog{background:var(--line-ink)}
+.cc-screen--ink .cc-prog > i,.cc-card--ink .cc-prog > i{background:var(--mint)}
+.cc-steps{display:grid;grid-auto-flow:column;gap:6px}
+.cc-steps > i{height:4px;border-radius:4px;background:#E2DDD2}
+.cc-steps > i.on{background:var(--emerald)}
+
+/* Bolas (dezenas) */
+.cc-balls{display:flex;flex-wrap:wrap;gap:6px}
+.cc-ball{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-family:"Clash Display",sans-serif;font-weight:600;font-size:15px;font-variant-numeric:tabular-nums;background:var(--paper);color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--line)}
+.cc-ball--on{background:var(--emerald);color:#fff;box-shadow:none}
+.cc-ball--hit{background:var(--gold);color:var(--ink);box-shadow:none}
+.cc-ball--mint{background:var(--mint);color:var(--ink);box-shadow:none}
+.cc-ball--sm{width:32px;height:32px;font-size:13px}
+.cc-ball--lg{width:52px;height:52px;font-size:20px}
+.cc-grid60{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:5px}
+.cc-grid60 > span{aspect-ratio:1;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:600;background:var(--paper);box-shadow:inset 0 0 0 1px var(--line);color:var(--muted);font-variant-numeric:tabular-nums}
+.cc-grid60 > span.on{background:var(--emerald);color:#fff;box-shadow:none}
+.cc-grid60--volante > span{border-radius:4px;background:#FFF7F5;box-shadow:inset 0 0 0 1px #E7C4BD;color:#9A6A62}
+.cc-grid60--volante > span.on{background:var(--ink);color:#fff}
+
+/* Bilhete com picote */
+.cc-ticket{background:var(--paper);border-radius:var(--r-l);overflow:hidden;box-shadow:var(--shadow);position:relative}
+.cc-ticket__head{background:var(--ink);color:var(--cloud);padding:18px}
+.cc-ticket__sec{padding:16px 18px;display:flex;flex-direction:column;gap:8px}
+.cc-perf{position:relative;height:0;border-top:2px dashed var(--line);margin:0 18px}
+.cc-perf::before,.cc-perf::after{content:"";position:absolute;top:-12px;width:22px;height:22px;border-radius:50%;background:var(--cloud)}
+.cc-perf::before{left:-30px}.cc-perf::after{right:-30px}
+
+/* Banner / aviso */
+.cc-banner{display:flex;gap:10px;align-items:flex-start;border-radius:var(--r-m);padding:12px 14px;font-size:14px}
+.cc-banner--info{background:var(--blue-soft);color:#123E70}
+.cc-banner--ok{background:var(--mint-soft);color:#0A4A35}
+.cc-banner--warn{background:var(--gold-soft);color:#5E4100}
+.cc-banner--bad{background:var(--red-soft);color:#7A1910}
+
+/* Código do selo */
+.cc-seal{display:inline-flex;align-items:center;gap:8px;font-family:ui-monospace,Menlo,monospace;font-weight:700;font-size:15px;letter-spacing:.08em;background:var(--ink);color:var(--mint);padding:8px 12px;border-radius:12px}
+
+/* ---------- Animações (todas respeitam reduzir movimento) ---------- */
+@keyframes cc-rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes cc-pop{0%{opacity:0;transform:scale(.4)}70%{opacity:1;transform:scale(1.08)}100%{transform:scale(1)}}
+@keyframes cc-pulse{0%,100%{box-shadow:0 0 0 0 rgba(61,220,151,.55)}50%{box-shadow:0 0 0 12px rgba(61,220,151,0)}}
+@keyframes cc-shimmer{from{background-position:-200% 0}to{background-position:200% 0}}
+@keyframes cc-spin{to{transform:rotate(360deg)}}
+@keyframes cc-fill{from{width:0}}
+@keyframes cc-draw{from{stroke-dashoffset:var(--len,200)}to{stroke-dashoffset:0}}
+@keyframes cc-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+@keyframes cc-confetti{0%{opacity:0;transform:translateY(-20px) rotate(0)}10%{opacity:1}100%{opacity:0;transform:translateY(520px) rotate(540deg)}}
+@keyframes cc-roll{0%{transform:translateY(-120%) rotate(-200deg);opacity:0}60%{transform:translateY(6%) rotate(10deg);opacity:1}100%{transform:none}}
+@keyframes cc-stamp{0%{opacity:0;transform:scale(1.8) rotate(-12deg)}60%{opacity:1;transform:scale(.94) rotate(-6deg)}100%{transform:scale(1) rotate(-6deg)}}
+@media (prefers-reduced-motion:no-preference){
+  .cc-a-rise{animation:cc-rise .6s var(--ease) both;animation-delay:var(--d,0s)}
+  .cc-a-pop{animation:cc-pop .55s var(--spring) both;animation-delay:var(--d,0s)}
+  .cc-a-pulse{animation:cc-pulse 2s ease-in-out infinite}
+  .cc-a-float{animation:cc-float 4s ease-in-out infinite}
+  .cc-a-fill{animation:cc-fill 1.2s var(--ease) both;animation-delay:var(--d,.2s)}
+  .cc-a-roll{animation:cc-roll .9s var(--spring) both;animation-delay:var(--d,0s)}
+  .cc-a-stamp{animation:cc-stamp .7s var(--spring) both;animation-delay:var(--d,0s)}
+  .cc-a-spin{animation:cc-spin 1s linear infinite}
+  .cc-skel{background:linear-gradient(90deg,#ECE8DF 0%,#F7F5F0 50%,#ECE8DF 100%);background-size:200% 100%;animation:cc-shimmer 1.4s linear infinite;border-radius:10px}
+}

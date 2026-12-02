@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Painel do organizador</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="/_blob/dc0888baf90dcb4bb18e3f21929d2e41">
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+a{color:#0E7A57}a:hover{color:#0A5E43}
+.pn-title{flex:1;min-width:0}
+.pn-title b{display:block;font-family:"Clash Display",sans-serif;font-weight:600;font-size:18px;line-height:1.15}
+.pn-title small{font-size:12px;color:#56655F}
+.pn-stats{gap:12px;padding:16px 16px 14px}
+.pn-big{display:flex;align-items:baseline;gap:6px}
+.pn-big b{font-family:"Clash Display",sans-serif;font-weight:600;font-size:46px;line-height:.95;letter-spacing:-.02em}
+.pn-big span{font-family:"Clash Display",sans-serif;font-weight:600;font-size:20px;color:#56655F}
+.pn-bar{position:relative;height:10px;border-radius:999px;background:#E6E1D6;overflow:hidden}
+.pn-bar i{position:absolute;left:0;top:0;bottom:0;display:block;border-radius:inherit}
+.pn-legend{display:flex;gap:14px;font-size:12px;font-weight:500;color:#56655F}
+.pn-legend span{display:inline-flex;align-items:center;gap:6px}
+.pn-legend i{width:8px;height:8px;border-radius:50%;display:block}
+.pn-kpi{background:#F4F1EA;border-radius:14px;padding:8px 12px}
+.pn-kpi b{display:block;font-family:"Clash Display",sans-serif;font-weight:600;font-size:22px;line-height:1.1}
+.pn-kpi span{font-size:12px;color:#56655F;line-height:1.3;display:block}
+.pn-tl{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));position:relative;padding-top:2px}
+.pn-tl::before{content:"";position:absolute;left:10%;right:10%;top:12px;height:2px;background:#E2DDD2}
+.pn-tl::after{content:"";position:absolute;left:10%;top:12px;height:2px;width:10%;background:#0E7A57}
+.pn-st{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;position:relative}
+.pn-dot{width:22px;height:22px;border-radius:50%;background:#FFFFFF;box-shadow:inset 0 0 0 2px #D6D0C3;display:grid;place-items:center;position:relative;z-index:1}
+.pn-dot--done{background:#0E7A57;box-shadow:none}
+.pn-dot--now{background:#0A1F1A;box-shadow:0 0 0 4px #E1F6EC}
+.pn-dot--now::after{content:"";width:8px;height:8px;border-radius:50%;background:#3DDC97}
+.pn-st b{font-size:11.5px;line-height:1.2}
+.pn-st small{font-size:11px;line-height:1.25;color:#56655F}
+.pn-st--now b{color:#0E7A57}
+.pn-act{text-decoration:none;color:#0A1F1A;min-height:60px;padding:9px 12px;gap:10px}
+.pn-act .cc-item__title{font-size:14px;line-height:1.25}
+.pn-act .cc-small{font-size:12.5px;line-height:1.3}
+.pn-ico{width:38px;height:38px;border-radius:13px;display:grid;place-items:center;flex:none}
+.pn-chev{flex:none;color:#56655F}
+.pn-off{background:#DCD7CB;color:#3F4D47;cursor:not-allowed}
+.pn-off:active{transform:none;background:#DCD7CB}
+@keyframes pn-ring{0%,100%{box-shadow:0 0 0 4px #E1F6EC,0 0 0 4px rgba(61,220,151,.5)}50%{box-shadow:0 0 0 4px #E1F6EC,0 0 0 10px rgba(61,220,151,0)}}
+@media (prefers-reduced-motion:no-preference){
+  .pn-dot--now{animation:pn-ring 2s ease-in-out infinite}
+  .pn-tl::after{animation:cc-fill 1s cubic-bezier(.2,.8,.2,1) both;animation-delay:.5s}
+}
+</style>
+</helmet>
+<div class="cc-screen">
+  <div class="cc-safe-top"></div>
+
+  <div class="cc-top">
+    <a class="cc-iconbtn" href="A05-Inicio.dc.html" aria-label="Voltar">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5 L8 12 L15 19"/></svg>
+    </a>
+    <div class="pn-title">
+      <b>Bolão da Firma 2026</b>
+      <small>Você organiza · código FIRMA26</small>
+    </div>
+    <button class="cc-iconbtn cc-iconbtn--soft" aria-label="Compartilhar convite">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3"/><path d="M7 8l5-5 5 5"/><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg>
+    </button>
+  </div>
+
+  <div class="cc-body" style="gap:12px;padding-top:2px;padding-bottom:8px">
+    <div class="cc-seg cc-a-rise" style="--d:.02s" role="tablist" aria-label="Seções do bolão">
+      <button class="cc-seg__opt cc-seg__opt--on" role="tab" aria-selected="true">Resumo</button>
+      <button class="cc-seg__opt" role="tab" aria-selected="false">Pessoas</button>
+      <button class="cc-seg__opt" role="tab" aria-selected="false">Jogos</button>
+      <a class="cc-seg__opt" role="tab" aria-selected="false" href="F04-Transparencia.dc.html" style="text-decoration:none;font-size:13px">Transparência</a>
+    </div>
+
+    <section class="cc-card pn-stats cc-a-rise" style="--d:.08s" aria-label="Cotas e arrecadação">
+      <div class="cc-row" style="align-items:flex-end">
+        <div>
+          <span class="cc-label">Cotas pagas</span>
+          <div class="pn-big"><b class="cc-num">22</b><span>de 40</span></div>
+        </div>
+        <div class="pn-kpi" style="text-align:right">
+          <b class="cc-num">R$ 550</b>
+          <span>arrecadados, direto<br>na sua conta</span>
+        </div>
+      </div>
+      <div class="pn-bar" role="img" aria-label="22 pagas e 28 reservadas de 40 cotas">
+        <i class="cc-a-fill" style="--d:.25s;width:70%;background:#BFE9D5"></i>
+        <i class="cc-a-fill" style="--d:.45s;width:55%;background:#0E7A57"></i>
+      </div>
+      <div class="pn-legend">
+        <span><i style="background:#0E7A57"></i>22 pagas</span>
+        <span><i style="background:#BFE9D5"></i>28 reservadas</span>
+        <span><i style="background:#E6E1D6"></i>12 livres</span>
+      </div>
+      <p class="cc-p" style="font-size:12px;color:#56655F;line-height:1.35">O pagamento vai direto para o organizador. O Cota Certa não recebe nem guarda dinheiro.</p>
+    </section>
+
+    <section class="cc-card cc-a-rise" style="--d:.16s;padding:14px 10px 12px;gap:10px" aria-label="Etapas do bolão">
+      <span class="cc-label" style="padding-left:6px">Etapas</span>
+      <ol class="pn-tl" style="list-style:none;margin:0;padding-left:0">
+        <li class="pn-st pn-st--now" aria-current="step">
+          <span class="pn-dot pn-dot--now" aria-hidden="true"></span>
+          <b>Aberto</b><small>agora</small>
+        </li>
+        <li class="pn-st">
+          <span class="pn-dot" aria-hidden="true"></span>
+          <b>Fechamento</b><small>30/12 18:00</small>
+        </li>
+        <li class="pn-st">
+          <span class="pn-dot" aria-hidden="true"></span>
+          <b>Registro</b><small>na lotérica</small>
+        </li>
+        <li class="pn-st">
+          <span class="pn-dot" aria-hidden="true"></span>
+          <b>Fotos</b><small>até 31/12 22h</small>
+        </li>
+        <li class="pn-st">
+          <span class="pn-dot" aria-hidden="true"></span>
+          <b>Sorteio</b><small>01/01 11h</small>
+        </li>
+      </ol>
+    </section>
+
+    <div class="cc-list" style="gap:8px">
+      <a class="cc-item pn-act cc-a-rise" style="--d:.24s" href="D03-Pessoas-Simples.dc.html">
+        <span class="pn-ico cc-a-pulse" style="background:#FCEFC9">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#6B4A00" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.5 2.5L16 9.5"/></svg>
+        </span>
+        <div class="cc-item__main">
+          <div class="cc-item__title">Confirmar 3 pagamentos informados</div>
+          <div class="cc-small cc-muted">Confira no extrato e marque quem pagou</div>
+        </div>
+        <svg class="pn-chev" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+      </a>
+      <a class="cc-item pn-act cc-a-rise" style="--d:.3s" href="C01-WhatsApp.dc.html">
+        <span class="pn-ico" style="background:#E1F6EC">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0A5E43" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21l1.7-5A8.5 8.5 0 1 1 8 19.3z"/><path d="M9 9.5c0 3 2.5 5.5 5.5 5.5l1-1.5-2-1-1 .8a4 4 0 0 1-2-2l.8-1-1-2z"/></svg>
+        </span>
+        <div class="cc-item__main">
+          <div class="cc-item__title">Enviar convite no WhatsApp</div>
+          <div class="cc-small cc-muted">12 cotas ainda livres</div>
+        </div>
+        <svg class="pn-chev" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+      </a>
+      <a class="cc-item pn-act cc-a-rise" style="--d:.36s" href="D05-Cobrar-Grupo.dc.html">
+        <span class="pn-ico" style="background:#E3EDFA">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#174C8A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 21h4"/></svg>
+        </span>
+        <div class="cc-item__main">
+          <div class="cc-item__title">Cobrar quem falta</div>
+          <div class="cc-small cc-muted">Lembrete gentil para quem reservou</div>
+        </div>
+        <svg class="pn-chev" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+      </a>
+    </div>
+  </div>
+
+  <div class="cc-foot cc-a-rise" style="--d:.42s;padding-top:6px;padding-bottom:26px;gap:6px">
+    <button class="cc-btn pn-off" disabled aria-describedby="pn-why">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11 V8 a4 4 0 0 1 8 0 V11"/></svg>
+      Fechar e montar jogos
+    </button>
+    <p id="pn-why" class="cc-p cc-small cc-muted" style="text-align:center">Abre em 30/12 às 18:00</p>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

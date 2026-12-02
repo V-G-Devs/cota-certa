@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Cobrar no grupo</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="/_blob/dc0888baf90dcb4bb18e3f21929d2e41">
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+a{color:#0E7A57}a:hover{color:#0A5E43}
+sc-if,sc-for{display:contents}
+.pp-seg .cc-seg__opt{font-size:13px}
+.pp{display:flex;align-items:center;gap:10px;background:#fff;border-radius:18px;padding:8px 12px;min-height:56px;box-shadow:0 1px 0 rgba(10,31,26,.04),0 12px 32px -18px rgba(10,31,26,.28)}
+.pp .cc-av{width:38px;height:38px;font-size:13px}
+.pp-main{flex:1;min-width:0}
+.pp-name{font-weight:700;font-size:15px}
+.pp-det{font-size:13px;color:#56655F}
+.d5-scrim{position:absolute;inset:0;background:rgba(10,31,26,.62)}
+.d5-sheet{position:absolute;left:0;right:0;bottom:0;background:#fff;border-radius:28px 28px 0 0;padding:10px 20px 34px;display:flex;flex-direction:column;gap:12px;box-shadow:0 -20px 40px -20px rgba(10,31,26,.5)}
+.d5-handle{width:44px;height:5px;border-radius:5px;background:#E2DDD2;margin:0 auto 2px}
+.d5-ta{width:100%;height:178px;resize:none;border:1.5px solid #E2DDD2;border-radius:16px;background:#F4F1EA;padding:12px 14px;font-family:"Satoshi",system-ui,sans-serif;font-size:15px;line-height:1.45;color:#0A1F1A;white-space:pre-wrap}
+.d5-ta:focus{outline:none;border-color:#0E7A57;box-shadow:0 0 0 4px rgba(14,122,87,.14)}
+.d5-list{background:#E1F6EC;color:#0A4A35;border-radius:14px;padding:10px 14px;font-size:14px}
+.d5-off{background:#F4F1EA;color:#56655F;border-radius:14px;padding:10px 14px;font-size:14px}
+.d5-rule{display:flex;gap:10px;align-items:flex-start;background:#0A1F1A;color:#F4F1EA;border-radius:16px;padding:12px 14px;font-size:14px}
+.d5-rule svg{flex:none;margin-top:1px}
+.d5-rule b{color:#3DDC97}
+.d5-swrow{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px;font-weight:700;font-size:15px}
+.sw{width:56px;height:32px;border-radius:999px;border:0;padding:3px;cursor:pointer;flex:none;display:flex;align-items:center;transition:background .2s}
+.sw > i{display:block;width:26px;height:26px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgba(10,31,26,.3);transition:transform .25s cubic-bezier(.34,1.56,.64,1)}
+.sw--on{background:#0E7A57}
+.sw--on > i{transform:translateX(24px)}
+.sw--off{background:#B9B2A4}
+.d5-btns{display:flex;flex-direction:column;gap:10px}
+@media (prefers-reduced-motion:no-preference){
+  .d5-scrim{animation:d5-fade .35s ease both}
+  .d5-sheet{animation:d5-up .5s cubic-bezier(.2,.8,.2,1) .05s both}
+}
+@keyframes d5-fade{from{opacity:0}}
+@keyframes d5-up{from{transform:translateY(100%)}}
+</style>
+</helmet>
+<div class="cc-screen">
+  <div class="cc-safe-top"></div>
+  <div class="cc-top" aria-hidden="true">
+    <span class="cc-iconbtn"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></span>
+    <div style="flex:1;min-width:0">
+      <div class="cc-top__title">Bolão da Firma 2026</div>
+      <div class="cc-small cc-muted">Você organiza · Pix simples</div>
+    </div>
+  </div>
+  <div class="cc-body" aria-hidden="true" style="gap:10px">
+    <div class="cc-seg pp-seg">
+      <span class="cc-seg__opt">Resumo</span>
+      <span class="cc-seg__opt cc-seg__opt--on">Pessoas</span>
+      <span class="cc-seg__opt">Jogos</span>
+      <span class="cc-seg__opt">Transparência</span>
+    </div>
+    <div class="cc-card" style="gap:10px;padding:14px 16px">
+      <p class="cc-p"><span class="cc-num" style="font-size:30px;line-height:1">22</span> <span class="cc-num" style="font-size:18px">de 40 cotas pagas · R$ 550</span></p>
+      <div class="cc-prog"><i style="width:55%"></i></div>
+    </div>
+    <div class="pp"><span class="cc-av cc-av--b">BL</span><div class="pp-main"><div class="pp-name">Bruno L.</div><div class="pp-det">2 cotas · FIRMA26C07</div></div><span class="cc-st cc-st--yel">Informado</span></div>
+    <div class="pp"><span class="cc-av cc-av--c">HM</span><div class="pp-main"><div class="pp-name">Helena M.</div><div class="pp-det">1 cota · reservou há 30h</div></div><span class="cc-st cc-st--gray">Reservada</span></div>
+  </div>
+
+  <div class="d5-scrim"></div>
+
+  <div class="d5-sheet" role="dialog" aria-modal="true" aria-labelledby="d5-title">
+    <div class="d5-handle" aria-hidden="true"></div>
+    <div class="cc-row">
+      <h2 id="d5-title" class="cc-h2" style="font-size:21px">Mensagem pronta para o grupo</h2>
+      <a href="D03-Pessoas-Simples.dc.html" class="cc-iconbtn" aria-label="Fechar"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></a>
+    </div>
+
+    <div class="cc-field">
+      <label for="d5-msg">Prévia da mensagem (você pode editar)</label>
+      <textarea id="d5-msg" class="d5-ta">Bolão da Firma 2026: 22 de 40 cotas pagas ✓
+Faltam 18 cotas e o bolão fecha 30/12 às 18h.
+Quem reservou e ainda não pagou: é só abrir o link e pagar por Pix direto pra mim.
+cotacerta.app/b/FIRMA26</textarea>
+    </div>
+
+    <sc-if value="{{ listOn }}" hint-placeholder-val="{{ true }}">
+      <div class="d5-list"><b>Vai junto no fim · Já pagaram ✓</b><br>Ana P., Dona Cida, Felipe R., Juliana T., Marcos V. e outros</div>
+    </sc-if>
+    <sc-if value="{{ listOff }}" hint-placeholder-val="{{ false }}">
+      <div class="d5-off">A lista de quem já pagou não vai na mensagem.</div>
+    </sc-if>
+
+    <div class="d5-rule">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#3DDC97" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg>
+      <span><b>Ninguém é exposto.</b> Por padrão a mensagem não cita quem não pagou: a lista mostra só quem pagou.</span>
+    </div>
+
+    <div class="d5-swrow">
+      <span id="d5-sw-label">Incluir lista de quem já pagou</span>
+      <button class="{{ swCls }}" role="switch" aria-checked="{{ swAria }}" aria-labelledby="d5-sw-label" onClick="{{ toggle }}"><i></i></button>
+    </div>
+
+    <div class="d5-btns">
+      <a href="C01-WhatsApp.dc.html" class="cc-btn cc-btn--wa">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1.3-4.2A8 8 0 1 1 8.4 19z"/></svg>
+        Enviar no WhatsApp
+      </a>
+      <button class="cc-btn cc-btn--ghost">Copiar texto</button>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() {
+const st = this.state || {};
+const on = st.lista === undefined ? true : !!st.lista;
+return {
+  listOn: on,
+  listOff: !on,
+  swCls: on ? 'sw sw--on' : 'sw sw--off',
+  swAria: on ? 'true' : 'false',
+  toggle: () => this.setState({ lista: !on })
+};
+}
+}
+</script>
+</body>
+</html>

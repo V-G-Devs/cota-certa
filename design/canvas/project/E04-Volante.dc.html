@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>E04 Volante</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="/_blob/dc0888baf90dcb4bb18e3f21929d2e41">
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+a{color:#0E7A57}a:hover{color:#0A5E43}
+a.cc-seg__opt{text-decoration:none}
+.e04-paper{background:#FFFBFA;box-shadow:inset 0 0 0 1px #F0DCD7,var(--shadow)}
+.e04-grid{gap:4px}
+.e04-grid > span{font-size:11.5px;font-weight:700}
+.e04-big{display:flex;justify-content:space-between}
+.e04-big .cc-ball{width:46px;height:46px;font-size:19px}
+.e04-check{display:flex;align-items:center;gap:14px;width:100%;min-height:64px;padding:10px 16px;border-radius:18px;border:2px solid var(--line);background:#fff;font:inherit;color:var(--ink);text-align:left;cursor:pointer;transition:background .2s,border-color .2s}
+.e04-check--on{background:var(--mint-soft);border-color:var(--emerald)}
+.e04-box{width:32px;height:32px;border-radius:9px;border:2.5px solid #9AA7A1;display:grid;place-items:center;flex:none;background:#fff}
+.e04-check--on .e04-box{background:var(--emerald);border-color:var(--emerald)}
+.e04-nav{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+</style>
+</helmet>
+<div class="cc-screen">
+  <div class="cc-safe-top"></div>
+  <div class="cc-top">
+    <a href="E03-Lista-Selada.dc.html" class="cc-iconbtn" aria-label="Voltar"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></a>
+    <div class="cc-top__title">Folha para a lotérica</div>
+    <span class="cc-seal" style="font-size:11px;padding:5px 8px;margin-right:6px">A3F9-77C2</span>
+  </div>
+  <div class="cc-body" style="gap:12px">
+    <div class="cc-seg cc-a-rise" style="--d:.05s" role="group" aria-label="Modo de registro">
+      <span class="cc-seg__opt cc-seg__opt--on" aria-current="page">Volante</span>
+      <a href="E05-Digitacao.dc.html" class="cc-seg__opt">Digitação</a>
+      <a href="E06-Folha-PDF.dc.html" class="cc-seg__opt">PDF</a>
+    </div>
+
+    <div class="cc-stack cc-a-rise" style="--d:.1s;gap:6px">
+      <div class="cc-row cc-small"><span><b>Registrados {{ done }} de 150</b></span><span class="cc-muted">Volante 1</span></div>
+      <div class="cc-prog"><i class="cc-a-fill" style="{{ prog }}"></i></div>
+    </div>
+
+    <div class="cc-card e04-paper cc-a-rise" style="--d:.15s;gap:12px">
+      <div class="cc-row">
+        <div>
+          <div class="cc-label" style="color:#9A6A62">Jogo</div>
+          <div class="cc-num" style="font-size:34px;line-height:1">05</div>
+        </div>
+        <div class="cc-stack" style="align-items:flex-end;gap:4px">
+          <span class="cc-st cc-st--gray">Volante 1</span>
+          <span class="cc-small cc-muted">pinte as 6 dezenas</span>
+        </div>
+      </div>
+      <div class="cc-grid60 cc-grid60--volante e04-grid" aria-hidden="true">
+        <sc-for list="{{ nums }}" as="n" hint-placeholder-count="60">
+          <span class="{{ n.cls }}">{{ n.l }}</span>
+        </sc-for>
+      </div>
+      <div class="e04-big" aria-label="Dezenas do jogo 05: 04, 10, 17, 22, 44, 55">
+        <span class="cc-ball cc-ball--on cc-a-pop" style="--d:.35s">04</span>
+        <span class="cc-ball cc-ball--on cc-a-pop" style="--d:.4s">10</span>
+        <span class="cc-ball cc-ball--on cc-a-pop" style="--d:.45s">17</span>
+        <span class="cc-ball cc-ball--on cc-a-pop" style="--d:.5s">22</span>
+        <span class="cc-ball cc-ball--on cc-a-pop" style="--d:.55s">44</span>
+        <span class="cc-ball cc-ball--on cc-a-pop" style="--d:.6s">55</span>
+      </div>
+    </div>
+
+    <button type="button" class="{{ chkCls }}" aria-pressed="{{ chkPressed }}" onClick="{{ toggle }}">
+      <span class="e04-box">
+        <sc-if value="{{ marked }}" hint-placeholder-val="{{ false }}">
+          <svg class="cc-a-pop" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
+        </sc-if>
+      </span>
+      <span style="flex:1">
+        <span style="display:block;font-weight:700;font-size:17px">Marquei no volante</span>
+        <span class="cc-small cc-muted">{{ chkSub }}</span>
+      </span>
+    </button>
+
+    <div class="cc-banner cc-banner--warn cc-a-rise" style="--d:.25s;padding:10px 12px">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+      <span>Registre até 30/12. As lotéricas lotam no dia 31.</span>
+    </div>
+  </div>
+  <div class="cc-foot" style="padding-top:6px">
+    <div class="e04-nav">
+      <button type="button" class="cc-btn cc-btn--ghost cc-btn--sm">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
+        Jogo 04
+      </button>
+      <button type="button" class="{{ nextCls }}">
+        Jogo 06
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg>
+      </button>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() {
+  const st = this.state || {};
+  const marked = !!st.marked;
+  const picks = [4, 10, 17, 22, 44, 55];
+  const nums = [];
+  for (let n = 1; n <= 60; n++) {
+    nums.push({ l: (n < 10 ? '0' : '') + n, cls: picks.indexOf(n) >= 0 ? 'on' : '' });
+  }
+  const done = marked ? 5 : 4;
+  return {
+    nums: nums,
+    marked: marked,
+    done: String(done),
+    prog: 'width:' + Math.max(3, (done / 150) * 100).toFixed(1) + '%',
+    chkCls: marked ? 'e04-check e04-check--on' : 'e04-check',
+    chkPressed: marked ? 'true' : 'false',
+    chkSub: marked ? 'Jogo 05 registrado. Pode ir para o próximo.' : 'Toque depois de pintar as 6 dezenas',
+    nextCls: marked ? 'cc-btn cc-btn--sm' : 'cc-btn cc-btn--ghost cc-btn--sm',
+    toggle: () => this.setState({ marked: !marked })
+  };
+}
+}
+</script>
+</body>
+</html>

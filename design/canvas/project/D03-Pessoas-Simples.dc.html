@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Pessoas (modo simples)</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="/_blob/dc0888baf90dcb4bb18e3f21929d2e41">
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+a{color:#0E7A57}a:hover{color:#0A5E43}
+sc-if,sc-for{display:contents}
+.pp-seg .cc-seg__opt{font-size:13px}
+.pp-chips{display:flex;gap:8px;overflow:hidden;flex-wrap:nowrap;margin:0 -20px;padding:0 20px;-webkit-mask-image:linear-gradient(to right,#000 85%,transparent);mask-image:linear-gradient(to right,#000 85%,transparent)}
+.pp-chips .cc-chip{min-height:44px;flex:none;gap:6px;padding:0 14px}
+.pp-chips .cc-chip b{font-family:"Clash Display",sans-serif;font-weight:600}
+.pp{display:flex;align-items:center;gap:10px;background:#fff;border-radius:18px;padding:7px 12px;min-height:54px;box-shadow:0 1px 0 rgba(10,31,26,.04),0 12px 32px -18px rgba(10,31,26,.28)}
+.pp .cc-av{width:38px;height:38px;font-size:13px}
+.pp-main{flex:1;min-width:0}
+.pp-name{font-weight:700;font-size:15px;line-height:1.25}
+.pp-det{font-size:13px;color:#56655F;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pp--open{flex-direction:column;align-items:stretch;gap:10px;padding:12px;box-shadow:inset 0 0 0 2px #F5B83D,0 12px 32px -18px rgba(10,31,26,.28)}
+.pp-hint{font-size:14px;margin:0;color:#0A1F1A}
+.pp-acts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+</style>
+</helmet>
+<div class="cc-screen">
+  <div class="cc-safe-top"></div>
+  <div class="cc-top">
+    <a href="A06-Painel.dc.html" class="cc-iconbtn" aria-label="Voltar"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></a>
+    <div style="flex:1;min-width:0">
+      <div class="cc-top__title">Bolão da Firma 2026</div>
+      <div class="cc-small cc-muted">Você organiza · Pix simples</div>
+    </div>
+  </div>
+
+  <div class="cc-body" style="gap:9px;padding-bottom:10px">
+    <div class="cc-seg pp-seg cc-a-rise" role="tablist" aria-label="Seções do bolão" style="--d:.05s">
+      <button class="cc-seg__opt" role="tab" aria-selected="false">Resumo</button>
+      <button class="cc-seg__opt cc-seg__opt--on" role="tab" aria-selected="true">Pessoas</button>
+      <button class="cc-seg__opt" role="tab" aria-selected="false">Jogos</button>
+      <button class="cc-seg__opt" role="tab" aria-selected="false">Transparência</button>
+    </div>
+
+    <div class="cc-card cc-a-rise" style="--d:.1s;gap:10px;padding:14px 16px">
+      <div class="cc-row" style="align-items:flex-end">
+        <div>
+          <p class="cc-p"><span class="cc-num" style="font-size:30px;line-height:1">22</span> <span class="cc-num" style="font-size:18px">de 40</span></p>
+          <p class="cc-p" style="font-size:15px;margin-top:2px">cotas pagas · <b>R$ 550</b></p>
+        </div>
+        <a href="D05-Cobrar-Grupo.dc.html" class="cc-btn cc-btn--wa cc-btn--sm" style="width:auto;flex:none;padding:0 12px">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1.3-4.2A8 8 0 1 1 8.4 19z"/></svg>
+          Cobrar no grupo
+        </a>
+      </div>
+      <div class="cc-prog" role="progressbar" aria-label="Cotas pagas" aria-valuenow="22" aria-valuemin="0" aria-valuemax="40"><i class="cc-a-fill" style="width:55%"></i></div>
+    </div>
+
+    <div class="cc-banner cc-banner--warn cc-a-rise" style="--d:.15s;align-items:center;padding:10px 14px">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg>
+      <span style="flex:1;font-size:15px"><b>Confirme 3 pagamentos informados</b></span>
+    </div>
+
+    <div class="pp-chips cc-a-rise" style="--d:.2s" role="group" aria-label="Filtrar pessoas">
+      <button class="cc-chip cc-chip--on" aria-pressed="true">Todos <b>28</b></button>
+      <button class="cc-chip" aria-pressed="false">Informados <b>3</b></button>
+      <button class="cc-chip" aria-pressed="false">Reservados <b>4</b></button>
+      <button class="cc-chip" aria-pressed="false">Pagos <b>22</b></button>
+      <button class="cc-chip" aria-pressed="false">Divergentes <b>1</b></button>
+    </div>
+
+    <div class="cc-list" style="gap:6px">
+      <div class="pp pp--open cc-a-rise" style="--d:.25s">
+        <div class="cc-row" style="gap:10px">
+          <span class="cc-av cc-av--b" aria-hidden="true">BL</span>
+          <div class="pp-main">
+            <div class="pp-name">Bruno L. <span style="font-weight:500;color:#56655F">· 2 cotas</span></div>
+            <div class="pp-det">FIRMA26C07 · avisou hoje 10:07</div>
+          </div>
+          <span class="cc-st cc-st--yel">Informado</span>
+        </div>
+        <p class="pp-hint">Procure <b>R$ 50,00</b> com <b>FIRMA26C07</b> no extrato.</p>
+        <div class="pp-acts">
+          <button class="cc-btn cc-btn--sm">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
+            Confirmar
+          </button>
+          <button class="cc-btn cc-btn--ghost cc-btn--sm">Não encontrei</button>
+        </div>
+      </div>
+
+      <div class="pp cc-a-rise" style="--d:.3s">
+        <span class="cc-av cc-av--c" aria-hidden="true">HM</span>
+        <div class="pp-main">
+          <div class="pp-name">Helena M. <span style="font-weight:500;color:#56655F">· 1 cota</span></div>
+          <div class="pp-det">reservou há 30h</div>
+        </div>
+        <span class="cc-st cc-st--gray">Reservada</span>
+      </div>
+
+      <div class="pp cc-a-rise" style="--d:.33s">
+        <span class="cc-av cc-av--a" aria-hidden="true">AP</span>
+        <div class="pp-main">
+          <div class="pp-name">Ana P. <span style="font-weight:500;color:#56655F">· 2 cotas</span></div>
+          <div class="pp-det">confirmado 03/12</div>
+        </div>
+        <span class="cc-st cc-st--grn">Pago</span>
+      </div>
+
+      <div class="pp cc-a-rise" style="--d:.36s">
+        <span class="cc-av cc-av--d" aria-hidden="true">GS</span>
+        <div class="pp-main">
+          <div class="pp-name">Gustavo S. <span style="font-weight:500;color:#56655F">· 2 cotas</span></div>
+          <div class="pp-det">valor diferente do combinado</div>
+        </div>
+        <span class="cc-st cc-st--red">Divergente</span>
+      </div>
+
+      <div class="pp cc-a-rise" style="--d:.39s">
+        <span class="cc-av cc-av--e" aria-hidden="true">DC</span>
+        <div class="pp-main">
+          <div class="pp-name">Dona Cida <span style="font-weight:500;color:#56655F">· 1 cota</span></div>
+          <div class="pp-det">cota em dinheiro</div>
+        </div>
+        <span class="cc-st cc-st--grn">Pago</span>
+      </div>
+
+      <div class="pp cc-a-rise" style="--d:.42s">
+        <span class="cc-av cc-av--a" aria-hidden="true">CA</span>
+        <div class="pp-main">
+          <div class="pp-name">Carlos A. <span style="font-weight:500;color:#56655F">(você) · 2 cotas</span></div>
+          <div class="pp-det">sua cota, declarada por você</div>
+        </div>
+        <span class="cc-st cc-st--blue">Autodeclarada</span>
+      </div>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Pix automático</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="/_blob/dc0888baf90dcb4bb18e3f21929d2e41">
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+a{color:#0E7A57}a:hover{color:#0A5E43}
+sc-if,sc-for{display:contents}
+.qr{display:grid;grid-template-columns:repeat(25,5px);grid-auto-rows:5px;padding:9px;background:#fff;border-radius:14px;box-shadow:inset 0 0 0 1px #E2DDD2;flex:none}
+.qr i{display:block}
+.qr-on{background:#0A1F1A}
+.qr-off{background:#fff}
+.d2-code{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;word-break:break-all;color:#0A1F1A;margin:0}
+.d2-dot{width:16px;height:16px;border-radius:50%;background:#3DDC97;flex:none;margin:0 6px}
+.d2-note{display:flex;gap:8px;align-items:flex-start;font-size:13px;color:#56655F;margin:auto 0 0}
+.d2-note svg{flex:none;margin-top:1px}
+.d2-demo{min-height:44px;border-radius:13px;border:1.5px dashed #C9C2B3;background:transparent;color:#56655F;font:inherit;font-size:13px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px}
+.d2-dots i{display:inline-block;width:5px;height:5px;border-radius:50%;background:#A9BDB5;margin-left:3px}
+.d2-hero{position:relative;width:148px;height:148px;margin:8px auto 4px;display:grid;place-items:center}
+.d2-ball{width:120px;height:120px;border-radius:50%;background:#3DDC97;display:grid;place-items:center}
+.d2-ring{position:absolute;inset:0}
+.d2-ring circle{stroke-dasharray:440;stroke-dashoffset:0}
+.d2-ck{stroke-dasharray:44;stroke-dashoffset:0}
+.d2-burst{position:absolute;inset:14px;border-radius:50%;border:3px solid #3DDC97;opacity:0}
+.d2-row{display:flex;justify-content:space-between;gap:12px;font-size:15px}
+.d2-row span:first-child{color:#56655F}
+.d2-row b{text-align:right}
+@media (prefers-reduced-motion:no-preference){
+  .d2-dots i{animation:d2-blink 1.2s ease-in-out infinite}
+  .d2-dots i:nth-child(2){animation-delay:.2s}
+  .d2-dots i:nth-child(3){animation-delay:.4s}
+  .d2-ring circle{--len:440;animation:cc-draw .9s cubic-bezier(.2,.8,.2,1) .1s both}
+  .d2-ck{--len:44;animation:cc-draw .5s cubic-bezier(.2,.8,.2,1) .55s both}
+  .d2-burst{animation:d2-burst 1.1s ease-out .6s both}
+}
+@keyframes d2-blink{0%,100%{opacity:.3}50%{opacity:1}}
+@keyframes d2-burst{0%{opacity:.7;transform:scale(1)}100%{opacity:0;transform:scale(1.45)}}
+</style>
+</helmet>
+<div class="cc-screen">
+  <div class="cc-safe-top"></div>
+  <div class="cc-top">
+    <a href="C03-Reserva.dc.html" class="cc-iconbtn" aria-label="Voltar"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></a>
+    <span class="cc-top__title">Pague sua cota</span>
+  </div>
+
+  <sc-if value="{{ waiting }}" hint-placeholder-val="{{ true }}">
+    <div class="cc-body" style="gap:12px">
+      <div class="cc-a-rise" style="--d:.05s;text-align:center">
+        <div class="cc-label">Valor a pagar</div>
+        <p class="cc-display cc-num" style="font-size:44px">R$ 50,00</p>
+        <p class="cc-p cc-muted" style="margin-top:2px">2 cotas · Bolão da Firma 2026</p>
+      </div>
+
+      <div class="cc-card cc-a-rise" style="--d:.1s;flex-direction:row;align-items:center;gap:12px;padding:14px 16px">
+        <span class="cc-av cc-av--a" aria-hidden="true">CA</span>
+        <div style="flex:1;min-width:0">
+          <div class="cc-small cc-muted">Para</div>
+          <div style="font-weight:700;font-size:16px">Carlos A. Silva</div>
+          <div class="cc-small cc-muted">Confira esse nome no seu banco</div>
+        </div>
+        <span class="cc-st cc-st--blue">Automático</span>
+      </div>
+
+      <div class="cc-card cc-a-rise" style="--d:.16s;flex-direction:row;gap:14px;align-items:center">
+        <div class="qr" role="img" aria-label="QR Code do Pix (ilustrativo)">
+          <sc-for list="{{ qr }}" as="c" hint-placeholder-count="625"><i class="{{ c.k }}"></i></sc-for>
+        </div>
+        <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:5px">
+          <div class="cc-label">Pix copia e cola</div>
+          <p class="cc-mono d2-code">00020126580014br.gov.bcb.pix0136…5405 50.005802BR5915CARLOS A SILVA6009SAO PAULO62140510FIRMA26C07…</p>
+          <div class="cc-small cc-muted" style="margin-top:2px">Cobrança gerada pelo AbacatePay do Carlos</div>
+        </div>
+      </div>
+
+      <div class="cc-card cc-card--ink cc-a-rise" style="--d:.22s;flex-direction:row;align-items:center;gap:14px" role="status" aria-live="polite">
+        <span class="d2-dot cc-a-pulse" aria-hidden="true"></span>
+        <div style="flex:1">
+          <p class="cc-h3" style="color:#F4F1EA">Esperando seu Pix<span class="d2-dots" aria-hidden="true"><i></i><i></i><i></i></span></p>
+          <p class="cc-p cc-small cc-muted" style="margin-top:3px;font-size:14px">Assim que você pagar, esta tela muda sozinha.</p>
+        </div>
+      </div>
+
+      <p class="d2-note cc-a-rise" style="--d:.3s">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
+        <span>O pagamento vai direto para o organizador. O Cota Certa não recebe nem guarda dinheiro.</span>
+      </p>
+    </div>
+
+    <div class="cc-foot">
+      <button class="cc-btn">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h8"/></svg>
+        Copiar Pix copia e cola
+      </button>
+      <button class="d2-demo" onClick="{{ simulate }}">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+        Demonstração: simular Pix pago
+      </button>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ paid }}" hint-placeholder-val="{{ false }}">
+    <div class="cc-body" style="gap:14px;padding-top:8px">
+      <div class="d2-hero" role="img" aria-label="Pagamento confirmado">
+        <span class="d2-burst" aria-hidden="true"></span>
+        <svg class="d2-ring" viewBox="0 0 148 148" aria-hidden="true"><circle cx="74" cy="74" r="70" fill="none" stroke="#0E7A57" stroke-width="3" stroke-linecap="round" transform="rotate(-90 74 74)"/></svg>
+        <div class="d2-ball cc-a-pop">
+          <svg width="70" height="70" viewBox="0 0 64 64" aria-hidden="true"><path class="d2-ck" d="M17 33l10 10 20-21" fill="none" stroke="#0A1F1A" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </div>
+      </div>
+
+      <div class="cc-a-rise" style="--d:.5s;text-align:center;display:flex;flex-direction:column;align-items:center;gap:10px">
+        <h1 class="cc-h1">Pix recebido na conta do organizador</h1>
+        <span class="cc-st cc-st--grn" style="height:30px;font-size:14px">Confirmado às 10:07</span>
+      </div>
+
+      <div class="cc-card cc-card--mint cc-a-rise" style="--d:.65s;flex-direction:row;align-items:center;gap:12px">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#0A5E43" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16v3a2 2 0 0 0 0 4v3H4v-3a2 2 0 0 0 0-4z"/><path d="M14 7v10" stroke-dasharray="2 2"/></svg>
+        <p class="cc-p" style="font-size:16px;color:#0A4A35"><b>Suas 2 cotas estão garantidas.</b> Bilhete atualizado.</p>
+      </div>
+
+      <div class="cc-card cc-a-rise" style="--d:.75s;gap:10px">
+        <div class="d2-row"><span>Valor</span><b>R$ 50,00</b></div>
+        <hr class="cc-divider">
+        <div class="d2-row"><span>Para</span><b>Carlos A. Silva</b></div>
+        <hr class="cc-divider">
+        <div class="d2-row"><span>Identificador</span><b class="cc-mono" style="font-size:14px">FIRMA26C07</b></div>
+      </div>
+
+      <p class="d2-note cc-a-rise" style="--d:.85s">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
+        <span>O pagamento vai direto para o organizador. O Cota Certa não recebe nem guarda dinheiro.</span>
+      </p>
+    </div>
+
+    <div class="cc-foot">
+      <a href="F02-Bilhete.dc.html" class="cc-btn cc-a-rise" style="--d:.9s">Ver meu bilhete</a>
+    </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() {
+const st = this.state || {};
+const N = 25;
+let s = 20261207;
+const rnd = () => { s = (Math.imul(s, 1664525) + 1013904223) >>> 0; return s / 4294967296; };
+const finder = (r, c) => {
+  const zones = [[0, 0], [0, 18], [18, 0]];
+  for (let z = 0; z < zones.length; z++) {
+    const R = zones[z][0], C = zones[z][1];
+    if (r >= R - 1 && r <= R + 7 && c >= C - 1 && c <= C + 7) {
+      const y = r - R, x = c - C;
+      if (y < 0 || y > 6 || x < 0 || x > 6) return 0;
+      if (y === 0 || y === 6 || x === 0 || x === 6) return 1;
+      if (y >= 2 && y <= 4 && x >= 2 && x <= 4) return 1;
+      return 0;
+    }
+  }
+  return -1;
+};
+const qr = [];
+for (let r = 0; r < N; r++) {
+  for (let c = 0; c < N; c++) {
+    let v = finder(r, c);
+    if (v < 0) {
+      if (r >= 16 && r <= 20 && c >= 16 && c <= 20) {
+        const y = r - 16, x = c - 16;
+        v = (y === 0 || y === 4 || x === 0 || x === 4 || (y === 2 && x === 2)) ? 1 : 0;
+      } else if (r === 6) { v = c % 2 === 0 ? 1 : 0; }
+      else if (c === 6) { v = r % 2 === 0 ? 1 : 0; }
+      else { v = rnd() < 0.48 ? 1 : 0; }
+    }
+    qr.push({ k: v ? 'qr-on' : 'qr-off' });
+  }
+}
+return {
+  qr: qr,
+  paid: !!st.paid,
+  waiting: !st.paid,
+  simulate: () => this.setState({ paid: true })
+};
+}
+}
+</script>
+</body>
+</html>

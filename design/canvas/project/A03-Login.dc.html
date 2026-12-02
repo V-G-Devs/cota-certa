@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Entrar</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="/_blob/dc0888baf90dcb4bb18e3f21929d2e41">
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+a{color:#0E7A57}a:hover{color:#0A5E43}
+.lg-brand{display:flex;align-items:center;gap:8px;font-family:"Clash Display",sans-serif;font-weight:600;font-size:17px}
+.lg-brand span{color:#0E7A57}
+.lg-phone{display:flex;align-items:stretch;gap:8px}
+.lg-ddi{flex:none;min-height:56px;display:flex;align-items:center;gap:8px;padding:0 14px;border-radius:14px;background:#FFFFFF;border:1.5px solid #E2DDD2;font-weight:700;font-size:16px}
+.lg-ddi i{width:20px;height:14px;border-radius:3px;background:linear-gradient(#0E7A57,#0E7A57);position:relative;display:block}
+.lg-ddi i::after{content:"";position:absolute;inset:3px 5px;background:#F5B83D;transform:rotate(45deg) scale(.7);border-radius:1px}
+.lg-input{min-height:56px;font-size:19px;font-weight:600;letter-spacing:.02em}
+.lg-how{display:flex;gap:10px;align-items:center}
+.lg-how span{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 12px;border-radius:999px;background:#FFFFFF;font-size:13px;font-weight:700;box-shadow:inset 0 0 0 1px #E2DDD2}
+.lg-trust{display:flex;flex-direction:column;gap:12px;margin-top:auto}
+.lg-trust__row{display:flex;gap:12px;align-items:flex-start;font-size:14px;color:#56655F}
+.lg-trust__row svg{flex:none;margin-top:1px}
+</style>
+</helmet>
+<div class="cc-screen">
+  <div class="cc-safe-top"></div>
+
+  <div class="cc-top" style="padding-left:20px">
+    <div class="lg-brand cc-a-rise" style="--d:.02s">
+      <img src="/_blob/1c365ebbfe22c66d4cd4ab0989fc9fd6" alt="" width="28" height="28">
+      <div>Cota <span>Certa</span></div>
+    </div>
+  </div>
+
+  <div class="cc-body" style="gap:18px;padding-top:22px">
+    <div class="cc-stack cc-a-rise" style="--d:.08s;gap:10px">
+      <h1 class="cc-display" style="font-size:36px">Entrar com seu celular</h1>
+      <p class="cc-p cc-muted">Sem senha para lembrar. Vamos mandar um código por SMS ou WhatsApp.</p>
+    </div>
+
+    <div class="cc-field cc-a-rise" style="--d:.16s">
+      <label for="lg-cel">Número do celular</label>
+      <div class="lg-phone">
+        <div class="lg-ddi" aria-label="Brasil, código +55"><i aria-hidden="true"></i>+55</div>
+        <input id="lg-cel" class="cc-input cc-input--focus lg-input" type="tel" inputmode="tel" autocomplete="tel-national" value="(11) 9 8123-4321">
+      </div>
+    </div>
+
+    <div class="lg-how cc-a-rise" style="--d:.22s" aria-hidden="true">
+      <span>
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#0E7A57" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+        SMS
+      </span>
+      <span>
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#0E7A57" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21l1.7-5A8.5 8.5 0 1 1 8 19.3z"/><path d="M9 9.5c0 3 2.5 5.5 5.5 5.5l1-1.5-2-1-1 .8a4 4 0 0 1-2-2l.8-1-1-2z"/></svg>
+        WhatsApp
+      </span>
+      <span class="cc-small cc-muted" style="background:transparent;box-shadow:none;padding:0;font-weight:500">código de 6 dígitos</span>
+    </div>
+
+    <div class="lg-trust cc-a-rise" style="--d:.3s">
+      <div class="lg-trust__row">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0E7A57" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg>
+        <span>Seu número só serve para entrar e para o organizador saber que a cota é sua.</span>
+      </div>
+      <div class="lg-trust__row">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0E7A57" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12h8"/><path d="M12 8v8"/></svg>
+        <span>Bolão é para maiores de 18 anos.</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="cc-foot cc-a-rise" style="--d:.36s">
+    <a class="cc-btn" href="A04-Codigo.dc.html">Receber código</a>
+    <p class="cc-p cc-small cc-muted" style="text-align:center">Ao continuar, você confirma que tem 18 anos ou mais e aceita os <a class="cc-link" href="#termos">Termos de uso</a> e a <a class="cc-link" href="#privacidade">Política de privacidade</a>.</p>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

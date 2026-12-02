@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>M01 · Animação do logo</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="/_blob/dc0888baf90dcb4bb18e3f21929d2e41">
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+a{color:#0E7A57}a:hover{color:#0A5E43}
+.m1-stage{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;padding-bottom:40px}
+.m1-markwrap{position:relative;width:220px;height:220px;display:grid;place-items:center}
+.m1-halo{position:absolute;left:50%;top:50%;width:420px;height:420px;margin:-210px 0 0 -210px;border-radius:50%;background:radial-gradient(circle,rgba(61,220,151,.22) 0%,rgba(61,220,151,.08) 38%,rgba(61,220,151,0) 66%);opacity:.6}
+.m1-mark{position:relative;display:block;overflow:visible}
+.m1-s{transform-origin:256px 256px}
+.m1-check{opacity:0}
+.m1-word{font-family:"Clash Display",sans-serif;font-weight:600;font-size:46px;line-height:1;letter-spacing:-.02em;color:#F4F1EA;margin:34px 0 0}
+.m1-word span{color:#3DDC97;font-weight:700}
+.m1-tag{margin:12px 0 0;font-size:17px;font-weight:500;color:#A9BDB5}
+.m1-pill{margin-top:26px;display:inline-flex;align-items:center;gap:8px;height:32px;padding:0 14px;border-radius:999px;background:#123029;color:#F5B83D;font-size:13px;font-weight:700;letter-spacing:.04em}
+.m1-pill i{width:7px;height:7px;border-radius:50%;background:#F5B83D;display:block}
+.m1-replay{position:absolute;top:8px;right:12px;z-index:5;display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 14px;border:0;border-radius:999px;background:transparent;color:#A9BDB5;font-family:"Satoshi",sans-serif;font-size:12px;font-weight:700;cursor:pointer}
+.m1-replay span{display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 12px;border-radius:999px;background:#123029}
+.m1-replay:hover span{color:#F4F1EA}
+.m1-cap{position:absolute;left:0;right:0;bottom:18px;text-align:center;font-size:12px;font-weight:500;color:#A9BDB5;letter-spacing:.01em}
+.m1-cap b{color:#F4F1EA;font-weight:700}
+
+@keyframes m1-in-gold{
+  0%,5%{opacity:0;transform:translate(-560px,-500px) rotate(-70deg) scale(.6);animation-timing-function:cubic-bezier(.34,1.56,.64,1)}
+  27%{opacity:1;transform:translate(0,0) rotate(0deg) scale(1)}
+  85%{opacity:1;transform:translate(0,0) rotate(0deg) scale(1);animation-timing-function:cubic-bezier(.4,0,1,1)}
+  93%,100%{opacity:0;transform:translate(0,0) rotate(0deg) scale(.9)}
+}
+@keyframes m1-in-emerald{
+  0%,5%{opacity:0;transform:translate(-220px,640px) rotate(50deg) scale(.6);animation-timing-function:cubic-bezier(.34,1.56,.64,1)}
+  27%{opacity:1;transform:translate(0,0) rotate(0deg) scale(1)}
+  85%{opacity:1;transform:translate(0,0) rotate(0deg) scale(1);animation-timing-function:cubic-bezier(.4,0,1,1)}
+  93%,100%{opacity:0;transform:translate(0,0) rotate(0deg) scale(.9)}
+}
+@keyframes m1-in-mint{
+  0%,5%{opacity:0;transform:translate(640px,-120px) rotate(60deg) scale(.6);animation-timing-function:cubic-bezier(.34,1.56,.64,1)}
+  27%{opacity:1;transform:translate(0,0) rotate(0deg) scale(1)}
+  85%{opacity:1;transform:translate(0,0) rotate(0deg) scale(1);animation-timing-function:cubic-bezier(.4,0,1,1)}
+  93%,100%{opacity:0;transform:translate(0,0) rotate(0deg) scale(.9)}
+}
+@keyframes m1-settle{
+  0%,28%{transform:rotate(0deg) scale(1)}
+  31%{transform:rotate(-4deg) scale(1.04)}
+  36%{transform:rotate(0deg) scale(1)}
+  100%{transform:rotate(0deg) scale(1)}
+}
+@keyframes m1-check{
+  0%,30%{opacity:0;stroke-dashoffset:524}
+  32%{opacity:1;stroke-dashoffset:524;animation-timing-function:cubic-bezier(.2,.8,.2,1)}
+  41%{opacity:1;stroke-dashoffset:0}
+  48%{opacity:1;stroke-dashoffset:0}
+  62%,100%{opacity:0;stroke-dashoffset:0}
+}
+@keyframes m1-halo{
+  0%,32%{opacity:0;transform:scale(.5)}
+  42%{opacity:1;transform:scale(1.08)}
+  62%{opacity:.6;transform:scale(1)}
+  85%{opacity:.6;transform:scale(1)}
+  93%,100%{opacity:0;transform:scale(.9)}
+}
+@keyframes m1-rise{
+  0%,42%{opacity:0;transform:translateY(26px);animation-timing-function:cubic-bezier(.2,.8,.2,1)}
+  52%{opacity:1;transform:translateY(0)}
+  85%{opacity:1;transform:translateY(0)}
+  92%,100%{opacity:0;transform:translateY(-8px)}
+}
+@media (prefers-reduced-motion:no-preference){
+  .m1-s1{animation:m1-in-gold 6s infinite both}
+  .m1-s2{animation:m1-in-emerald 6s infinite both;animation-delay:.12s}
+  .m1-s3{animation:m1-in-mint 6s infinite both;animation-delay:.24s}
+  .m1-all{transform-origin:256px 256px;animation:m1-settle 6s ease-out infinite both}
+  .m1-check{animation:m1-check 6s infinite both}
+  .m1-halo{animation:m1-halo 6s ease-out infinite both}
+  .m1-word{animation:m1-rise 6s infinite both}
+  .m1-tag{animation:m1-rise 6s infinite both;animation-delay:.25s}
+  .m1-pill{animation:m1-rise 6s infinite both;animation-delay:.45s}
+}
+</style>
+</helmet>
+<div class="cc-screen cc-screen--ink">
+  <div class="cc-safe-top"></div>
+  <sc-if value="{{ on }}" hint-placeholder-val="{{ true }}">
+    <div class="m1-stage">
+      <div class="m1-markwrap">
+        <div class="m1-halo" aria-hidden="true"></div>
+        <svg class="m1-mark" viewBox="0 0 512 512" width="208" height="208" role="img" aria-label="Cota Certa">
+          <defs>
+            <filter id="m1-glow" x="-30%" y="-30%" width="160%" height="160%">
+              <feGaussianBlur stdDeviation="12" result="b"></feGaussianBlur>
+              <feMerge><feMergeNode in="b"></feMergeNode><feMergeNode in="b"></feMergeNode><feMergeNode in="SourceGraphic"></feMergeNode></feMerge>
+            </filter>
+          </defs>
+          <g class="m1-all">
+            <g class="m1-s m1-s1"><path fill="#F5B83D" d="M 42.33 188.75 A 224 224 0 0 1 364.13 59.83 L 194.80 285.60 A 14 14 0 0 1 175.20 288.40 Z"></path></g>
+            <g class="m1-s m1-s2"><path fill="#0E7A57" d="M 270.68 277.75 L 368.00 449.99 A 224 224 0 0 1 32.05 251.04 L 175.20 358.40 A 28 28 0 0 0 214.40 352.80 Z"></path></g>
+            <g class="m1-s m1-s3"><path fill="#3DDC97" d="M 409.41 92.78 A 224 224 0 0 1 368.00 449.99 L 269.48 279.35 Z"></path></g>
+            <path class="m1-check" d="M35.2 218.4 L192 336 L387.8 74.9" fill="none" stroke="#3DDC97" stroke-width="14" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="524" filter="url(#m1-glow)"></path>
+          </g>
+        </svg>
+      </div>
+      <p class="m1-word">Cota <span>Certa</span></p>
+      <p class="m1-tag">Bolão entre amigos, tudo certinho.</p>
+      <span class="m1-pill"><i aria-hidden="true"></i>Mega da Virada 2026</span>
+    </div>
+  </sc-if>
+  <button class="m1-replay" type="button" onClick="{{ replay }}" aria-label="Repetir animação"><span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"></path><path d="M3 4v5h5"></path></svg>Repetir</span></button>
+  <p class="m1-cap"><b>Logo / splash</b> · montagem 1,6 s · spring(0.34, 1.56, 0.64, 1) · loop 6 s</p>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() {
+const st = this.state || {};
+return {
+on: st.off ? false : true,
+replay: () => {
+this.setState({ off: true });
+setTimeout(() => this.setState({ off: false }), 80);
+}
+};
+}
+}
+</script>
+</body>
+</html>

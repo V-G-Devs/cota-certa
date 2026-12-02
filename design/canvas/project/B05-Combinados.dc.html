@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Criar bolão · Combinados</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="/_blob/dc0888baf90dcb4bb18e3f21929d2e41">
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+a{color:#0E7A57}a:hover{color:#0A5E43}
+.rules{list-style:none;margin:0;padding:4px 10px 4px 14px;gap:0}
+.rule{display:flex;align-items:center;gap:12px;min-height:51px;padding:6px 0;border-bottom:1px solid var(--line)}
+.rule:last-child{border-bottom:0}
+.rule__ic{width:34px;height:34px;border-radius:11px;background:var(--mint-soft);color:var(--emerald);display:grid;place-items:center;flex:none}
+.rule__t{display:block;font-weight:700;font-size:14px;line-height:1.3}
+.rule__s{display:block;font-size:12.5px;line-height:1.35;color:var(--muted)}
+.tgbtn{width:52px;height:44px;border:0;background:transparent;padding:0;display:grid;place-items:center;cursor:pointer;flex:none}
+.tg{position:relative;width:44px;height:26px;border-radius:999px;background:#CFC8BA;transition:background .2s}
+.tg::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(10,31,26,.3);transition:transform .3s var(--spring)}
+.tg--on{background:var(--emerald)}
+.tg--on::after{transform:translateX(18px)}
+.seg3 .cc-seg__opt{font-size:13px;line-height:1.15;padding:0 6px;text-align:center;min-height:44px}
+.kind{display:flex;flex-direction:column;gap:6px;padding:12px 12px 12px 14px;border-radius:18px;background:var(--paper);box-shadow:var(--shadow);cursor:pointer;min-height:70px}
+.kind__row{display:flex;align-items:center;gap:8px}
+.kind input{width:20px;height:20px;margin:0;accent-color:var(--emerald);flex:none}
+.kind--on{box-shadow:inset 0 0 0 2px var(--emerald),var(--shadow)}
+</style>
+</helmet>
+<div class="cc-screen">
+  <div class="cc-safe-top"></div>
+  <div class="cc-top">
+    <a class="cc-iconbtn" href="B03-Modo-Pagamento.dc.html" aria-label="Voltar"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></a>
+    <div style="flex:1;display:flex;flex-direction:column;gap:7px;padding:0 6px">
+      <div class="cc-row"><span class="cc-small" style="font-weight:700">Passo 4 de 4</span><span class="cc-small cc-muted">Combinados</span></div>
+      <div class="cc-steps" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on cc-a-fill" style="width:100%;--d:.15s"></i></div>
+    </div>
+    <div style="width:44px" aria-hidden="true"></div>
+  </div>
+
+  <div class="cc-body" style="gap:12px;padding-top:4px;padding-bottom:8px">
+    <div class="cc-a-rise" style="--d:.05s">
+      <h1 class="cc-h1" style="font-size:26px">Combinados do bolão</h1>
+      <p class="cc-p cc-muted cc-small" style="margin-top:3px">Todo mundo aceita antes de pagar.</p>
+    </div>
+
+    <ul class="cc-card rules cc-a-rise" style="--d:.1s">
+      <li class="rule">
+        <span class="rule__ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v9l6.4 6.4"/><circle cx="12" cy="12" r="9"/></svg></span>
+        <span style="flex:1;min-width:0"><span class="rule__t">Prêmio divide por cota paga</span><span class="rule__s">Quem pagou 2 cotas recebe 2 partes.</span></span>
+      </li>
+      <li class="rule">
+        <span class="rule__ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="6.5" rx="7" ry="3"/><path d="M5 6.5v5c0 1.7 3.1 3 7 3s7-1.3 7-3v-5"/><path d="M5 11.5v5c0 1.7 3.1 3 7 3s7-1.3 7-3v-5"/></svg></span>
+        <span style="flex:1;min-width:0"><span class="rule__t">Prêmio pequeno também divide</span><span class="rule__s">{{ votoTxt }}</span></span>
+        <button class="tgbtn" role="switch" aria-checked="{{ votoAria }}" aria-label="Permitir votação para prêmio pequeno" onClick="{{ toggleVoto }}"><span class="{{ votoCls }}"></span></button>
+      </li>
+      <li class="rule">
+        <span class="rule__ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v14H4z"/><path d="M8 9h8"/><path d="M8 13h8"/><path d="M8 17h4"/></svg></span>
+        <span style="flex:1;min-width:0"><span class="rule__t">Sobra de centavos fica no caixa</span><span class="rule__s">E aparece na prestação de contas.</span></span>
+      </li>
+      <li class="rule">
+        <span class="rule__ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/></svg></span>
+        <span style="flex:1;min-width:0"><span class="rule__t">Desistência</span><span class="rule__s">{{ devTxt }}</span></span>
+        <button class="tgbtn" role="switch" aria-checked="{{ devAria }}" aria-label="Permitir devolução até o fechamento" onClick="{{ toggleDev }}"><span class="{{ devCls }}"></span></button>
+      </li>
+      <li class="rule">
+        <span class="rule__ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span>
+        <span style="flex:1;min-width:0"><span class="rule__t">Regras travam no 1º pagamento</span><span class="rule__s">Depois disso, ninguém muda nada.</span></span>
+      </li>
+      <li class="rule">
+        <span class="rule__ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.7 2.7L16 10"/></svg></span>
+        <span style="flex:1;min-width:0"><span class="rule__t">Sem taxa do organizador</span><span class="rule__s">Cada real das cotas vira jogo ou caixa.</span></span>
+      </li>
+    </ul>
+
+    <div class="cc-a-rise" style="--d:.16s">
+      <div class="cc-label" style="margin-bottom:7px">Seleção de números</div>
+      <div class="cc-seg seg3" role="group" aria-label="Seleção de números">
+        <button class="{{ n1 }}" aria-pressed="{{ n1a }}" onClick="{{ pickN1 }}">Sugestões do grupo</button>
+        <button class="{{ n2 }}" aria-pressed="{{ n2a }}" onClick="{{ pickN2 }}">Surpresinha</button>
+        <button class="{{ n3 }}" aria-pressed="{{ n3a }}" onClick="{{ pickN3 }}">Eu escolho</button>
+      </div>
+    </div>
+
+    <div class="cc-a-rise" style="--d:.2s">
+      <div class="cc-label" style="margin-bottom:7px">Tipo de bolão</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+        <label class="kind kind--on">
+          <span style="font-weight:700;font-size:14px;letter-spacing:-.01em">Bolão entre amigos</span>
+          <span class="kind__row"><input type="radio" name="tipo" checked><span class="cc-muted" style="font-size:12.5px">Registro na lotérica</span></span>
+        </label>
+        <label class="kind">
+          <span style="font-weight:700;font-size:14px;letter-spacing:-.01em">Bolão CAIXA oficial</span>
+          <span class="kind__row"><input type="radio" name="tipo"><span class="cc-muted" style="font-size:12.5px">Recibo por cota</span></span>
+        </label>
+      </div>
+    </div>
+  </div>
+
+  <div class="cc-foot">
+    <a href="B06-Publicado.dc.html" class="cc-btn">Publicar bolão</a>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() {
+const s = this.state || {};
+const voto = s.voto != null ? s.voto : false;
+const dev = s.dev != null ? s.dev : true;
+const num = s.num || 'grupo';
+const opt = k => num === k ? 'cc-seg__opt cc-seg__opt--on' : 'cc-seg__opt';
+return {
+  votoCls: voto ? 'tg tg--on' : 'tg',
+  votoAria: String(voto),
+  votoTxt: voto ? 'Ou o grupo vota para reinvestir.' : 'Votação para reinvestir desligada.',
+  toggleVoto: () => this.setState({ voto: !voto }),
+  devCls: dev ? 'tg tg--on' : 'tg',
+  devAria: String(dev),
+  devTxt: dev ? 'Devolução até o fechamento. Depois, só transferência.' : 'Sem devolução. Só transferência da cota.',
+  toggleDev: () => this.setState({ dev: !dev }),
+  n1: opt('grupo'), n2: opt('surpresa'), n3: opt('eu'),
+  n1a: String(num === 'grupo'), n2a: String(num === 'surpresa'), n3a: String(num === 'eu'),
+  pickN1: () => this.setState({ num: 'grupo' }),
+  pickN2: () => this.setState({ num: 'surpresa' }),
+  pickN3: () => this.setState({ num: 'eu' })
+};
+}
+}
+</script>
+</body>
+</html>

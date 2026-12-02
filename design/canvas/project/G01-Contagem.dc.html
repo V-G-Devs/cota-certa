@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Contagem para o sorteio</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="/_blob/dc0888baf90dcb4bb18e3f21929d2e41">
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+a{color:#0E7A57}a:hover{color:#0A5E43}
+.g1-deco{position:absolute;inset:0;pointer-events:none;z-index:0}
+.g1-orb{position:absolute;border-radius:50%}
+.g1-orb--gold{background:#F5B83D;box-shadow:inset -6px -8px 0 rgba(10,31,26,.16),inset 6px 6px 0 rgba(255,255,255,.22)}
+.g1-orb--mint{background:#3DDC97;box-shadow:inset -5px -7px 0 rgba(10,31,26,.18),inset 5px 5px 0 rgba(255,255,255,.2)}
+.g1-orb--ring{background:transparent;box-shadow:inset 0 0 0 2px #3DDC97}
+.g1-orb--ringgold{background:transparent;box-shadow:inset 0 0 0 2px #F5B83D}
+.g1-glow{position:absolute;left:50%;top:250px;width:420px;height:260px;transform:translateX(-50%);border-radius:50%;background:radial-gradient(closest-side,rgba(245,184,61,.14),rgba(245,184,61,0))}
+.g1-z{position:relative;z-index:1}
+.g1-count{display:flex;align-items:flex-start;justify-content:center;gap:10px}
+.g1-group{display:flex;flex-direction:column;align-items:center;gap:8px}
+.g1-pair{display:flex;gap:4px}
+.g1-colon{font-family:"Clash Display",sans-serif;font-weight:600;font-size:36px;line-height:72px;color:#F5B83D}
+.g1-flip{position:relative;width:48px;height:72px;border-radius:12px;background:#123029;overflow:hidden;box-shadow:inset 0 0 0 1px #24413A,0 14px 24px -14px rgba(0,0,0,.6)}
+.g1-flip::before{content:"";position:absolute;left:0;right:0;top:0;height:50%;background:rgba(255,255,255,.035);z-index:1}
+.g1-flip::after{content:"";position:absolute;left:0;right:0;top:calc(50% - 1px);height:2px;background:#0A1F1A;z-index:2}
+.g1-strip{display:flex;flex-direction:column}
+.g1-strip span{display:block;height:72px;line-height:72px;text-align:center;font-family:"Clash Display",sans-serif;font-weight:600;font-size:46px;font-variant-numeric:tabular-nums;color:#F4F1EA}
+.g1-flip--sec .g1-strip span{color:#F5B83D}
+.g1-unit{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#A9BDB5}
+.g1-okrow{display:flex;align-items:center;gap:12px;min-height:44px}
+.g1-okic{width:32px;height:32px;border-radius:50%;background:#3DDC97;color:#0A1F1A;display:grid;place-items:center;flex:none}
+@keyframes g1-ones{to{transform:translateY(-720px)}}
+@keyframes g1-tens{to{transform:translateY(-432px)}}
+@keyframes g1-flap{0%{background:rgba(10,31,26,.55)}25%,100%{background:rgba(255,255,255,.035)}}
+@media (prefers-reduced-motion:no-preference){
+  .g1-run-ones{animation:g1-ones 10s steps(10,end) infinite}
+  .g1-run-tens{animation:g1-tens 60s steps(6,end) infinite;animation-delay:-1s}
+  .g1-run-min{animation:g1-ones 600s steps(10,end) infinite;animation-delay:-41s}
+  .g1-flip--sec::before{animation:g1-flap 1s ease-out infinite}
+}
+</style>
+</helmet>
+<div class="cc-screen cc-screen--ink">
+  <div class="g1-deco" aria-hidden="true">
+    <div class="g1-glow"></div>
+    <div class="g1-orb g1-orb--gold cc-a-float" style="width:68px;height:68px;right:-14px;top:96px;animation-delay:0s"></div>
+    <div class="g1-orb g1-orb--mint cc-a-float" style="width:22px;height:22px;right:70px;top:70px;animation-delay:-1.2s"></div>
+    <div class="g1-orb g1-orb--ringgold cc-a-float" style="width:30px;height:30px;left:22px;top:118px;animation-delay:-2.1s"></div>
+    <div class="g1-orb g1-orb--mint cc-a-float" style="width:46px;height:46px;left:-16px;top:380px;animation-delay:-0.6s"></div>
+    <div class="g1-orb g1-orb--gold cc-a-float" style="width:16px;height:16px;right:34px;top:392px;animation-delay:-3s"></div>
+    <div class="g1-orb g1-orb--ring cc-a-float" style="width:38px;height:38px;right:-8px;top:560px;animation-delay:-1.7s;opacity:.7"></div>
+  </div>
+
+  <div class="cc-safe-top"></div>
+  <div class="cc-top g1-z" style="padding-left:20px">
+    <img src="/_blob/1c365ebbfe22c66d4cd4ab0989fc9fd6" alt="Cota Certa" width="28" height="28">
+    <span class="cc-top__title">Cota <span style="color:#3DDC97">Certa</span></span>
+  </div>
+
+  <div class="cc-body g1-z" style="gap:18px;padding-top:18px">
+    <div class="cc-stack cc-a-rise" style="--d:.05s;gap:6px">
+      <span class="cc-label">01/01 · Bolão da Firma 2026</span>
+      <h1 class="cc-display" style="font-size:38px">Hoje é o dia<span style="color:#F5B83D">.</span></h1>
+      <p class="cc-p cc-muted">Mega da Virada 2026 · concurso 3100. O sorteio começa às 11h.</p>
+    </div>
+
+    <div class="cc-stack cc-a-rise" style="--d:.15s;gap:10px;padding:8px 0 4px">
+      <div class="g1-count" role="timer" aria-label="Faltam 0 horas, 42 minutos e 18 segundos para o sorteio">
+        <div class="g1-group">
+          <div class="g1-pair">
+            <div class="g1-flip"><div class="g1-strip"><span>0</span></div></div>
+            <div class="g1-flip"><div class="g1-strip"><span>0</span></div></div>
+          </div>
+          <span class="g1-unit">horas</span>
+        </div>
+        <span class="g1-colon" aria-hidden="true">:</span>
+        <div class="g1-group">
+          <div class="g1-pair">
+            <div class="g1-flip"><div class="g1-strip"><span>4</span></div></div>
+            <div class="g1-flip"><div class="g1-strip g1-run-min"><span>2</span><span>1</span><span>0</span><span>9</span><span>8</span><span>7</span><span>6</span><span>5</span><span>4</span><span>3</span></div></div>
+          </div>
+          <span class="g1-unit">minutos</span>
+        </div>
+        <span class="g1-colon" aria-hidden="true">:</span>
+        <div class="g1-group">
+          <div class="g1-pair">
+            <div class="g1-flip g1-flip--sec"><div class="g1-strip g1-run-tens"><span>1</span><span>0</span><span>5</span><span>4</span><span>3</span><span>2</span></div></div>
+            <div class="g1-flip g1-flip--sec"><div class="g1-strip g1-run-ones"><span>8</span><span>7</span><span>6</span><span>5</span><span>4</span><span>3</span><span>2</span><span>1</span><span>0</span><span>9</span></div></div>
+          </div>
+          <span class="g1-unit">segundos</span>
+        </div>
+      </div>
+      <p class="cc-p cc-small cc-muted" style="text-align:center">para o sorteio das 11h · 01/01/2027</p>
+    </div>
+
+    <div class="cc-card cc-a-rise" style="--d:.25s;gap:4px;padding:12px 16px">
+      <div class="g1-okrow">
+        <span class="g1-okic cc-a-pop" style="--d:.6s"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
+        <div class="cc-item__main">
+          <div style="font-weight:700">Seus 150 jogos estão registrados</div>
+          <div class="cc-small cc-muted">Lista selada <span class="cc-mono" style="color:#3DDC97">A3F9-77C2</span></div>
+        </div>
+      </div>
+      <hr class="cc-divider">
+      <div class="g1-okrow">
+        <span class="g1-okic cc-a-pop" style="--d:.75s"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
+        <div class="cc-item__main">
+          <div style="font-weight:700">30 fotos publicadas</div>
+          <div class="cc-small cc-muted">Bilhetes com hash e horário, antes das 22h de 31/12</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="cc-row cc-a-rise" style="--d:.35s;justify-content:center;gap:8px">
+      <span class="cc-small cc-muted">36 cotas pagas · R$ 900,00 em jogos</span>
+    </div>
+  </div>
+
+  <div class="cc-foot g1-z">
+    <a href="F01-Bilhetes.dc.html" class="cc-btn cc-btn--mint cc-a-rise" style="--d:.4s">Ver meus jogos</a>
+    <p class="cc-p cc-small cc-muted" style="text-align:center">Vamos conferir tudo sozinhos e te avisar.</p>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

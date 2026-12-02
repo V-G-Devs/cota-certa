@@ -1,0 +1,7 @@
+node_modules/
+design/videos/frames/
+design/videos/prev-*.png
+design/videos/sheet.png
+*.log
+.env
+.env.*

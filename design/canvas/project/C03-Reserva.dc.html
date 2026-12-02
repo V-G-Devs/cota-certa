@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>C03 · Reservar cotas</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="/_blob/dc0888baf90dcb4bb18e3f21929d2e41">
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+a{color:#0E7A57}a:hover{color:#0A5E43}
+.rs-qty{font-family:"Clash Display",sans-serif;font-weight:600;font-size:28px;min-width:40px;text-align:center;font-variant-numeric:tabular-nums}
+.rs-total{font-family:"Clash Display",sans-serif;font-weight:600;font-size:26px;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.rs-cx{display:flex;align-items:center;gap:12px;width:100%;min-height:44px;padding:0;border:0;background:transparent;font:inherit;font-size:14px;color:#0A1F1A;text-align:left;cursor:pointer}
+.rs-cx__box{width:24px;height:24px;border-radius:7px;border:2px solid #B9B2A4;display:grid;place-items:center;flex:none;transition:background .2s,border-color .2s}
+.rs-cx__box svg{transition:opacity .15s}
+.rs-field label{font-size:12.5px;font-weight:700}
+.rs-field .cc-input{min-height:48px;font-size:15px}
+.rs-tk{position:relative;overflow:hidden;background:#fff;border-radius:18px;box-shadow:0 1px 0 rgba(10,31,26,.04),0 12px 32px -18px rgba(10,31,26,.28);display:flex;min-height:70px}
+.rs-tk__stub{width:74px;background:#0A1F1A;color:#F4F1EA;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;flex:none}
+.rs-tk__main{flex:1;padding:10px 14px;display:flex;flex-direction:column;justify-content:center;gap:3px;opacity:.55}
+.rs-tk__band{position:absolute;left:-20px;right:-20px;top:23px;height:24px;background:#F5B83D;color:#0A1F1A;font-size:11.5px;font-weight:700;letter-spacing:.08em;display:grid;place-items:center;transform:rotate(-6deg);box-shadow:0 4px 12px -6px rgba(10,31,26,.5)}
+</style>
+</helmet>
+<div class="cc-screen">
+  <div class="cc-safe-top"></div>
+  <header class="cc-top">
+    <a href="C02-Convite.dc.html" class="cc-iconbtn" aria-label="Voltar"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"></path></svg></a>
+    <h1 class="cc-top__title">Reservar cotas</h1>
+  </header>
+
+  <main class="cc-body" style="gap:10px;padding-top:0;padding-bottom:6px">
+    <section class="cc-card cc-a-rise" style="--d:.05s;gap:8px;padding:14px 16px">
+      <div class="cc-row">
+        <div>
+          <div style="font-weight:700">Bolão da Firma 2026</div>
+          <div class="cc-small cc-muted">R$ 25,00 por cota · fecha 30/12 às 18h</div>
+        </div>
+        <span class="cc-st cc-st--grn">restam 12</span>
+      </div>
+      <div class="cc-row" style="background:#F4F1EA;border-radius:16px;padding:6px 14px 6px 6px">
+        <div class="cc-stepper" role="group" aria-label="Quantidade de cotas, máximo 4 por pessoa">
+          <button type="button" aria-label="Menos uma cota" onClick="{{ menos }}" style="{{ menosStyle }}">−</button>
+          <span class="rs-qty" aria-live="polite">{{ qtd }}</span>
+          <button type="button" aria-label="Mais uma cota" onClick="{{ mais }}" style="{{ maisStyle }}">+</button>
+        </div>
+        <div style="text-align:right">
+          <div class="cc-muted" style="font-size:12px;font-weight:700">Total · {{ cotasTxt }} · máx. 4</div>
+          <div class="rs-total" aria-live="polite" style="line-height:1.1">{{ total }}</div>
+        </div>
+      </div>
+      <p class="cc-p cc-muted" style="font-size:12px;line-height:1.35">O pagamento vai direto para o organizador. O Cota Certa não recebe nem guarda dinheiro.</p>
+    </section>
+
+    <section class="cc-stack cc-a-rise" style="--d:.15s;gap:8px">
+      <div class="cc-field rs-field">
+        <label for="rs-nome">Seu nome no bolão</label>
+        <input id="rs-nome" class="cc-input" type="text" value="Bruno Lima" autocomplete="name">
+      </div>
+      <div class="cc-field rs-field">
+        <label for="rs-cel">Celular (enviamos um código)</label>
+        <input id="rs-cel" class="cc-input cc-input--focus" type="tel" value="(11) 9 8123-4321" autocomplete="tel">
+      </div>
+    </section>
+
+    <section class="cc-a-rise" style="--d:.25s;display:flex;flex-direction:column">
+      <button type="button" class="rs-cx" role="checkbox" aria-checked="{{ divAria }}" onClick="{{ tDiv }}">
+        <span class="rs-cx__box" style="{{ divBox }}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="{{ divTick }}"><path d="M5 12l5 5L19 7"></path></svg></span>
+        <span>Esta cota é dividida com outra pessoa</span>
+      </button>
+      <button type="button" class="rs-cx" role="checkbox" aria-checked="{{ maiorAria }}" onClick="{{ tMaior }}">
+        <span class="rs-cx__box" style="{{ maiorBox }}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="{{ maiorTick }}"><path d="M5 12l5 5L19 7"></path></svg></span>
+        <span>Tenho 18 anos ou mais</span>
+      </button>
+      <div class="cc-row" style="gap:6px">
+        <button type="button" class="rs-cx" role="checkbox" aria-checked="{{ aceiteAria }}" onClick="{{ tAceite }}" style="flex:1">
+          <span class="rs-cx__box" style="{{ aceiteBox }}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="{{ aceiteTick }}"><path d="M5 12l5 5L19 7"></path></svg></span>
+          <span>Li e aceito os combinados do bolão</span>
+        </button>
+        <a class="cc-link" href="C02-Convite.dc.html" style="font-size:13px;min-height:44px;display:inline-flex;align-items:center">ler</a>
+      </div>
+    </section>
+
+    <section class="cc-a-rise" style="--d:.35s;display:flex;flex-direction:column;gap:6px">
+      <span class="cc-label" style="font-size:11px">Assim fica seu bilhete até o Pix</span>
+      <div class="rs-tk" role="img" aria-label="Cota 07 reservada, não válida até o pagamento">
+        <div class="rs-tk__stub">
+          <span style="font-size:10px;font-weight:700;letter-spacing:.08em;color:#A9BDB5">COTA</span>
+          <span class="cc-num" style="font-size:26px;line-height:1">07</span>
+        </div>
+        <div class="rs-tk__main">
+          <div style="font-family:'Clash Display',sans-serif;font-weight:600;font-size:16px">Cota 07 · reservada</div>
+          <div class="cc-small cc-muted">Bolão da Firma 2026 · Bruno L.</div>
+        </div>
+        <div class="rs-tk__band cc-a-stamp" style="--d:.9s">NÃO VÁLIDO ATÉ O PAGAMENTO</div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="cc-foot" style="gap:8px;padding-bottom:28px">
+    <sc-if value="{{ ok }}" hint-placeholder-val="{{ true }}">
+      <a href="D01-Pix-Simples.dc.html" class="cc-btn">Reservar e ver o Pix · {{ total }}</a>
+    </sc-if>
+    <sc-if value="{{ notOk }}" hint-placeholder-val="{{ false }}">
+      <button type="button" class="cc-btn" disabled aria-disabled="true" style="background:#C9C3B6;color:#4C5A54;cursor:not-allowed">Reservar e ver o Pix</button>
+      <p class="cc-p" style="font-size:12.5px;color:#8E1D13;text-align:center">Marque os dois aceites para continuar.</p>
+    </sc-if>
+    <p class="cc-p cc-muted" style="font-size:12px;line-height:1.4;text-align:center">Sua reserva vale por 48 h. Sem pagamento, a cota volta para o bolão.</p>
+  </footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() {
+const s = this.state || {};
+const qtd = typeof s.qtd === 'number' ? s.qtd : 2;
+const dividida = s.dividida === true;
+const maior = s.maior === undefined ? true : s.maior;
+const aceite = s.aceite === undefined ? true : s.aceite;
+const cur = { qtd: qtd, dividida: dividida, maior: maior, aceite: aceite };
+const set = (patch) => this.setState(Object.assign({}, cur, patch));
+const brl = (v) => 'R$ ' + v.toFixed(2).replace('.', ',');
+const boxOn = 'background:#0E7A57;border-color:#0E7A57';
+const boxOff = 'background:#FFFFFF;border-color:#B9B2A4';
+const ok = maior && aceite;
+return {
+qtd: String(qtd),
+total: brl(qtd * 25),
+cotasTxt: qtd === 1 ? '1 cota' : qtd + ' cotas',
+menos: () => set({ qtd: Math.max(1, qtd - 1) }),
+mais: () => set({ qtd: Math.min(4, qtd + 1) }),
+menosStyle: qtd <= 1 ? 'opacity:.4;cursor:not-allowed' : '',
+maisStyle: qtd >= 4 ? 'opacity:.4;cursor:not-allowed' : '',
+tDiv: () => set({ dividida: !dividida }),
+tMaior: () => set({ maior: !maior }),
+tAceite: () => set({ aceite: !aceite }),
+divAria: dividida ? 'true' : 'false',
+maiorAria: maior ? 'true' : 'false',
+aceiteAria: aceite ? 'true' : 'false',
+divBox: dividida ? boxOn : boxOff,
+maiorBox: maior ? boxOn : boxOff,
+aceiteBox: aceite ? boxOn : boxOff,
+divTick: dividida ? 'opacity:1' : 'opacity:0',
+maiorTick: maior ? 'opacity:1' : 'opacity:0',
+aceiteTick: aceite ? 'opacity:1' : 'opacity:0',
+ok: ok,
+notOk: !ok
+};
+}
+}
+</script>
+</body>
+</html>

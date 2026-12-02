@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>E02 Jogos montados</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="/_blob/dc0888baf90dcb4bb18e3f21929d2e41">
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+a{color:#0E7A57}a:hover{color:#0A5E43}
+.e02-bar{display:flex;height:12px;border-radius:999px;overflow:hidden;background:#E6E1D6;gap:2px}
+.e02-bar > i{display:block;height:100%}
+.e02-line{display:flex;align-items:center;gap:10px;font-size:14px;min-height:24px}
+.e02-dot{width:10px;height:10px;border-radius:3px;flex:none}
+.e02-line .cc-num{font-size:17px;min-width:30px}
+.e02-line__v{margin-left:auto;font-weight:700;font-variant-numeric:tabular-nums}
+.e02-game{display:flex;align-items:center;gap:10px}
+.e02-game .cc-mono{width:22px;color:var(--muted);font-weight:700}
+.e02-game .cc-balls{gap:5px;flex-wrap:nowrap}
+</style>
+</helmet>
+<div class="cc-screen">
+  <div class="cc-safe-top"></div>
+  <div class="cc-top">
+    <a href="A06-Painel.dc.html" class="cc-iconbtn" aria-label="Voltar"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></a>
+    <div class="cc-top__title">Montar os jogos</div>
+    <span class="cc-st cc-st--yel" style="margin-right:6px">Fechado 18:00</span>
+  </div>
+  <div class="cc-body" style="gap:12px">
+    <div class="cc-card cc-card--ink cc-a-rise" style="--d:.05s;gap:6px;padding:14px 16px">
+      <div class="cc-num" style="font-size:24px;line-height:1.05"><span style="color:#A9BDB5">Pago:</span> 36 cotas · <span style="color:#3DDC97">R$ 900,00</span></div>
+      <p class="cc-p cc-muted" style="font-size:12px">O pagamento foi direto para o organizador. O Cota Certa não recebe nem guarda dinheiro.</p>
+    </div>
+
+    <div class="cc-stack cc-a-rise" style="--d:.1s;gap:6px">
+      <span class="cc-label">Formato dos jogos</span>
+      <div class="cc-seg" role="group" aria-label="Formato dos jogos">
+        <sc-for list="{{ opts }}" as="o" hint-placeholder-count="3">
+          <button type="button" class="{{ o.cls }}" aria-pressed="{{ o.pressed }}" onClick="{{ o.pick }}">{{ o.label }}</button>
+        </sc-for>
+      </div>
+    </div>
+
+    <div class="cc-card cc-a-rise" style="--d:.15s;gap:8px;padding:14px 16px">
+      <div class="e02-bar" aria-hidden="true">
+        <sc-for list="{{ bars }}" as="b" hint-placeholder-count="2">
+          <i class="cc-a-fill" style="{{ b.style }}"></i>
+        </sc-for>
+      </div>
+      <sc-for list="{{ lines }}" as="l" hint-placeholder-count="2">
+        <div class="e02-line">
+          <span class="e02-dot" style="{{ l.dot }}"></span>
+          <span class="cc-num">{{ l.q }}</span>
+          <span>{{ l.d }}</span>
+          <span class="e02-line__v">{{ l.v }}</span>
+        </div>
+      </sc-for>
+      <hr class="cc-divider">
+      <div class="cc-row cc-small"><span class="cc-muted">Total R$ 900,00</span><span style="font-weight:700;color:#0A5E43">Sobra R$ 0,00</span></div>
+      <div class="cc-row" style="align-items:flex-start;gap:8px;justify-content:flex-start">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#1D5FA8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none;margin-top:2px"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><path d="M12 7.5v.5"/></svg>
+        <p class="cc-p" style="font-size:12.5px;color:#123E70">A chance de sena por real é a mesma em qualquer formato; muda só a distribuição de quinas e quadras.</p>
+      </div>
+    </div>
+
+    <div class="cc-card cc-a-rise" style="--d:.22s;gap:6px;padding:12px 16px">
+      <div class="cc-row"><span class="cc-label">Primeiros jogos de 6</span><span class="cc-small cc-muted">ordem do sorteio</span></div>
+      <div class="e02-game"><span class="cc-mono">01</span><div class="cc-balls"><span class="cc-ball cc-ball--sm">06</span><span class="cc-ball cc-ball--sm">10</span><span class="cc-ball cc-ball--sm">17</span><span class="cc-ball cc-ball--sm">23</span><span class="cc-ball cc-ball--sm">41</span><span class="cc-ball cc-ball--sm">58</span></div></div>
+      <div class="e02-game"><span class="cc-mono">02</span><div class="cc-balls"><span class="cc-ball cc-ball--sm">03</span><span class="cc-ball cc-ball--sm">10</span><span class="cc-ball cc-ball--sm">17</span><span class="cc-ball cc-ball--sm">29</span><span class="cc-ball cc-ball--sm">44</span><span class="cc-ball cc-ball--sm">51</span></div></div>
+      <div class="e02-game"><span class="cc-mono">03</span><div class="cc-balls"><span class="cc-ball cc-ball--sm">02</span><span class="cc-ball cc-ball--sm">11</span><span class="cc-ball cc-ball--sm">19</span><span class="cc-ball cc-ball--sm">33</span><span class="cc-ball cc-ball--sm">47</span><span class="cc-ball cc-ball--sm">60</span></div></div>
+      <div class="e02-game"><span class="cc-mono">04</span><div class="cc-balls"><span class="cc-ball cc-ball--sm">05</span><span class="cc-ball cc-ball--sm">12</span><span class="cc-ball cc-ball--sm">26</span><span class="cc-ball cc-ball--sm">38</span><span class="cc-ball cc-ball--sm">49</span><span class="cc-ball cc-ball--sm">55</span></div></div>
+      <p class="cc-p cc-small" style="font-weight:700">{{ rest }}</p>
+      <div class="cc-row" style="justify-content:flex-start;gap:8px;align-items:flex-start">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#56655F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none;margin-top:2px"><path d="M9 4L7 20"/><path d="M17 4l-2 16"/><path d="M4 9h16"/><path d="M3 15h16"/></svg>
+        <p class="cc-p cc-muted" style="font-size:12.5px">42 dezenas sugeridas usadas · surpresinha auditável: hash da semente publicado</p>
+      </div>
+    </div>
+  </div>
+  <div class="cc-foot" style="padding-top:8px">
+    <a href="E03-Lista-Selada.dc.html" class="cc-btn">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
+      Selar lista e avisar o grupo
+    </a>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() {
+  const st = this.state || {};
+  const fmt = st.fmt ? st.fmt : 'seis';
+  const C6 = 'background:#0E7A57', C8 = 'background:#F5B83D', C9 = 'background:#0A1F1A';
+  const data = {
+    seis: {
+      lines: [{ q: '150', d: 'jogos de 6', v: 'R$ 900,00', dot: C6 }],
+      bars: [{ style: 'width:100%;' + C6 }],
+      rest: '… e mais 146 jogos'
+    },
+    equi: {
+      lines: [
+        { q: '2', d: 'jogos de 8', v: 'R$ 336,00', dot: C8 },
+        { q: '94', d: 'jogos de 6', v: 'R$ 564,00', dot: C6 }
+      ],
+      bars: [{ style: 'width:37.3%;' + C8 }, { style: 'width:62.7%;' + C6 }],
+      rest: '… e mais 90 jogos de 6 + os 2 de 8'
+    },
+    conc: {
+      lines: [
+        { q: '1', d: 'jogo de 9', v: 'R$ 504,00', dot: C9 },
+        { q: '1', d: 'jogo de 8', v: 'R$ 168,00', dot: C8 },
+        { q: '38', d: 'jogos de 6', v: 'R$ 228,00', dot: C6 }
+      ],
+      bars: [{ style: 'width:56%;' + C9 }, { style: 'width:18.7%;' + C8 }, { style: 'width:25.3%;' + C6 }],
+      rest: '… e mais 34 jogos de 6 + o de 9 e o de 8'
+    }
+  };
+  const defs = [['seis', 'Só de 6'], ['equi', 'Equilibrado'], ['conc', 'Concentrado']];
+  const opts = defs.map((d) => ({
+    label: d[1],
+    cls: d[0] === fmt ? 'cc-seg__opt cc-seg__opt--on' : 'cc-seg__opt',
+    pressed: d[0] === fmt ? 'true' : 'false',
+    pick: () => this.setState({ fmt: d[0] })
+  }));
+  const cur = data[fmt];
+  return { opts: opts, lines: cur.lines, bars: cur.bars, rest: cur.rest };
+}
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>C05 · Limite do plano grátis</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="/_blob/dc0888baf90dcb4bb18e3f21929d2e41">
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+a{color:#0E7A57}a:hover{color:#0A5E43}
+.lp-hero{position:relative;overflow:hidden;background:#F5B83D;color:#0A1F1A;border-radius:24px;padding:16px 18px;display:flex;flex-direction:column;gap:8px}
+.lp-hero__sym{position:absolute;right:-30px;bottom:-38px;width:150px;height:150px;opacity:.22;pointer-events:none}
+.lp-dot{position:absolute;border-radius:50%;pointer-events:none}
+.lp-wait{display:flex;align-items:center;gap:10px;margin-top:2px}
+.lp-wait .cc-av{width:34px;height:34px;font-size:12px;box-shadow:0 0 0 2px #F5B83D}
+.lp-wait .cc-av + .cc-av{margin-left:-9px}
+.lp-tag{display:inline-flex;align-items:center;height:22px;padding:0 8px;border-radius:999px;border:1px dashed #8A7A55;color:#5E4100;background:#FCF0D6;font-size:11px;font-weight:700;white-space:nowrap}
+.lp-opt{display:flex;align-items:center;gap:12px;width:100%;min-height:46px;padding:0 14px;border-radius:16px;border:0;background:#FFFFFF;font:inherit;color:#0A1F1A;text-align:left;cursor:pointer;box-shadow:inset 0 0 0 1px #E2DDD2;transition:box-shadow .2s,background .2s}
+.lp-radio{width:22px;height:22px;border-radius:50%;flex:none;display:grid;place-items:center;transition:box-shadow .2s}
+.lp-radio i{width:10px;height:10px;border-radius:50%;background:#0E7A57;display:block;transition:transform .25s cubic-bezier(.34,1.56,.64,1)}
+.lp-price{font-family:"Clash Display",sans-serif;font-weight:600;font-size:18px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.lp-inc{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;font-weight:600}
+.lp-inc span{display:inline-flex;align-items:center;gap:5px}
+@keyframes lp-twinkle{0%,100%{transform:scale(.6);opacity:.5}50%{transform:scale(1.1);opacity:1}}
+@media (prefers-reduced-motion:no-preference){.lp-tw{animation:lp-twinkle 2.4s ease-in-out infinite;animation-delay:var(--d,0s)}}
+</style>
+</helmet>
+<div class="cc-screen">
+  <div class="cc-safe-top"></div>
+  <header class="cc-top">
+    <a href="A06-Painel.dc.html" class="cc-iconbtn" aria-label="Voltar"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"></path></svg></a>
+    <h1 class="cc-top__title">Bolão da Firma 2026</h1>
+  </header>
+
+  <main class="cc-body" style="gap:12px;padding-top:0;padding-bottom:6px">
+    <section class="lp-hero cc-a-pop" style="--d:.05s">
+      <img class="lp-hero__sym" src="/_blob/a5b4d97d04716f5546fa2bfbbc32ee67" alt="" aria-hidden="true">
+      <span class="lp-dot lp-tw" style="width:8px;height:8px;background:#0A1F1A;right:96px;top:20px;--d:.2s" aria-hidden="true"></span>
+      <span class="lp-dot lp-tw" style="width:6px;height:6px;background:#FFFFFF;right:58px;top:42px;--d:.9s" aria-hidden="true"></span>
+      <span class="lp-dot lp-tw" style="width:10px;height:10px;background:#0E7A57;right:28px;top:16px;--d:1.5s" aria-hidden="true"></span>
+      <h2 class="cc-h2" style="font-size:23px;position:relative">Seu bolão está bombando!</h2>
+      <p class="cc-p" style="font-size:14.5px;max-width:280px">3 pessoas estão esperando. O plano grátis vai até 3 participantes.</p>
+      <div class="lp-wait">
+        <span style="display:flex" aria-hidden="true">
+          <span class="cc-av cc-av--c">IG</span>
+          <span class="cc-av cc-av--d">JT</span>
+          <span class="cc-av cc-av--a">MV</span>
+        </span>
+        <span style="font-size:13px;font-weight:700">Igor G., Juliana T. e Marcos V. na fila</span>
+      </div>
+    </section>
+
+    <section class="cc-a-rise" style="--d:.2s;display:flex;flex-direction:column;gap:6px" aria-label="Passe por bolão">
+      <div class="cc-row" style="min-height:24px">
+        <span class="cc-label" style="font-size:11px">Passe por bolão · pagamento único</span>
+        <span class="lp-tag">preços em discussão</span>
+      </div>
+      <div role="radiogroup" aria-label="Tamanho do bolão" style="display:flex;flex-direction:column;gap:6px">
+        <sc-for list="{{ tiers }}" as="t" hint-placeholder-count="5">
+          <button type="button" class="lp-opt" role="radio" aria-checked="{{ t.aria }}" style="{{ t.rowStyle }}" onClick="{{ t.pick }}">
+            <span class="lp-radio" style="{{ t.ringStyle }}"><i style="{{ t.dotStyle }}"></i></span>
+            <span style="flex:1;font-weight:700;font-size:15px">{{ t.ate }}</span>
+            <sc-if value="{{ t.top }}" hint-placeholder-val="{{ false }}">
+              <span class="cc-st cc-st--gold" style="height:22px;font-size:11px">mais escolhido</span>
+            </sc-if>
+            <span class="lp-price">{{ t.preco }}</span>
+          </button>
+        </sc-for>
+      </div>
+    </section>
+
+    <section class="cc-card cc-card--mint cc-a-rise" style="--d:.3s;gap:6px;padding:12px 14px">
+      <span class="cc-label" style="font-size:11px;color:#0A4A35">Inclui</span>
+      <div class="lp-inc">
+        <span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0E7A57" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L19 7"></path></svg>Lista selada</span>
+        <span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0E7A57" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L19 7"></path></svg>Prova dos bilhetes</span>
+        <span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0E7A57" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L19 7"></path></svg>Termo do bolão em PDF</span>
+      </div>
+    </section>
+  </main>
+
+  <footer class="cc-foot" style="gap:6px;padding-bottom:26px">
+    <button type="button" class="cc-btn">Liberar mais vagas · {{ preco }}</button>
+    <button type="button" class="cc-btn cc-btn--sm" style="background:transparent;color:#0E7A57">Agora não</button>
+    <p class="cc-p cc-muted" style="font-size:12px;line-height:1.4;text-align:center">Pagamento do organizador para o app: pela loja no Android/iOS, por Pix na Web. Não tem relação com as cotas.</p>
+  </footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() {
+const s = this.state || {};
+const sel = s.sel ? s.sel : 'p25';
+const base = [
+{ id: 'p10', ate: 'Até 10 participantes', preco: 'R$ 4,90', top: false },
+{ id: 'p25', ate: 'Até 25 participantes', preco: 'R$ 9,90', top: true },
+{ id: 'p50', ate: 'Até 50 participantes', preco: 'R$ 19,90', top: false },
+{ id: 'p100', ate: 'Até 100 participantes', preco: 'R$ 39,90', top: false },
+{ id: 'p999', ate: 'Acima de 100', preco: 'R$ 79,00', top: false }
+];
+const cur = base.find((t) => t.id === sel) || base[1];
+return {
+preco: cur.preco,
+tiers: base.map((t) => {
+const on = t.id === sel;
+return Object.assign({}, t, {
+aria: on ? 'true' : 'false',
+rowStyle: on ? 'box-shadow:inset 0 0 0 2px #0E7A57,0 12px 32px -18px rgba(10,31,26,.28)' : '',
+ringStyle: on ? 'box-shadow:inset 0 0 0 2px #0E7A57' : 'box-shadow:inset 0 0 0 2px #B9B2A4',
+dotStyle: on ? 'transform:scale(1)' : 'transform:scale(0)',
+pick: () => this.setState({ sel: t.id })
+});
+})
+};
+}
+}
+</script>
+</body>
+</html>

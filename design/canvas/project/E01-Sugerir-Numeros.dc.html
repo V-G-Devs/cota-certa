@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>E01 Sugerir números</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="/_blob/dc0888baf90dcb4bb18e3f21929d2e41">
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+a{color:#0E7A57}a:hover{color:#0A5E43}
+.e01-grid{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:4px}
+.e01-grid > button{aspect-ratio:1;border-radius:50%;border:0;padding:0;display:grid;place-items:center;font-family:"Satoshi",sans-serif;font-weight:700;font-size:13px;font-variant-numeric:tabular-nums;background:#fff;box-shadow:inset 0 0 0 1px var(--line);color:var(--ink);cursor:pointer;transition:transform .15s var(--ease),background .2s}
+.e01-grid > button.on{background:var(--emerald);color:#fff;box-shadow:none}
+.e01-grid > button:active{transform:scale(.88)}
+.e01-picks{display:flex;gap:6px;justify-content:space-between}
+.e01-picks > button{border:0;padding:0;cursor:pointer}
+.e01-slot{background:transparent !important;box-shadow:inset 0 0 0 2px #D3CDBF !important;color:transparent !important;cursor:default !important;border-style:dashed}
+.e01-count{display:inline-flex;align-items:baseline;gap:4px;background:var(--ink);color:var(--cloud);border-radius:999px;padding:4px 12px;font-size:13px;font-weight:700}
+.e01-count b{font-family:"Clash Display",sans-serif;font-size:16px;color:var(--mint)}
+.e01-avs{display:flex}
+.e01-avs .cc-av{width:30px;height:30px;font-size:11px;box-shadow:0 0 0 2px #fff;margin-left:-8px}
+.e01-avs .cc-av:first-child{margin-left:0}
+</style>
+</helmet>
+<div class="cc-screen">
+  <div class="cc-safe-top"></div>
+  <div class="cc-top">
+    <a href="A06-Painel.dc.html" class="cc-iconbtn" aria-label="Voltar"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></a>
+    <div class="cc-top__title">Suas dezenas</div>
+    <span class="cc-mono cc-muted" style="padding-right:8px">FIRMA26</span>
+  </div>
+  <div class="cc-body" style="gap:12px">
+    <div class="cc-stack cc-a-rise" style="--d:.05s;gap:6px">
+      <h1 class="cc-h2">Sugira até 6 dezenas</h1>
+      <p class="cc-p cc-muted cc-small">Elas entram no ranking do grupo. Ninguém vê os números dos outros antes do fechamento.</p>
+    </div>
+    <div class="cc-card cc-card--flat cc-a-rise" style="--d:.1s;flex-direction:row;align-items:center;gap:12px;padding:12px 14px;border-radius:18px">
+      <div class="e01-avs" aria-hidden="true">
+        <span class="cc-av cc-av--a">AP</span>
+        <span class="cc-av cc-av--b">HM</span>
+        <span class="cc-av cc-av--c">GS</span>
+      </div>
+      <p class="cc-p cc-small" style="flex:1"><b>18 pessoas já sugeriram</b> · <span class="cc-muted">108 dezenas</span></p>
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#56655F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
+    </div>
+    <div class="e01-grid cc-a-rise" style="--d:.15s" role="group" aria-label="Dezenas de 01 a 60">
+      <sc-for list="{{ nums }}" as="n" hint-placeholder-count="60">
+        <button type="button" class="{{ n.cls }}" aria-pressed="{{ n.pressed }}" onClick="{{ n.tap }}">{{ n.label }}</button>
+      </sc-for>
+    </div>
+    <div class="cc-row cc-a-rise" style="--d:.22s;margin-top:2px">
+      <span class="cc-label">Suas escolhidas</span>
+      <span class="e01-count" aria-live="polite"><b>{{ count }}</b> de 6</span>
+    </div>
+    <div class="e01-picks cc-a-rise" style="--d:.26s">
+      <sc-for list="{{ slots }}" as="s" hint-placeholder-count="6">
+        <button type="button" class="{{ s.cls }}" aria-label="{{ s.aria }}" onClick="{{ s.tap }}">{{ s.label }}</button>
+      </sc-for>
+    </div>
+    <sc-if value="{{ full }}" hint-placeholder-val="{{ false }}">
+      <p class="cc-p cc-small" style="color:#6B4A00;font-weight:700">Já tem 6. Toque numa escolhida para trocar.</p>
+    </sc-if>
+    <sc-if value="{{ saved }}" hint-placeholder-val="{{ false }}">
+      <div class="cc-banner cc-banner--ok cc-a-rise" style="padding:10px 12px">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
+        <span>Dezenas salvas. Dá para trocar até 30/12 às 18:00.</span>
+      </div>
+    </sc-if>
+    <sc-if value="{{ hint }}" hint-placeholder-val="{{ true }}">
+      <p class="cc-p cc-small cc-muted">Toque numa bola grande para tirar.</p>
+    </sc-if>
+  </div>
+  <div class="cc-foot">
+    <button type="button" class="cc-btn" onClick="{{ save }}">Salvar minhas dezenas</button>
+    <button type="button" class="cc-btn cc-btn--ghost">Deixar no surpresinha</button>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() {
+  const st = this.state || {};
+  const sel = st.sel ? st.sel : [4, 10, 17, 44];
+  const full = !!st.full;
+  const saved = !!st.saved;
+  const pad = (n) => (n < 10 ? '0' : '') + n;
+  const toggle = (n) => {
+    const cur = sel.slice();
+    const i = cur.indexOf(n);
+    if (i >= 0) {
+      cur.splice(i, 1);
+    } else if (cur.length < 6) {
+      cur.push(n);
+    } else {
+      this.setState({ sel: cur, full: true, saved: false });
+      return;
+    }
+    cur.sort((a, b) => a - b);
+    this.setState({ sel: cur, full: false, saved: false });
+  };
+  const nums = [];
+  for (let n = 1; n <= 60; n++) {
+    const on = sel.indexOf(n) >= 0;
+    nums.push({ label: pad(n), cls: on ? 'on' : '', pressed: on ? 'true' : 'false', tap: () => toggle(n) });
+  }
+  const slots = [];
+  for (let i = 0; i < 6; i++) {
+    const v = sel[i];
+    if (v) {
+      slots.push({ cls: 'cc-ball cc-ball--lg cc-ball--on cc-a-pop', label: pad(v), aria: 'Tirar ' + pad(v), tap: () => toggle(v) });
+    } else {
+      slots.push({ cls: 'cc-ball cc-ball--lg e01-slot', label: '', aria: 'Espaço vazio', tap: () => {} });
+    }
+  }
+  return {
+    nums: nums,
+    slots: slots,
+    count: String(sel.length),
+    full: full,
+    saved: saved,
+    hint: !full && !saved && sel.length > 0,
+    save: () => this.setState({ sel: sel, full: false, saved: true })
+  };
+}
+}
+</script>
+</body>
+</html>

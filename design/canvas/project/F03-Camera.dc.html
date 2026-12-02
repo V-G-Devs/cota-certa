@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>F03 · Foto do bilhete</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="/_blob/dc0888baf90dcb4bb18e3f21929d2e41">
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+a{color:#0E7A57}a:hover{color:#0A5E43}
+.cam{flex:1;min-height:0;position:relative;display:grid;place-items:center;background:radial-gradient(ellipse 70% 55% at 50% 48%,#33302A 0%,#1A1D1A 55%,#0A1F1A 100%)}
+.vf{position:relative;width:282px;height:392px}
+.vf__c{position:absolute;width:30px;height:30px;border:3.5px solid #3DDC97;z-index:3}
+.vf__c--tl{top:0;left:0;border-right:0;border-bottom:0;border-top-left-radius:14px}
+.vf__c--tr{top:0;right:0;border-left:0;border-bottom:0;border-top-right-radius:14px}
+.vf__c--bl{bottom:0;left:0;border-right:0;border-top:0;border-bottom-left-radius:14px}
+.vf__c--br{bottom:0;right:0;border-left:0;border-top:0;border-bottom-right-radius:14px}
+.vf__scan{position:absolute;left:10px;right:10px;top:8px;height:2px;border-radius:2px;background:#3DDC97;box-shadow:0 0 14px 3px rgba(61,220,151,.55);z-index:4;opacity:.9}
+@keyframes vf-scan{0%{top:8px;opacity:0}8%{opacity:.9}92%{opacity:.9}100%{top:382px;opacity:0}}
+@keyframes vf-breathe{0%,100%{transform:scale(1)}50%{transform:scale(1.012)}}
+@media (prefers-reduced-motion:no-preference){
+  .vf__scan{animation:vf-scan 2.6s cubic-bezier(.45,0,.55,1) infinite}
+  .vf__corners{animation:vf-breathe 2.6s ease-in-out infinite}
+}
+.vf__corners{position:absolute;inset:0}
+.paper{position:absolute;left:38px;top:34px;width:206px;height:326px;background:#F6F2E8;border-radius:4px;transform:rotate(-2.5deg);box-shadow:0 22px 38px -16px rgba(0,0,0,.7);padding:16px 14px 12px;display:flex;flex-direction:column;gap:7px;color:#2B2A27;font-family:ui-monospace,Menlo,monospace;font-size:10.5px;letter-spacing:.03em}
+.paper::before,.paper::after{content:"";position:absolute;left:0;right:0;height:8px;background:radial-gradient(circle at 5px -1px,transparent 5px,#F6F2E8 5.5px) 0 0/10px 8px repeat-x}
+.paper::before{top:-7px;transform:scaleY(-1)}
+.paper::after{bottom:-7px}
+.paper__t{text-align:center;font-weight:700;font-size:11.5px;letter-spacing:.12em}
+.paper__dash{border-top:1px dashed #9C978C}
+.paper__ln{height:5px;border-radius:2px;background:#CFC9BC}
+.paper__row{display:flex;gap:6px;font-weight:600}
+.paper__row b{width:14px;color:#7B766C}
+.paper__bar{height:34px;background:repeating-linear-gradient(90deg,#2B2A27 0 2px,transparent 2px 4px,#2B2A27 4px 5px,transparent 5px 8px,#2B2A27 8px 11px,transparent 11px 12px);opacity:.88}
+.thumb{width:40px;height:52px;border-radius:7px;background:#E9E4D8;position:relative;flex:none;overflow:hidden;box-shadow:0 0 0 1.5px #24413A}
+.thumb::before{content:"";position:absolute;left:7px;right:7px;top:8px;height:22px;background:repeating-linear-gradient(#B9B2A3 0 2px,transparent 2px 6px)}
+.thumb::after{content:"";position:absolute;left:7px;right:7px;bottom:7px;height:8px;background:repeating-linear-gradient(90deg,#55524B 0 1.5px,transparent 1.5px 3px)}
+.thumb__ok{position:absolute;right:-1px;top:-1px;width:18px;height:18px;border-radius:0 7px 0 8px;background:#3DDC97;display:grid;place-items:center;z-index:1}
+.thumb--now{background:transparent;box-shadow:0 0 0 1.5px #3DDC97;display:grid;place-items:center;color:#3DDC97;font-family:"Clash Display",sans-serif;font-weight:600;font-size:16px}
+.thumb--now::before,.thumb--now::after{display:none}
+.shutter{width:78px;height:78px;border-radius:50%;border:4px solid #F4F1EA;background:transparent;padding:5px;cursor:pointer;flex:none;transition:transform .15s}
+.shutter:active{transform:scale(.94)}
+.shutter > span{display:block;width:100%;height:100%;border-radius:50%;background:#F4F1EA}
+</style>
+</helmet>
+<div class="cc-screen cc-screen--ink">
+  <div class="cc-safe-top"></div>
+  <div class="cc-top" style="padding-bottom:4px">
+    <a class="cc-iconbtn cc-iconbtn--soft" href="F04-Transparencia.dc.html" aria-label="Fechar câmera">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </a>
+    <div style="flex:1;text-align:center">
+      <div class="cc-top__title" style="font-size:19px">Foto 7 de 30</div>
+      <div class="cc-small cc-muted">Bolão da Firma 2026 · bilhetes oficiais</div>
+    </div>
+    <button class="cc-iconbtn cc-iconbtn--soft" aria-label="Ligar flash">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 3L5 14h6l-1 7 8-11h-6z"/></svg>
+    </button>
+  </div>
+
+  <div class="cc-a-rise" style="padding:2px 20px 10px;display:flex;justify-content:center;--d:.05s">
+    <span style="display:inline-flex;align-items:center;gap:8px;background:#123029;border-radius:999px;padding:7px 14px;font-size:13px;font-weight:600">
+      <span class="cc-a-pulse" style="width:8px;height:8px;border-radius:50%;background:#3DDC97"></span>
+      prazo até 31/12 às 22h · <span style="color:#F5B83D">faltam 12h18</span>
+    </span>
+  </div>
+
+  <div class="cam" role="img" aria-label="Visor da câmera com o bilhete enquadrado">
+    <div class="vf cc-a-rise" style="--d:.12s">
+      <div class="paper" aria-hidden="true">
+        <div class="paper__t">BILHETE DA LOTÉRICA</div>
+        <div style="text-align:center;color:#6E695F">MEGA DA VIRADA · CONC. 3100</div>
+        <div class="paper__dash"></div>
+        <div class="paper__ln" style="width:70%"></div>
+        <div class="paper__ln" style="width:48%"></div>
+        <div class="paper__dash"></div>
+        <div class="paper__row"><b>01</b>06 10 17 23 41 58</div>
+        <div class="paper__row"><b>02</b>03 10 17 29 44 51</div>
+        <div class="paper__row"><b>03</b>02 11 19 33 47 60</div>
+        <div class="paper__row"><b>04</b>05 12 26 38 49 55</div>
+        <div class="paper__row"><b>05</b>04 10 17 22 44 55</div>
+        <div class="paper__dash"></div>
+        <div class="paper__ln" style="width:56%"></div>
+        <div class="paper__ln" style="width:80%"></div>
+        <div style="flex:1"></div>
+        <div class="paper__bar"></div>
+        <div class="paper__ln" style="width:64%;margin:0 auto;background:#9C978C"></div>
+      </div>
+      <div class="vf__corners">
+        <span class="vf__c vf__c--tl"></span><span class="vf__c vf__c--tr"></span>
+        <span class="vf__c vf__c--bl"></span><span class="vf__c vf__c--br"></span>
+      </div>
+      <div class="vf__scan"></div>
+    </div>
+  </div>
+
+  <div style="flex:none;padding:12px 20px 0;display:flex;flex-direction:column;gap:10px;align-items:center">
+    <p class="cc-p" style="font-weight:600;text-align:center">Enquadre o bilhete inteiro, com o código visível</p>
+    <span class="cc-a-rise" style="--d:.25s;display:inline-flex;align-items:center;gap:7px;font-size:12.5px;color:#A9BDB5">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#3DDC97" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg>
+      Hash e horário do servidor gravados em cada foto
+    </span>
+  </div>
+
+  <div style="flex:none;padding:14px 20px 30px;display:flex;align-items:center;gap:14px">
+    <div style="flex:1;display:flex;gap:6px;align-items:center;min-width:0" aria-label="6 fotos já feitas">
+      <span class="thumb cc-a-pop" style="--d:.3s"><span class="thumb__ok"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#0A1F1A" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></span>
+      <span class="thumb cc-a-pop" style="--d:.34s"><span class="thumb__ok"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#0A1F1A" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></span>
+      <span class="thumb cc-a-pop" style="--d:.38s"><span class="thumb__ok"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#0A1F1A" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></span>
+      <span class="cc-small cc-muted" style="white-space:nowrap">+3 ✓</span>
+    </div>
+    <button class="shutter" aria-label="Tirar foto 7 de 30"><span></span></button>
+    <div style="flex:1;display:flex;justify-content:flex-end">
+      <span class="thumb thumb--now" aria-hidden="true">7</span>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

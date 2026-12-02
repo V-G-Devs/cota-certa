@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Onboarding</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="/_blob/dc0888baf90dcb4bb18e3f21929d2e41">
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+a{color:#0E7A57}a:hover{color:#0A5E43}
+.ob-top{display:flex;align-items:center;justify-content:space-between;padding:0 12px 0 20px;min-height:52px;flex:none}
+.ob-brand{display:flex;align-items:center;gap:8px;font-family:"Clash Display",sans-serif;font-weight:600;font-size:17px}
+.ob-brand span{color:#0E7A57}
+.ob-skip{min-height:44px;padding:0 12px;display:inline-flex;align-items:center;font-weight:700;font-size:15px;color:#56655F;text-decoration:none;border-radius:12px}
+.ob-stage{height:372px;margin:6px 20px 0;border-radius:32px;background:#FFFFFF;box-shadow:0 1px 0 rgba(10,31,26,.04),0 12px 32px -18px rgba(10,31,26,.28);position:relative;overflow:hidden;flex:none}
+.ob-stage--ink{background:#0A1F1A}
+.ob-copy{padding:26px 24px 0;display:flex;flex-direction:column;gap:10px}
+.ob-step{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#0E7A57}
+.ob-dots{display:flex;gap:6px;justify-content:center;padding:4px 0 2px}
+.ob-dot{width:44px;height:44px;border:0;background:transparent;padding:0;display:grid;place-items:center;cursor:pointer;margin:-14px -12px}
+.ob-dot i{display:block;width:8px;height:8px;border-radius:999px;background:#D6D0C3;transition:width .35s cubic-bezier(.2,.8,.2,1),background .35s}
+.ob-dot--on i{width:26px;background:#0E7A57}
+.ob-foot{flex:none;margin-top:auto;padding:12px 20px 34px;display:flex;flex-direction:column;gap:14px}
+/* passo 1 */
+.ob-bubble{position:absolute;left:22px;right:56px;top:26px;background:#E1F6EC;border-radius:20px 20px 20px 6px;padding:14px 16px;display:flex;flex-direction:column;gap:6px}
+.ob-bubble__link{display:flex;align-items:center;gap:10px;background:#FFFFFF;border-radius:14px;padding:10px 12px}
+.ob-people{position:absolute;left:22px;right:22px;bottom:22px;display:flex;flex-direction:column;gap:8px}
+.ob-person{display:flex;align-items:center;gap:10px;background:#F4F1EA;border-radius:16px;padding:8px 10px}
+.ob-person .cc-av{width:34px;height:34px;font-size:12px}
+/* passo 2 */
+.ob-flow{position:absolute;left:0;right:0;top:44px;display:flex;align-items:center;justify-content:center;gap:0}
+.ob-node{display:flex;flex-direction:column;align-items:center;gap:8px;width:110px;text-align:center}
+.ob-node .cc-av{width:64px;height:64px;font-size:20px}
+.ob-node b{font-size:13px;color:#F4F1EA}
+.ob-node small{font-size:12px;color:#A9BDB5}
+.ob-wire{flex:none;width:96px;height:64px;position:relative;margin-top:-34px}
+.ob-wire svg{position:absolute;inset:0}
+.ob-coin{position:absolute;top:21px;left:0;width:22px;height:22px;border-radius:50%;background:#3DDC97;box-shadow:0 0 0 6px rgba(61,220,151,.14)}
+.ob-pix{position:absolute;left:50%;top:186px;transform:translateX(-50%);display:inline-flex;align-items:center;gap:8px;background:#3DDC97;color:#0A1F1A;font-weight:700;font-size:14px;padding:8px 14px;border-radius:999px;white-space:nowrap}
+.ob-app{position:absolute;left:22px;right:22px;bottom:22px;display:flex;align-items:center;gap:12px;background:#123029;border-radius:18px;padding:12px 14px;color:#F4F1EA;font-size:13px;line-height:1.35}
+.ob-app img{width:30px;height:30px;flex:none;opacity:.9}
+/* passo 3 */
+.ob-list{position:absolute;left:22px;right:22px;top:24px;background:#F4F1EA;border-radius:20px;padding:14px;display:flex;flex-direction:column;gap:9px}
+.ob-photo{position:absolute;left:22px;bottom:22px;width:132px;height:112px;border-radius:16px;background:#0A1F1A;padding:10px;display:flex;flex-direction:column;justify-content:space-between;transform:rotate(-4deg)}
+.ob-photo__paper{height:54px;border-radius:6px;background:repeating-linear-gradient(to bottom,#F4F1EA 0 6px,#E2DDD2 6px 8px)}
+.ob-photo small{font-size:11px;font-weight:700;color:#3DDC97;letter-spacing:.02em}
+.ob-result{position:absolute;right:22px;bottom:22px;width:176px;background:#FFFFFF;border-radius:16px;box-shadow:0 12px 32px -18px rgba(10,31,26,.4),0 0 0 1px #E2DDD2;padding:12px;display:flex;flex-direction:column;gap:8px}
+.ob-result .cc-balls{gap:4px}
+.ob-result .cc-ball{width:23px;height:23px;font-size:10.5px}
+@keyframes ob-travel{0%{transform:translateX(0);opacity:0}15%{opacity:1}85%{opacity:1}100%{transform:translateX(74px);opacity:0}}
+@media (prefers-reduced-motion:no-preference){
+  .ob-coin{animation:ob-travel 1.8s cubic-bezier(.45,0,.2,1) infinite;animation-delay:.6s}
+}
+</style>
+</helmet>
+<div class="cc-screen">
+  <div class="cc-safe-top"></div>
+
+  <div class="ob-top">
+    <div class="ob-brand">
+      <img src="/_blob/1c365ebbfe22c66d4cd4ab0989fc9fd6" alt="" width="26" height="26">
+      <div>Cota <span>Certa</span></div>
+    </div>
+    <a class="ob-skip" href="A03-Login.dc.html">Pular</a>
+  </div>
+
+  <sc-if value="{{ p0 }}" hint-placeholder-val="{{ true }}">
+    <div class="ob-stage cc-a-rise" style="--d:.05s" aria-hidden="true">
+      <div class="ob-bubble cc-a-rise" style="--d:.15s">
+        <span class="cc-small" style="font-weight:700;color:#0A4A35">Carlos A. Silva</span>
+        <span style="font-size:14px">Bora fazer o bolão da firma? Reserva tua cota aqui:</span>
+        <div class="ob-bubble__link">
+          <img src="/_blob/1c365ebbfe22c66d4cd4ab0989fc9fd6" alt="" width="28" height="28">
+          <div style="min-width:0">
+            <div style="font-weight:700;font-size:14px">Bolão da Firma 2026</div>
+            <div class="cc-small cc-muted">cotacerta.app/b/FIRMA26</div>
+          </div>
+        </div>
+      </div>
+      <div class="ob-people">
+        <div class="ob-person cc-a-rise" style="--d:.3s">
+          <span class="cc-av cc-av--a">AP</span>
+          <div style="flex:1;font-weight:700;font-size:14px">Ana P.</div>
+          <span class="cc-small cc-muted">2 cotas</span>
+          <span class="cc-st cc-st--grn">Pagou</span>
+        </div>
+        <div class="ob-person cc-a-rise" style="--d:.4s">
+          <span class="cc-av cc-av--c">BL</span>
+          <div style="flex:1;font-weight:700;font-size:14px">Bruno L.</div>
+          <span class="cc-small cc-muted">2 cotas</span>
+          <span class="cc-st cc-st--yel">Pix pendente</span>
+        </div>
+        <div class="ob-person cc-a-rise" style="--d:.5s">
+          <span class="cc-av cc-av--b">HM</span>
+          <div style="flex:1;font-weight:700;font-size:14px">Helena M.</div>
+          <span class="cc-small cc-muted">1 cota</span>
+          <span class="cc-st cc-st--grn">Pagou</span>
+        </div>
+      </div>
+    </div>
+    <div class="ob-copy">
+      <span class="ob-step cc-a-rise" style="--d:.15s">1 de 3</span>
+      <h1 class="cc-h1 cc-a-rise" style="--d:.2s">Organize o bolão da galera</h1>
+      <p class="cc-p cc-muted cc-a-rise" style="--d:.28s">Mande o convite pelo WhatsApp, cada um reserva suas cotas e você vê na hora quem já pagou.</p>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ p1 }}" hint-placeholder-val="{{ false }}">
+    <div class="ob-stage ob-stage--ink cc-a-rise" style="--d:.05s" aria-hidden="true">
+      <div class="ob-flow">
+        <div class="ob-node cc-a-pop" style="--d:.15s">
+          <span class="cc-av cc-av--c">BL</span>
+          <b>Bruno L.</b>
+          <small>participante</small>
+        </div>
+        <div class="ob-wire">
+          <svg viewBox="0 0 96 64" fill="none" aria-hidden="true"><path d="M4 32 H92" stroke="#24413A" stroke-width="2" stroke-dasharray="4 6" stroke-linecap="round"/><path d="M84 25 L92 32 L84 39" stroke="#3DDC97" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span class="ob-coin"></span>
+        </div>
+        <div class="ob-node cc-a-pop" style="--d:.3s">
+          <span class="cc-av cc-av--a">CA</span>
+          <b>Carlos A. Silva</b>
+          <small>organizador</small>
+        </div>
+      </div>
+      <div class="ob-pix cc-a-rise" style="--d:.45s">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0A1F1A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 L21 12 L12 21 L3 12 Z"/><path d="M8 12 L12 8 L16 12 L12 16 Z"/></svg>
+        Pix de R$ 25,00 direto para Carlos
+      </div>
+      <div class="ob-app cc-a-rise" style="--d:.6s">
+        <img src="/_blob/1c365ebbfe22c66d4cd4ab0989fc9fd6" alt="">
+        <span>O Cota Certa só organiza: mostra a chave, guarda o comprovante e avisa quando confirmar.</span>
+      </div>
+    </div>
+    <div class="ob-copy">
+      <span class="ob-step cc-a-rise" style="--d:.15s">2 de 3</span>
+      <h1 class="cc-h1 cc-a-rise" style="--d:.2s">O dinheiro vai direto para quem organiza</h1>
+      <p class="cc-p cc-muted cc-a-rise" style="--d:.28s">O pagamento vai direto para o organizador. O Cota Certa não recebe nem guarda dinheiro.</p>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ p2 }}" hint-placeholder-val="{{ false }}">
+    <div class="ob-stage cc-a-rise" style="--d:.05s" aria-hidden="true">
+      <div class="ob-list">
+        <div class="cc-row">
+          <span class="cc-label" style="font-size:11px">Lista selada</span>
+          <span class="cc-seal cc-a-stamp" style="--d:.35s;font-size:13px;padding:6px 10px">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#3DDC97" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11 V8 a4 4 0 0 1 8 0 V11"/></svg>
+            A3F9-77C2
+          </span>
+        </div>
+        <div class="cc-row cc-small"><span class="cc-mono">Jogo 01</span><span class="cc-mono" style="font-weight:700">06 10 17 23 41 58</span></div>
+        <div class="cc-row cc-small"><span class="cc-mono">Jogo 02</span><span class="cc-mono" style="font-weight:700">03 10 17 29 44 51</span></div>
+        <div class="cc-row cc-small"><span class="cc-mono">Jogo 05</span><span class="cc-mono" style="font-weight:700">04 10 17 22 44 55</span></div>
+      </div>
+      <div class="ob-photo cc-a-rise" style="--d:.5s">
+        <div class="ob-photo__paper"></div>
+        <small>Foto · antes das 22h de 31/12</small>
+      </div>
+      <div class="ob-result cc-a-rise" style="--d:.65s">
+        <span class="cc-label" style="font-size:10.5px">Conferido sozinho</span>
+        <div class="cc-balls">
+          <span class="cc-ball cc-ball--hit cc-a-pop" style="--d:.8s">04</span>
+          <span class="cc-ball cc-ball--hit cc-a-pop" style="--d:.86s">10</span>
+          <span class="cc-ball cc-ball--hit cc-a-pop" style="--d:.92s">17</span>
+          <span class="cc-ball cc-a-pop" style="--d:.98s">29</span>
+          <span class="cc-ball cc-ball--hit cc-a-pop" style="--d:1.04s">44</span>
+          <span class="cc-ball cc-ball--hit cc-a-pop" style="--d:1.1s">55</span>
+        </div>
+        <span class="cc-st cc-st--gold" style="align-self:flex-start">1 quina · 3 quadras</span>
+      </div>
+    </div>
+    <div class="ob-copy">
+      <span class="ob-step cc-a-rise" style="--d:.15s">3 de 3</span>
+      <h1 class="cc-h1 cc-a-rise" style="--d:.2s">Tudo selado e conferido</h1>
+      <p class="cc-p cc-muted cc-a-rise" style="--d:.28s">A lista de jogos é selada com um código público, as fotos dos bilhetes ficam com horário e o resultado é conferido sozinho.</p>
+    </div>
+  </sc-if>
+
+  <div class="ob-foot">
+    <div class="ob-dots" role="group" aria-label="Passos">
+      <button class="{{ d0 }}" onClick="{{ go0 }}" aria-label="Passo 1"><i></i></button>
+      <button class="{{ d1 }}" onClick="{{ go1 }}" aria-label="Passo 2"><i></i></button>
+      <button class="{{ d2 }}" onClick="{{ go2 }}" aria-label="Passo 3"><i></i></button>
+    </div>
+    <sc-if value="{{ notLast }}" hint-placeholder-val="{{ true }}">
+      <button class="cc-btn" onClick="{{ next }}">
+        Continuar
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12 H19"/><path d="M13 6 L19 12 L13 18"/></svg>
+      </button>
+    </sc-if>
+    <sc-if value="{{ isLast }}" hint-placeholder-val="{{ false }}">
+      <a class="cc-btn" href="A03-Login.dc.html">Começar</a>
+    </sc-if>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() {
+const s = (this.state && this.state.step) || 0;
+const dot = (i) => (s === i ? 'ob-dot ob-dot--on' : 'ob-dot');
+return {
+p0: s === 0,
+p1: s === 1,
+p2: s === 2,
+notLast: s < 2,
+isLast: s === 2,
+d0: dot(0),
+d1: dot(1),
+d2: dot(2),
+go0: () => this.setState({ step: 0 }),
+go1: () => this.setState({ step: 1 }),
+go2: () => this.setState({ step: 2 }),
+next: () => this.setState({ step: Math.min(2, s + 1) })
+};
+}
+}
+</script>
+</body>
+</html>

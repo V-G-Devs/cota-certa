@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Pagar os prêmios</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="/_blob/dc0888baf90dcb4bb18e3f21929d2e41">
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+a{color:#0E7A57}a:hover{color:#0A5E43}
+.g4-pix{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#F4F1EA;border-radius:14px;padding:10px 12px}
+.g4-two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.g4-sub{font-size:13px;color:#56655F;line-height:1.3}
+.g4-name{font-weight:700;line-height:1.25}
+.g4-done{display:flex;align-items:center;gap:10px;background:#E1F6EC;border-radius:14px;padding:10px 12px;color:#0A4A35;font-size:13.5px;font-weight:600}
+</style>
+</helmet>
+<div class="cc-screen">
+  <div class="cc-safe-top"></div>
+  <div class="cc-top">
+    <a href="G03-Rateio.dc.html" class="cc-iconbtn" aria-label="Voltar"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></a>
+    <span class="cc-top__title">Pagar os prêmios</span>
+    <span class="cc-st cc-st--gray">Organizador</span>
+  </div>
+
+  <div class="cc-body" style="gap:12px">
+    <div class="cc-card cc-a-rise" style="--d:.05s;gap:8px">
+      <div class="cc-row">
+        <span><span class="cc-num" style="font-size:26px">{{ pagas }}</span> <span class="cc-muted">de 36 cotas pagas</span></span>
+        <span class="cc-small cc-muted">Bolão da Firma 2026</span>
+      </div>
+      <div class="cc-prog"><i class="cc-a-fill" style="{{ progSt }}"></i></div>
+      <span class="cc-small cc-muted">Cada um confirma no app quando recebe.</span>
+    </div>
+
+    <div class="cc-seg cc-a-rise" style="--d:.1s" role="tablist" aria-label="Situação dos pagamentos">
+      <button type="button" role="tab" class="{{ clsPagar }}" aria-selected="{{ selPagar }}" onClick="{{ goPagar }}">A pagar ({{ nPagar }})</button>
+      <button type="button" role="tab" class="{{ clsEnv }}" aria-selected="{{ selEnv }}" onClick="{{ goEnv }}">Enviados ({{ nEnv }})</button>
+      <button type="button" role="tab" class="{{ clsConf }}" aria-selected="{{ selConf }}" onClick="{{ goConf }}">Confirmados (4)</button>
+    </div>
+
+    <sc-if value="{{ tabPagar }}" hint-placeholder-val="{{ true }}">
+      <div class="cc-list">
+        <div class="cc-card cc-a-rise" style="--d:.16s;gap:10px;padding:14px">
+          <div class="cc-row" style="justify-content:flex-start;gap:12px">
+            <span class="cc-av cc-av--a">BL</span>
+            <div class="cc-item__main">
+              <div class="g4-name">Bruno L.</div>
+              <div class="g4-sub">1 cota · R$ [oficial]</div>
+            </div>
+            <sc-if value="{{ brunoAberto }}" hint-placeholder-val="{{ true }}"><span class="cc-st cc-st--yel">a pagar</span></sc-if>
+            <sc-if value="{{ brunoPago }}" hint-placeholder-val="{{ false }}"><span class="cc-st cc-st--blue cc-a-stamp">enviado</span></sc-if>
+          </div>
+          <sc-if value="{{ brunoAberto }}" hint-placeholder-val="{{ true }}">
+            <div class="cc-stack" style="gap:8px">
+              <div class="g4-pix">
+                <div class="cc-stack" style="gap:0">
+                  <span class="cc-label" style="font-size:11px">Chave Pix · celular</span>
+                  <span class="cc-mono" style="font-size:14px;font-weight:700">(11) 9••••-4321</span>
+                </div>
+                <span class="cc-num" style="font-size:16px">R$ [oficial]</span>
+              </div>
+              <div class="g4-two">
+                <button type="button" class="cc-btn cc-btn--ghost cc-btn--sm"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a1 1 0 0 1 1-1h10"/></svg>Copiar chave</button>
+                <button type="button" class="cc-btn cc-btn--ghost cc-btn--sm"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a1 1 0 0 1 1-1h10"/></svg>Copiar valor</button>
+              </div>
+              <button type="button" class="cc-btn cc-btn--sm" onClick="{{ marcar }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11.5l-8.2 8.2a5 5 0 0 1-7.1-7.1l8.5-8.5a3.3 3.3 0 0 1 4.7 4.7l-8.5 8.5a1.7 1.7 0 0 1-2.4-2.4L15 7"/></svg>Marcar como pago · anexar comprovante</button>
+            </div>
+          </sc-if>
+          <sc-if value="{{ brunoPago }}" hint-placeholder-val="{{ false }}">
+            <div class="g4-done cc-a-rise">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
+              <span>Comprovante anexado. Aguardando Bruno tocar em "Recebi".</span>
+            </div>
+          </sc-if>
+        </div>
+
+        <div class="cc-card cc-a-rise" style="--d:.22s;gap:10px;padding:14px">
+          <div class="cc-row" style="justify-content:flex-start;gap:12px">
+            <span class="cc-av cc-av--b">AP</span>
+            <div class="cc-item__main">
+              <div class="g4-name">Ana P.</div>
+              <div class="g4-sub">2 cotas · R$ [oficial]</div>
+            </div>
+            <span class="cc-st cc-st--red">sem chave Pix</span>
+          </div>
+          <button type="button" class="cc-btn cc-btn--wa cc-btn--sm"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1.3-3.9A8 8 0 1 1 8 19z"/></svg>Pedir chave no WhatsApp</button>
+        </div>
+
+        <p class="cc-p cc-small cc-muted cc-a-rise" style="--d:.28s;padding-left:4px">… e mais {{ restoPagar }} a pagar</p>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ tabEnv }}" hint-placeholder-val="{{ false }}">
+      <div class="cc-list">
+        <div class="cc-item cc-a-rise" style="--d:.05s">
+          <span class="cc-av cc-av--c">GS</span>
+          <div class="cc-item__main"><div class="g4-name">Gustavo S.</div><div class="g4-sub">1 cota · enviado 04/01 · comprovante</div></div>
+          <span class="cc-st cc-st--blue">enviado</span>
+        </div>
+        <div class="cc-item cc-a-rise" style="--d:.1s">
+          <span class="cc-av cc-av--d">HM</span>
+          <div class="cc-item__main"><div class="g4-name">Helena M.</div><div class="g4-sub">1 cota · enviado 04/01 · comprovante</div></div>
+          <span class="cc-st cc-st--blue">enviado</span>
+        </div>
+        <p class="cc-p cc-small cc-muted" style="padding-left:4px">Aguardando cada um confirmar que recebeu.</p>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ tabConf }}" hint-placeholder-val="{{ false }}">
+      <div class="cc-list">
+        <div class="cc-item cc-a-rise" style="--d:.05s">
+          <span class="cc-av cc-av--c">FR</span>
+          <div class="cc-item__main"><div class="g4-name">Felipe R.</div><div class="g4-sub">1 cota · confirmou 04/01</div></div>
+          <span class="cc-st cc-st--grn">recebido</span>
+        </div>
+        <div class="cc-item cc-a-rise" style="--d:.1s">
+          <span class="cc-av cc-av--e">DC</span>
+          <div class="cc-item__main"><div class="g4-name">Dona Cida</div><div class="g4-sub">1 cota · confirmou 04/01</div></div>
+          <span class="cc-st cc-st--grn">recebido</span>
+        </div>
+        <p class="cc-p cc-small cc-muted" style="padding-left:4px">… e mais 2 confirmados</p>
+      </div>
+    </sc-if>
+
+    <div style="flex:1"></div>
+    <div class="cc-banner cc-banner--info cc-a-rise" style="--d:.34s">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none;margin-top:1px"><rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10h18"/><path d="M7 15h3"/></svg>
+      <span>Você paga pelo seu banco. O Cota Certa não movimenta dinheiro: não recebe nem guarda nada.</span>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() {
+const s = this.state || {};
+const tab = s.tab || 'pagar';
+const pago = !!s.pago;
+const on = 'cc-seg__opt cc-seg__opt--on';
+const off = 'cc-seg__opt';
+const pagas = pago ? 13 : 12;
+return {
+pagas: pagas,
+progSt: 'width:' + Math.round(pagas / 36 * 100) + '%',
+nPagar: pago ? 23 : 24,
+nEnv: pago ? 9 : 8,
+restoPagar: pago ? 22 : 22,
+clsPagar: tab === 'pagar' ? on : off,
+clsEnv: tab === 'env' ? on : off,
+clsConf: tab === 'conf' ? on : off,
+selPagar: tab === 'pagar' ? 'true' : 'false',
+selEnv: tab === 'env' ? 'true' : 'false',
+selConf: tab === 'conf' ? 'true' : 'false',
+tabPagar: tab === 'pagar',
+tabEnv: tab === 'env',
+tabConf: tab === 'conf',
+goPagar: () => this.setState({ tab: 'pagar' }),
+goEnv: () => this.setState({ tab: 'env' }),
+goConf: () => this.setState({ tab: 'conf' }),
+brunoAberto: !pago,
+brunoPago: pago,
+marcar: () => this.setState({ pago: true })
+};
+}
+}
+</script>
+</body>
+</html>

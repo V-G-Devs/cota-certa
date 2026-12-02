@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>F04 · Transparência</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="/_blob/dc0888baf90dcb4bb18e3f21929d2e41">
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+a{color:#0E7A57}a:hover{color:#0A5E43}
+.tl{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.tl__i{display:grid;grid-template-columns:28px 1fr;gap:12px;position:relative;padding-bottom:12px}
+.tl__i:last-child{padding-bottom:0}
+.tl__i::before{content:"";position:absolute;left:13px;top:28px;bottom:0;width:2px;background:#0E7A57;opacity:.35}
+.tl__i:last-child::before{display:none}
+.tl__i--next::before{background:repeating-linear-gradient(#56655F 0 3px,transparent 3px 6px);opacity:.5}
+.tl__dot{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:#0E7A57;position:relative;z-index:1}
+.tl__dot--wait{background:#fff;box-shadow:inset 0 0 0 2px #0E7A57}
+.tl__dot--wait > span{width:10px;height:10px;border-radius:50%;background:#3DDC97}
+.tl__t{font-weight:700;font-size:14.5px;line-height:1.25}
+.tl__m{font-size:12.5px;color:#56655F;display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:2px}
+.tl__code{font-family:ui-monospace,Menlo,monospace;font-weight:700;font-size:11.5px;letter-spacing:.06em;background:#0A1F1A;color:#3DDC97;padding:2px 7px;border-radius:6px}
+.ph{display:flex;flex-direction:column;gap:5px}
+.ph__img{height:94px;border-radius:12px;background:#3A3D38;position:relative;overflow:hidden;display:grid;place-items:center}
+.ph__paper{width:62px;height:82px;background:#F6F2E8;border-radius:3px;transform:rotate(-3deg);padding:7px 6px;display:flex;flex-direction:column;gap:3px;box-shadow:0 8px 14px -8px rgba(0,0,0,.6)}
+.ph__paper i{display:block;height:2.5px;background:#BDB6A7;border-radius:1px}
+.ph__code{margin-top:auto;height:10px;background:repeating-linear-gradient(90deg,#2B2A27 0 1.5px,transparent 1.5px 3px);filter:blur(2.6px)}
+.ph__mask{position:absolute;left:6px;right:6px;bottom:6px;display:flex;align-items:center;justify-content:center;gap:4px;font-size:10px;font-weight:700;color:#F4F1EA;background:rgba(10,31,26,.72);border-radius:7px;padding:3px 0}
+.ph__lb{font-size:12px;font-weight:700;display:flex;align-items:center;gap:4px;color:#0A5E43}
+</style>
+</helmet>
+<div class="cc-screen">
+  <div class="cc-safe-top"></div>
+  <div class="cc-top">
+    <a class="cc-iconbtn" href="F01-Bilhetes.dc.html" aria-label="Voltar">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>
+    </a>
+    <span class="cc-top__title">Bolão da Firma 2026</span>
+    <span class="cc-st cc-st--blue">registrado</span>
+  </div>
+
+  <div class="cc-body" style="gap:12px">
+    <div class="cc-seg cc-a-rise" style="--d:.03s" role="tablist" aria-label="Seções do bolão">
+      <button class="cc-seg__opt" role="tab" aria-selected="false" style="font-size:13px">Resumo</button>
+      <button class="cc-seg__opt" role="tab" aria-selected="false" style="font-size:13px">Pessoas</button>
+      <button class="cc-seg__opt" role="tab" aria-selected="false" style="font-size:13px">Jogos</button>
+      <button class="cc-seg__opt cc-seg__opt--on" role="tab" aria-selected="true" style="font-size:12.5px">Transparência</button>
+    </div>
+
+    <section class="cc-card cc-a-rise" style="--d:.1s;padding:16px" aria-label="Linha do tempo do bolão">
+      <ol class="tl">
+        <li class="tl__i">
+          <span class="tl__dot cc-a-pop" style="--d:.25s"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
+          <div>
+            <div class="tl__t">Jogos selados</div>
+            <div class="tl__m">30/12 18:04 · <span class="tl__code">A3F9-77C2</span> ✓</div>
+          </div>
+        </li>
+        <li class="tl__i">
+          <span class="tl__dot cc-a-pop" style="--d:.35s"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
+          <div>
+            <div class="tl__t">150 de 150 jogos registrados</div>
+            <div class="tl__m">31/12 09:40 · na lotérica, pelo organizador ✓</div>
+          </div>
+        </li>
+        <li class="tl__i tl__i--next">
+          <span class="tl__dot cc-a-pop" style="--d:.45s"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
+          <div>
+            <div class="tl__t">30 fotos publicadas, antes do encerramento</div>
+            <div class="tl__m">31/12 09:52 · apostas encerram às 22h ✓</div>
+          </div>
+        </li>
+        <li class="tl__i">
+          <span class="tl__dot tl__dot--wait"><span class="cc-a-pulse"></span></span>
+          <div>
+            <div class="tl__t">Sorteio</div>
+            <div class="tl__m">01/01 11:00 · <span class="cc-st cc-st--yel" style="height:22px;font-size:11px">pendente</span></div>
+          </div>
+        </li>
+      </ol>
+    </section>
+
+    <section class="cc-a-rise" style="--d:.2s;display:flex;flex-direction:column;gap:8px" aria-label="Fotos dos bilhetes oficiais">
+      <div class="cc-row">
+        <h2 class="cc-h3">Fotos dos bilhetes · 30</h2>
+        <a class="cc-small cc-link" href="#">Ver todas</a>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px">
+        <div class="ph"><div class="ph__img"><div class="ph__paper"><i style="width:80%"></i><i></i><i></i><i></i><i></i><i style="width:60%"></i><span class="ph__code"></span></div><span class="ph__mask">código borrado</span></div><span class="ph__lb">jogos 1–5 ✓</span></div>
+        <div class="ph"><div class="ph__img"><div class="ph__paper" style="transform:rotate(2deg)"><i style="width:70%"></i><i></i><i></i><i></i><i></i><i style="width:50%"></i><span class="ph__code"></span></div><span class="ph__mask">código borrado</span></div><span class="ph__lb">jogos 6–10 ✓</span></div>
+        <div class="ph"><div class="ph__img"><div class="ph__paper" style="transform:rotate(-1deg)"><i style="width:85%"></i><i></i><i></i><i></i><i></i><i style="width:55%"></i><span class="ph__code"></span></div><span class="ph__mask">código borrado</span></div><span class="ph__lb">jogos 11–15 ✓</span></div>
+        <div class="ph"><div class="ph__img"><div class="ph__paper" style="transform:rotate(3deg)"><i style="width:75%"></i><i></i><i></i><i></i><i></i><i style="width:65%"></i><span class="ph__code"></span></div><span class="ph__mask">código borrado</span></div><span class="ph__lb">jogos 16–20 ✓</span></div>
+        <div class="ph"><div class="ph__img"><div class="ph__paper" style="transform:rotate(-2deg)"><i style="width:80%"></i><i></i><i></i><i></i><i></i><i style="width:45%"></i><span class="ph__code"></span></div><span class="ph__mask">código borrado</span></div><span class="ph__lb">jogos 21–25 ✓</span></div>
+        <div class="ph"><div class="ph__img"><div class="ph__paper" style="transform:rotate(1deg)"><i style="width:70%"></i><i></i><i></i><i></i><i></i><i style="width:60%"></i><span class="ph__code"></span></div><span class="ph__mask">código borrado</span></div><span class="ph__lb">jogos 26–30 ✓</span></div>
+      </div>
+      <p class="cc-p cc-small cc-muted" style="display:flex;align-items:center;gap:6px">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3l18 18"/><path d="M10.6 6.1A10 10 0 0 1 12 6c5 0 9 6 9 6a17 17 0 0 1-2.6 3.2M6.6 7.6A17 17 0 0 0 3 12s4 6 9 6a9 9 0 0 0 3.4-.7"/></svg>
+        Código do bilhete borrado para participantes
+      </p>
+    </section>
+
+    <div class="cc-a-rise" style="--d:.3s;display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:auto">
+      <a class="cc-btn cc-btn--ghost cc-btn--sm" href="#" style="font-size:13px;padding:0 8px">Ver histórico completo</a>
+      <button class="cc-btn cc-btn--ink cc-btn--sm" style="font-size:13px;padding:0 8px">Algo não bate? Avisar</button>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

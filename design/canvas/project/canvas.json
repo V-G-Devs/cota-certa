@@ -1,0 +1,485 @@
+{
+ "v": 3,
+ "createdOnFiles": {
+  "v": 1,
+  "at": "2026-12-02T13:20:20Z"
+ },
+ "title": "Cota Certa · Design do App",
+ "launch": {
+  "view": "canvas"
+ },
+ "pages": [],
+ "boards": {
+  "Main.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 2000,
+   "title": "Marca · logo, paleta 2026 e tipografia"
+  },
+  "A01-Splash.dc.html": {
+   "x": 0,
+   "y": 2420,
+   "w": 390,
+   "h": 844,
+   "title": "A01-Splash"
+  },
+  "A02-Onboarding.dc.html": {
+   "x": 470,
+   "y": 2420,
+   "w": 390,
+   "h": 844,
+   "title": "A02-Onboarding",
+   "is_interactive": true
+  },
+  "A03-Login.dc.html": {
+   "x": 940,
+   "y": 2420,
+   "w": 390,
+   "h": 844,
+   "title": "A03-Login"
+  },
+  "A04-Codigo.dc.html": {
+   "x": 1410,
+   "y": 2420,
+   "w": 390,
+   "h": 844,
+   "title": "A04-Codigo"
+  },
+  "A05-Inicio.dc.html": {
+   "x": 1880,
+   "y": 2420,
+   "w": 390,
+   "h": 844,
+   "title": "A05-Inicio"
+  },
+  "A06-Painel.dc.html": {
+   "x": 2350,
+   "y": 2420,
+   "w": 390,
+   "h": 844,
+   "title": "A06-Painel"
+  },
+  "B01-Criar-Nome.dc.html": {
+   "x": 0,
+   "y": 3684,
+   "w": 390,
+   "h": 844,
+   "title": "B01-Criar-Nome"
+  },
+  "B02-Cotas.dc.html": {
+   "x": 470,
+   "y": 3684,
+   "w": 390,
+   "h": 844,
+   "title": "B02-Cotas",
+   "is_interactive": true
+  },
+  "B03-Modo-Pagamento.dc.html": {
+   "x": 940,
+   "y": 3684,
+   "w": 390,
+   "h": 844,
+   "title": "B03-Modo-Pagamento"
+  },
+  "B04-AbacatePay.dc.html": {
+   "x": 1410,
+   "y": 3684,
+   "w": 390,
+   "h": 844,
+   "title": "B04-AbacatePay",
+   "is_interactive": true
+  },
+  "B05-Combinados.dc.html": {
+   "x": 1880,
+   "y": 3684,
+   "w": 390,
+   "h": 844,
+   "title": "B05-Combinados",
+   "is_interactive": true
+  },
+  "B06-Publicado.dc.html": {
+   "x": 2350,
+   "y": 3684,
+   "w": 390,
+   "h": 844,
+   "title": "B06-Publicado",
+   "is_interactive": true
+  },
+  "C01-WhatsApp.dc.html": {
+   "x": 0,
+   "y": 4948,
+   "w": 390,
+   "h": 844,
+   "title": "C01-WhatsApp"
+  },
+  "C02-Convite.dc.html": {
+   "x": 470,
+   "y": 4948,
+   "w": 390,
+   "h": 844,
+   "title": "C02-Convite"
+  },
+  "C03-Reserva.dc.html": {
+   "x": 940,
+   "y": 4948,
+   "w": 390,
+   "h": 844,
+   "title": "C03-Reserva",
+   "is_interactive": true
+  },
+  "C04-Lotado.dc.html": {
+   "x": 1410,
+   "y": 4948,
+   "w": 390,
+   "h": 844,
+   "title": "C04-Lotado",
+   "is_interactive": true
+  },
+  "C05-Limite-Plano.dc.html": {
+   "x": 1880,
+   "y": 4948,
+   "w": 390,
+   "h": 844,
+   "title": "C05-Limite-Plano",
+   "is_interactive": true
+  },
+  "D01-Pix-Simples.dc.html": {
+   "x": 0,
+   "y": 6212,
+   "w": 390,
+   "h": 844,
+   "title": "D01-Pix-Simples",
+   "is_interactive": true
+  },
+  "D02-Pix-Automatico.dc.html": {
+   "x": 470,
+   "y": 6212,
+   "w": 390,
+   "h": 844,
+   "title": "D02-Pix-Automatico",
+   "is_interactive": true
+  },
+  "D03-Pessoas-Simples.dc.html": {
+   "x": 940,
+   "y": 6212,
+   "w": 390,
+   "h": 844,
+   "title": "D03-Pessoas-Simples"
+  },
+  "D04-Pessoas-Automatico.dc.html": {
+   "x": 1410,
+   "y": 6212,
+   "w": 390,
+   "h": 844,
+   "title": "D04-Pessoas-Automatico"
+  },
+  "D05-Cobrar-Grupo.dc.html": {
+   "x": 1880,
+   "y": 6212,
+   "w": 390,
+   "h": 844,
+   "title": "D05-Cobrar-Grupo",
+   "is_interactive": true
+  },
+  "D06-Chave-Mudou.dc.html": {
+   "x": 2350,
+   "y": 6212,
+   "w": 390,
+   "h": 844,
+   "title": "D06-Chave-Mudou"
+  },
+  "E01-Sugerir-Numeros.dc.html": {
+   "x": 0,
+   "y": 7476,
+   "w": 390,
+   "h": 844,
+   "title": "E01-Sugerir-Numeros",
+   "is_interactive": true
+  },
+  "E02-Jogos-Montados.dc.html": {
+   "x": 470,
+   "y": 7476,
+   "w": 390,
+   "h": 844,
+   "title": "E02-Jogos-Montados",
+   "is_interactive": true
+  },
+  "E03-Lista-Selada.dc.html": {
+   "x": 940,
+   "y": 7476,
+   "w": 390,
+   "h": 844,
+   "title": "E03-Lista-Selada"
+  },
+  "E04-Volante.dc.html": {
+   "x": 1410,
+   "y": 7476,
+   "w": 390,
+   "h": 844,
+   "title": "E04-Volante",
+   "is_interactive": true
+  },
+  "E05-Digitacao.dc.html": {
+   "x": 1880,
+   "y": 7476,
+   "w": 390,
+   "h": 844,
+   "title": "E05-Digitacao",
+   "is_interactive": true
+  },
+  "E06-Folha-PDF.dc.html": {
+   "x": 2350,
+   "y": 7476,
+   "w": 794,
+   "h": 1123,
+   "title": "E06-Folha-PDF"
+  },
+  "F01-Bilhetes.dc.html": {
+   "x": 0,
+   "y": 9019,
+   "w": 390,
+   "h": 844,
+   "title": "F01-Bilhetes"
+  },
+  "F02-Bilhete.dc.html": {
+   "x": 470,
+   "y": 9019,
+   "w": 390,
+   "h": 844,
+   "title": "F02-Bilhete",
+   "is_interactive": true
+  },
+  "F03-Camera.dc.html": {
+   "x": 940,
+   "y": 9019,
+   "w": 390,
+   "h": 844,
+   "title": "F03-Camera"
+  },
+  "F04-Transparencia.dc.html": {
+   "x": 1410,
+   "y": 9019,
+   "w": 390,
+   "h": 844,
+   "title": "F04-Transparencia"
+  },
+  "F05-Verificacao.dc.html": {
+   "x": 1880,
+   "y": 9019,
+   "w": 1280,
+   "h": 800,
+   "title": "F05-Verificacao",
+   "is_interactive": true
+  },
+  "G01-Contagem.dc.html": {
+   "x": 0,
+   "y": 10283,
+   "w": 390,
+   "h": 844,
+   "title": "G01-Contagem"
+  },
+  "G02-Resultado.dc.html": {
+   "x": 470,
+   "y": 10283,
+   "w": 390,
+   "h": 844,
+   "title": "G02-Resultado",
+   "is_interactive": true
+  },
+  "G03-Rateio.dc.html": {
+   "x": 940,
+   "y": 10283,
+   "w": 390,
+   "h": 844,
+   "title": "G03-Rateio"
+  },
+  "G04-Pagar-Premios.dc.html": {
+   "x": 1410,
+   "y": 10283,
+   "w": 390,
+   "h": 844,
+   "title": "G04-Pagar-Premios",
+   "is_interactive": true
+  },
+  "G05-Meu-Premio.dc.html": {
+   "x": 1880,
+   "y": 10283,
+   "w": 390,
+   "h": 844,
+   "title": "G05-Meu-Premio",
+   "is_interactive": true
+  },
+  "G06-Encerrado.dc.html": {
+   "x": 2350,
+   "y": 10283,
+   "w": 390,
+   "h": 844,
+   "title": "G06-Encerrado",
+   "is_interactive": true
+  },
+  "M01-Anim-Logo.dc.html": {
+   "x": 0,
+   "y": 11547,
+   "w": 390,
+   "h": 844,
+   "title": "M01-Anim-Logo",
+   "is_interactive": true
+  },
+  "M02-Anim-Pix.dc.html": {
+   "x": 470,
+   "y": 11547,
+   "w": 390,
+   "h": 844,
+   "title": "M02-Anim-Pix",
+   "is_interactive": true
+  },
+  "M03-Anim-Selo.dc.html": {
+   "x": 940,
+   "y": 11547,
+   "w": 390,
+   "h": 844,
+   "title": "M03-Anim-Selo",
+   "is_interactive": true
+  },
+  "M04-Anim-Sorteio.dc.html": {
+   "x": 1410,
+   "y": 11547,
+   "w": 390,
+   "h": 844,
+   "title": "M04-Anim-Sorteio",
+   "is_interactive": true
+  },
+  "M05-Anim-Premio.dc.html": {
+   "x": 1880,
+   "y": 11547,
+   "w": 390,
+   "h": 844,
+   "title": "M05-Anim-Premio",
+   "is_interactive": true
+  },
+  "M06-Anim-Bilhete.dc.html": {
+   "x": 2350,
+   "y": 11547,
+   "w": 390,
+   "h": 844,
+   "title": "M06-Anim-Bilhete",
+   "is_interactive": true
+  }
+ },
+ "order": [
+  "Main.dc.html",
+  "A01-Splash.dc.html",
+  "A02-Onboarding.dc.html",
+  "A03-Login.dc.html",
+  "A04-Codigo.dc.html",
+  "A05-Inicio.dc.html",
+  "A06-Painel.dc.html",
+  "B01-Criar-Nome.dc.html",
+  "B02-Cotas.dc.html",
+  "B03-Modo-Pagamento.dc.html",
+  "B04-AbacatePay.dc.html",
+  "B05-Combinados.dc.html",
+  "B06-Publicado.dc.html",
+  "C01-WhatsApp.dc.html",
+  "C02-Convite.dc.html",
+  "C03-Reserva.dc.html",
+  "C04-Lotado.dc.html",
+  "C05-Limite-Plano.dc.html",
+  "D01-Pix-Simples.dc.html",
+  "D02-Pix-Automatico.dc.html",
+  "D03-Pessoas-Simples.dc.html",
+  "D04-Pessoas-Automatico.dc.html",
+  "D05-Cobrar-Grupo.dc.html",
+  "D06-Chave-Mudou.dc.html",
+  "E01-Sugerir-Numeros.dc.html",
+  "E02-Jogos-Montados.dc.html",
+  "E03-Lista-Selada.dc.html",
+  "E04-Volante.dc.html",
+  "E05-Digitacao.dc.html",
+  "E06-Folha-PDF.dc.html",
+  "F01-Bilhetes.dc.html",
+  "F02-Bilhete.dc.html",
+  "F03-Camera.dc.html",
+  "F04-Transparencia.dc.html",
+  "F05-Verificacao.dc.html",
+  "G01-Contagem.dc.html",
+  "G02-Resultado.dc.html",
+  "G03-Rateio.dc.html",
+  "G04-Pagar-Premios.dc.html",
+  "G05-Meu-Premio.dc.html",
+  "G06-Encerrado.dc.html",
+  "M01-Anim-Logo.dc.html",
+  "M02-Anim-Pix.dc.html",
+  "M03-Anim-Selo.dc.html",
+  "M04-Anim-Sorteio.dc.html",
+  "M05-Anim-Premio.dc.html",
+  "M06-Anim-Bilhete.dc.html"
+ ],
+ "notes": {
+  "t0": {
+   "x": 0,
+   "y": -300,
+   "text": "Cota Certa · Design do app",
+   "kind": "title1",
+   "maxW": 2800
+  },
+  "rowA": {
+   "x": 0,
+   "y": 2160,
+   "text": "Entrada e início",
+   "kind": "title1",
+   "maxW": 2740
+  },
+  "rowB": {
+   "x": 0,
+   "y": 3424,
+   "text": "Criar o bolão (organizador)",
+   "kind": "title1",
+   "maxW": 2740
+  },
+  "rowC": {
+   "x": 0,
+   "y": 4688,
+   "text": "Convite e reserva",
+   "kind": "title1",
+   "maxW": 2270
+  },
+  "rowD": {
+   "x": 0,
+   "y": 5952,
+   "text": "Pix e quem pagou",
+   "kind": "title1",
+   "maxW": 2740
+  },
+  "rowE": {
+   "x": 0,
+   "y": 7216,
+   "text": "Números, selo e lotérica",
+   "kind": "title1",
+   "maxW": 3144
+  },
+  "rowF": {
+   "x": 0,
+   "y": 8759,
+   "text": "Bilhete e prova dos bilhetes",
+   "kind": "title1",
+   "maxW": 3160
+  },
+  "rowG": {
+   "x": 0,
+   "y": 10023,
+   "text": "Sorteio, rateio e prêmios",
+   "kind": "title1",
+   "maxW": 2740
+  },
+  "rowM": {
+   "x": 0,
+   "y": 11287,
+   "text": "Animações do app",
+   "kind": "title1",
+   "maxW": 2740
+  }
+ },
+ "designSystems": []
+}

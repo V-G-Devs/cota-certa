@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>F02 · Meu bilhete</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="/_blob/dc0888baf90dcb4bb18e3f21929d2e41">
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+a{color:#0E7A57}a:hover{color:#0A5E43}
+.tk{box-shadow:0 2px 0 rgba(10,31,26,.04),0 28px 44px -26px rgba(10,31,26,.5);transition:box-shadow .3s}
+.tk--prem{box-shadow:0 0 0 2px #F5B83D,0 28px 44px -24px rgba(180,120,10,.55)}
+.tk--res{background:#F1EEE8}
+.tk-head{position:relative;overflow:hidden;padding:16px 18px 16px;transition:background .3s,color .3s}
+.tk-head::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(115deg,rgba(255,255,255,0) 32%,rgba(61,220,151,.17) 43%,rgba(245,184,61,.15) 50%,rgba(255,255,255,.14) 56%,rgba(255,255,255,0) 68%);background-size:260% 100%;background-position:120% 0}
+@keyframes tk-holo{from{background-position:130% 0}to{background-position:-130% 0}}
+@media (prefers-reduced-motion:no-preference){.tk-head::after{animation:tk-holo 7s linear infinite}}
+.tk-head--res{background:#5F6B66}
+.tk-head--res::after{display:none}
+.tk-head--prem{background:#F5B83D;color:#0A1F1A}
+.tk-head--prem::after{background:linear-gradient(115deg,rgba(255,255,255,0) 32%,rgba(255,255,255,.45) 48%,rgba(255,255,255,0) 64%);background-size:260% 100%}
+.tk-kicker{font-size:10.5px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;opacity:.78}
+.tk-sub{font-size:13px;opacity:.8;margin-top:2px}
+.tk-sec{padding:14px 18px}
+.tk--res .tk-sec{filter:grayscale(1);opacity:.72}
+.tk-cota{font-family:"Clash Display",sans-serif;font-weight:600;font-size:48px;line-height:.9;letter-spacing:-.02em}
+.tk-k{font-size:10.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#56655F}
+.tk-v{font-weight:700;font-size:14.5px}
+.tk-ball{width:30px;height:30px;font-size:12.5px}
+.tk-ball--on{background:#0A1F1A;color:#F4F1EA;box-shadow:none}
+.tk-jg{display:flex;align-items:center;gap:6px}
+.tk-jg__n{font-family:ui-monospace,Menlo,monospace;font-size:11px;font-weight:700;color:#56655F;width:26px;flex:none}
+.tk-tag{font-size:10.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;background:#F9E2A8;color:#5E4100;border-radius:999px;padding:3px 8px;margin-left:2px}
+.tk-band{position:absolute;left:-30%;right:-30%;top:41%;z-index:5;transform:rotate(-18deg);background:#B42318;color:#fff;text-align:center;font-weight:700;font-size:14px;letter-spacing:.12em;padding:9px 0;box-shadow:0 8px 22px -10px rgba(122,25,16,.7);pointer-events:none}
+.tk-prize{background:#FCF0D6;border-radius:14px;padding:10px 12px;display:flex;align-items:center;gap:10px;color:#5E4100}
+.qr{display:grid;grid-template-columns:repeat(25,4px);grid-auto-rows:4px;padding:6px;background:#fff;border-radius:10px;box-shadow:inset 0 0 0 1px #E2DDD2;flex:none}
+.qr > i{display:block}
+.qr > i.q1{background:#0A1F1A}
+.qr > i.q2{background:#0E7A57}
+</style>
+</helmet>
+<div class="cc-screen">
+  <div class="cc-safe-top"></div>
+  <div class="cc-top">
+    <a class="cc-iconbtn" href="F01-Bilhetes.dc.html" aria-label="Voltar">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>
+    </a>
+    <span class="cc-top__title">Meu bilhete</span>
+    <div class="cc-seg" role="group" aria-label="Ver o bilhete como" style="padding:3px;gap:2px;border-radius:12px">
+      <button class="{{ segRes }}" style="min-height:36px;font-size:12px;padding:0 8px" aria-pressed="{{ isRes }}" onClick="{{ setRes }}">reservada</button>
+      <button class="{{ segPaga }}" style="min-height:36px;font-size:12px;padding:0 8px" aria-pressed="{{ isPaga }}" onClick="{{ setPaga }}">paga</button>
+      <button class="{{ segPrem }}" style="min-height:36px;font-size:12px;padding:0 8px" aria-pressed="{{ isPrem }}" onClick="{{ setPrem }}">premiada</button>
+    </div>
+  </div>
+
+  <div class="cc-body" style="gap:12px;padding-top:2px">
+    <article class="{{ tkCls }}" aria-label="Bilhete da cota 07 do Bolão da Firma 2026">
+      <sc-if value="{{ isRes }}" hint-placeholder-val="{{ false }}">
+        <div class="tk-band"><div class="cc-a-stamp" style="--d:.2s">NÃO VÁLIDO ATÉ O PAGAMENTO</div></div>
+      </sc-if>
+
+      <header class="{{ headCls }}">
+        <div class="cc-row">
+          <span class="tk-kicker">Cota Certa · Bilhete de cota</span>
+          <sc-if value="{{ notPrem }}" hint-placeholder-val="{{ true }}">
+            <img src="/_blob/1c365ebbfe22c66d4cd4ab0989fc9fd6" alt="Cota Certa" width="34" height="34" class="cc-a-pop" style="--d:.1s">
+          </sc-if>
+          <sc-if value="{{ isPrem }}" hint-placeholder-val="{{ false }}">
+            <img src="/_blob/a5b4d97d04716f5546fa2bfbbc32ee67" alt="Cota Certa" width="34" height="34" class="cc-a-pop">
+          </sc-if>
+        </div>
+        <h1 class="cc-h2" style="margin-top:2px">Bolão da Firma 2026</h1>
+        <div class="tk-sub">Mega da Virada 2026 · concurso 3100</div>
+      </header>
+
+      <section class="tk-sec" style="gap:10px;display:flex;flex-direction:column">
+        <div style="display:flex;align-items:flex-end;justify-content:space-between;gap:12px">
+          <div>
+            <div class="tk-k">Cota</div>
+            <div style="display:flex;align-items:baseline;gap:6px">
+              <span class="tk-cota">07</span>
+              <span class="cc-muted" style="font-weight:600">de 36</span>
+            </div>
+          </div>
+          <span class="{{ stCls }}" style="height:30px;font-size:13px">{{ stTxt }}</span>
+        </div>
+        <div style="display:grid;grid-template-columns:1.1fr 1fr;gap:8px 12px">
+          <div><div class="tk-k">Titular</div><div class="tk-v">Bruno Lima</div></div>
+          <div><div class="tk-k">Valor da cota</div><div class="tk-v">R$ 25,00</div></div>
+          <div style="grid-column:1 / -1"><div class="tk-k">Participação</div><div class="tk-v">1/36 = 2,78% do prêmio</div></div>
+        </div>
+        <sc-if value="{{ isPaga }}" hint-placeholder-val="{{ true }}">
+          <div class="cc-small cc-muted" style="display:flex;gap:6px;align-items:center">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0E7A57" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
+            marcado como pago por Carlos A. Silva · 03/12 11:30
+          </div>
+        </sc-if>
+        <sc-if value="{{ isRes }}" hint-placeholder-val="{{ false }}">
+          <div class="cc-small cc-muted">Aguardando o pagamento direto ao organizador.</div>
+        </sc-if>
+        <sc-if value="{{ isPrem }}" hint-placeholder-val="{{ false }}">
+          <div class="tk-prize cc-a-rise" style="--d:.1s">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M9 20h6"/></svg>
+            <div style="flex:1">
+              <div style="font-weight:700">Cota premiada · Quina + 3 quadras</div>
+              <div class="cc-small">sua parte: R$ [oficial]</div>
+            </div>
+          </div>
+        </sc-if>
+        <p class="cc-p" style="font-size:11.5px;color:#56655F;line-height:1.35">O pagamento vai direto para o organizador. O Cota Certa não recebe nem guarda dinheiro.</p>
+      </section>
+
+      <div class="cc-perf"></div>
+
+      <section class="tk-sec" style="gap:7px;display:flex;flex-direction:column">
+        <div class="cc-row"><span class="tk-k">Jogos do bolão</span><span class="cc-small cc-muted">{{ jogosLegenda }}</span></div>
+        <sc-for list="{{ jogos }}" as="j" hint-placeholder-count="2">
+          <div class="tk-jg">
+            <span class="tk-jg__n">{{ j.id }}</span>
+            <sc-for list="{{ j.balls }}" as="b" hint-placeholder-count="6">
+              <span class="{{ b.c }}">{{ b.n }}</span>
+            </sc-for>
+            <sc-if value="{{ j.tagOn }}" hint-placeholder-val="{{ false }}">
+              <span class="tk-tag">{{ j.tag }}</span>
+            </sc-if>
+          </div>
+        </sc-for>
+        <div class="cc-small cc-muted">+ 148 jogos · selados 30/12 18:04 · <span class="cc-mono" style="color:#0A1F1A;font-weight:700">A3F9-77C2</span></div>
+      </section>
+
+      <div class="cc-perf"></div>
+
+      <section class="tk-sec" style="flex-direction:row;display:flex;align-items:center;gap:14px">
+        <div class="qr" role="img" aria-label="Código QR ilustrativo de verificação">
+          <sc-for list="{{ qr }}" as="q" hint-placeholder-count="625"><i class="{{ q }}"></i></sc-for>
+        </div>
+        <div style="min-width:0;display:flex;flex-direction:column;gap:4px">
+          <div class="tk-k">Verificação pública</div>
+          <div class="cc-mono" style="font-weight:700;font-size:13px;color:#0A1F1A">CC-FIRMA26-07-K7Q2</div>
+          <a class="cc-small" href="F05-Verificacao.dc.html" style="font-weight:700">cotacerta.app/v/K7Q2</a>
+          <div style="font-size:11.5px;color:#56655F;line-height:1.35">Qualquer pessoa confere, sem ver seus dados.</div>
+        </div>
+      </section>
+    </article>
+
+    <div class="cc-a-rise" style="display:grid;grid-template-columns:1fr 1fr;gap:10px;--d:.3s">
+      <button class="cc-btn cc-btn--sm">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M7 8l5-5 5 5"/><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg>
+        Compartilhar
+      </button>
+      <button class="cc-btn cc-btn--ghost cc-btn--sm">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h8l4 4v14H7z"/><path d="M10 12h6M10 16h6"/></svg>
+        Combinados
+      </button>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844},"status":{"editor":"enum","options":["reservada","paga","premiada"],"default":"paga"}}'>
+class Component extends DCLogic {
+renderVals() {
+  var props = this.props || {};
+  var s = this.state || {};
+  var st = s.st || props.status || 'paga';
+  if (st !== 'reservada' && st !== 'premiada') st = 'paga';
+  var res = st === 'reservada', prem = st === 'premiada', paga = st === 'paga';
+  var self = this;
+
+  var result = [4, 10, 17, 29, 44, 55];
+  function two(n) { return (n < 10 ? '0' : '') + n; }
+  function mk(nums) {
+    return nums.map(function (n) {
+      var hit = prem && result.indexOf(n) >= 0;
+      return { n: two(n), c: 'cc-ball tk-ball' + (hit ? ' cc-ball--hit' : (prem ? '' : ' tk-ball--on')) };
+    });
+  }
+  var jogos = prem
+    ? [ { id: 'J05', tag: 'quina', tagOn: true, balls: mk([4, 10, 17, 22, 44, 55]) },
+        { id: 'J02', tag: 'quadra', tagOn: true, balls: mk([3, 10, 17, 29, 44, 51]) } ]
+    : [ { id: 'J01', tag: '', tagOn: false, balls: mk([6, 10, 17, 23, 41, 58]) },
+        { id: 'J02', tag: '', tagOn: false, balls: mk([3, 10, 17, 29, 44, 51]) } ];
+
+  // QR ilustrativo 25x25 com marcadores de canto
+  var N = 25, qr = [], seed = 7207;
+  function rnd() { seed = (seed * 1103515245 + 12345) % 2147483648; return seed / 2147483648; }
+  function finder(r, c) {
+    var spots = [[0, 0], [0, N - 7], [N - 7, 0]];
+    for (var k = 0; k < spots.length; k++) {
+      var y = r - spots[k][0], x = c - spots[k][1];
+      if (y >= -1 && y <= 7 && x >= -1 && x <= 7) {
+        if (y < 0 || x < 0 || y > 6 || x > 6) return 0;
+        if (y === 0 || y === 6 || x === 0 || x === 6) return 1;
+        if (y >= 2 && y <= 4 && x >= 2 && x <= 4) return 2;
+        return 0;
+      }
+    }
+    return -1;
+  }
+  for (var r = 0; r < N; r++) {
+    for (var c = 0; c < N; c++) {
+      var f = finder(r, c);
+      if (f === 1) qr.push('q1');
+      else if (f === 2) qr.push('q2');
+      else if (f === 0) qr.push('q0');
+      else if (r === 6 || c === 6) qr.push((r + c) % 2 === 0 ? 'q1' : 'q0');
+      else qr.push(rnd() > 0.52 ? 'q1' : 'q0');
+    }
+  }
+
+  var seg = function (on) { return 'cc-seg__opt' + (on ? ' cc-seg__opt--on' : ''); };
+  return {
+    isRes: res, isPaga: paga, isPrem: prem, notPrem: !prem,
+    setRes: function () { self.setState({ st: 'reservada' }); },
+    setPaga: function () { self.setState({ st: 'paga' }); },
+    setPrem: function () { self.setState({ st: 'premiada' }); },
+    segRes: seg(res), segPaga: seg(paga), segPrem: seg(prem),
+    tkCls: 'cc-ticket tk cc-a-rise' + (res ? ' tk--res' : '') + (prem ? ' tk--prem' : ''),
+    headCls: 'cc-ticket__head tk-head' + (res ? ' tk-head--res' : '') + (prem ? ' tk-head--prem' : ''),
+    stCls: 'cc-st ' + (res ? 'cc-st--gray' : (prem ? 'cc-st--gold' : 'cc-st--grn')),
+    stTxt: res ? 'reservada' : (prem ? 'premiada ✓' : 'paga ✓'),
+    jogosLegenda: prem ? 'resultado 04 10 17 29 44 55' : '150 jogos de 6',
+    jogos: jogos,
+    qr: qr
+  };
+}
+}
+</script>
+</body>
+</html>

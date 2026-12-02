@@ -1,0 +1,400 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Cota Certa · Quadro da marca</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="/_blob/dc0888baf90dcb4bb18e3f21929d2e41">
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+a{color:#0E7A57}a:hover{color:#0A5E43}
+.mb{position:relative;overflow:hidden;width:1440px;height:2000px;background:#F4F1EA;color:#0A1F1A;font-family:"Satoshi",system-ui,sans-serif;font-size:15px;line-height:1.45;padding:48px 64px;display:flex;flex-direction:column;gap:36px;-webkit-font-smoothing:antialiased}
+.mb *{box-sizing:border-box}
+.mb p,.mb h1,.mb h2,.mb h3{margin:0}
+.mb-sec{flex:none;display:flex;flex-direction:column;gap:14px;overflow:hidden}
+.mb-h{display:flex;align-items:baseline;gap:14px;height:34px;padding-top:10px;border-top:1px solid #0A1F1A;flex:none}
+.mb-h__n{font-family:ui-monospace,"SF Mono",Menlo,monospace;font-size:12px;font-weight:700;letter-spacing:.08em;color:#0E7A57}
+.mb-h__t{font-family:"Clash Display",sans-serif;font-weight:600;font-size:20px;line-height:1;letter-spacing:-.005em}
+.mb-h__s{margin-left:auto;font-size:13px;color:#56655F}
+.mb-lbl{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#56655F}
+.mb-mono{font-family:ui-monospace,"SF Mono",Menlo,monospace;font-size:12px;letter-spacing:.02em}
+.mb-card{background:#FFFFFF;border-radius:24px;padding:16px 18px;box-shadow:0 1px 0 rgba(10,31,26,.04),0 12px 32px -18px rgba(10,31,26,.28);display:flex;flex-direction:column;gap:10px;overflow:hidden}
+
+/* 01 Abertura */
+.mb-open,.mb-row4,.mb-row5{flex:none;overflow:hidden}
+.mb-open{height:290px;display:grid;grid-template-columns:1fr 290px;align-items:end;gap:32px}
+.mb-open__meta{display:flex;align-items:center;gap:18px}
+.mb-dots{display:flex;gap:6px}
+.mb-dots i{width:12px;height:12px;border-radius:50%;display:block}
+.mb-word{font-family:"Clash Display",sans-serif;font-weight:600;font-size:164px;line-height:.9;letter-spacing:-.035em;margin:18px 0 18px -6px !important;white-space:nowrap}
+.mb-word span{color:#0E7A57;font-weight:700}
+.mb-tag{font-size:32px;font-weight:500;letter-spacing:-.01em;line-height:1.1}
+.mb-open__mark{width:290px;height:290px;display:grid;place-items:center;position:relative}
+.mb-open__mark img{width:262px;height:262px;display:block}
+
+/* 02 Logo */
+.mb-logo{height:300px}
+.mb-tiles{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:16px;height:252px}
+.mb-tile{position:relative;border-radius:24px;overflow:hidden;display:grid;place-items:center;background:#FFFFFF;box-shadow:0 1px 0 rgba(10,31,26,.04),0 12px 32px -18px rgba(10,31,26,.28)}
+.mb-tile--cloud{background:#F4F1EA;box-shadow:inset 0 0 0 1px #E2DDD2}
+.mb-tile--ink{background:#0A1F1A;box-shadow:none}
+.mb-tile__cap{position:absolute;left:14px;bottom:12px;right:14px;font-size:12px;font-weight:700;letter-spacing:.04em;color:#56655F}
+.mb-tile--ink .mb-tile__cap{color:#A9BDB5}
+.mb-tile__img{width:128px;height:128px;display:block;margin-bottom:22px}
+.mb-icon{display:flex;flex-direction:column;align-items:center;gap:14px;margin-bottom:22px}
+.mb-icon__app{width:104px;height:104px;border-radius:22%;display:block;box-shadow:0 14px 28px -14px rgba(10,31,26,.55)}
+.mb-fav{display:flex;align-items:flex-end;gap:14px}
+.mb-fav span{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11px;font-weight:700;color:#56655F}
+.mb-fav img{display:block}
+.mb-render{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.mb-tile--render .mb-tile__cap{color:#F4F1EA;text-shadow:0 1px 8px rgba(10,31,26,.6)}
+
+/* 03 Paleta */
+.mb-pal{height:380px}
+.mb-sws{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:16px;height:166px}
+.mb-sw{border-radius:24px;padding:16px 18px;display:flex;flex-direction:column;justify-content:space-between}
+.mb-sw__name{font-family:"Clash Display",sans-serif;font-weight:600;font-size:22px;line-height:1.1}
+.mb-sw__role{font-size:13px;font-weight:500;margin-top:2px}
+.mb-sw__hex{font-family:"Clash Display",sans-serif;font-weight:600;font-size:26px;line-height:1;letter-spacing:.01em}
+.mb-sw__rgb{font-family:ui-monospace,"SF Mono",Menlo,monospace;font-size:12px;margin-top:4px}
+.mb-palrow{display:grid;grid-template-columns:430px 1fr 330px;gap:16px;height:150px}
+.mb-sup{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px}
+.mb-sup__i{display:flex;flex-direction:column;gap:5px;font-size:11.5px;line-height:1.2}
+.mb-sup__i b{font-weight:700}
+.mb-sup__sw{height:40px;border-radius:12px;display:grid;place-items:center;box-shadow:inset 0 0 0 1px rgba(10,31,26,.08)}
+.mb-sup__sw i{width:14px;height:14px;border-radius:50%;display:block}
+.mb-ctr{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.mb-ctr__i{display:flex;flex-direction:column;gap:5px;font-size:11px;white-space:nowrap;line-height:1.2}
+.mb-ctr__sw{height:52px;border-radius:14px;display:grid;place-items:center;font-family:"Clash Display",sans-serif;font-weight:600;font-size:22px}
+.mb-ok{color:#0A5E43;font-weight:700}
+.mb-no{color:#8E1D13;font-weight:700}
+.mb-bar{display:flex;height:40px;border-radius:12px;overflow:hidden;box-shadow:inset 0 0 0 1px #E2DDD2}
+.mb-bar span{display:flex;align-items:center;padding-left:10px;font-family:"Clash Display",sans-serif;font-weight:600;font-size:14px}
+.mb-leg{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12px;color:#56655F}
+.mb-leg b{color:#0A1F1A}
+
+/* 04 Tipografia + 05 Componentes */
+.mb-row4{height:380px;display:grid;grid-template-columns:500px 1fr;gap:24px}
+.mb-col{display:flex;flex-direction:column;gap:14px;min-width:0;overflow:hidden}
+.mb-spec{display:grid;grid-template-columns:1fr 1fr;gap:16px;height:64px}
+.mb-spec__i{display:flex;align-items:center;gap:14px}
+.mb-spec__aa{font-size:56px;line-height:1;font-weight:600}
+.mb-spec__i b{display:block;font-size:15px}
+.mb-spec__i small{display:block;font-size:12px;color:#56655F}
+.mb-scale{display:flex;flex-direction:column}
+.mb-scale__r{display:grid;grid-template-columns:96px 1fr;align-items:baseline;gap:12px;padding:4px 0;border-bottom:1px solid #E2DDD2}
+.mb-scale__r:last-child{border-bottom:0}
+.mb-scale__k{font-family:ui-monospace,"SF Mono",Menlo,monospace;font-size:11.5px;color:#56655F;white-space:nowrap}
+.mb-comp{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:16px;flex:1;min-height:0}
+.mb-btns{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.mb-mini{background:#FFFFFF;border-radius:24px;overflow:hidden;box-shadow:0 1px 0 rgba(10,31,26,.04),0 12px 32px -18px rgba(10,31,26,.28);display:flex;flex-direction:column}
+.mb-mini__head{background:#0A1F1A;color:#F4F1EA;padding:10px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.mb-mini__perf{position:relative;height:0;border-top:2px dashed #E2DDD2;margin:0 16px}
+.mb-mini__perf::before,.mb-mini__perf::after{content:"";position:absolute;top:-11px;width:20px;height:20px;border-radius:50%;background:#F4F1EA}
+.mb-mini__perf::before{left:-27px}.mb-mini__perf::after{right:-27px}
+.mb-mini__sec{padding:9px 16px 9px;display:flex;flex-direction:column;gap:8px}
+
+/* 06 Motion + 07 Aplicação */
+.mb-row5{height:410px;display:grid;grid-template-columns:1fr 648px;gap:24px}
+.mb-mot{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:16px;flex:1;min-height:0}
+.mb-mc{background:#0A1F1A;color:#F4F1EA;border-radius:24px;padding:16px 18px;display:flex;flex-direction:column;gap:6px;overflow:hidden}
+.mb-mc__top{display:flex;align-items:flex-start;justify-content:space-between;height:52px;margin-bottom:4px}
+.mb-mc__n{font-family:ui-monospace,"SF Mono",Menlo,monospace;font-size:12px;font-weight:700;color:#3DDC97;letter-spacing:.08em}
+.mb-mc__t{font-family:"Clash Display",sans-serif;font-weight:600;font-size:20px;line-height:1.1}
+.mb-mc__p{font-size:13.5px;color:#A9BDB5;line-height:1.4}
+.mb-track{position:relative;width:110px;height:6px;border-radius:6px;background:#24413A;margin-top:8px}
+.mb-track i{position:absolute;top:-4px;left:0;width:14px;height:14px;border-radius:50%;background:#3DDC97}
+.mb-track--gold i{background:#F5B83D}
+.mb-mock{position:relative;border-radius:24px;overflow:hidden;height:364px;background:#0A1F1A}
+.mb-mock img{width:100%;height:100%;object-fit:cover;display:block}
+.mb-mock__chip{position:absolute;left:16px;bottom:16px;background:#F4F1EA;color:#0A1F1A;border-radius:999px;padding:7px 14px;font-size:13px;font-weight:700}
+
+@keyframes mb-glide{0%,15%{transform:translateX(0)}55%,100%{transform:translateX(96px)}}
+@keyframes mb-bounce{0%,15%{transform:translateX(0)}55%,100%{transform:translateX(96px)}}
+@media (prefers-reduced-motion:no-preference){
+  .mb-track i{animation:mb-glide 2.4s cubic-bezier(.2,.8,.2,1) infinite alternate}
+  .mb-track--gold i{animation:mb-bounce 2.4s cubic-bezier(.34,1.56,.64,1) infinite alternate}
+}
+@media (prefers-reduced-motion:reduce){.mb-track i{transform:translateX(96px)}}
+</style>
+</helmet>
+<div class="mb">
+
+  <!-- 01 Abertura -->
+  <section class="mb-open cc-a-rise" style="--d:.05s">
+    <div>
+      <div class="mb-open__meta">
+        <span class="mb-lbl" style="color:#0A1F1A">Identidade visual · Mega da Virada 2026</span>
+        <span class="mb-dots" aria-hidden="true"><i style="background:#0A1F1A"></i><i style="background:#0E7A57"></i><i style="background:#3DDC97"></i><i style="background:#F5B83D"></i><i style="background:#FFFFFF;box-shadow:inset 0 0 0 1px #E2DDD2"></i></span>
+        <span class="mb-lbl" style="margin-left:auto">Manual da marca · v1 · dez. 2026</span>
+      </div>
+      <h1 class="mb-word">Cota <span>Certa</span></h1>
+      <p class="mb-tag">Bolão entre amigos, tudo certinho.</p>
+    </div>
+    <div class="mb-open__mark">
+      <img src="/_blob/1c365ebbfe22c66d4cd4ab0989fc9fd6" alt="Cota Certa">
+    </div>
+  </section>
+
+  <!-- 02 Logo -->
+  <section class="mb-sec mb-logo cc-a-rise" style="--d:.12s">
+    <div class="mb-h"><span class="mb-h__n">02</span><h2 class="mb-h__t">Logo</h2><span class="mb-h__s">Uma bola dividida em 3 cotas. O vazio entre elas forma um ✓.</span></div>
+    <div class="mb-tiles">
+      <div class="mb-tile mb-tile--cloud">
+        <img class="mb-tile__img" src="/_blob/1c365ebbfe22c66d4cd4ab0989fc9fd6" alt="Cota Certa">
+        <span class="mb-tile__cap">Colorido sobre Nuvem</span>
+      </div>
+      <div class="mb-tile mb-tile--ink">
+        <img class="mb-tile__img" src="/_blob/1c365ebbfe22c66d4cd4ab0989fc9fd6" alt="Cota Certa">
+        <span class="mb-tile__cap">Colorido sobre Tinta</span>
+      </div>
+      <div class="mb-tile">
+        <img class="mb-tile__img" src="/_blob/a5b4d97d04716f5546fa2bfbbc32ee67" alt="Cota Certa">
+        <span class="mb-tile__cap">Mono · 1 cor</span>
+      </div>
+      <div class="mb-tile">
+        <div class="mb-icon">
+          <img class="mb-icon__app" src="/_blob/06717b6be0be8ba725f6fe2065fc9c4d" alt="Cota Certa">
+          <div class="mb-fav">
+            <span><img src="/_blob/1c365ebbfe22c66d4cd4ab0989fc9fd6" alt="" width="32" height="32">32 px</span>
+            <span><img src="/_blob/1c365ebbfe22c66d4cd4ab0989fc9fd6" alt="" width="16" height="16">16 px</span>
+          </div>
+        </div>
+        <span class="mb-tile__cap">Ícone do app · favicon</span>
+      </div>
+      <div class="mb-tile mb-tile--ink mb-tile--render">
+        <img class="mb-render" src="/_blob/7af6020b278544335aa8cce6f5e5b8a0" alt="Cota Certa">
+        <span class="mb-tile__cap">Render 3D do ícone</span>
+      </div>
+      <div class="mb-tile mb-tile--ink">
+        <svg viewBox="-20 -20 552 552" width="196" height="196" aria-hidden="true" style="margin-bottom:22px">
+          <defs>
+            <pattern id="mb-grid" x="32" y="32" width="56" height="56" patternUnits="userSpaceOnUse"><path d="M56 0H0V56" fill="none" stroke="#24413A" stroke-width="1.5"></path></pattern>
+          </defs>
+          <rect x="32" y="32" width="448" height="448" fill="url(#mb-grid)" stroke="#24413A" stroke-width="1.5"></rect>
+          <circle cx="256" cy="256" r="224" fill="none" stroke="#A9BDB5" stroke-width="2" stroke-dasharray="6 8"></circle>
+          <path fill="#F5B83D" fill-opacity=".18" stroke="#F5B83D" stroke-width="3" d="M 42.33 188.75 A 224 224 0 0 1 364.13 59.83 L 194.80 285.60 A 14 14 0 0 1 175.20 288.40 Z"></path>
+          <path fill="#0E7A57" fill-opacity=".35" stroke="#2FA57A" stroke-width="3" d="M 270.68 277.75 L 368.00 449.99 A 224 224 0 0 1 32.05 251.04 L 175.20 358.40 A 28 28 0 0 0 214.40 352.80 Z"></path>
+          <path fill="#3DDC97" fill-opacity=".18" stroke="#3DDC97" stroke-width="3" d="M 409.41 92.78 A 224 224 0 0 1 368.00 449.99 L 269.48 279.35 Z"></path>
+          <line x1="256" y1="256" x2="368" y2="449.99" stroke="#A9BDB5" stroke-width="2" stroke-dasharray="4 6"></line>
+          <path d="M35.2 218.4 L192 336 L387.8 74.9" fill="none" stroke="#3DDC97" stroke-opacity=".18" stroke-width="56" stroke-linejoin="round"></path>
+          <path d="M35.2 218.4 L192 336 L387.8 74.9" fill="none" stroke="#3DDC97" stroke-width="5" stroke-dasharray="14 9" stroke-linejoin="round"></path>
+          <circle cx="256" cy="256" r="7" fill="#F4F1EA"></circle>
+          <circle cx="192" cy="336" r="8" fill="#3DDC97"></circle>
+          <text x="266" y="246" fill="#F4F1EA" font-size="24" font-family="Satoshi, sans-serif" font-weight="700">C</text>
+          <text x="150" y="384" fill="#3DDC97" font-size="24" font-family="Satoshi, sans-serif" font-weight="700">V 90°</text>
+          <text x="300" y="506" fill="#A9BDB5" font-size="22" font-family="Satoshi, sans-serif" font-weight="700">R = 4u</text>
+        </svg>
+        <span class="mb-tile__cap">Construção · u = 56 · ✓ em Menta</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- 03 Paleta -->
+  <section class="mb-sec mb-pal cc-a-rise" style="--d:.19s">
+    <div class="mb-h"><span class="mb-h__n">03</span><h2 class="mb-h__t">Paleta 2026</h2><span class="mb-h__s">Calmo e claro no dia a dia. Festa no escuro.</span></div>
+    <div class="mb-sws">
+      <div class="mb-sw" style="background:#0A1F1A;color:#F4F1EA">
+        <div><p class="mb-sw__name">Tinta Floresta</p><p class="mb-sw__role">Fundo escuro e texto</p></div>
+        <div><p class="mb-sw__hex">#0A1F1A</p><p class="mb-sw__rgb">RGB 10 · 31 · 26</p></div>
+      </div>
+      <div class="mb-sw" style="background:#0E7A57;color:#FFFFFF">
+        <div><p class="mb-sw__name">Esmeralda</p><p class="mb-sw__role">Primária · ações</p></div>
+        <div><p class="mb-sw__hex">#0E7A57</p><p class="mb-sw__rgb">RGB 14 · 122 · 87</p></div>
+      </div>
+      <div class="mb-sw" style="background:#3DDC97;color:#0A1F1A">
+        <div><p class="mb-sw__name">Menta Lume</p><p class="mb-sw__role">Acento elétrico · só no escuro</p></div>
+        <div><p class="mb-sw__hex">#3DDC97</p><p class="mb-sw__rgb">RGB 61 · 220 · 151</p></div>
+      </div>
+      <div class="mb-sw" style="background:#F5B83D;color:#0A1F1A">
+        <div><p class="mb-sw__name">Ouro Virada</p><p class="mb-sw__role">Prêmio e festa</p></div>
+        <div><p class="mb-sw__hex">#F5B83D</p><p class="mb-sw__rgb">RGB 245 · 184 · 61</p></div>
+      </div>
+      <div class="mb-sw" style="background:#F4F1EA;color:#0A1F1A;box-shadow:inset 0 0 0 1.5px #E2DDD2">
+        <div><p class="mb-sw__name">Nuvem</p><p class="mb-sw__role">Fundo claro</p></div>
+        <div><p class="mb-sw__hex">#F4F1EA</p><p class="mb-sw__rgb">RGB 244 · 241 · 234</p></div>
+      </div>
+    </div>
+    <div class="mb-palrow">
+      <div class="mb-card">
+        <span class="mb-lbl">Escala de apoio</span>
+        <div class="mb-sup">
+          <div class="mb-sup__i"><span class="mb-sup__sw" style="background:#FFFFFF"></span><b>Papel</b><span class="mb-mono" style="font-size:10.5px">#FFFFFF</span></div>
+          <div class="mb-sup__i"><span class="mb-sup__sw" style="background:#E2DDD2"></span><b>Linha</b><span class="mb-mono" style="font-size:10.5px">#E2DDD2</span></div>
+          <div class="mb-sup__i"><span class="mb-sup__sw" style="background:#56655F"></span><b>Texto 2º</b><span class="mb-mono" style="font-size:10.5px">#56655F</span></div>
+          <div class="mb-sup__i"><span class="mb-sup__sw" style="background:#E1F6EC"><i style="background:#0A5E43"></i></span><b>Sucesso</b><span class="mb-mono" style="font-size:10.5px">#0A5E43</span></div>
+          <div class="mb-sup__i"><span class="mb-sup__sw" style="background:#FCF0D6"><i style="background:#5E4100"></i></span><b>Alerta</b><span class="mb-mono" style="font-size:10.5px">#5E4100</span></div>
+          <div class="mb-sup__i"><span class="mb-sup__sw" style="background:#FBE3DF"><i style="background:#B42318"></i></span><b>Erro</b><span class="mb-mono" style="font-size:10.5px">#B42318</span></div>
+          <div class="mb-sup__i"><span class="mb-sup__sw" style="background:#E3EDFA"><i style="background:#1D5FA8"></i></span><b>Info</b><span class="mb-mono" style="font-size:10.5px">#1D5FA8</span></div>
+        </div>
+      </div>
+      <div class="mb-card">
+        <span class="mb-lbl">Pares de contraste</span>
+        <div class="mb-ctr">
+          <div class="mb-ctr__i"><span class="mb-ctr__sw" style="background:#F4F1EA;color:#0A1F1A;box-shadow:inset 0 0 0 1px #E2DDD2">Aa</span><span>Tinta/Nuvem</span><span class="mb-ok">15,2:1 ✓</span></div>
+          <div class="mb-ctr__i"><span class="mb-ctr__sw" style="background:#F5B83D;color:#0A1F1A">Aa</span><span>Tinta/Ouro</span><span class="mb-ok">9,7:1 ✓</span></div>
+          <div class="mb-ctr__i"><span class="mb-ctr__sw" style="background:#0E7A57;color:#FFFFFF">Aa</span><span>Branco/Esmeralda</span><span class="mb-ok">5,3:1 ✓</span></div>
+          <div class="mb-ctr__i"><span class="mb-ctr__sw" style="background:#0A1F1A;color:#3DDC97">Aa</span><span>Menta/Tinta</span><span class="mb-ok">9,7:1 ✓</span></div>
+          <div class="mb-ctr__i"><span class="mb-ctr__sw" style="background:#F4F1EA;color:#3DDC97;box-shadow:inset 0 0 0 1px #E2DDD2">Aa</span><span>Menta/Nuvem</span><span class="mb-no">1,6:1 · não</span></div>
+        </div>
+      </div>
+      <div class="mb-card">
+        <span class="mb-lbl">Proporção de uso</span>
+        <div class="mb-bar" aria-hidden="true">
+          <span style="width:60%;background:#F4F1EA;color:#0A1F1A">60</span>
+          <span style="width:25%;background:#0A1F1A;color:#F4F1EA">25</span>
+          <span style="width:10%;background:#0E7A57;color:#FFFFFF;padding-left:6px">10</span>
+          <span style="width:2.5%;background:#F5B83D;padding:0"></span>
+          <span style="width:2.5%;background:#3DDC97;padding:0"></span>
+        </div>
+        <div class="mb-leg"><span><b>60%</b> Nuvem</span><span><b>25%</b> Tinta</span><span><b>10%</b> Esmeralda</span><span><b>5%</b> Ouro + Menta</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 04 Tipografia + 05 Componentes -->
+  <section class="mb-row4 cc-a-rise" style="--d:.26s">
+    <div class="mb-col">
+      <div class="mb-h"><span class="mb-h__n">04</span><h2 class="mb-h__t">Tipografia</h2><span class="mb-h__s">Números grandes, texto calmo.</span></div>
+      <div class="mb-spec">
+        <div class="mb-spec__i"><span class="mb-spec__aa" style="font-family:'Clash Display',sans-serif">Aa</span><span><b>Clash Display</b><small>Títulos e números · 500 600 700</small></span></div>
+        <div class="mb-spec__i"><span class="mb-spec__aa" style="font-family:'Satoshi',sans-serif;font-weight:500">Aa</span><span><b>Satoshi</b><small>Texto · 400 500 700</small></span></div>
+      </div>
+      <div class="mb-scale">
+        <div class="mb-scale__r"><span class="mb-scale__k">Display 40</span><span class="cc-display cc-num">R$ 25,00</span></div>
+        <div class="mb-scale__r"><span class="mb-scale__k">H1 28</span><span class="cc-h1">Bolão da Firma 2026</span></div>
+        <div class="mb-scale__r"><span class="mb-scale__k">H2 22</span><span class="cc-h2">150 jogos de 6 dezenas</span></div>
+        <div class="mb-scale__r"><span class="mb-scale__k">H3 17</span><span class="cc-h3">Cota 07 · Bruno Lima</span></div>
+        <div class="mb-scale__r"><span class="mb-scale__k">Corpo 15</span><span style="font-size:15px">Pague direto ao organizador por Pix.</span></div>
+        <div class="mb-scale__r"><span class="mb-scale__k">Legenda 13</span><span style="font-size:13px;color:#56655F">Fecha 30/12 às 18:00 · 28 de 40 reservadas</span></div>
+        <div class="mb-scale__r"><span class="mb-scale__k">Rótulo 12</span><span class="cc-label">Cotas pagas</span></div>
+      </div>
+    </div>
+    <div class="mb-col">
+      <div class="mb-h"><span class="mb-h__n">05</span><h2 class="mb-h__t">Componentes-chave</h2><span class="mb-h__s">Status sempre com texto e cor.</span></div>
+      <div class="mb-comp">
+        <div class="mb-card">
+          <span class="mb-lbl">Botões</span>
+          <div class="mb-btns">
+            <button class="cc-btn cc-btn--sm" type="button">Reservar cota</button>
+            <button class="cc-btn cc-btn--sm cc-btn--mint" type="button">Já paguei</button>
+            <button class="cc-btn cc-btn--sm cc-btn--gold" type="button">Ver resultado</button>
+            <button class="cc-btn cc-btn--sm cc-btn--ghost" type="button">Compartilhar</button>
+          </div>
+        </div>
+        <div class="mb-card">
+          <span class="mb-lbl">Bolas e chips · normal · escolhida · acerto</span>
+          <div style="display:flex;align-items:center;gap:8px">
+            <span class="cc-ball">06</span>
+            <span class="cc-ball cc-ball--on">10</span>
+            <span class="cc-ball cc-ball--on">17</span>
+            <span class="cc-ball cc-ball--hit">44</span>
+            <span class="cc-ball cc-ball--hit">55</span>
+          </div>
+          <div class="cc-chips">
+            <span class="cc-chip cc-chip--on" style="min-height:36px">Meus números</span>
+            <span class="cc-chip" style="min-height:36px">Surpresinha</span>
+          </div>
+        </div>
+        <div class="mb-card">
+          <span class="mb-lbl">Status</span>
+          <div class="cc-chips" style="gap:8px">
+            <span class="cc-st cc-st--gray">Reservada</span>
+            <span class="cc-st cc-st--yel">Informado</span>
+            <span class="cc-st cc-st--grn">Paga</span>
+            <span class="cc-st cc-st--red">Divergente</span>
+            <span class="cc-st cc-st--gold">Premiada</span>
+            <span class="cc-st cc-st--blue">Recebido</span>
+          </div>
+        </div>
+        <div class="mb-mini">
+          <div class="mb-mini__head">
+            <div><span class="cc-label" style="color:#A9BDB5;font-size:11px">Bilhete · Bolão da Firma 2026</span><p class="cc-h3" style="margin-top:2px">Cota 07 · Bruno Lima</p></div>
+            <span class="cc-st cc-st--grn">Paga</span>
+          </div>
+          <div class="mb-mini__sec" style="padding-top:8px;padding-bottom:10px">
+            <div style="display:flex;gap:5px"><span class="cc-ball cc-ball--sm cc-ball--hit">04</span><span class="cc-ball cc-ball--sm cc-ball--hit">10</span><span class="cc-ball cc-ball--sm cc-ball--hit">17</span><span class="cc-ball cc-ball--sm">22</span><span class="cc-ball cc-ball--sm cc-ball--hit">44</span><span class="cc-ball cc-ball--sm cc-ball--hit">55</span></div>
+          </div>
+          <div class="mb-mini__perf"></div>
+          <div class="mb-mini__sec" style="flex-direction:row;align-items:center;justify-content:space-between">
+            <span class="cc-seal" style="font-size:13px;padding:6px 10px"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg>A3F9-77C2</span>
+            <span class="mb-mono" style="color:#56655F;font-size:11px">CC-FIRMA26-07-K7Q2</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 06 Motion + 07 Aplicação -->
+  <section class="mb-row5 cc-a-rise" style="--d:.33s">
+    <div class="mb-col">
+      <div class="mb-h"><span class="mb-h__n">06</span><h2 class="mb-h__t">Princípios de motion</h2><span class="mb-h__s">Calmo no dia a dia, festa na hora certa.</span></div>
+      <div class="mb-mot">
+        <div class="mb-mc">
+          <div class="mb-mc__top">
+            <span class="mb-mc__n">01</span>
+            <div>
+              <svg width="110" height="40" viewBox="0 -4 110 48" aria-hidden="true"><path d="M0 40 L110 40" stroke="#24413A" stroke-width="1.5"></path><path d="M0 40 C 22 8, 22 0, 110 0" fill="none" stroke="#3DDC97" stroke-width="2.5"></path></svg>
+              <div class="mb-track" aria-hidden="true"><i></i></div>
+            </div>
+          </div>
+          <p class="mb-mc__t">Rápido e macio</p>
+          <p class="mb-mc__p">200–600 ms, ease-out (0.2, 0.8, 0.2, 1). Entra rápido e assenta devagar.</p>
+        </div>
+        <div class="mb-mc">
+          <div class="mb-mc__top">
+            <span class="mb-mc__n">02</span>
+            <div>
+              <svg width="110" height="40" viewBox="0 -16 110 60" aria-hidden="true"><path d="M0 40 L110 40" stroke="#24413A" stroke-width="1.5"></path><path d="M0 0 L110 0" stroke="#24413A" stroke-width="1" stroke-dasharray="3 4"></path><path d="M0 40 C 37 -22, 70 0, 110 0" fill="none" stroke="#F5B83D" stroke-width="2.5"></path></svg>
+              <div class="mb-track mb-track--gold" aria-hidden="true"><i></i></div>
+            </div>
+          </div>
+          <p class="mb-mc__t">Mola só em momentos de festa</p>
+          <p class="mb-mc__p">spring (0.34, 1.56, 0.64, 1) no selo, no sorteio e no prêmio. No dia a dia, nada quica.</p>
+        </div>
+        <div class="mb-mc">
+          <div class="mb-mc__top">
+            <span class="mb-mc__n">03</span>
+            <div style="display:flex;gap:10px;color:#3DDC97" aria-hidden="true">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><path d="M8 12.5l2.6 2.6L16 9.5"></path></svg>
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg>
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#F5B83D" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><path d="M9 9.5h4.5L10 15"></path></svg>
+            </div>
+          </div>
+          <p class="mb-mc__t">Toda animação conta algo</p>
+          <p class="mb-mc__p">Confirmar, selar, sortear. Se o movimento não explica uma mudança de estado, ele sai.</p>
+        </div>
+        <div class="mb-mc">
+          <div class="mb-mc__top">
+            <span class="mb-mc__n">04</span>
+            <svg width="52" height="30" viewBox="0 0 52 30" aria-hidden="true"><rect x="1" y="1" width="50" height="28" rx="14" fill="#3DDC97"></rect><circle cx="37" cy="15" r="10" fill="#0A1F1A"></circle></svg>
+          </div>
+          <p class="mb-mc__t">Respeita “reduzir movimento”</p>
+          <p class="mb-mc__p">Com a preferência ligada, cada tela aparece direto no estado final, sem perder nenhuma informação.</p>
+        </div>
+      </div>
+    </div>
+    <div class="mb-col">
+      <div class="mb-h"><span class="mb-h__n">07</span><h2 class="mb-h__t">Aplicação</h2><span class="mb-h__s">App, ícone e papelaria.</span></div>
+      <div class="mb-mock">
+        <img src="/_blob/835b6d0dfbbfcc8b6b1c1f225a9fa905" alt="Mockup da marca Cota Certa em app, ícone e papelaria">
+        <span class="mb-mock__chip">Cota Certa · Mega da Virada 2026</span>
+      </div>
+    </div>
+  </section>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":2000}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Criar bolão · Cotas e jogos</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="/_blob/dc0888baf90dcb4bb18e3f21929d2e41">
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+a{color:#0E7A57}a:hover{color:#0A5E43}
+sc-for,sc-if{display:contents}
+.chip5{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.chip5 .cc-chip{justify-content:center;padding:0;min-height:44px;transition:background .2s,color .2s}
+.cc-stepper button{display:grid;place-items:center;line-height:1}
+.stv{min-width:46px;text-align:center;font-size:22px}
+.sim-n{font-size:34px;line-height:1}
+</style>
+</helmet>
+<div class="cc-screen">
+  <div class="cc-safe-top"></div>
+  <div class="cc-top">
+    <a class="cc-iconbtn" href="B01-Criar-Nome.dc.html" aria-label="Voltar"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></a>
+    <div style="flex:1;display:flex;flex-direction:column;gap:7px;padding:0 6px">
+      <div class="cc-row"><span class="cc-small" style="font-weight:700">Passo 2 de 4</span><span class="cc-small cc-muted">Cotas e jogos</span></div>
+      <div class="cc-steps" aria-hidden="true"><i class="on"></i><i class="on cc-a-fill" style="width:100%;--d:.15s"></i><i></i><i></i></div>
+    </div>
+    <div style="width:44px" aria-hidden="true"></div>
+  </div>
+
+  <div class="cc-body" style="gap:12px;padding-top:8px;padding-bottom:10px">
+    <h1 class="cc-h1 cc-a-rise" style="--d:.05s">Cotas e jogos</h1>
+
+    <div class="cc-seg cc-a-rise" style="--d:.08s" role="group" aria-label="Como calcular">
+      <button class="{{ segValor }}" aria-pressed="{{ modoValorTxt }}" onClick="{{ pickValor }}">Pelo valor da cota</button>
+      <button class="{{ segJogos }}" aria-pressed="{{ modoJogosTxt }}" onClick="{{ pickJogos }}">Pelos jogos</button>
+    </div>
+
+    <div class="cc-a-rise" style="--d:.12s">
+      <sc-if value="{{ modoValor }}" hint-placeholder-val="{{ true }}">
+        <div class="cc-label" style="margin-bottom:8px">Valor da cota</div>
+        <div class="chip5">
+          <sc-for list="{{ chips }}" as="c" hint-placeholder-count="5">
+            <button class="{{ c.cls }}" aria-pressed="{{ c.on }}" onClick="{{ c.pick }}">{{ c.label }}</button>
+          </sc-for>
+        </div>
+      </sc-if>
+      <sc-if value="{{ modoJogos }}" hint-placeholder-val="{{ false }}">
+        <div class="cc-label" style="margin-bottom:8px">Quantos jogos de 6</div>
+        <div class="cc-row" style="background:var(--paper);border-radius:18px;padding:6px 6px 6px 16px;box-shadow:var(--shadow)">
+          <div><div style="font-weight:700">Jogos de 6 dezenas</div><div class="cc-small cc-muted">A cota sai por <strong style="color:var(--ink)">{{ valorTxt }}</strong></div></div>
+          <div class="cc-stepper">
+            <button aria-label="Menos 10 jogos" onClick="{{ jogosMenos }}">−</button>
+            <span class="cc-num stv">{{ jogosAlvo }}</span>
+            <button aria-label="Mais 10 jogos" onClick="{{ jogosMais }}">+</button>
+          </div>
+        </div>
+      </sc-if>
+    </div>
+
+    <div class="cc-card cc-a-rise" style="--d:.16s;padding:4px 8px 4px 16px;gap:0">
+      <div class="cc-row" style="min-height:56px">
+        <div><div style="font-weight:700">Quantidade de cotas</div><div class="cc-small cc-muted">{{ valorTxt }} cada</div></div>
+        <div class="cc-stepper">
+          <button aria-label="Menos uma cota" onClick="{{ cotasMenos }}">−</button>
+          <span class="cc-num stv">{{ cotas }}</span>
+          <button aria-label="Mais uma cota" onClick="{{ cotasMais }}">+</button>
+        </div>
+      </div>
+      <hr class="cc-divider" style="margin:0">
+      <div class="cc-row" style="min-height:56px">
+        <div><div style="font-weight:700">Máx. por pessoa</div><div class="cc-small cc-muted">Limite justo para todos</div></div>
+        <div class="cc-stepper">
+          <button aria-label="Menos uma cota por pessoa" onClick="{{ maxMenos }}">−</button>
+          <span class="cc-num stv">{{ max }}</span>
+          <button aria-label="Mais uma cota por pessoa" onClick="{{ maxMais }}">+</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="cc-card cc-card--ink cc-a-rise" style="--d:.22s;gap:10px" aria-live="polite">
+      <div class="cc-label">Simulação, se todas forem pagas</div>
+      <div class="cc-row" style="align-items:flex-end">
+        <div>
+          <div class="cc-small cc-muted">Arrecadação · {{ conta }}</div>
+          <div class="cc-num sim-n" style="color:#fff;margin-top:4px">{{ arrec }}</div>
+        </div>
+        <div style="text-align:right">
+          <div class="cc-small cc-muted">jogos de 6</div>
+          <div class="cc-num sim-n" style="color:var(--mint);margin-top:4px">{{ jogos }}</div>
+        </div>
+      </div>
+      <div class="cc-prog" role="img" aria-label="{{ usoLabel }}"><i class="cc-a-fill" style="{{ usoStyle }}"></i></div>
+      <div class="cc-row cc-small"><span class="cc-muted">Custo dos jogos <strong style="color:var(--cloud)">{{ custo }}</strong></span><span class="cc-muted">Sobra <strong style="color:var(--gold)">{{ sobra }}</strong></span></div>
+      <p class="cc-p cc-small cc-muted" style="font-size:12.5px;line-height:1.4">Se nem todas forem pagas, o app refaz a conta no fechamento (bolão elástico).</p>
+    </div>
+
+    <div class="cc-banner cc-banner--warn cc-a-rise" style="--d:.28s;font-size:13.5px;padding:10px 14px">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none;margin-top:1px"><circle cx="12" cy="12" r="9"/><path d="M12 8v5"/><path d="M12 16.5v.01"/></svg>
+      <span>Jogos maiores não aumentam sua chance por real: o preço sobe na mesma proporção.</span>
+    </div>
+  </div>
+
+  <div class="cc-foot">
+    <a href="B03-Modo-Pagamento.dc.html" class="cc-btn">Continuar</a>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() {
+const s = this.state || {};
+const modo = s.modo || 'valor';
+const cotas = s.cotas != null ? s.cotas : 40;
+const max = s.max != null ? s.max : 4;
+const jogosAlvo = s.jogosAlvo != null ? s.jogosAlvo : 166;
+let valorC = (s.valor != null ? s.valor : 25) * 100;
+if (modo === 'jogos') { valorC = Math.ceil(jogosAlvo * 600 / cotas); }
+const brl = function (c) {
+  const i = Math.floor(c / 100);
+  const d = String(c % 100).padStart(2, '0');
+  return 'R$ ' + String(i).replace(/\B(?=(\d{3})+(?!\d))/g, '.') + ',' + d;
+};
+const arrecC = valorC * cotas;
+const jogos = Math.floor(arrecC / 600);
+const custoC = jogos * 600;
+const sobraC = arrecC - custoC;
+const uso = arrecC > 0 ? Math.round(custoC / arrecC * 1000) / 10 : 0;
+const valorSel = s.valor != null ? s.valor : 25;
+return {
+  modoValor: modo === 'valor',
+  modoJogos: modo === 'jogos',
+  modoValorTxt: String(modo === 'valor'),
+  modoJogosTxt: String(modo === 'jogos'),
+  segValor: modo === 'valor' ? 'cc-seg__opt cc-seg__opt--on' : 'cc-seg__opt',
+  segJogos: modo === 'jogos' ? 'cc-seg__opt cc-seg__opt--on' : 'cc-seg__opt',
+  pickValor: () => this.setState({ modo: 'valor' }),
+  pickJogos: () => this.setState({ modo: 'jogos', jogosAlvo: jogos }),
+  chips: [10, 20, 25, 50, 100].map(v => ({
+    label: 'R$ ' + v,
+    cls: v === valorSel ? 'cc-chip cc-chip--on' : 'cc-chip',
+    on: String(v === valorSel),
+    pick: () => this.setState({ valor: v })
+  })),
+  cotas: cotas,
+  max: max,
+  jogosAlvo: jogosAlvo,
+  cotasMenos: () => this.setState({ cotas: Math.max(5, cotas - 1), max: Math.min(max, Math.max(1, cotas - 1)) }),
+  cotasMais: () => this.setState({ cotas: Math.min(200, cotas + 1) }),
+  maxMenos: () => this.setState({ max: Math.max(1, max - 1) }),
+  maxMais: () => this.setState({ max: Math.min(cotas, 10, max + 1) }),
+  jogosMenos: () => this.setState({ jogosAlvo: Math.max(10, jogosAlvo - 10) }),
+  jogosMais: () => this.setState({ jogosAlvo: Math.min(2000, jogosAlvo + 10) }),
+  valorTxt: brl(valorC),
+  conta: cotas + ' × ' + brl(valorC),
+  arrec: brl(arrecC),
+  jogos: String(jogos),
+  custo: brl(custoC),
+  sobra: brl(sobraC),
+  usoStyle: 'width:' + uso + '%',
+  usoLabel: uso + '% da arrecadação vira jogo'
+};
+}
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>M02 · Animação Pix recebido</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="/_blob/dc0888baf90dcb4bb18e3f21929d2e41">
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+a{color:#0E7A57}a:hover{color:#0A5E43}
+.m2-stage{position:absolute;left:0;right:0;top:54px;bottom:44px;padding:8px 20px 0;display:flex;flex-direction:column;gap:14px}
+.m2-head{padding:0 2px}
+.m2-main{align-items:center;text-align:center;padding:30px 22px 24px;gap:14px}
+.m2-icon{position:relative;width:120px;height:120px;margin-bottom:4px}
+.m2-disc{position:absolute;inset:0;border-radius:50%;background:#0E7A57}
+.m2-ring{position:absolute;inset:0;border-radius:50%;box-shadow:inset 0 0 0 4px #3DDC97;opacity:0}
+.m2-wait{position:absolute;inset:0;display:grid;place-items:center;color:#5E4100;opacity:0}
+.m2-pulse{position:absolute;inset:0;border-radius:50%}
+.m2-chk{position:absolute;inset:0;display:block}
+.m2-chk path{stroke-dasharray:80;stroke-dashoffset:0}
+.m2-swap{display:grid;width:100%}
+.m2-swap > *{grid-area:1/1}
+.m2-l-wait{opacity:0}
+.m2-amt{display:flex;align-items:baseline;justify-content:center;gap:10px}
+.m2-cota{width:48px;height:48px;border-radius:14px;display:grid;place-items:center;font-family:"Clash Display",sans-serif;font-weight:600;font-size:18px;background:#0E7A57;color:#FFFFFF;flex:none}
+.m2-pills{display:grid;justify-items:end}
+.m2-pills > *{grid-area:1/1}
+.m2-p-wait{opacity:0}
+.m2-progfill{width:57.5%}
+.m2-replay{position:absolute;top:8px;right:12px;z-index:5;display:inline-flex;align-items:center;min-height:44px;padding:0;border:0;background:transparent;color:#56655F;font-family:"Satoshi",sans-serif;font-size:12px;font-weight:700;cursor:pointer}
+.m2-replay span{display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 12px;border-radius:999px;background:#FFFFFF;box-shadow:inset 0 0 0 1px #E2DDD2}
+.m2-replay:hover span{color:#0A1F1A}
+.m2-cap{position:absolute;left:0;right:0;bottom:16px;text-align:center;font-size:12px;font-weight:500;color:#56655F;margin:0}
+.m2-cap b{color:#0A1F1A;font-weight:700}
+
+@keyframes m2-wait{0%,38%{opacity:1}44%,94%{opacity:0}100%{opacity:1}}
+@keyframes m2-done{0%,41%{opacity:0;transform:translateY(8px)}49%,91%{opacity:1;transform:translateY(0)}97%,100%{opacity:0;transform:translateY(0)}}
+@keyframes m2-disc{
+  0%,40%{background:#FCF0D6;transform:scale(1)}
+  44%{background:#0E7A57;transform:scale(.9);animation-timing-function:cubic-bezier(.34,1.56,.64,1)}
+  52%{background:#0E7A57;transform:scale(1)}
+  92%{background:#0E7A57;transform:scale(1)}
+  98%,100%{background:#FCF0D6;transform:scale(1)}
+}
+@keyframes m2-pulse{0%,100%{box-shadow:0 0 0 0 rgba(245,184,61,.55)}60%{box-shadow:0 0 0 18px rgba(245,184,61,0)}}
+@keyframes m2-draw{
+  0%,45%{stroke-dashoffset:80;opacity:1;animation-timing-function:cubic-bezier(.2,.8,.2,1)}
+  56%{stroke-dashoffset:0;opacity:1}
+  91%{stroke-dashoffset:0;opacity:1}
+  96%,100%{stroke-dashoffset:0;opacity:0}
+}
+@keyframes m2-ring{
+  0%,46%{opacity:0;transform:scale(.85)}
+  48%{opacity:1;transform:scale(1)}
+  66%,100%{opacity:0;transform:scale(1.9)}
+}
+@keyframes m2-cota{
+  0%,50%{background:#ECE8DF;color:#4C5A54;transform:scale(1)}
+  54%{background:#0E7A57;color:#FFFFFF;transform:scale(1.12)}
+  59%{transform:scale(1)}
+  92%{background:#0E7A57;color:#FFFFFF}
+  98%,100%{background:#ECE8DF;color:#4C5A54}
+}
+@keyframes m2-pw{0%,50%{opacity:1}54%,94%{opacity:0}99%,100%{opacity:1}}
+@keyframes m2-pd{0%,51%{opacity:0;transform:scale(.7)}56%{opacity:1;transform:scale(1.08)}60%,92%{opacity:1;transform:scale(1)}97%,100%{opacity:0}}
+@keyframes m2-prog{0%,52%{width:55%}62%,92%{width:57.5%}99%,100%{width:55%}}
+@media (prefers-reduced-motion:no-preference){
+  .m2-wait,.m2-l-wait{animation:m2-wait 6s infinite both}
+  .m2-l-done{animation:m2-done 6s infinite both}
+  .m2-disc{animation:m2-disc 6s infinite both}
+  .m2-pulse{animation:m2-pulse 1.5s ease-out infinite}
+  .m2-chk path{animation:m2-draw 6s infinite both}
+  .m2-ring{animation:m2-ring 6s cubic-bezier(.2,.8,.2,1) infinite both}
+  .m2-cota{animation:m2-cota 6s infinite both}
+  .m2-p-wait,.m2-n-wait{animation:m2-pw 6s infinite both}
+  .m2-p-done,.m2-n-done{animation:m2-pd 6s infinite both}
+  .m2-progfill{animation:m2-prog 6s cubic-bezier(.2,.8,.2,1) infinite both}
+}
+</style>
+</helmet>
+<div class="cc-screen">
+  <div class="cc-safe-top"></div>
+  <sc-if value="{{ on }}" hint-placeholder-val="{{ true }}">
+    <div class="m2-stage">
+      <div class="m2-head">
+        <span class="cc-label">Bolão da Firma 2026 · cota 07</span>
+        <h1 class="cc-h1" style="margin-top:4px">Pagamento da cota</h1>
+      </div>
+
+      <div class="cc-card m2-main">
+        <div class="m2-icon">
+          <span class="m2-ring" aria-hidden="true"></span>
+          <span class="m2-disc" aria-hidden="true"></span>
+          <div class="m2-wait" aria-hidden="true">
+            <span class="m2-pulse"></span>
+            <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"></circle><path d="M12 7.5V12l3 2"></path></svg>
+          </div>
+          <svg class="m2-chk" viewBox="0 0 120 120" aria-hidden="true"><path d="M36 62 L53 78 L86 44" fill="none" stroke="#FFFFFF" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+        </div>
+
+        <div class="m2-swap">
+          <div class="m2-l-wait">
+            <h2 class="cc-h2">Esperando seu Pix…</h2>
+            <p class="cc-p cc-muted" style="margin-top:6px">Assim que o Pix cair na conta do Carlos A. Silva, sua cota fica verde.</p>
+          </div>
+          <div class="m2-l-done">
+            <h2 class="cc-h2">Pix recebido na conta do organizador</h2>
+            <p class="cc-p cc-muted" style="margin-top:6px">Confirmado pelo AbacatePay do Carlos. Sua cota está paga.</p>
+          </div>
+        </div>
+
+        <hr class="cc-divider" style="width:100%">
+        <div class="m2-amt">
+          <span class="cc-num" style="font-size:30px">R$ 25,00</span>
+          <span class="cc-mono cc-muted">Pix ID FIRMA26C07</span>
+        </div>
+      </div>
+
+      <div class="cc-item">
+        <span class="m2-cota">07</span>
+        <div class="cc-item__main">
+          <p class="cc-item__title cc-p">Cota 07 · Bruno Lima</p>
+          <p class="cc-small cc-muted cc-p">Bolão da Firma 2026</p>
+        </div>
+        <div class="m2-pills">
+          <span class="cc-st cc-st--gray m2-p-wait">Aguardando</span>
+          <span class="cc-st cc-st--grn m2-p-done">Paga</span>
+        </div>
+      </div>
+
+      <div class="cc-card" style="gap:8px">
+        <div class="cc-row">
+          <span class="cc-label">Cotas pagas</span>
+          <span class="m2-pills" style="font-weight:700;font-size:14px">
+            <span class="m2-n-wait" style="opacity:0">22 de 40</span>
+            <span class="m2-n-done">23 de 40</span>
+          </span>
+        </div>
+        <div class="cc-prog"><i class="m2-progfill"></i></div>
+      </div>
+
+      <div class="cc-banner cc-banner--info">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none;margin-top:1px"><circle cx="12" cy="12" r="9"></circle><path d="M12 11v5"></path><path d="M12 8h.01"></path></svg>
+        <span>O pagamento vai direto para o organizador. O Cota Certa não recebe nem guarda dinheiro.</span>
+      </div>
+    </div>
+  </sc-if>
+  <button class="m2-replay" type="button" onClick="{{ replay }}" aria-label="Repetir animação"><span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"></path><path d="M3 4v5h5"></path></svg>Repetir</span></button>
+  <p class="m2-cap"><b>Pix confirmado</b> · ✓ 0,6 s · ease-out(0.2, 0.8, 0.2, 1) · loop 6 s</p>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() {
+const st = this.state || {};
+return {
+on: st.off ? false : true,
+replay: () => {
+this.setState({ off: true });
+setTimeout(() => this.setState({ off: false }), 80);
+}
+};
+}
+}
+</script>
+</body>
+</html>

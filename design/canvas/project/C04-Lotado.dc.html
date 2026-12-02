@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>C04 · Convite lotado</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="/_blob/dc0888baf90dcb4bb18e3f21929d2e41">
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+a{color:#0E7A57}a:hover{color:#0A5E43}
+.lt-url{flex:none;display:flex;justify-content:center;padding:0 20px 10px}
+.lt-url__pill{display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 12px;border-radius:999px;background:#E9E5DC;color:#56655F}
+.lt-proto{display:flex;align-items:center;gap:8px;border:1.5px dashed #C9C3B6;border-radius:16px;padding:4px 4px 4px 12px}
+.lt-proto .cc-seg{flex:1;padding:3px}
+.lt-proto .cc-seg__opt{min-height:38px;font-size:13px}
+.lt-hero{position:relative;overflow:hidden;gap:10px;padding:16px 18px}
+.lt-hero__ghost{position:absolute;right:-40px;top:-40px;width:150px;height:150px;opacity:.12;pointer-events:none}
+.lt-badge{display:inline-flex;align-items:center;height:26px;padding:0 10px;border-radius:999px;background:#3DDC97;color:#0A1F1A;font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase}
+.lt-full{display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 10px;border-radius:999px;background:#F5B83D;color:#0A1F1A;font-size:12px;font-weight:700}
+.lt-ver{display:inline-flex;align-items:center;gap:4px;color:#3DDC97;font-size:12.5px;font-weight:700}
+.lt-bar{position:relative;height:10px;border-radius:999px;background:#24413A;overflow:hidden}
+.lt-bar i{position:absolute;left:0;top:0;bottom:0;border-radius:inherit;display:block}
+.lt-queue{display:flex;align-items:center;gap:0;justify-content:center;padding:6px 0 2px}
+.lt-q{display:flex;flex-direction:column;align-items:center;gap:6px;width:84px;font-size:12px;font-weight:700;color:#56655F}
+.lt-q .cc-av{width:48px;height:48px;font-size:15px}
+.lt-q__you{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;background:#0A1F1A;color:#3DDC97;font-family:"Clash Display",sans-serif;font-weight:600;font-size:16px}
+.lt-line{flex:1;max-width:34px;height:2px;background:repeating-linear-gradient(90deg,#C9C3B6 0 5px,transparent 5px 9px);margin-bottom:22px}
+.lt-pt{display:flex;gap:10px;align-items:flex-start;font-size:14px}
+</style>
+</helmet>
+<div class="cc-screen">
+  <div class="cc-safe-top" style="height:48px"></div>
+  <div class="lt-url">
+    <span class="lt-url__pill">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"></rect><path d="M8 11V8a4 4 0 0 1 8 0v3"></path></svg>
+      <span class="cc-mono">cotacerta.app/b/FIRMA26</span>
+    </span>
+  </div>
+
+  <main class="cc-body" style="gap:12px;padding-bottom:8px">
+    <div class="lt-proto" aria-label="Estado do protótipo">
+      <span class="cc-label" style="font-size:10.5px">Ver estado</span>
+      <div class="cc-seg">
+        <button type="button" class="cc-seg__opt" style="{{ segLot }}" onClick="{{ verLotado }}">Bolão lotado</button>
+        <button type="button" class="cc-seg__opt" style="{{ segApr }}" onClick="{{ verAprov }}">Pede aprovação</button>
+      </div>
+    </div>
+
+    <section class="cc-card cc-card--ink lt-hero cc-a-rise" style="--d:.05s">
+      <img class="lt-hero__ghost" src="/_blob/1c365ebbfe22c66d4cd4ab0989fc9fd6" alt="" aria-hidden="true">
+      <div class="cc-row">
+        <span class="lt-badge">Convite</span>
+        <sc-if value="{{ isLot }}" hint-placeholder-val="{{ true }}">
+          <span class="lt-full cc-a-pop" style="--d:.4s">Bolão lotado</span>
+        </sc-if>
+        <sc-if value="{{ isApr }}" hint-placeholder-val="{{ false }}">
+          <span class="lt-full cc-a-pop" style="--d:.4s;background:#E1F6EC;color:#0A4A35">Com aprovação</span>
+        </sc-if>
+      </div>
+      <div>
+        <h1 class="cc-h1" style="font-size:28px">Bolão da Firma 2026</h1>
+        <p class="cc-p cc-muted" style="margin-top:3px;font-size:14px">Mega da Virada 2026 · apostas até 31/12</p>
+      </div>
+      <div style="display:flex;align-items:center;gap:10px">
+        <span class="cc-av cc-av--b" aria-hidden="true">CA</span>
+        <div>
+          <div style="font-weight:700">Carlos A. Silva</div>
+          <span class="lt-ver"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8.3-7 10-4-1.7-7-5.5-7-10V6l7-3z"></path><path d="M9 12l2 2 4-4"></path></svg>celular verificado</span>
+        </div>
+      </div>
+      <sc-if value="{{ isLot }}" hint-placeholder-val="{{ true }}">
+        <div class="lt-bar" role="img" aria-label="40 de 40 cotas reservadas"><i class="cc-a-fill" style="width:100%;background:#F5B83D;--d:.3s"></i></div>
+        <div class="cc-row" style="font-size:12.5px"><span><strong>40 de 40</strong> <span class="cc-muted">reservadas</span></span><span class="cc-muted">R$ 25 por cota · fecha 30/12</span></div>
+      </sc-if>
+      <sc-if value="{{ isApr }}" hint-placeholder-val="{{ false }}">
+        <div class="lt-bar" role="img" aria-label="28 de 40 cotas reservadas, 22 pagas">
+          <i class="cc-a-fill" style="width:70%;background:#3DDC97;opacity:.38;--d:.3s"></i>
+          <i class="cc-a-fill" style="width:55%;background:#3DDC97;--d:.5s"></i>
+        </div>
+        <div class="cc-row" style="font-size:12.5px"><span><strong>28 de 40</strong> <span class="cc-muted">reservadas · 22 pagas</span></span><span class="cc-muted">R$ 25 por cota</span></div>
+      </sc-if>
+    </section>
+
+    <sc-if value="{{ isLot }}" hint-placeholder-val="{{ true }}">
+      <section class="cc-card cc-a-rise" style="--d:.2s;gap:10px">
+        <h2 class="cc-h2">Todas as cotas já têm dono</h2>
+        <p class="cc-p cc-muted" style="font-size:14px">Você ainda pode entrar na lista de espera. Reservas sem pagamento vencem em 48 h.</p>
+        <div class="lt-queue" role="img" aria-label="Fila de espera: Felipe R. em 1º, Igor G. em 2º, você seria o 3º">
+          <div class="lt-q"><span class="cc-av cc-av--c">FR</span>1º</div>
+          <span class="lt-line" aria-hidden="true"></span>
+          <div class="lt-q"><span class="cc-av cc-av--d">IG</span>2º</div>
+          <span class="lt-line" aria-hidden="true"></span>
+          <div class="lt-q" style="color:#0A1F1A"><span class="lt-q__you cc-a-pulse">BL</span>3º · você</div>
+        </div>
+        <p class="cc-p" style="text-align:center;font-family:'Clash Display',sans-serif;font-weight:600;font-size:18px">Você seria o 3º da fila</p>
+        <div class="cc-banner cc-banner--ok">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none;margin-top:1px"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.7 21a2 2 0 0 1-3.4 0"></path></svg>
+          <span>Se uma reserva vencer, avisamos você na hora.</span>
+        </div>
+      </section>
+    </sc-if>
+
+    <sc-if value="{{ isApr }}" hint-placeholder-val="{{ false }}">
+      <section class="cc-card cc-a-rise" style="--d:.2s;gap:10px">
+        <div style="display:flex;gap:12px;align-items:flex-start">
+          <div style="width:44px;height:44px;border-radius:14px;background:#E3EDFA;color:#174C8A;display:grid;place-items:center;flex:none">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8.3-7 10-4-1.7-7-5.5-7-10V6l7-3z"></path><path d="M9 12l2 2 4-4"></path></svg>
+          </div>
+          <h2 class="cc-h2" style="font-size:20px">Este bolão pede aprovação do organizador</h2>
+        </div>
+        <p class="cc-p cc-muted" style="font-size:14px">O Carlos ligou "aprovar cada participante". Você pede a vaga e ele confirma se conhece você.</p>
+        <div class="lt-pt"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0E7A57" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none;margin-top:2px"><path d="M5 12l5 5L19 7"></path></svg><span>Ele vê só seu nome e celular.</span></div>
+        <div class="lt-pt"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0E7A57" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none;margin-top:2px"><path d="M5 12l5 5L19 7"></path></svg><span>Aprovou? Você reserva e vê o Pix na hora.</span></div>
+        <div class="cc-banner cc-banner--warn">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none;margin-top:1px"><path d="M12 9v4M12 17h.01"></path><path d="M10.3 3.9L2 18a2 2 0 0 0 1.7 3h16.6a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"></path></svg>
+          <span>Recebeu este link de alguém que você não conhece? Não participe.</span>
+        </div>
+      </section>
+    </sc-if>
+  </main>
+
+  <footer class="cc-foot" style="gap:8px;padding-bottom:26px">
+    <sc-if value="{{ lotIdle }}" hint-placeholder-val="{{ true }}">
+      <button type="button" class="cc-btn" onClick="{{ entrar }}">Entrar na lista de espera</button>
+    </sc-if>
+    <sc-if value="{{ lotDone }}" hint-placeholder-val="{{ false }}">
+      <button type="button" class="cc-btn cc-btn--mint cc-a-pop" onClick="{{ entrar }}" aria-pressed="true">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L19 7"></path></svg>
+        Você é o 3º da fila
+      </button>
+    </sc-if>
+    <sc-if value="{{ aprIdle }}" hint-placeholder-val="{{ false }}">
+      <button type="button" class="cc-btn" onClick="{{ pedir }}">Pedir para participar</button>
+    </sc-if>
+    <sc-if value="{{ aprDone }}" hint-placeholder-val="{{ false }}">
+      <button type="button" class="cc-btn cc-btn--mint cc-a-pop" onClick="{{ pedir }}" aria-pressed="true">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L19 7"></path></svg>
+        Pedido enviado ao Carlos
+      </button>
+    </sc-if>
+    <p class="cc-p cc-muted" style="font-size:12px;line-height:1.4;text-align:center">O Cota Certa não recebe dinheiro nem registra apostas. Só participe se conhecer o organizador.</p>
+  </footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844},"estado":{"editor":"enum","options":["lotado","aprovacao"],"default":"lotado"}}'>
+class Component extends DCLogic {
+renderVals() {
+const s = this.state || {};
+const p = this.props || {};
+const v = s.v ? s.v : (p.estado === 'aprovacao' ? 'aprovacao' : 'lotado');
+const joined = s.joined === true;
+const pedido = s.pedido === true;
+const cur = { v: v, joined: joined, pedido: pedido };
+const set = (patch) => this.setState(Object.assign({}, cur, patch));
+const isLot = v === 'lotado';
+const on = 'background:#FFFFFF;color:#0A1F1A;box-shadow:0 2px 8px -4px rgba(10,31,26,.3)';
+return {
+isLot: isLot,
+isApr: !isLot,
+segLot: isLot ? on : '',
+segApr: isLot ? '' : on,
+verLotado: () => set({ v: 'lotado' }),
+verAprov: () => set({ v: 'aprovacao' }),
+lotIdle: isLot && !joined,
+lotDone: isLot && joined,
+aprIdle: !isLot && !pedido,
+aprDone: !isLot && pedido,
+entrar: () => set({ joined: !joined }),
+pedir: () => set({ pedido: !pedido })
+};
+}
+}
+</script>
+</body>
+</html>
