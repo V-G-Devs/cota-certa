@@ -47,3 +47,11 @@ Por quê: o grupo já pagou e não pode ser punido pelo organizador; cancelar na
 Entram: X01 minha conta, X03 termos e 18+, X04 excluir conta (app e Web), X09 resultado manual com duas pessoas, X14 confirmar pagos em 2h (variante da tela de pagamentos), X17 declarar jogos não registrados, X20 denunciar. Em versão mínima: X15 devoluções (só registrar) e X06 fila de denúncias.
 Depois: X02 trocar telefone e X05 exportar dados (por suporte/e-mail no começo), X07 suporte, X08 configuração e X10 auditoria (equipe usa o banco; o registro de auditoria continua gravado), X11–X13 e X16 do Passe (D-08), X18 repetir bolão e X19 dossiê.
 Por quê: manter o que a LGPD e as lojas exigem e o que fecha o fluxo; o resto não prejudica ninguém se esperar.
+
+## D-11 · Onde ficam as credenciais (projeto pessoal)
+O Cota Certa é projeto pessoal: não usa o Infisical da Prefeitura. Onde os documentos dizem "Infisical", leia assim:
+- Segredos do servidor (chave service_role, chave do AbacatePay, segredo dos webhooks, token das tarefas agendadas): secrets das Edge Functions do Supabase e Supabase Vault.
+- Chaves dos organizadores no modo automático (quando existir): Supabase Vault, cifradas.
+- Build do app: só a URL e a chave pública do Supabase, via `--dart-define`, vindas dos secrets do GitHub Actions (ou da máquina de quem faz o build).
+- Desenvolvimento local: Supabase local (`supabase start`) com chaves de teste; arquivo `.env` local nunca versionado (já está no `.gitignore`).
+A regra continua: nenhuma credencial real no código, em `.env` versionado ou em docker-compose.

@@ -20,7 +20,7 @@ Escreva em português do Brasil, frases curtas, sem emojis. Markdown. Diagramas 
 - Toda transição de estado do bolão é uma função no banco que trava a linha (evita corrida).
 - Lista de jogos selada com hash público; histórico (log de auditoria) encadeado, sem edição/exclusão; fotos com hash + carimbo de tempo.
 - LGPD: participantes veem só nome curto e quantidade de quem pagou; nunca telefone, comprovante ou CPF de outros.
-- Credenciais nunca no código: Infisical.
+- Credenciais nunca no código: secrets do Supabase e Vault (D-11; projeto pessoal, sem o Infisical da Prefeitura).
 
 ## Convenções de saída
 - Cite a etapa (1–12) e os códigos de tela (T05…T47 do plano e A01…G06 do canvas) sempre que falar de uma tela.

@@ -1,11 +1,12 @@
 # Cota Certa
 
 App Flutter (Android, iOS e Web) + Supabase que organiza bolões entre amigos da Mega da Virada.
-O app não recebe dinheiro e não registra apostas. Credenciais: sempre pelo Infisical (skill infisical-env), nunca em .env, docker-compose ou código.
+O app não recebe dinheiro e não registra apostas.
+Projeto pessoal: não usa o Infisical da Prefeitura. Credenciais nunca em .env versionado, docker-compose ou código; segredos ficam nos secrets do Supabase (Edge Functions e Vault).
 
 ## Skills do projeto
 Escolhidas com /preparar-projeto em 2026-12-02 a partir do catálogo em C:\Cofre DEVS SEMEC\Dev\Skills baixadas.
-- infisical-env (Skills próprias, global): variáveis de ambiente e credenciais pelo Infisical da Prefeitura.
+- infisical-env: não se aplica (projeto pessoal, sem o Infisical da Prefeitura).
 - writing-plans (obra/superpowers): transformar o mapeamento do fluxo em plano de implementação.
 - executing-plans (obra/superpowers): executar o plano passo a passo.
 - requesting-code-review (obra/superpowers): revisão do que agy/Codex/sub-agentes produzirem.
