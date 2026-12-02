@@ -1,4 +1,5 @@
 import { ErroDominio } from "./erros.ts";
+import { gerarSurpresinha } from "./semente.ts";
 
 export type Formato = "so6" | "equilibrado" | "concentrado";
 
@@ -98,5 +99,199 @@ export function comporFormato(
     custoCt: orcamentoCt - resto,
     sobraCt: resto,
     motivoSobra: cortado && resto >= custo6 ? "capacidade_canal" : null,
+  };
+}
+
+export type ModoNumeros = "sugestoes" | "surpresinha" | "manual";
+
+export type EntradaMontagem = {
+  formato: Formato;
+  modoNumeros: ModoNumeros;
+  orcamentoCt: number;
+  precoBaseCt: number;
+  maxDezenas: number;
+  maxJogos?: number;
+  universo?: number;
+  sementeHex: string;
+  ranking: number[];
+  jogosManuais: number[][];
+};
+
+export type JogoMontado = {
+  ordem: number;
+  dezenas: number[];
+  custoCt: number;
+  origem: "ranking" | "surpresinha" | "manual";
+  contexto: string | null;
+};
+
+export type ViolacaoRepeticao = { ordemA: number; ordemB: number; comuns: number };
+
+export type SituacaoMontagem =
+  | "ok"
+  | "orcamento_insuficiente"
+  | "jogos_repetidos"
+  | "orcamento_excedido"
+  | "jogo_invalido";
+
+export type ListaMontada = {
+  algoritmo: "montagem-v1";
+  formato: Formato;
+  jogos: JogoMontado[];
+  custoCt: number;
+  sobraCt: number;
+  motivoSobra: "capacidade_canal" | null;
+  situacao: SituacaoMontagem;
+  violacoes: ViolacaoRepeticao[];
+  dezenasRankingUsadas: number;
+};
+
+const MAX_TENTATIVAS = 1000;
+
+/** Quantas dezenas os dois jogos têm em comum. */
+export function dezenasEmComum(a: number[], b: number[]): number {
+  const conjunto = new Set(a);
+  return b.filter((d) => conjunto.has(d)).length;
+}
+
+function dezenasValidas(dezenas: number[], universo: number): boolean {
+  return dezenas.every((d) => Number.isInteger(d) && d >= 1 && d <= universo) &&
+    new Set(dezenas).size === dezenas.length;
+}
+
+/**
+ * Monta a lista (`montagem-v1`). Determinística: mesma entrada e semente, mesma lista (a
+ * remontagem em `finalizar_conciliacao` usa a mesma semente). Dois jogos nunca têm 6 ou mais
+ * dezenas em comum. O ranking chega já ordenado (F07) e não é reordenado aqui.
+ * Contexto da surpresinha = `jogo-<ordem>-<tentativa>`, para refazer cada jogo com a semente.
+ */
+export async function montarJogos(entrada: EntradaMontagem): Promise<ListaMontada> {
+  const universo = entrada.universo ?? 60;
+  if (Number.isSafeInteger(entrada.orcamentoCt) && entrada.orcamentoCt < 0) {
+    throw new ErroDominio("orcamento_negativo");
+  }
+  if (!dezenasValidas(entrada.ranking, universo)) throw new ErroDominio("dezenas_invalidas");
+
+  const vazia = (
+    situacao: SituacaoMontagem,
+    violacoes: ViolacaoRepeticao[] = [],
+  ): ListaMontada => ({
+    algoritmo: "montagem-v1",
+    formato: entrada.formato,
+    jogos: [],
+    custoCt: 0,
+    sobraCt: entrada.orcamentoCt,
+    motivoSobra: null,
+    situacao,
+    violacoes,
+    dezenasRankingUsadas: 0,
+  });
+
+  const jogos: JogoMontado[] = [];
+  const semRepeticao = (dezenas: number[]) =>
+    jogos.every((j) => dezenasEmComum(j.dezenas, dezenas) < 6);
+
+  const sortear = async (ordem: number, n: number): Promise<JogoMontado> => {
+    for (let t = 0; t < MAX_TENTATIVAS; t++) {
+      const contexto = `jogo-${ordem}-${t}`;
+      const [dezenas] = await gerarSurpresinha(entrada.sementeHex, contexto, 1, universo, n);
+      if (semRepeticao(dezenas)) {
+        return {
+          ordem,
+          dezenas,
+          custoCt: custoJogo(n, entrada.precoBaseCt),
+          origem: "surpresinha",
+          contexto,
+        };
+      }
+    }
+    throw new ErroDominio("sem_combinacoes", `jogo ${ordem}`);
+  };
+
+  let motivoSobra: "capacidade_canal" | null = null;
+  let dezenasRankingUsadas = 0;
+
+  if (entrada.modoNumeros === "manual") {
+    // Valida orçamento e parâmetros pela mesma porta da composição.
+    comporFormato("so6", entrada.orcamentoCt, entrada.precoBaseCt, entrada.maxDezenas);
+    const manuais = entrada.jogosManuais.map((d) => [...d].sort((a, b) => a - b));
+    const invalido = manuais.some((d) =>
+      !dezenasValidas(d, universo) || d.length < 6 || d.length > entrada.maxDezenas
+    );
+    if (invalido) return vazia("jogo_invalido");
+    const violacoes: ViolacaoRepeticao[] = [];
+    for (let a = 0; a < manuais.length; a++) {
+      for (let b = a + 1; b < manuais.length; b++) {
+        const comuns = dezenasEmComum(manuais[a], manuais[b]);
+        if (comuns >= 6) violacoes.push({ ordemA: a + 1, ordemB: b + 1, comuns });
+      }
+    }
+    if (violacoes.length > 0) return vazia("jogos_repetidos", violacoes);
+    const custoManual = manuais.reduce((s, d) => s + custoJogo(d.length, entrada.precoBaseCt), 0);
+    if (custoManual > entrada.orcamentoCt) return vazia("orcamento_excedido");
+    manuais.forEach((dezenas, i) =>
+      jogos.push({
+        ordem: i + 1,
+        dezenas,
+        custoCt: custoJogo(dezenas.length, entrada.precoBaseCt),
+        origem: "manual",
+        contexto: null,
+      })
+    );
+    // Sobra completada com jogos de 6 da surpresinha (01 §8.1, reconciliação item 19).
+    const limite = entrada.maxJogos ?? Number.POSITIVE_INFINITY;
+    const custo6 = custoJogo(6, entrada.precoBaseCt);
+    let resto = entrada.orcamentoCt - custoManual;
+    while (resto >= custo6) {
+      if (jogos.length >= limite) {
+        motivoSobra = "capacidade_canal";
+        break;
+      }
+      jogos.push(await sortear(jogos.length + 1, 6));
+      resto -= custo6;
+    }
+  } else {
+    const composicao = comporFormato(
+      entrada.formato,
+      entrada.orcamentoCt,
+      entrada.precoBaseCt,
+      entrada.maxDezenas,
+      entrada.maxJogos,
+    );
+    motivoSobra = composicao.motivoSobra;
+    const ranking = entrada.modoNumeros === "sugestoes" ? entrada.ranking : [];
+    let proxima = 0;
+    for (const [i, n] of composicao.tamanhos.entries()) {
+      const ordem = i + 1;
+      const fatia = ranking.slice(proxima, proxima + n).sort((a, b) => a - b);
+      // Fatia inteira do ranking; se repetiria 6 dezenas de um jogo já aceito, vai à surpresinha.
+      if (fatia.length === n && semRepeticao(fatia)) {
+        proxima += n;
+        dezenasRankingUsadas += n;
+        jogos.push({
+          ordem,
+          dezenas: fatia,
+          custoCt: custoJogo(n, entrada.precoBaseCt),
+          origem: "ranking",
+          contexto: null,
+        });
+      } else {
+        jogos.push(await sortear(ordem, n));
+      }
+    }
+  }
+
+  if (jogos.length === 0) return { ...vazia("orcamento_insuficiente"), motivoSobra };
+  const custoCt = jogos.reduce((s, j) => s + j.custoCt, 0);
+  return {
+    algoritmo: "montagem-v1",
+    formato: entrada.formato,
+    jogos,
+    custoCt,
+    sobraCt: entrada.orcamentoCt - custoCt,
+    motivoSobra,
+    situacao: "ok",
+    violacoes: [],
+    dezenasRankingUsadas,
   };
 }
