@@ -17,6 +17,8 @@ jobs:
           version: 3.5.0
       - run: supabase db start
       - run: supabase test db
+      - run: bash supabase/tests/sessao/equipe_login.sh
+      - run: bash supabase/tests/concorrencia/travar_bolao.sh
 
   dominio:
     runs-on: ubuntu-latest
