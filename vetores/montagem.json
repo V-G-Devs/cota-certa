@@ -1,0 +1,20 @@
+{
+  "versao": 1,
+  "custos": [
+    {"dezenas":6,"precoBaseCt":600,"custoCt":600},
+    {"dezenas":7,"precoBaseCt":600,"custoCt":4200},
+    {"dezenas":8,"precoBaseCt":600,"custoCt":16800},
+    {"dezenas":9,"precoBaseCt":600,"custoCt":50400},
+    {"dezenas":15,"precoBaseCt":600,"custoCt":3003000}
+  ],
+  "composicao": [
+    {"nome":"planejado, so de 6 (40 x 2500)","entrada":{"formato":"so6","orcamentoCt":100000,"precoBaseCt":600,"maxDezenas":15},"esperado":{"tamanhos":{"6":166},"custoCt":99600,"sobraCt":400,"situacao":"ok","motivoSobra":null}},
+    {"nome":"elastico, 36 cotas confirmadas (D-01)","entrada":{"formato":"so6","orcamentoCt":90000,"precoBaseCt":600,"maxDezenas":15},"esperado":{"tamanhos":{"6":150},"custoCt":90000,"sobraCt":0,"situacao":"ok","motivoSobra":null}},
+    {"nome":"orcamento insuficiente (D-13.3)","entrada":{"formato":"so6","orcamentoCt":500,"precoBaseCt":600,"maxDezenas":15},"esperado":{"tamanhos":{},"custoCt":0,"sobraCt":500,"situacao":"orcamento_insuficiente","motivoSobra":null}},
+    {"nome":"equilibrado do canvas E02","entrada":{"formato":"equilibrado","orcamentoCt":90000,"precoBaseCt":600,"maxDezenas":15},"esperado":{"tamanhos":{"8":2,"6":94},"custoCt":90000,"sobraCt":0,"situacao":"ok","motivoSobra":null}},
+    {"nome":"equilibrado pequeno usa jogo de 7","entrada":{"formato":"equilibrado","orcamentoCt":10000,"precoBaseCt":600,"maxDezenas":15},"esperado":{"tamanhos":{"7":1,"6":9},"custoCt":9600,"sobraCt":400,"situacao":"ok","motivoSobra":null}},
+    {"nome":"concentrado do canvas E02","entrada":{"formato":"concentrado","orcamentoCt":90000,"precoBaseCt":600,"maxDezenas":15},"esperado":{"tamanhos":{"9":1,"8":1,"6":38},"custoCt":90000,"sobraCt":0,"situacao":"ok","motivoSobra":null}},
+    {"nome":"concentrado pequeno vira so de 6","entrada":{"formato":"concentrado","orcamentoCt":3000,"precoBaseCt":600,"maxDezenas":15},"esperado":{"tamanhos":{"6":5},"custoCt":3000,"sobraCt":0,"situacao":"ok","motivoSobra":null}},
+    {"nome":"capacidade do canal","entrada":{"formato":"so6","orcamentoCt":90000,"precoBaseCt":600,"maxDezenas":15,"maxJogos":100},"esperado":{"tamanhos":{"6":100},"custoCt":60000,"sobraCt":30000,"situacao":"ok","motivoSobra":"capacidade_canal"}}
+  ]
+}
