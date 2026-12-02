@@ -95,6 +95,33 @@ begin
   return v_id;
 end $$;
 
+-- ===== F02.6: bolão e papéis =====
+-- Bolão do concurso da Virada (megasena, número 0). Fora de rascunho, congela a versão vigente.
+create or replace function testes.criar_bolao(p_organizador uuid, p_estado text default 'rascunho',
+  p_nome text default 'Bolão da Firma 2026')
+returns uuid language plpgsql as $$
+declare v_cfg public.config_loteria := interno.config_atual('megasena'); v_id uuid;
+begin
+  insert into public.bolao (organizador_id, concurso_id, nome, estado, cota_ct, total_cotas, max_por_pessoa,
+    fecha_em, config_versao_id)
+  values (p_organizador,
+    (select id from public.concurso where modalidade = 'megasena' and numero = 0),
+    p_nome, p_estado, 2500, 40, 4,
+    interno.cfg_instante(v_cfg, 'fechamento_padrao'),
+    case when p_estado <> 'rascunho' then v_cfg.id end)
+  returning id into v_id;
+  insert into public.bolao_papel (bolao_id, perfil_id, papel) values (v_id, p_organizador, 'organizador');
+  return v_id;
+end $$;
+
+create or replace function testes.dar_papel(p_bolao_id uuid, p_perfil_id uuid, p_papel text, p_ativo boolean default true)
+returns void language plpgsql as $$
+begin
+  insert into public.bolao_papel (bolao_id, perfil_id, papel, ativo)
+  values (p_bolao_id, p_perfil_id, p_papel, p_ativo)
+  on conflict (bolao_id, perfil_id, papel) do update set ativo = excluded.ativo;
+end $$;
+
 -- O padrão global (0201) tira EXECUTE de PUBLIC; o apoio é chamado por todos os papéis de teste.
 grant execute on all functions in schema testes to anon, authenticated, service_role;
 

@@ -1,0 +1,7 @@
+-- Cenário comum da F02. Uso: \ir _apoio/F02_cenarios.psql (dentro de begin … rollback, depois de plan()).
+-- :carlos organizador do bolão :b (aberto, versão 1 congelada), sem outros papéis; :bruno, :estranho, :ana sem papel.
+select testes.criar_usuario('+5569999990001', 'Carlos A. Silva') as carlos \gset
+select testes.criar_usuario('+5569999990002', 'Bruno Lima') as bruno \gset
+select testes.criar_usuario('+5569999990003', 'Estranho') as estranho \gset
+select testes.criar_usuario('+5569999990004', 'Ana P.') as ana \gset
+select testes.criar_bolao(:'carlos', 'aberto') as b \gset
