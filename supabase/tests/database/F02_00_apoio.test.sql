@@ -66,15 +66,13 @@ begin
 end $$;
 
 -- ===== F02.4: configuração =====
--- Valores padrão da configuração (os da F02.5). Literais até a F02.5; depois lidos da linha megasena v1.
+-- Valores padrão da configuração: lidos da linha megasena v1 (0206), para não haver duas cópias.
 create or replace function testes.config_padrao_json()
 returns table(faixas jsonb, limites_canal jsonb, politicas_prazo jsonb, flags jsonb)
-language sql as $$
-  select
-    '[{"faixa":"sena","acertos":6},{"faixa":"quina","acertos":5},{"faixa":"quadra","acertos":4}]'::jsonb,
-    '{"amigos":{"nome_min":3,"nome_max":40,"cota_padrao_ct":2500,"total_cotas_padrao":40,"max_por_pessoa_padrao":4,"participantes_max":50,"cota_min_ct":100,"total_cotas_max":100,"dezenas_min":6,"dezenas_max":15}}'::jsonb,
-    '{"fechamento_padrao":"2026-12-30T18:00:00-03:00","fechamento_maximo":"2026-12-30T20:00:00-03:00","abertura_lotericas":"2026-12-31T08:00:00-03:00","conciliacao_duracao":"02:00:00","selo_apos_fechamento":"04:00:00","reserva_validade":"48:00:00","oferta_fila_validade":"06:00:00","lembrete_reserva_antes":"06:00:00","rascunho_expira":"30 days","premio_pendente":"5 days","exclusao_prazo":"30 days","aviso_registro_desde":"2026-12-31T12:00:00-03:00","alerta_equipe_registro":"2026-12-31T15:00:00-03:00","limite_registro":"2026-12-31T17:00:00-03:00","encerrar_sem_recebi_dias":15,"prazo_repasse_dias":5}'::jsonb,
-    '{"passe_ligado": false, "abacatepay_beta": false, "otp_whatsapp": false}'::jsonb
+language sql stable as $$
+  select c.faixas, c.limites_canal, c.politicas_prazo, c.flags
+    from public.config_loteria c
+   where c.modalidade = 'megasena' and c.versao = 1
 $$;
 
 -- Insere uma versão `publicada` com os valores padrão e os ajustes pedidos.
