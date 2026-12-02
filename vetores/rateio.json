@@ -1,0 +1,17 @@
+{
+  "versao": 1,
+  "casos": [
+    {"nome":"estimativa de 30% sobre o bruto","funcao":"estimarRateio","entrada":{"brutoCt":120000,"aliquotaBp":3000,"cotasPadrao":36},"esperado":{"estimativa":true,"brutoCt":120000,"irCt":36000,"liquidoCt":84000,"faixas":[{"de":1,"ate":12,"valorCt":2334},{"de":13,"ate":36,"valorCt":2333}]}},
+    {"nome":"fracao de centavo na estimativa (IR truncado)","funcao":"estimarRateio","entrada":{"brutoCt":100001,"aliquotaBp":3000,"cotasPadrao":36},"esperado":{"estimativa":true,"brutoCt":100001,"irCt":30000,"liquidoCt":70001,"faixas":[{"de":1,"ate":17,"valorCt":1945},{"de":18,"ate":36,"valorCt":1944}]}},
+    {"nome":"fonte ja liquida (aliquota 0)","funcao":"estimarRateio","entrada":{"brutoCt":84000,"aliquotaBp":0,"cotasPadrao":36},"esperado":{"estimativa":true,"brutoCt":84000,"irCt":0,"liquidoCt":84000,"faixas":[{"de":1,"ate":12,"valorCt":2334},{"de":13,"ate":36,"valorCt":2333}]}},
+    {"nome":"exemplo da Virada, liquido informado 83999","funcao":"ratearLiquido","entrada":{"liquidoCt":83999,"cotasPadrao":36},"esperado":{"estimativa":false,"brutoCt":null,"irCt":null,"liquidoCt":83999,"faixas":[{"de":1,"ate":11,"valorCt":2334},{"de":12,"ate":36,"valorCt":2333}]}},
+    {"nome":"premio grande sem perda de precisao","funcao":"ratearLiquido","entrada":{"liquidoCt":60000000001,"cotasPadrao":36},"esperado":{"estimativa":false,"brutoCt":null,"irCt":null,"liquidoCt":60000000001,"faixas":[{"de":1,"ate":25,"valorCt":1666666667},{"de":26,"ate":36,"valorCt":1666666666}]}},
+    {"nome":"liquido zero","funcao":"ratearLiquido","entrada":{"liquidoCt":0,"cotasPadrao":2},"esperado":{"estimativa":false,"brutoCt":null,"irCt":null,"liquidoCt":0,"faixas":[{"de":1,"ate":2,"valorCt":0}]}},
+    {"nome":"titular com as cotas 1 e 3","funcao":"ratearLiquido","entrada":{"liquidoCt":100,"cotas":[{"numero":3,"peso":1,"titularId":"a"},{"numero":1,"peso":1,"titularId":"a"},{"numero":2,"peso":1,"titularId":"b"}]},"esperado":{"estimativa":false,"brutoCt":null,"irCt":null,"liquidoCt":100,"parcelas":[{"numero":1,"valorCt":34,"ordemResto":1},{"numero":2,"valorCt":33,"ordemResto":2},{"numero":3,"valorCt":33,"ordemResto":3}],"porTitular":[{"titularId":"a","valorCt":67},{"titularId":"b","valorCt":33}]}}
+  ],
+  "invalidos": [
+    {"nome":"sem cotas elegiveis","funcao":"ratearLiquido","entrada":{"liquidoCt":100,"cotas":[]},"erro":"sem_cotas_elegiveis"},
+    {"nome":"liquido negativo","funcao":"ratearLiquido","entrada":{"liquidoCt":-1,"cotasPadrao":3},"erro":"total_invalido"},
+    {"nome":"aliquota acima de 100%","funcao":"estimarRateio","entrada":{"brutoCt":1000,"aliquotaBp":10001,"cotasPadrao":3},"erro":"aliquota_invalida"}
+  ]
+}
