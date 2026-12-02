@@ -48,7 +48,11 @@ void main() {
   });
 
   test('Review Focus 3: controles curtos, \\u00xx minúsculo, acento e emoji literais', () {
-    expect(canonicalizar('\b\f\n\r\t\u0000\u001f\u007f'), r'"\b\f\n\r\t\u0000\u001f' '\u007f"');
+    expect(
+      canonicalizar('\b\f\n\r\t\u0000\u001f\u007f'),
+      r'"\b\f\n\r\t\u0000\u001f'
+      '\u007f"',
+    );
     expect(canonicalizar('ação 😀 /'), '"ação 😀 /"');
   });
 
