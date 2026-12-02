@@ -114,3 +114,11 @@ O Gava pediu que todas as pendências fossem resolvidas. Depois da D-13 ainda ha
    - a correção do registro vale até o sorteio;
    - nome do bolão com 3 a 40 caracteres; valores iniciais da criação: R$ 25 por cota, 40 cotas, até 4 por pessoa.
    Detalhes menores de tela (estado inicial de um botão, texto de exemplo) são decididos ao desenhar a tela, sem precisar de decisão aqui.
+
+## D-15 · Horários de 31/12 pela configuração (2026-12-02)
+O sorteio da Mega da Virada acontece na noite de 31/12, e as apostas fecham antes. Por isso o limite do registro na lotérica e o das fotos não podem ser "22h de 31/12" fixos. Passam a vir da configuração do concurso, com estes padrões até a confirmação no calendário oficial da Caixa:
+- apostas encerram 31/12 17:00;
+- aviso de registro pendente desde 12:00, alerta à equipe às 15:00;
+- limite do registro = encerramento das apostas;
+- fotos valem como "antes do sorteio" até o horário do sorteio (padrão 20:00).
+Onde os documentos dizem "22h de 31/12", leia "no limite configurado". Ajusta a D-05 e a D-13.4. Confirmar número do concurso e horários antes de 10/12.
