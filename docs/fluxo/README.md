@@ -9,7 +9,7 @@ Feito em 2026-12-02: Codex mapeou o backend, agy (Gemini) mapeou o frontend, sub
 |---|---|
 | [Quadro branco do Claude](https://claude.ai/artifact/BETmg32cM5RmK9S8Q4bZon) | O caminho do bolão em 12 etapas, estados e decisões em aberto (responda nas linhas cinzas) |
 | `fluxo-cota-certa.excalidraw` | Fluxo das 12 etapas, estados do bolão e arquitetura. Abra em excalidraw.com (menu > Abrir) |
-| `DECISOES.md` | As decisões tomadas sobre as lacunas (D-01…D-12): valem sobre os outros documentos |
+| `DECISOES.md` | As decisões tomadas sobre as lacunas (D-01…D-14): valem sobre os outros documentos |
 | `04-fluxos-de-apoio.md` | Conta do usuário, exclusão de conta e dados (LGPD), painel interno, Passe (Web e lojas), telas das decisões, repetir bolão e dossiê; 20 telas novas X01–X20; lacunas L-62…L-82 |
 | `03-passo-a-passo.md` | Cada etapa: quem faz o quê, telas, o que o backend grava, diagramas de sequência, casos de borda, lacunas L-01…L-61 |
 | `01-backend.md` | Arquitetura, modelo de dados, máquinas de estado, catálogo de operações, webhooks, tarefas agendadas, RLS, algoritmos (rateio, selo, surpresinha) |

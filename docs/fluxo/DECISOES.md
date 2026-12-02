@@ -30,29 +30,6 @@ Por quê: não punir o participante por uma decisão do organizador e ainda gara
 Primeiro o modo simples: Pix na chave do organizador e marcação manual de pagos, entre amigos, selo, fotos, resultado e rateio. O modo automático com AbacatePay entra em teste (beta), dependendo do aceite escrito do AbacatePay e de saber se dá para verificar que a chave não permite saque (L-04, L-54).
 Por quê: prazo de cerca de 14 dias.
 
-## Pendências para decidir (consolidadas em 2026-12-02)
-Juntadas das seções "Atualização com as decisões" dos quatro documentos e da checagem cruzada (`revisao/checagem-cruzada.md`). Os ajustes antigos desta seção (`fechar_bolao` congelando cotas; L-81 e L-82) já foram feitos ou decididos (D-01, D-08, D-09).
-
-1. **Trocar o formato em E02.** A revisão da D-02 deixa trocar o formato escolhido na criação? E a aba `Manual`? *Recomendação:* na 1ª versão, E02 só mostra o formato da criação (escolhido em B05); `Manual` só no modo "Eu escolho". *Arquivos:* 02 (B05, E02), 03 (etapas 1 e 7), 01 (`simular_jogos`).
-2. **Horário limite padrão do selo.** Qual o valor padrão de `selo_limite_em`? *Recomendação:* fechamento + 4 h (22:00 no exemplo), validado como posterior a `conciliacao_ate` e anterior à abertura das lotéricas em 31/12. *Arquivos:* 01 (§2 `config_loteria`, §6), 02 (E02), 03 (linha do tempo), 04 (L-76).
-3. **Cancelamento (L-16, L-12).** Pode cancelar durante as 2 h? E depois do selo (inclusive automático)? E se o dinheiro pago não compra nenhum jogo? *Recomendação:* cancelar até o selo, com motivo e devoluções em X15; depois do selo, só sem aposta efetiva; com zero jogos, não selar e oferecer cancelamento com devolução. *Arquivos:* 01 (§3), 02 (A06), 03 (linha do tempo, etapa 7), 04 (fluxo 5, L-78).
-4. **Bolão parado em `montado`.** O que fazer se o organizador não registra nem declara nada até o sorteio (D-05 não cobre)? *Recomendação:* alertar e escalar à equipe antes do sorteio; sem declaração, bloquear rateio e mostrar "registro não declarado" na transparência (L-78). *Arquivos:* 01 (§3, §6), 03 (etapa 8), 04 (fluxo 5).
-5. **Arredondamento da devolução proporcional (L-46 × D-05, L-77).** *Recomendação:* centavos pelo maior resto, desempate estável pelo número da cota, soma fechando com o total devido. *Arquivos:* 01 (§8.1, §8.4), 03 (L-46), 04 (L-77).
-6. **"Instalar" na Web (D-04 × D-12).** O convite para instalar após a reserva é adicionar o site à tela inicial? *Recomendação:* sim em 2026 (necessário para a notificação no iPhone); app das lojas depois da Virada. *Arquivos:* 02 (C03, §4), 03 (etapa 3), 04 (fluxo 5).
-7. **Telas não-X na 1ª versão.** Avisos, Caixa do bolão, Histórico completo, aprovar pedidos, cadastro manual, co-organizador, trocar chave Pix e cancelar bolão não estão na D-10. *Recomendação:* entram em versão mínima avisos, aprovar pedidos, cadastro manual, trocar chave Pix (com o alerta D06) e cancelar; caixa e histórico como seções de F04; co-organizador mínimo (um convidado, só fotos e contato). *Arquivos:* 02 (rotas, A06, D03, telas complementares), 03 (etapas 2, 5 e 9, L-21), 01 (§4).
-8. **Foto só pela câmera na Web (L-40, L-41).** O seletor do navegador também oferece a galeria. *Recomendação:* aceitar o seletor, marcar a origem quando der e valer o horário de recebimento no servidor; não prometer "só câmera" em 2026. *Arquivos:* 02 (F03), 03 (etapa 9, L-40), 01 (§5 evidência).
-9. **Offline na lotérica pela Web.** E04–E06 e F03 prometem funcionar sem rede. *Recomendação:* PDF baixado (E06) como plano B; cache no navegador com aviso "abra antes de sair"; fila de fotos só com a aba aberta. *Arquivos:* 02 (§5.3, E04–E06, F03), 03 (etapas 8–9).
-10. **Momento de congelar a configuração (L-69).** Criação do rascunho ou `publicar_bolao`? *Recomendação:* na publicação (como no 01), mostrando no rascunho a versão vigente; regras mudadas depois valem só para bolões novos. *Arquivos:* 01 (§3, §8.2), 04 (L-69).
-11. **Pagamento informado e não confirmado no fim das 2 h (L-75).** Vira pendência de verificação do organizador? *Recomendação:* sim; Pix achado no extrato vira devolução em X15, não achado marca "Não encontrei". *Arquivos:* 01 (§3, §5), 02 (X14, X15), 03 (etapa 5), 04 (fluxo 5, L-75).
-12. **Compromisso da semente × janela de 2 h.** As cotas só congelam em `finalizar_conciliacao`, mas o compromisso é publicado no fechamento. *Recomendação:* publicar o compromisso na publicação (sem `entrada_hash`), vincular ranking e regras no fechamento e remontar a candidata final com a mesma semente. *Arquivos:* 01 (§8.2), 03 (etapa 6), 04 (fluxo 5, L-76).
-13. **Onde guardar a pendência do Passe (D-09).** Estado da `compra` ou tabela própria? Só importa com o Passe ligado. *Recomendação:* estado da `compra` ligado ao bolão, com evento `passe_pendente` no histórico. *Arquivos:* 01 (§2, §3), 04 (fluxo 4).
-14. **Alcance do bloqueio da D-09.** "Não cria outro bolão até pagar" vale para estorno depois do selo (L-74) e impede publicar rascunhos já criados? *Recomendação:* sim nos dois casos, só com o Passe ligado; nunca afeta participantes. *Arquivos:* 01 (`criar_bolao`, `publicar_bolao`), 04 (fluxo 4, L-74).
-15. **Operações de X01 e X04 no catálogo do 01.** O 04 (fluxos 1–2) tem as operações de conta e exclusão; o catálogo do 01 não. Também faltam no 01 `cobrar_fotos_organizador` e `marcar_notificacao_lida`, usadas pelo 02. *Recomendação:* copiar para o §4 do 01 no plano de implementação. *Arquivos:* 01 (§4), 02 (F02, Avisos), 04 (fluxos 1–2).
-16. **X16 × E02.** Com o Passe desligado, a espera entre a revisão e o selo automático fica só em E02 — basta? *Recomendação:* sim; E02 mostra "selo automático às HH:MM"; X16 só quando o Passe for ligado. *Arquivos:* 02 (E02), 04 (fluxos 4–5).
-17. **Publicar configuração sem X08.** Pelas RPCs `propor_configuracao`/`publicar_configuracao` ou por SQL direto? *Recomendação:* pelas RPCs, chamadas pelo SQL com usuário da equipe, para manter a auditoria; nunca `UPDATE` direto. *Arquivos:* 04 (fluxo 3), 01 (§7).
-18. **X06 mínima inclui suspensão?** `decidir_suspensao` entra na tela? *Recomendação:* não; suspensão pela RPC no banco, auditada, até a X06 completa. *Arquivos:* 04 (fluxo 3, L-68).
-19. **Custo do SMS de login (L-83).** *Recomendação:* decidir antes de 10/12: sessão longa, código por WhatsApp se for mais barato, e-mail como alternativa. *Arquivos:* 01 (§4 Auth), 02 (A03–A04), 03 (etapa 3), 04 (fluxo 1, L-83).
-
 ## D-08 · Passe desligado na Virada 2026 (L-81)
 A cobrança do Passe fica desligada pela configuração para os bolões de 2026. O código do Passe continua no plano, mas fora do caminho crítico; ligar depois é mudar a configuração. A Virada serve para medir uso e tamanho dos bolões, que definem o limite grátis.
 Por quê: provavelmente não haverá canal de pagamento pronto (lojas em revisão, AbacatePay sem aceite escrito); cobrar só em um canal cria regra diferente por canal.
@@ -79,3 +56,61 @@ Backend no Supabase gerenciado, plano Pro (cerca de US$ 25/mês + computação e
 Por quê: comparado com Supabase numa VM (economia de uns R$ 80–100/mês), evita administrar backup, atualização e segurança no prazo da Virada.
 Consequência registrada: sem conta na Google Play, as lojas ficam para depois da Virada; em 2026 o app sai só na Web (já era o plano).
 Em aberto: custo do código de login por SMS (cerca de US$ 0,06 por SMS na Twilio) — avaliar código por WhatsApp, sessão longa e e-mail como alternativa (L-83).
+
+## D-13 · Pendências resolvidas (2026-12-02)
+O Gava pediu que as 19 pendências consolidadas fossem resolvidas pelas recomendações do Claude. Cada item abaixo é decisão e vale sobre os documentos.
+
+1. **Formato em E02.** Na 1ª versão, E02 só mostra e revisa o formato escolhido na criação (B05); não troca formato. A aba `Manual` existe só no modo "Eu escolho os números".
+2. **Horário limite do selo.** Padrão = fechamento + 4 h (22:00 quando o fechamento é 18:00), em configuração. Validação: posterior a `conciliacao_ate` e anterior à abertura das lotéricas em 31/12.
+3. **Cancelamento (L-16, L-12).** O organizador pode cancelar até o selo, inclusive durante as 2 h, com motivo obrigatório e devoluções registradas em X15; todos são avisados. Depois do selo, só se nenhuma aposta foi registrada. Se o dinheiro confirmado não compra nenhum jogo, o app não sela e oferece só o cancelamento com devolução.
+4. **Bolão parado em `montado`.** Avisos ao organizador e ao co-organizador a partir de 31/12 12:00 e alerta à equipe às 20:00. Sem registro nem declaração até o sorteio, o rateio fica bloqueado e a transparência mostra "registro não declarado" a todos.
+5. **Arredondamento da devolução proporcional.** Centavos pelo maior resto, desempate pelo número da cota, e a soma fecha exatamente com o total devido.
+6. **"Instalar" na Web.** Em 2026 o convite após a reserva é para adicionar o site à tela inicial (necessário para notificação no iPhone). App das lojas depois da Virada.
+7. **Telas não-X na 1ª versão.** Entram em versão mínima: Avisos, aprovar pedidos de entrada, cadastro manual pelo organizador, trocar chave Pix (com o alerta D06) e cancelar bolão. Caixa do bolão e histórico completo viram seções de F04 (Transparência). Co-organizador mínimo: um convidado, que pode tirar fotos dos bilhetes e é contato de reserva; não mexe em pagamentos nem sela.
+8. **Foto do bilhete na Web.** Aceitar o seletor do navegador (câmera ou galeria). Marcar a origem quando o navegador informar; vale o horário de recebimento no servidor, com hash e carimbo de tempo. Em 2026 não se promete "só câmera".
+9. **Lotérica sem internet.** Plano B oficial é o PDF da folha (E06) baixado antes. O app mostra "abra a folha antes de sair de casa" e guarda os jogos no navegador; a fila de fotos só envia com a aba aberta.
+10. **Congelar a configuração (L-69).** Na publicação do bolão (`publicar_bolao`). O rascunho mostra a versão vigente; mudanças posteriores valem só para bolões novos.
+11. **Pagamento informado e não confirmado ao fim das 2 h (L-75).** Fica de fora do jogo e vira pendência de verificação do organizador: Pix achado no extrato vira devolução em X15; não achado fica marcado "Não encontrei".
+12. **Compromisso da semente.** O compromisso da semente (hash) é publicado na publicação do bolão, antes de qualquer sugestão; ranking e regras são vinculados no fechamento; a candidata final é remontada com a mesma semente em `finalizar_conciliacao`.
+13. **Pendência do Passe (só com Passe ligado).** Estado da `compra` ligada ao bolão, com evento `passe_pendente` no histórico.
+14. **Alcance do bloqueio da D-09 (só com Passe ligado).** Vale também para estorno depois do selo e impede publicar rascunhos já criados. Nunca afeta participantes.
+15. **Catálogo de operações.** As operações de conta (X01, X03) e de exclusão (X04) do `04` e as RPCs `cobrar_fotos_organizador` e `marcar_notificacao_lida` passam a constar no catálogo do `01` (§4).
+16. **X16 × E02.** Com o Passe desligado, E02 mostra "selo automático às HH:MM" e basta; X16 só existe quando o Passe for ligado.
+17. **Configuração sem X08.** A equipe altera a configuração só pelas RPCs `propor_configuracao` e `publicar_configuracao`, chamadas pelo SQL com usuário da equipe, para manter a auditoria. Nunca `UPDATE` direto.
+18. **X06 mínima.** Não inclui suspensão. Suspender bolão ou organizador é feito pela RPC `decidir_suspensao` no banco, auditada, até existir a X06 completa.
+19. **Custo do login por SMS (L-83).** Login por código SMS pelo provedor integrado ao Supabase Auth, com sessão longa: a pessoa entra uma vez por aparelho e continua conectada até sair. Contra abuso e gasto: limite de envios por número e por IP, captcha antes de enviar o código e alerta de gasto mensal no provedor. Antes de 10/12, comparar o preço do código por WhatsApp; se for mais barato e o Supabase Auth suportar, vira o canal padrão com SMS de reserva. Sem login por e-mail em 2026 (o telefone é a identidade).
+
+20. **Limite do horário de fechamento (L-13 × D-13.2).** Fechamento padrão 30/12 18:00 e máximo 30/12 20:00, para o selo automático (fechamento + 4 h) cair até 31/12 00:00. O horário de abertura das lotéricas entra na configuração (padrão 08:00 de 31/12) e é usado na validação.
+21. **Arredondamento do rateio do prêmio (L-46).** O mesmo da devolução: centavos pelo maior resto, desempate pelo número da cota, soma fechando com o líquido.
+22. **Co-organizador e registro na lotérica.** O co-organizador mínimo vê a folha da lotérica (E04–E06, só leitura) para ajudar a registrar e tira as fotos (F03). Não declara jogos não registrados (X17), não conclui o registro, não mexe em pagamentos, não sela e não cancela.
+23. **Rotas das telas mínimas.** Valem as rotas propostas no `02-frontend.md` (`/bolao/:id/pedidos`, `/bolao/:id/pessoas/manual`, `/bolao/:id/chave-pix`, `/bolao/:id/cancelar`, `/bolao/:id/co-organizador`), registradas também no `04`.
+24. **Troca da chave Pix do organizador.** Permitida até o fechamento, sempre com o alerta D06 para todos os participantes e registro no histórico. Depois do fechamento, não pode trocar.
+25. **Imposto de renda no rateio.** O app não calcula o IR por conta própria: o rateio final usa o valor líquido que o organizador informa ter recebido (a Caixa já retém o imposto na fonte). Antes disso, o app mostra só uma estimativa (bruto menos 30%), marcada como "estimativa". Detalhes fiscais (isenção, unidade de incidência) ficam com o contador e não bloqueiam o app.
+26. **Textos que citam o arredondamento.** Combinados, a tela T43/G03 e o termo de rateio passam a dizer: "centavos pelo maior resto, desempate pelo número da cota".
+27. **Quem pagou na chave antiga.** Não há pausa de 24 h na troca de chave. Pix feito para a chave antiga aparece para o organizador conferir em X14: achado, confirma; não achado, marca "Não encontrei". O alerta D06 avisa todos na hora da troca.
+28. **Nome do recebedor do Pix.** O app mostra o nome cadastrado pelo organizador e sempre o aviso "Confira no seu banco se o nome do recebedor é este antes de confirmar". A conferência real é a tela de confirmação do banco de quem paga.
+29. **Prazo de 5 dias do prêmio pendente.** Conta a partir do rateio confirmado (estado `rateado`). O co-organizador só recebe o aviso e serve de contato; não paga nem confirma prêmio.
+30. **Desistência e transferência depois do fechamento (L-30).** Desistir depois do fechamento não devolve dinheiro (combinado do plano). Transferir é permitido até o sorteio: o organizador troca o titular da cota, o app avisa os dois e registra no histórico; o acerto de dinheiro entre eles é fora do app. O prêmio vai para o titular no momento do sorteio.
+
+## D-14 · Lacunas restantes dos documentos (2026-12-02)
+O Gava pediu que todas as pendências fossem resolvidas. Depois da D-13 ainda havia lacunas nas tabelas dos quatro documentos, cada uma já com uma recomendação escrita.
+
+1. **Regra geral.** Toda lacuna ainda aberta em `01` §9, `02` §7, `03` (L-xx) e `04` (L-62 a L-80) passa a valer **como a recomendação escrita nela**. As exceções estão nos itens 2 a 5.
+2. **Fechar antes do horário (02 lacuna 16 × L-58).** Não existe na 1ª versão. Vale "não no MVP"; a L-58 passa a dizer isso.
+3. **Telefone dos participantes (02 lacuna 17 × L-59).** O organizador vê o telefone completo dos participantes do próprio bolão, porque precisa cobrar, devolver e pagar o prêmio. O co-organizador não vê. Participantes nunca veem o telefone de outros.
+4. **Reaceite (L-32 × D-13.30).** As regras não mudam depois do 1º pagamento (02 lacuna 8). Antes disso, quem não aceita a mudança desiste com devolução. Depois do fechamento não existe reaceite, e vale a D-13.30.
+5. **Dependem de terceiros, não do app.** Estes pontos ficam com a recomendação como regra provisória e são confirmados por fora, antes do lançamento:
+   - aceite escrito do AbacatePay e parecer sobre o modo automático (L-54, L-04, L-05);
+   - LGPD: dados públicos, retenção e papéis (L-66, 01 §9), com advogado;
+   - detalhes do IR, com o contador (D-13.25).
+   Nenhum deles bloqueia o desenvolvimento.
+6. **Formato canônico do selo.** JSON canônico pela RFC 8785 (JCS), com a versão gravada no selo.
+7. **Escolhas feitas ao aplicar a D-14** (ficam valendo):
+   - visitante sem conta vê só a contagem de pagos (L-52);
+   - um operador com vínculo com bolões do concurso pode confirmar o resultado, com o vínculo registrado (L-70);
+   - o Pix de teste de R$ 0,01 é pago pelo próprio organizador, para a própria chave;
+   - organizador que nunca confirma o rateio recebe lembretes, e o atraso fica visível na transparência;
+   - na lista de espera vale o aceite parcial (aceita parte das cotas), e a posição na fila só é vista pelo próprio participante e pelo organizador;
+   - a correção do registro vale até o sorteio;
+   - nome do bolão com 3 a 40 caracteres; valores iniciais da criação: R$ 25 por cota, 40 cotas, até 4 por pessoa.
+   Detalhes menores de tela (estado inicial de um botão, texto de exemplo) são decididos ao desenhar a tela, sem precisar de decisão aqui.
