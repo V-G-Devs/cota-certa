@@ -55,3 +55,9 @@ O Cota Certa é projeto pessoal: não usa o Infisical da Prefeitura. Onde os doc
 - Build do app: só a URL e a chave pública do Supabase, via `--dart-define`, vindas dos secrets do GitHub Actions (ou da máquina de quem faz o build).
 - Desenvolvimento local: Supabase local (`supabase start`) com chaves de teste; arquivo `.env` local nunca versionado (já está no `.gitignore`).
 A regra continua: nenhuma credencial real no código, em `.env` versionado ou em docker-compose.
+
+## D-12 · Hospedagem: Supabase na nuvem, plano Pro
+Backend no Supabase gerenciado, plano Pro (cerca de US$ 25/mês + computação e excedentes), com backup diário e sem pausa por inatividade. Não usar VM própria. Enquanto desenvolvemos, tudo roda localmente (`supabase start`); o projeto Pro só precisa existir perto do lançamento (por volta de 10/12). Região: preferir São Paulo (sa-east-1), pela latência e pela LGPD.
+Por quê: comparado com Supabase numa VM (economia de uns R$ 80–100/mês), evita administrar backup, atualização e segurança no prazo da Virada.
+Consequência registrada: sem conta na Google Play, as lojas ficam para depois da Virada; em 2026 o app sai só na Web (já era o plano).
+Em aberto: custo do código de login por SMS (cerca de US$ 0,06 por SMS na Twilio) — avaliar código por WhatsApp, sessão longa e e-mail como alternativa (L-83).
