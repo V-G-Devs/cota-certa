@@ -33,4 +33,17 @@ Por quê: prazo de cerca de 14 dias.
 ## Ajustes pendentes nos documentos antigos (anotados na revisão de 2026-12-02)
 - `01-backend.md`: `fechar_bolao` ainda congela as cotas elegíveis no fechamento; pela D-01 a lista final só fecha ao fim do prazo de 2 horas (ver `04-fluxos-de-apoio.md`, fluxo 5).
 - `01-backend.md` congela a configuração em `publicar_bolao`; o `04` propõe fixar na criação (L-69). Decidir na hora do plano de implementação.
-- Em aberto: L-81 (sem canal para pagar o Passe) e L-82 (Passe não pago no limite do selo), no `04-fluxos-de-apoio.md` e no quadro branco.
+- L-81 e L-82 decididas em D-08 e D-09.
+
+## D-08 · Passe desligado na Virada 2026 (L-81)
+A cobrança do Passe fica desligada pela configuração para os bolões de 2026. O código do Passe continua no plano, mas fora do caminho crítico; ligar depois é mudar a configuração. A Virada serve para medir uso e tamanho dos bolões, que definem o limite grátis.
+Por quê: provavelmente não haverá canal de pagamento pronto (lojas em revisão, AbacatePay sem aceite escrito); cobrar só em um canal cria regra diferente por canal.
+
+## D-09 · Passe não pago no limite do selo (L-82)
+Quando o Passe estiver ligado: no horário limite o app sela mesmo assim. O Passe vira pendência do organizador, que não cria outro bolão até pagar; a pendência fica no histórico.
+Por quê: o grupo já pagou e não pode ser punido pelo organizador; cancelar na véspera gera a desconfiança que o app existe para evitar.
+
+## D-10 · Escopo das telas novas na primeira versão
+Entram: X01 minha conta, X03 termos e 18+, X04 excluir conta (app e Web), X09 resultado manual com duas pessoas, X14 confirmar pagos em 2h (variante da tela de pagamentos), X17 declarar jogos não registrados, X20 denunciar. Em versão mínima: X15 devoluções (só registrar) e X06 fila de denúncias.
+Depois: X02 trocar telefone e X05 exportar dados (por suporte/e-mail no começo), X07 suporte, X08 configuração e X10 auditoria (equipe usa o banco; o registro de auditoria continua gravado), X11–X13 e X16 do Passe (D-08), X18 repetir bolão e X19 dossiê.
+Por quê: manter o que a LGPD e as lojas exigem e o que fecha o fluxo; o resto não prejudica ninguém se esperar.
