@@ -23,7 +23,7 @@ fi
 echo "== dominio"
 deno fmt --check
 deno lint
-deno test supabase/functions/_shared/dominio supabase/functions/simular_jogos supabase/functions/gerar_pix_teste supabase/functions/obter_convite 2>&1 | grep -E "passed|failed"
+deno test supabase/functions/_shared/dominio supabase/functions/simular_jogos supabase/functions/gerar_pix_teste supabase/functions/obter_convite supabase/functions/gerar_previa_convite 2>&1 | grep -E "passed|failed"
 
 echo "== app"
 (cd app && flutter analyze | tail -1 && flutter test | tail -1)
