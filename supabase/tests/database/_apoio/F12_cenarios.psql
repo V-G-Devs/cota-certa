@@ -25,3 +25,74 @@ as $$
 $$;
 
 grant execute on function testes.cotas_peso1(int) to anon, authenticated, service_role;
+
+-- Monta um resultado aplicado com 2 quinas e 40 quadras independentes do número de cotas.
+create function testes.bolao_rateavel(p_cotas int, p_premiado boolean default true)
+returns uuid
+language plpgsql
+set search_path = ''
+as $$
+declare
+  v_bolao uuid := testes.cenario_bolao('sorteado', testes.jogos_virada(), '{1,2}');
+  v_concurso uuid := testes.concurso((select 1 + max(numero) from public.concurso));
+  v_resultado uuid;
+  v_fechamento uuid;
+  v_titular uuid;
+begin
+  update public.bolao set concurso_id = v_concurso, total_cotas = greatest(p_cotas, 4)
+    where id = v_bolao;
+  select id into v_fechamento from public.fechamento where bolao_id = v_bolao;
+  select titular_id into v_titular from public.cota where bolao_id = v_bolao and numero = 1;
+  with novas as (
+    insert into public.cota (bolao_id, numero, estado, valor_ct, titular_id)
+    select v_bolao, n, 'paga', 2500, v_titular from pg_catalog.generate_series(3, p_cotas) n
+    returning id, numero
+  )
+  insert into public.cota_elegivel (fechamento_id, cota_id, titular_id, numero, peso, valor_ct)
+  select v_fechamento, id, v_titular, numero, 1, 2500 from novas;
+
+  insert into public.resultado (concurso_id, versao, estado, origem, dezenas, faixas, conteudo_hash)
+  values (v_concurso, 1, 'oficial', 'api_caixa', '{4,10,17,29,44,55}',
+    '{"quina":{"valor_ct":40000,"ganhadores":10,"base":"bruto"},
+      "quadra":{"valor_ct":1000,"ganhadores":100,"base":"bruto"}}',
+    extensions.digest('resultado F12', 'sha256'))
+  returning id into v_resultado;
+  insert into public.resultado_aplicacao (bolao_id, resultado_id, estado)
+  values (v_bolao, v_resultado, 'oficial');
+  insert into public.conferencia_jogo (
+    resultado_id, bolao_id, jogo_id, registro_versao, acertos, contagens, vale_para_premio
+  )
+  select v_resultado, v_bolao, j.id, case when j.ordem = 1 then 1 end, 5,
+    case when p_premiado or j.ordem <> 1 then '{"sena":0,"quina":2,"quadra":40}'::jsonb
+      else '{"sena":0,"quina":0,"quadra":0}'::jsonb end, j.ordem = 1
+  from public.jogo j join public.lista_jogos l on l.id = j.lista_id where l.bolao_id = v_bolao;
+  return v_bolao;
+end;
+$$;
+
+create function testes.arquivo_premio(p_bolao uuid, p_categoria text)
+returns uuid
+language sql
+set search_path = ''
+as $$
+  insert into public.arquivo (bolao_id, categoria, bucket, storage_key, mime, bytes, hash, enviado_por)
+  select id, p_categoria, 'comprovantes-premio', id || '/' || pg_catalog.gen_random_uuid(),
+    'image/png', 12, extensions.digest('arquivo F12', 'sha256'), organizador_id
+  from public.bolao where id = p_bolao returning id;
+$$;
+
+-- Payload independente do verificador de maior resto, com pesos iguais.
+create function testes.calculo_rateio(p_bolao uuid, p_total bigint)
+returns jsonb
+language sql
+set search_path = ''
+as $$
+  select pg_catalog.jsonb_build_object('parcelas', pg_catalog.jsonb_agg(
+    pg_catalog.jsonb_build_object('cota_id', id, 'valor_ct', p_total / n + (pos <= p_total % n)::int,
+      'ordem_resto', pos) order by pos))
+  from (
+    select id, pg_catalog.count(*) over () as n, pg_catalog.row_number() over (order by numero) as pos
+    from public.cota where bolao_id = p_bolao
+  ) cotas;
+$$;
+
