@@ -96,3 +96,23 @@ as $$
   ) cotas;
 $$;
 
+
+create function testes.rateio_final(p_bolao uuid, p_total bigint)
+returns uuid
+language plpgsql
+set search_path = ''
+as $$
+declare
+  b public.bolao;
+  v_resultado uuid;
+  v_arquivo uuid := testes.arquivo_premio(p_bolao, 'comprovante_resgate');
+begin
+  select * into b from public.bolao where id = p_bolao;
+  select id into v_resultado from public.resultado where concurso_id = b.concurso_id and estado = 'oficial';
+  return (interno.calcular_rateio(p_bolao, v_resultado, 'liquido_informado',
+    testes.calculo_rateio(p_bolao, p_total) || pg_catalog.jsonb_build_object(
+      'recebido_ct', p_total, 'comprovante_id', v_arquivo, 'justificativa', 'Valor recebido'
+    ), b.organizador_id)).id;
+end;
+$$;
+
