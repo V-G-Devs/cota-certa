@@ -10,6 +10,7 @@ import '../../../nucleo/formatacao.dart';
 import '../../../nucleo/relogio.dart';
 import '../../../nucleo/tema.dart';
 import '../estado/convite_providers.dart';
+import 'c04_restrito_tela.dart';
 
 /// "Fecha em 4 dias e 8 h" / "Fecha em 3 h e 20 min" / "Fecha em instantes".
 String contagemRegressiva(DateTime agora, DateTime fechaEm) {
@@ -24,7 +25,7 @@ String contagemRegressiva(DateTime agora, DateTime fechaEm) {
 }
 
 /// C02 Convite (público, sem login). Mostra só números (D-14.7). Recarrega a cada 30 s e ao voltar
-/// ao foco. Lotado ou com aprovação, a F05.11 mostra C04 no lugar.
+/// ao foco. Lotado ou com aprovação pendente, mostra C04 no lugar.
 class C02ConviteTela extends ConsumerStatefulWidget {
   const C02ConviteTela({super.key, required this.codigo});
   final String codigo;
@@ -63,6 +64,7 @@ class _C02ConviteTelaState extends ConsumerState<C02ConviteTela> {
         SituacaoConvite.inexistente => _Mensagem(mensagemDoCodigo('convite_inexistente')),
         SituacaoConvite.revogado => _Mensagem(mensagemDoCodigo('convite_revogado')),
         SituacaoConvite.ok when !(r.bolao?.aberto ?? false) => _NaoAberto(bolao: r.bolao!),
+        SituacaoConvite.ok when mostrarC04(r) => C04RestritoTela(codigo: widget.codigo, resumo: r),
         SituacaoConvite.ok => _Convite(codigo: widget.codigo, resumo: r),
       };
     } else if (convite.hasError) {
@@ -74,7 +76,7 @@ class _C02ConviteTelaState extends ConsumerState<C02ConviteTela> {
     } else {
       corpo = const Center(child: CircularProgressIndicator());
     }
-    final podeReservar = r != null && r.situacao == SituacaoConvite.ok && (r.bolao?.aberto ?? false);
+    final podeReservar = r != null && r.situacao == SituacaoConvite.ok && (r.bolao?.aberto ?? false) && !mostrarC04(r);
     return Scaffold(
       appBar: AppBar(
         backgroundColor: CoresCotaCerta.nuvem,
