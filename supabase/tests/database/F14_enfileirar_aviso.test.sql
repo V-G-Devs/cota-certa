@@ -102,10 +102,8 @@ select is((select corpo from public.notificacao where id = :'n_ag'), 'Sugira at�
 -- revogado ou vencido) o aviso não pode derrubar a transação do fato: o link cai para a página do bolão.
 select interno.enfileirar_aviso(:'perfil_a', 'reserva_expirada', :'bolao', 'reserva:r0:expirada') as n_sem_convite \gset
 select is((select link from public.notificacao where id = :'n_sem_convite'), '/bolao/' || :'bolao',
-  'revisão: sem tabela de convite, link cai para /bolao/<id>');
-create table public.convite (id uuid primary key default gen_random_uuid(), bolao_id uuid, codigo text,
-  finalidade text default 'participacao', criado_em timestamptz default now(), revogado_em timestamptz, expira_em timestamptz);
-alter table public.convite enable row level security;
+  'revisão: sem convite, link cai para /bolao/<id>');
+-- a tabela convite existe desde a F04.1 (antes, este teste a criava aqui)
 insert into public.convite (bolao_id, codigo, revogado_em) values (:'bolao', 'FIRMAVELHO', now());
 insert into public.convite (bolao_id, codigo, finalidade) values (:'bolao', 'FIRMACOORG', 'coorganizacao');
 insert into public.convite (bolao_id, codigo, expira_em) values (:'bolao', 'FIRMAVENC', now() - interval '1 minute');

@@ -1,0 +1,5 @@
+[
+  {"nome":"reserva de 2 cotas, chave celular","entrada":{"chave":"+5511987654321","nomeRecebedor":"Carlos A. Silva","cidade":"São Paulo","valorCt":5000,"txid":"FIRMA26C07"},"esperado":"00020126360014br.gov.bcb.pix0114+5511987654321520400005303986540550.005802BR5914CARLOS A SILVA6009SAO PAULO62140510FIRMA26C07630495A1"},
+  {"nome":"chave e-mail e txid com sufixo de tentativa","entrada":{"chave":"carlos@email.com","nomeRecebedor":"CARLOS A SILVA","cidade":"SAO PAULO","valorCt":2500,"txid":"FIRMA26C07R2"},"esperado":"00020126380014br.gov.bcb.pix0116carlos@email.com520400005303986540525.005802BR5914CARLOS A SILVA6009SAO PAULO62160512FIRMA26C07R2630432DD"},
+  {"nome":"Pix de teste de R$ 0,01 (F04.8)","entrada":{"chave":"+5511987654321","nomeRecebedor":"Carlos A. Silva","cidade":"BRASIL","valorCt":1,"txid":"TESTEFIRMA7KQ2"},"esperado":"00020126360014br.gov.bcb.pix0114+551198765432152040000530398654040.015802BR5914CARLOS A SILVA6006BRASIL62180514TESTEFIRMA7KQ26304F14E"}
+]

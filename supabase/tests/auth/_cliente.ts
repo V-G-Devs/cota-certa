@@ -13,6 +13,9 @@ export const CAPTCHA = "XXXX.DUMMY.TOKEN.XXXX";
 export const FONE_1 = "+5569900000001";
 export const FONE_2 = "+5569900000002";
 export const FONE_3 = "+5569900000003";
+/** F04 (criar/publicar): números só desse teste, para não cair no limite de reenvio dos outros. */
+export const FONE_4 = "+5569900000004";
+export const FONE_5 = "+5569900000005";
 export const CODIGO = "123456";
 
 export function novo(): SupabaseClient {
