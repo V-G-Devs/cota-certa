@@ -30,8 +30,15 @@ class RepoAuthFalso implements AutenticacaoRepositorio {
     return sessaoDeTeste();
   }
 
+  /// Como o GoTrue: a sessão local some antes da rede; [erroAoSair] simula a rede falhando.
+  Object? erroAoSair;
+
   @override
-  Future<void> sair() async => saidas++;
+  Future<void> sair() async {
+    saidas++;
+    final e = erroAoSair;
+    if (e != null) throw e;
+  }
 }
 
 /// Captcha falso: [resolveCom] não nulo resolve logo depois de montar; [resolver] resolve na hora.
@@ -82,6 +89,8 @@ class ContaFalsa {
     this.versaoTermos = 1,
     this.aceitoEm,
     this.nome = 'Bruno Lima',
+    this.nomeCurto = 'Bruno L.',
+    this.pedido,
     this.jaAceitou = false,
     this.aceitesPendentes = true,
     this.revisao = 3,
@@ -89,6 +98,8 @@ class ContaFalsa {
   int versaoTermos;
   String? aceitoEm;
   String? nome;
+  String? nomeCurto;
+  Map<String, dynamic>? pedido;
   bool jaAceitou;
   bool aceitesPendentes;
   int revisao;
@@ -120,13 +131,13 @@ class ContaFalsa {
   Map<String, dynamic> get conta => {
         'perfil_id': 'p1',
         'nome': nome,
-        'nome_curto': nome == null ? null : 'Bruno L.',
+        'nome_curto': nome == null ? null : nomeCurto,
         'telefone': '+5569999990002',
         'revisao': revisao,
         'status': 'ativo',
         'aceites_pendentes': aceitesPendentes,
         'ja_aceitou': jaAceitou,
-        'pedido_privacidade': null,
+        'pedido_privacidade': pedido,
       };
 
   Iterable<Map<String, dynamic>> chamadasDe(String nome) => chamadas.where((c) => c.$1 == nome).map((c) => c.$2);
@@ -144,6 +155,7 @@ class ContaFalsa {
             return conta;
           case 'atualizar_perfil':
             nome = params['p_nome'] as String;
+            nomeCurto = (params['p_nome_curto'] as String?) ?? nomeCurto;
             revisao++;
             return conta;
           case 'registrar_aceites_conta':

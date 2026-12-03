@@ -9,6 +9,7 @@ import 'funcionalidades/auth/telas/entrar_tela.dart';
 import 'funcionalidades/auth/telas/onboarding_tela.dart';
 import 'funcionalidades/auth/telas/splash_tela.dart';
 import 'funcionalidades/conta/estado/minha_conta.dart';
+import 'funcionalidades/conta/telas/minha_conta_tela.dart';
 import 'funcionalidades/conta/telas/termos_tela.dart';
 import 'funcionalidades/inicio/telas/inicio_tela.dart';
 import 'nucleo/tela_nao_encontrada.dart';
@@ -61,7 +62,7 @@ final rotasProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(path: '/entrar/codigo', builder: (context, state) => const CodigoTela()),
       GoRoute(path: '/inicio', builder: (context, state) => const InicioTela()),
-      GoRoute(path: '/perfil', builder: (context, state) => const _Provisoria('Minha conta')),
+      GoRoute(path: '/perfil', builder: (context, state) => const MinhaContaTela()),
       GoRoute(
         path: '/conta/termos',
         builder: (context, state) => TermosTela(
@@ -69,10 +70,7 @@ final rotasProvider = Provider<GoRouter>((ref) {
           modoLeitura: state.uri.queryParameters['modo'] == 'leitura',
         ),
       ),
-      GoRoute(
-        path: '/privacidade/excluir-conta',
-        builder: (context, state) => const _Provisoria('Excluir conta'),
-      ),
+      GoRoute(path: '/privacidade/excluir-conta', builder: (context, state) => const _Provisoria('Excluir conta')),
     ],
     errorBuilder: (context, state) => const TelaNaoEncontrada(),
   );
