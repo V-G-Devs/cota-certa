@@ -20,11 +20,12 @@ class EtapaPainel {
 }
 
 /// Pendência que o servidor pede ao organizador. As fases seguintes preenchem
-/// `interno.pendencias_painel`; aqui só mostramos título e detalhe.
+/// `interno.pendencias_painel`; título, detalhe e a rota que resolve (quando houver).
 class PendenciaPainel {
   final String titulo;
   final String? detalhe;
-  const PendenciaPainel({required this.titulo, this.detalhe});
+  final String? rota;
+  const PendenciaPainel({required this.titulo, this.detalhe, this.rota});
 }
 
 /// Resultado de `ler_painel` (F04.7). Dinheiro em centavos inteiros.
@@ -40,6 +41,7 @@ class PainelBolao {
   final String concursoNome;
   final DateTime sorteioPrevistoEm;
   final String? compromissoHex;
+  final bool exigeAprovacao;
 
   /// `organizador` ou `coorganizador` (D-13.7: co-organizador só vê).
   final String papel;
@@ -63,6 +65,7 @@ class PainelBolao {
     required this.concursoNome,
     required this.sorteioPrevistoEm,
     this.compromissoHex,
+    this.exigeAprovacao = false,
     required this.papel,
     required this.pagas,
     required this.reservadas,
@@ -91,6 +94,7 @@ class PainelBolao {
       concursoNome: b['concurso_nome'] as String,
       sorteioPrevistoEm: _data(b['sorteio_previsto_em'])!,
       compromissoHex: b['compromisso_hex'] as String?,
+      exigeAprovacao: b['exige_aprovacao'] == true,
       papel: j['papel'] as String,
       pagas: _int(c['pagas']),
       reservadas: _int(c['reservadas']),
@@ -108,7 +112,7 @@ class PainelBolao {
       pendencias: [
         for (final p in (j['pendencias'] as List? ?? const []))
           if ((p as Map)['titulo'] is String)
-            PendenciaPainel(titulo: p['titulo'] as String, detalhe: p['detalhe'] as String?),
+            PendenciaPainel(titulo: p['titulo'] as String, detalhe: p['detalhe'] as String?, rota: p['rota'] as String?),
       ],
       coorganizadorNomeCurto: coorg?['nome_curto'] as String?,
     );

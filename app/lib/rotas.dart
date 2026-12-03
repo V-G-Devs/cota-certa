@@ -19,6 +19,10 @@ import 'funcionalidades/criar_bolao/telas/b02_cotas_tela.dart';
 import 'funcionalidades/criar_bolao/telas/b03_pagamento_tela.dart';
 import 'funcionalidades/criar_bolao/telas/b05_combinados_tela.dart';
 import 'funcionalidades/criar_bolao/telas/b06_publicado_tela.dart';
+import 'funcionalidades/gestao_bolao/telas/aceitar_coorganizacao_tela.dart';
+import 'funcionalidades/gestao_bolao/telas/cadastro_manual_tela.dart';
+import 'funcionalidades/gestao_bolao/telas/coorganizador_tela.dart';
+import 'funcionalidades/gestao_bolao/telas/pedidos_tela.dart';
 import 'funcionalidades/inicio/telas/inicio_tela.dart';
 import 'funcionalidades/painel/telas/a06_painel_tela.dart';
 import 'nucleo/tela_nao_encontrada.dart';
@@ -103,6 +107,23 @@ final rotasProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/bolao/:id',
         builder: (context, state) => A06PainelTela(bolaoId: state.pathParameters['id']!),
+      ),
+      // F05: gestão mínima do organizador (D-13.23). O servidor recusa quem não é organizador.
+      GoRoute(
+        path: '/bolao/:id/pedidos',
+        builder: (context, state) => PedidosTela(bolaoId: state.pathParameters['id']!),
+      ),
+      GoRoute(
+        path: '/bolao/:id/pessoas/manual',
+        builder: (context, state) => CadastroManualTela(bolaoId: state.pathParameters['id']!),
+      ),
+      GoRoute(
+        path: '/bolao/:id/co-organizador',
+        builder: (context, state) => CoorganizadorTela(bolaoId: state.pathParameters['id']!),
+      ),
+      GoRoute(
+        path: '/co-organizador/:token',
+        builder: (context, state) => AceitarCoorganizacaoTela(token: state.pathParameters['token']!.toUpperCase()),
       ),
       // F05: convite público (sem login; /b/ é prefixo público em redirecionamento.dart).
       GoRoute(

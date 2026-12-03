@@ -1,4 +1,5 @@
 import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../nucleo/formatacao.dart';
@@ -47,3 +48,13 @@ Future<void> compartilharNoWhatsApp(
   }
   if (!abriu) await copiar(texto);
 }
+
+/// Compartilhar no WhatsApp como dependência (as telas de gestão usam; o teste troca por um falso).
+final compartilharWhatsAppProvider = Provider<Future<void> Function(String texto)>((ref) => compartilharNoWhatsApp);
+
+/// Convite de co-organização (F05.8): `<URL_PUBLICA>/co-organizador/<token>`.
+String linkCoorganizacao(String token) => '$urlPublica/co-organizador/$token';
+
+String textoConviteCoorganizador({required String nomeBolao, required String link}) =>
+    'Oi, quer ser co-organizador do $nomeBolao no Cota Certa? Você vai poder fotografar os bilhetes '
+    'e ajudar no registro. Aceite aqui: $link';
