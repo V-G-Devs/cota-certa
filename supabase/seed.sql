@@ -6,7 +6,7 @@
 do $$
 declare v_nome text;
 begin
-  foreach v_nome in array array['cifra_chave_pix', 'chave_dados_v1', 'chave_token_cota_v1'] loop
+  foreach v_nome in array array['cifra_chave_pix', 'chave_dados_v1', 'chave_token_cota_v1', 'cifra_dispositivo'] loop
     if not exists (select 1 from vault.secrets s where s.name = v_nome) then
       perform vault.create_secret(encode(extensions.gen_random_bytes(32), 'hex'), v_nome, 'local (seed.sql)');
     end if;
