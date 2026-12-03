@@ -1,0 +1,167 @@
+// A06 painel do organizador (Resumo), co-organizador só leitura, vazio, erro e repositório.
+import 'package:cota_certa/funcionalidades/painel/dados/painel_repositorio.dart';
+import 'package:cota_certa/funcionalidades/painel/estado/painel_providers.dart';
+import 'package:cota_certa/nucleo/erros.dart';
+import 'package:cota_certa/nucleo/relogio.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
+
+import '../../apoio/app_teste.dart';
+
+Map<String, dynamic> painelJson({
+  String papel = 'organizador',
+  int pagas = 0,
+  int reservadas = 0,
+  int livres = 40,
+  int totalPagoCt = 0,
+  List<Map<String, dynamic>> pendencias = const [],
+}) =>
+    {
+      'bolao': {
+        'id': 'b1',
+        'nome': 'Bolão da Firma 2026',
+        'cor': 'floresta',
+        'estado': 'aberto',
+        'codigo': 'FIRMA7KQ2',
+        'cota_ct': 2500,
+        'total_cotas': 40,
+        'max_por_pessoa': 4,
+        'fecha_em': '2026-12-30T21:00:00+00:00',
+        'conciliacao_ate': '2026-12-30T23:00:00+00:00',
+        'selo_limite_em': '2026-12-31T01:00:00+00:00',
+        'exige_aprovacao': false,
+        'formato': 'so6',
+        'modo_numeros': 'sugestoes',
+        'compromisso_hex': 'ab' * 32,
+        'concurso_nome': 'Mega da Virada 2026',
+        'sorteio_previsto_em': '2027-01-01T02:00:00+00:00',
+      },
+      'papel': papel,
+      'contagens': {'livres': livres, 'reservadas': reservadas, 'pagas': pagas, 'total_pago_ct': totalPagoCt},
+      'etapas': [
+        {'chave': 'aberto', 'rotulo': 'Aberto', 'quando': null, 'situacao': 'atual'},
+        {'chave': 'fechamento', 'rotulo': 'Fechamento', 'quando': '2026-12-30T21:00:00+00:00', 'situacao': 'futura'},
+        {'chave': 'conciliacao', 'rotulo': 'Confirmar pagos (2h)', 'quando': '2026-12-30T23:00:00+00:00', 'situacao': 'futura'},
+        {'chave': 'selo', 'rotulo': 'Selo', 'quando': '2026-12-31T01:00:00+00:00', 'situacao': 'futura'},
+        {'chave': 'registro', 'rotulo': 'Registro', 'quando': '2026-12-31T20:00:00+00:00', 'situacao': 'futura'},
+        {'chave': 'fotos', 'rotulo': 'Fotos até o sorteio', 'quando': '2027-01-01T02:00:00+00:00', 'situacao': 'futura'},
+        {'chave': 'sorteio', 'rotulo': 'Sorteio', 'quando': '2027-01-01T02:00:00+00:00', 'situacao': 'futura'},
+      ],
+      'pendencias': pendencias,
+      'coorganizador': null,
+    };
+
+class PainelFalso implements PainelRepositorio {
+  PainelFalso(this.resposta);
+  Object resposta; // Map (json) ou erro
+  int chamadas = 0;
+  @override
+  Future<PainelBolao> painel(String bolaoId) async {
+    chamadas++;
+    final r = resposta;
+    if (r is Map<String, dynamic>) return PainelBolao.deJson(r);
+    throw r;
+  }
+}
+
+Future<ProviderContainer> _abrir(WidgetTester t, PainelFalso repo) async {
+  t.view.physicalSize = const Size(1080, 2400);
+  t.view.devicePixelRatio = 2.5;
+  addTearDown(t.view.reset);
+  final c = await montarApp(
+    t,
+    overrides: [
+      ...overridesDeConta(sessao: sessaoDeTeste(), conta: contaDeTeste()),
+      painelRepositorioProvider.overrideWithValue(repo),
+      agoraProvider.overrideWithValue(() => DateTime.utc(2026, 12, 26, 13)),
+    ],
+    local: '/bolao/b1',
+  );
+  await t.pumpAndSettle();
+  return c;
+}
+
+void main() {
+  testWidgets('A06: mostra 0 pagas, 0 reservadas, 40 livres e etapa Aberto atual', (t) async {
+    await _abrir(t, PainelFalso(painelJson()));
+    expect(find.text('Bolão da Firma 2026'), findsOneWidget);
+    expect(find.textContaining('FIRMA7KQ2'), findsOneWidget);
+    expect(find.text('Resumo'), findsOneWidget);
+    expect(find.text('0 pagas'), findsOneWidget);
+    expect(find.text('0 reservadas'), findsOneWidget);
+    expect(find.text('40 livres'), findsOneWidget);
+    expect(find.text('R\$ 0,00'), findsOneWidget);
+    expect(find.textContaining('direto na sua conta'), findsOneWidget);
+    expect(find.text('Nenhuma cota reservada ainda'), findsOneWidget);
+    expect(find.bySemanticsLabel(RegExp('Aberto, agora')), findsOneWidget);
+    expect(find.text('Fechamento'), findsOneWidget);
+    expect(find.text('30/12 18:00'), findsWidgets);
+    expect(find.text('Enviar convite no WhatsApp'), findsOneWidget);
+    expect(find.byKey(const Key('menu-bolao')), findsOneWidget);
+  });
+
+  testWidgets('A06: com pagamentos, sem o vazio e com o total pago', (t) async {
+    await _abrir(t, PainelFalso(painelJson(pagas: 22, reservadas: 6, livres: 12, totalPagoCt: 55000)));
+    expect(find.text('22 pagas'), findsOneWidget);
+    expect(find.text('R\$ 550,00'), findsOneWidget);
+    expect(find.text('Nenhuma cota reservada ainda'), findsNothing);
+  });
+
+  testWidgets('A06: pendências do servidor aparecem', (t) async {
+    await _abrir(
+      t,
+      PainelFalso(painelJson(pendencias: [
+        {'titulo': 'Confirmar 3 pagamentos informados', 'detalhe': 'Confira no extrato'},
+      ])),
+    );
+    expect(find.text('Confirmar 3 pagamentos informados'), findsOneWidget);
+  });
+
+  testWidgets('A06: co-organizador não vê Enviar convite nem menu de gestão', (t) async {
+    await _abrir(t, PainelFalso(painelJson(papel: 'coorganizador')));
+    expect(find.text('Você co-organiza · código FIRMA7KQ2'), findsOneWidget);
+    expect(find.text('Enviar convite no WhatsApp'), findsNothing);
+    expect(find.byKey(const Key('menu-bolao')), findsNothing);
+    expect(find.text('40 livres'), findsOneWidget);
+  });
+
+  testWidgets('A06: erro com Tentar novamente recarrega', (t) async {
+    final repo = PainelFalso(ErroApp('sem_permissao', mensagemDoCodigo('sem_permissao')));
+    await _abrir(t, repo);
+    expect(find.text('Você não tem permissão para fazer isso.'), findsOneWidget);
+    repo.resposta = painelJson();
+    await t.tap(find.text('Tentar novamente'));
+    await t.pumpAndSettle();
+    expect(find.text('40 livres'), findsOneWidget);
+  });
+
+  testWidgets('A06: recarrega a cada 30 s enquanto aberto', (t) async {
+    final repo = PainelFalso(painelJson());
+    await _abrir(t, repo);
+    final antes = repo.chamadas;
+    await t.pump(const Duration(seconds: 31));
+    await t.pumpAndSettle();
+    expect(repo.chamadas, greaterThan(antes));
+  });
+
+  test('repositório: ler_painel com o id e erro P0001 traduzido', () async {
+    final chamadas = <(String, Map<String, dynamic>)>[];
+    final ok = PainelRepositorio((nome, p) async {
+      chamadas.add((nome, p));
+      return painelJson();
+    });
+    final p = await ok.painel('b1');
+    expect(chamadas.single.$1, 'ler_painel');
+    expect(chamadas.single.$2, {'p_bolao_id': 'b1'});
+    expect(p.livres, 40);
+    expect(p.etapas.first.situacao, 'atual');
+    expect(p.etapas[1].quando, DateTime.utc(2026, 12, 30, 21));
+
+    final ruim = PainelRepositorio(
+      (_, _) async => throw const PostgrestException(message: 'sem_permissao', code: 'P0001'),
+    );
+    await expectLater(ruim.painel('b1'), throwsA(isA<ErroApp>().having((e) => e.codigo, 'codigo', 'sem_permissao')));
+  });
+}

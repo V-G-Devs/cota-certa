@@ -18,6 +18,7 @@ import 'funcionalidades/criar_bolao/telas/b03_pagamento_tela.dart';
 import 'funcionalidades/criar_bolao/telas/b05_combinados_tela.dart';
 import 'funcionalidades/criar_bolao/telas/b06_publicado_tela.dart';
 import 'funcionalidades/inicio/telas/inicio_tela.dart';
+import 'funcionalidades/painel/telas/a06_painel_tela.dart';
 import 'nucleo/tela_nao_encontrada.dart';
 
 /// Avisa o go_router para reavaliar o redirecionamento.
@@ -96,6 +97,10 @@ final rotasProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/bolao/:id/publicado',
         builder: (context, state) => B06PublicadoTela(bolaoId: state.pathParameters['id']!),
+      ),
+      GoRoute(
+        path: '/bolao/:id',
+        builder: (context, state) => A06PainelTela(bolaoId: state.pathParameters['id']!),
       ),
     ],
     errorBuilder: (context, state) => const TelaNaoEncontrada(),

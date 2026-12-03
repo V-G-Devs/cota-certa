@@ -51,6 +51,13 @@ String _papel(String papel) => switch (papel) {
   _ => (estado, const Color(0xFFECE8DF), const Color(0xFF4C5A54)),
 };
 
+/// "3 de 40 cotas pagas" quando `listar_meus_boloes` traz as contagens (F04.7); rascunho e
+/// cancelado não têm cotas a mostrar.
+String? _cotasPagas(BolaoResumo b) =>
+    b.cotasPagas == null || b.totalCotas == null || const {'rascunho', 'cancelado'}.contains(b.estado)
+        ? null
+        : '${b.cotasPagas} de ${b.totalCotas} cotas pagas';
+
 String _rotaDoBolao(BolaoResumo b) =>
     b.estado == 'rascunho' ? '/bolao/novo/${b.passoRascunho ?? 'nome'}?rascunho=${b.bolaoId}' : '/bolao/${b.bolaoId}';
 
@@ -348,6 +355,12 @@ class _ItemBolao extends StatelessWidget {
                           overflow: TextOverflow.ellipsis,
                           style: const TextStyle(fontSize: 13, color: CoresCotaCerta.textoSecundario),
                         ),
+                        if (_cotasPagas(bolao) case final linha?)
+                          Text(
+                            linha,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(fontSize: 13, color: CoresCotaCerta.textoSecundario),
+                          ),
                       ],
                     ),
                   ),
