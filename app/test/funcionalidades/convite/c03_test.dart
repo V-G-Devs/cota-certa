@@ -185,6 +185,31 @@ void main() {
     expect(repo.chamadas.where((x) => x.startsWith('aceitarOferta')), ['aceitarOferta:f7:2']);
   });
 
+  testWidgets('C03: oferta da fila leva a versão dos combinados e o "dividida com" (PGX-399)', (t) async {
+    final repo = ConviteFalso(
+      resumo: resumoAberto(
+        disponiveis: 0,
+        minha: {
+          'papel': 'participante',
+          'cotas': 0,
+          'fila': {'id': 'f7', 'motivo': 'lotacao', 'estado': 'ofertada', 'posicao': null, 'quantidade': 1, 'oferta_ate': '2026-12-26T19:00:00+00:00'},
+          'reaceite_pendente': false,
+        },
+      ),
+    );
+    await abrirReserva(t, repo);
+    await t.ensureVisible(find.byKey(const Key('c03-dividida')));
+    await t.tap(find.byKey(const Key('c03-dividida')));
+    await t.pump();
+    await t.enterText(find.byKey(const Key('c03-parceiro')), 'Mari');
+    await preencher(t);
+    await reservar(t);
+    final p = repo.pedidos.single;
+    expect(p.filaId, 'f7');
+    expect(p.versaoCombinados, 1);
+    expect(p.divididaCom, 'Mari');
+  });
+
   testWidgets('C03: sucesso mostra o convite para a tela inicial no iPhone', (t) async {
     final c = await abrirReserva(t, ConviteFalso(resumo: resumoAberto()), instalacao: InstalacaoFalsa(ehIosSafari: true));
     await preencher(t);

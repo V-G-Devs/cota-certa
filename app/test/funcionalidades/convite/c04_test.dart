@@ -26,8 +26,8 @@ Future<ProviderContainer> abrir(WidgetTester t, ConviteFalso repo, {bool logado 
   return c;
 }
 
-Map<String, dynamic> minha({int cotas = 0, Map<String, dynamic>? fila}) =>
-    {'papel': 'participante', 'cotas': cotas, 'fila': fila, 'reaceite_pendente': false};
+Map<String, dynamic> minha({int cotas = 0, Map<String, dynamic>? fila, bool liberada = false}) =>
+    {'papel': 'participante', 'cotas': cotas, 'fila': fila, 'entrada_liberada': liberada, 'reaceite_pendente': false};
 
 Future<void> preencher(WidgetTester t) async {
   await t.enterText(find.byKey(const Key('c04-nome')), 'Ana Paula');
@@ -112,11 +112,44 @@ void main() {
       ConviteFalso(
         resumo: resumoAberto(
           exigeAprovacao: true,
-          minha: minha(fila: {'id': 'f4', 'motivo': 'aprovacao', 'estado': 'aprovada', 'posicao': null, 'quantidade': 1, 'oferta_ate': null}),
+          minha: minha(
+            fila: {'id': 'f4', 'motivo': 'aprovacao', 'estado': 'aprovada', 'posicao': null, 'quantidade': 1, 'oferta_ate': null},
+            liberada: true,
+          ),
         ),
       ),
     );
     expect(find.text('Quero participar'), findsOneWidget);
+  });
+
+  testWidgets('aprovada que entrou na fila por lotação recebe a oferta e reserva (PGX-399)', (t) async {
+    final c = await abrir(
+      t,
+      ConviteFalso(
+        resumo: resumoAberto(
+          reservadas: 38,
+          disponiveis: 0,
+          exigeAprovacao: true,
+          minha: minha(
+            fila: {'id': 'f5', 'motivo': 'lotacao', 'estado': 'ofertada', 'posicao': null, 'quantidade': 1, 'oferta_ate': '2026-12-26T19:00:00+00:00'},
+            liberada: true,
+          ),
+        ),
+      ),
+    );
+    expect(find.text('Pede aprovação'), findsNothing);
+    expect(find.textContaining('Abriu vaga para você'), findsOneWidget);
+    await tocar(t, 'Reservar agora');
+    expect(rotaAtual(c), '/b/FIRMA7KQ2/reservar');
+  });
+
+  testWidgets('quem já reservou antes da aprovação ser ligada volta ao convite normal (PGX-399)', (t) async {
+    await abrir(
+      t,
+      ConviteFalso(resumo: resumoAberto(reservadas: 2, exigeAprovacao: true, minha: minha(liberada: true))),
+    );
+    expect(find.text('Quero participar'), findsOneWidget);
+    expect(find.text('Pede aprovação'), findsNothing);
   });
 
   testWidgets('já na fila mostra a posição atual', (t) async {

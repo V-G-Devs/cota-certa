@@ -66,11 +66,14 @@ class ConviteRepositorio {
         'p_chave_idempotencia': p.chave,
       })));
 
-  Future<ReservaFeita> aceitarOferta({required String filaId, required int quantidade, required String chave}) async =>
+  /// Aceita a oferta da fila ([PedidoReserva.filaId]) com os combinados vigentes (D-14.4).
+  Future<ReservaFeita> aceitarOferta(PedidoReserva p) async =>
       ReservaFeita.deJson(_json(await _chamar('aceitar_oferta_vaga', {
-        'p_fila_id': filaId,
-        'p_quantidade': quantidade,
-        'p_chave_idempotencia': chave,
+        'p_fila_id': p.filaId,
+        'p_quantidade': p.quantidade,
+        'p_versao_combinados': p.versaoCombinados,
+        'p_dividida_com': p.divididaCom,
+        'p_chave_idempotencia': p.chave,
       })));
 
   Future<EntradaFila> entrarFila(PedidoFila p) async => EntradaFila.deJson(_json(await _chamar('entrar_fila', {

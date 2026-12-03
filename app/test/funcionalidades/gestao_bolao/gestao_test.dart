@@ -1,4 +1,6 @@
 // Telas mínimas do organizador (F05.12): pedidos, cadastro manual, co-organizador, aceite e menu do A06.
+import 'dart:async';
+
 import 'package:cota_certa/funcionalidades/convite/dados/modelos_convite.dart';
 import 'package:cota_certa/funcionalidades/convite/textos_convite.dart';
 import 'package:cota_certa/funcionalidades/gestao_bolao/dados/gestao_repositorio.dart';
@@ -17,6 +19,8 @@ class GestaoFalsa implements GestaoRepositorio {
   GestaoFalsa({List<PedidoEntrada>? pedidos, this.erroPedidos}) : lista = pedidos ?? [];
   List<PedidoEntrada> lista;
   Object? erroPedidos;
+  /// Quando definido, as escritas esperam este Future (a resposta "demora" até o teste soltar).
+  Future<void>? segurar;
   final chamadas = <String>[];
 
   @override
@@ -29,15 +33,21 @@ class GestaoFalsa implements GestaoRepositorio {
   @override
   Future<void> decidir(String filaId, {required bool aprovar}) async {
     chamadas.add('decidir:$aprovar');
+    if (segurar != null) await segurar;
     lista = lista.where((p) => p.filaId != filaId).toList();
   }
 
   @override
-  Future<void> configurarAprovacao(String bolaoId, bool exige) async => chamadas.add('configurar:$exige');
+  Future<void> configurarAprovacao(String bolaoId, bool exige) async {
+    chamadas.add('configurar:$exige');
+    if (segurar != null) await segurar;
+    if (!exige) lista = [];
+  }
 
   @override
   Future<String> novoCodigo(String bolaoId) async {
     chamadas.add('novoCodigo');
+    if (segurar != null) await segurar;
     return 'FIRMANOVO';
   }
 
@@ -50,6 +60,7 @@ class GestaoFalsa implements GestaoRepositorio {
     required String chave,
   }) async {
     chamadas.add('manual:$nome:$quantidade:$declarou18');
+    if (segurar != null) await segurar;
     return ReservaFeita(
       reservaId: 'r9',
       bolaoId: bolaoId,
@@ -62,6 +73,7 @@ class GestaoFalsa implements GestaoRepositorio {
   @override
   Future<({String token, DateTime expiraEm})> convidarCoorganizador(String bolaoId) async {
     chamadas.add('convidar');
+    if (segurar != null) await segurar;
     return (token: 'ABCDEFGHJKLMNPQR', expiraEm: DateTime.utc(2027, 1, 2, 13));
   }
 
@@ -72,7 +84,10 @@ class GestaoFalsa implements GestaoRepositorio {
   }
 
   @override
-  Future<void> removerCoorganizador(String bolaoId) async => chamadas.add('remover');
+  Future<void> removerCoorganizador(String bolaoId) async {
+    chamadas.add('remover');
+    if (segurar != null) await segurar;
+  }
 }
 
 PedidoEntrada pedidoDani() => PedidoEntrada(
@@ -169,6 +184,71 @@ void main() {
     expect(find.text('Cotas 1, 2 reservadas para Dona Cida Ramos'), findsOneWidget);
   });
 
+  // PGX-399: sair da tela antes de a resposta chegar não pode lançar erro (ref usado depois do dispose).
+  Future<void> sairAntesDaResposta(WidgetTester t, GestaoFalsa g, Completer<void> resposta) async {
+    await t.tap(find.byTooltip('Voltar'));
+    await t.pumpAndSettle();
+    resposta.complete();
+    await t.pumpAndSettle();
+    expect(t.takeException(), isNull);
+  }
+
+  testWidgets('pedidos: sair antes da resposta de Aprovar não lança erro', (t) async {
+    final resposta = Completer<void>();
+    final g = GestaoFalsa(pedidos: [pedidoDani()])..segurar = resposta.future;
+    await abrir(t, '/bolao/b1/pedidos', gestao: g);
+    await t.tap(find.text('Aprovar'));
+    await t.pump();
+    await sairAntesDaResposta(t, g, resposta);
+    expect(g.chamadas, contains('decidir:true'));
+  });
+
+  testWidgets('pedidos: sair antes da resposta do interruptor não lança erro', (t) async {
+    final resposta = Completer<void>();
+    final g = GestaoFalsa()..segurar = resposta.future;
+    await abrir(t, '/bolao/b1/pedidos', gestao: g);
+    await t.tap(find.byType(Switch));
+    await t.pump();
+    await sairAntesDaResposta(t, g, resposta);
+    expect(g.chamadas, contains('configurar:true'));
+  });
+
+  testWidgets('cadastro manual: sair antes da resposta não lança erro', (t) async {
+    final resposta = Completer<void>();
+    final g = GestaoFalsa()..segurar = resposta.future;
+    await abrir(t, '/bolao/b1/pessoas/manual', gestao: g);
+    await t.enterText(find.byKey(const Key('manual-nome')), 'Dona Cida Ramos');
+    await t.tap(find.byKey(const Key('manual-18')));
+    await t.pump();
+    await t.tap(find.widgetWithText(FilledButton, 'Cadastrar e reservar'));
+    await t.pump();
+    await sairAntesDaResposta(t, g, resposta);
+    expect(g.chamadas, contains('manual:Dona Cida Ramos:1:true'));
+  });
+
+  testWidgets('co-organizador: sair antes da resposta de Remover não lança erro', (t) async {
+    final resposta = Completer<void>();
+    final g = GestaoFalsa()..segurar = resposta.future;
+    final painel = painelJson()..['coorganizador'] = {'nome_curto': 'Gil T.'};
+    await abrir(t, '/bolao/b1/co-organizador', gestao: g, painel: painel);
+    await t.tap(find.text('Remover'));
+    await t.pumpAndSettle();
+    await t.tap(find.widgetWithText(FilledButton, 'Remover'));
+    await t.pump();
+    await sairAntesDaResposta(t, g, resposta);
+    expect(g.chamadas, contains('remover'));
+  });
+
+  testWidgets('co-organizador: sair antes da resposta de Convidar não lança erro', (t) async {
+    final resposta = Completer<void>();
+    final g = GestaoFalsa()..segurar = resposta.future;
+    await abrir(t, '/bolao/b1/co-organizador', gestao: g, compartilhados: []);
+    await t.tap(find.text('Convidar pelo WhatsApp'));
+    await t.pump();
+    await sairAntesDaResposta(t, g, resposta);
+    expect(g.chamadas, contains('convidar'));
+  });
+
   testWidgets('co-organizador: convidar abre o WhatsApp com o link', (t) async {
     final enviados = <String>[];
     final g = GestaoFalsa();
@@ -235,6 +315,32 @@ void main() {
     await t.pumpAndSettle();
     expect(g.chamadas, contains('novoCodigo'));
     expect(find.text('Código novo: FIRMANOVO'), findsOneWidget);
+  });
+
+  testWidgets('novo código: sair do painel antes da resposta não lança erro (PGX-399)', (t) async {
+    final resposta = Completer<void>();
+    final g = GestaoFalsa()..segurar = resposta.future;
+    await abrir(t, '/bolao/b1', gestao: g);
+    await t.tap(find.byKey(const Key('menu-bolao')));
+    await t.pumpAndSettle();
+    await t.tap(find.text('Novo código de convite'));
+    await t.pumpAndSettle();
+    await t.tap(find.widgetWithText(FilledButton, 'Gerar código novo'));
+    await t.pump();
+    await sairAntesDaResposta(t, g, resposta);
+    expect(g.chamadas, contains('novoCodigo'));
+  });
+
+  testWidgets('pedidos: desligar a aprovação recarrega a lista (PGX-399)', (t) async {
+    final g = GestaoFalsa(pedidos: [pedidoDani()]);
+    final painel = painelJson();
+    (painel['bolao'] as Map<String, dynamic>)['exige_aprovacao'] = true;
+    await abrir(t, '/bolao/b1/pedidos', gestao: g, painel: painel);
+    expect(find.text('Dani Souza'), findsOneWidget);
+    await t.tap(find.byType(Switch));
+    await t.pumpAndSettle();
+    expect(g.chamadas, contains('configurar:false'));
+    expect(find.text('Dani Souza'), findsNothing, reason: 'o servidor aprovou o pedido; a lista não pode ficar velha');
   });
 
   testWidgets('pendência do painel leva à rota', (t) async {

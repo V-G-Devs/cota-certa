@@ -13,10 +13,9 @@ import '../estado/convite_providers.dart';
 import '../estado/reserva_pendente_provider.dart';
 import 'combinados_modal.dart';
 
-/// Já pode reservar num bolão com aprovação: tem cota ou o pedido foi aprovado/atendido.
-bool entradaLiberada(MinhaSituacao? m) =>
-    m != null &&
-    (m.cotas > 0 || (m.fila != null && m.fila!.motivo == 'aprovacao' && (m.fila!.estado == 'aprovada' || m.fila!.estado == 'atendida')));
+/// Já pode reservar num bolão com aprovação. Quem decide é o servidor (`entrada_liberada`); ter cota
+/// agora também basta.
+bool entradaLiberada(MinhaSituacao? m) => m != null && (m.entradaLiberada || m.cotas > 0);
 
 /// C02 dá lugar a C04 quando o bolão pede aprovação (e a pessoa ainda não foi aprovada) ou está lotado.
 bool mostrarC04(ResumoConvite r) {

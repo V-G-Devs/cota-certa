@@ -81,7 +81,7 @@ class _C03ReservarTelaState extends ConsumerState<C03ReservarTela> {
     final repo = ref.read(conviteRepositorioProvider);
     try {
       final r = p.filaId != null
-          ? await repo.aceitarOferta(filaId: p.filaId!, quantidade: p.quantidade, chave: p.chave)
+          ? await repo.aceitarOferta(p)
           : await repo.reservar(p);
       if (!mounted) return;
       setState(() => _feita = r);

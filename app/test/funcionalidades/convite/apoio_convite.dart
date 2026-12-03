@@ -107,10 +107,11 @@ class ConviteFalso implements ConviteRepositorio {
   }
 
   @override
-  Future<ReservaFeita> aceitarOferta({required String filaId, required int quantidade, required String chave}) async {
-    chamadas.add('aceitarOferta:$filaId:$quantidade');
+  Future<ReservaFeita> aceitarOferta(PedidoReserva p) async {
+    chamadas.add('aceitarOferta:${p.filaId}:${p.quantidade}');
+    pedidos.add(p);
     if (erroReserva != null) throw erroReserva!;
-    return reserva ?? reservaFeita(quantidade: quantidade);
+    return reserva ?? reservaFeita(quantidade: p.quantidade);
   }
 
   @override

@@ -35,9 +35,13 @@ class _PedidosTelaState extends ConsumerState<PedidosTela> {
       _exige = v;
       _aviso = null;
     });
+    // a tela pode fechar antes da resposta: o container vale depois do dispose, o ref não
+    final container = ProviderScope.containerOf(context, listen: false);
     try {
-      await ref.read(gestaoRepositorioProvider).configurarAprovacao(widget.bolaoId, v);
-      ref.invalidate(painelProvider(widget.bolaoId));
+      await container.read(gestaoRepositorioProvider).configurarAprovacao(widget.bolaoId, v);
+      container.invalidate(painelProvider(widget.bolaoId));
+      // desligar aprova os pedidos abertos no servidor: a lista precisa recarregar
+      container.invalidate(pedidosEntradaProvider(widget.bolaoId));
     } on ErroApp catch (e) {
       if (mounted) {
         setState(() {
@@ -53,14 +57,15 @@ class _PedidosTelaState extends ConsumerState<PedidosTela> {
       _decidindo.add(p.filaId);
       _aviso = null;
     });
+    final container = ProviderScope.containerOf(context, listen: false);
     try {
-      await ref.read(gestaoRepositorioProvider).decidir(p.filaId, aprovar: aprovar);
-      ref.invalidate(painelProvider(widget.bolaoId));
+      await container.read(gestaoRepositorioProvider).decidir(p.filaId, aprovar: aprovar);
+      container.invalidate(painelProvider(widget.bolaoId));
     } on ErroApp catch (e) {
       if (mounted) setState(() => _aviso = e.mensagem);
     } finally {
       if (mounted) setState(() => _decidindo.remove(p.filaId));
-      ref.invalidate(pedidosEntradaProvider(widget.bolaoId));
+      container.invalidate(pedidosEntradaProvider(widget.bolaoId));
     }
   }
 

@@ -141,6 +141,9 @@ class MinhaSituacao {
   final int cotas;
   final String? reservaAtivaId;
   final FilaMinha? fila;
+
+  /// Num bolão com aprovação, já pode reservar (o servidor decide, com a regra de `reservar_cotas`).
+  final bool entradaLiberada;
   final int? aceiteVersao;
   final bool reaceitePendente;
   const MinhaSituacao({
@@ -148,6 +151,7 @@ class MinhaSituacao {
     required this.cotas,
     this.reservaAtivaId,
     this.fila,
+    this.entradaLiberada = false,
     this.aceiteVersao,
     this.reaceitePendente = false,
   });
@@ -159,6 +163,7 @@ class MinhaSituacao {
       cotas: _int(j['cotas']),
       reservaAtivaId: j['reserva_ativa_id'] as String?,
       fila: fila == null ? null : FilaMinha.deJson(fila),
+      entradaLiberada: j['entrada_liberada'] == true,
       aceiteVersao: _intOuNulo(j['aceite_versao']),
       reaceitePendente: j['reaceite_pendente'] == true,
     );

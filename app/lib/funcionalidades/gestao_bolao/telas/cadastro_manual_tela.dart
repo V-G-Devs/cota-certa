@@ -50,15 +50,17 @@ class _CadastroManualTelaState extends ConsumerState<CadastroManualTela> {
       _enviando = true;
       _aviso = null;
     });
+    // a tela pode fechar antes da resposta: o container vale depois do dispose, o ref não
+    final container = ProviderScope.containerOf(context, listen: false);
     try {
-      final r = await ref.read(gestaoRepositorioProvider).cadastrarManual(
+      final r = await container.read(gestaoRepositorioProvider).cadastrarManual(
             bolaoId: widget.bolaoId,
             nome: nome,
             quantidade: _quantidade,
             declarou18: _dezoito,
             chave: _chave,
           );
-      ref.invalidate(painelProvider(widget.bolaoId));
+      container.invalidate(painelProvider(widget.bolaoId));
       if (!mounted) return;
       setState(() {
         _feita = (nome: nome, reserva: r);
