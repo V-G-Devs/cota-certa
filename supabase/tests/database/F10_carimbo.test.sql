@@ -3,7 +3,7 @@
 begin;
 set local cota.ambiente = 'teste';
 \ir _apoio/F10_cenarios.psql
-select plan(8);
+select plan(11);
 
 set local cota.agora = '2026-12-31 15:00:00-03';
 select interno.registrar_bilhete(:'bolao', :'organizador', :'orig', :'red', :'h1', array[:'jogo1']::uuid[], 'camera', null) as res_foto \gset
@@ -39,6 +39,19 @@ select lives_ok(
 select is(
   (select carimbo_id from public.bilhete where id = :'bilhete_id'),
   :'carimbo'::uuid, 'gravar_carimbo preenche bilhete.carimbo_id até a seq ancorada');
+
+-- Lote concorrente do pg_cron (a trava de carimbos_pendentes não dura entre chamadas da Edge):
+-- o token já gravado vale; segunda gravação e falha tardia não mexem nele.
+select lives_ok(
+  format($$ select interno.gravar_carimbo(%L, 'outro-tsa', '083'::bytea, '2026-12-31 21:20:00-03') $$, :'carimbo'),
+  'segunda gravação do mesmo carimbo não falha o lote');
+select lives_ok(
+  format($$ select interno.falhar_carimbo(%L, 'resposta atrasada') $$, :'carimbo'),
+  'falha tardia de um carimbo já gravado não falha o lote');
+select is(
+  (select (estado, emissor, token, carimbado_em, tentativas)::text from public.carimbo_tempo where id = :'carimbo'),
+  (select ('carimbado', 'tsa-teste', decode('3082', 'hex'), '2026-12-31 21:10:00-03'::timestamptz, 1)::text),
+  'carimbo gravado é imutável: mantém token, emissor, horário e estado');
 
 select is(
   (select count(*) from cron.job where jobname = 'carimbar_historico' and command ~* '(bearer|token_servico|eyJ)'),
