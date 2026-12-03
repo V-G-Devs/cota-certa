@@ -1,21 +1,49 @@
 name: ci
 
-on:
-  push:
-  pull_request:
+# Roda em todo PR para a main e em todo push na main. O check obrigatório da branch é o `ci-ok`.
+# Nenhum segredo neste arquivo (D-11). Repositório público: PRs de fork não recebem segredos.
 
-# Nenhum segredo neste arquivo (D-11). URL e chave pública vêm de vars/secrets do repositório;
-# enquanto o projeto Supabase Pro não existe, o build usa os valores do Supabase local.
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.head_ref || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  SUPABASE_CLI: 3.5.0
+  FLUTTER_VERSION: 3.50.1
+  DENO_VERSION: v2.9.8
 
 jobs:
-  banco:
+  workflows:
+    name: workflows (actionlint)
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: supabase/setup-cli@v1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: actionlint
+        uses: docker://rhysd/actionlint:1.7.12
         with:
-          version: 3.5.0
+          args: -color
+
+  banco:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: supabase/setup-cli@689adcfb80d947100a1eab127289b97d1fb07b13 # v3.2.0
+        with:
+          version: ${{ env.SUPABASE_CLI }}
       - run: supabase db start
+      - name: lint do banco
+        run: supabase db lint --level error --fail-on error
       - run: supabase test db
       - run: bash supabase/tests/sessao/equipe_login.sh
       - run: bash supabase/tests/concorrencia/travar_bolao.sh
@@ -23,10 +51,10 @@ jobs:
   dominio:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: denoland/setup-deno@v2
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: denoland/setup-deno@22d081ff2d3a40755e97629de92e3bcbfa7cf2ed # v2.0.5
         with:
-          deno-version: v2.x
+          deno-version: ${{ env.DENO_VERSION }}
       - run: deno fmt --check
       - run: deno lint
       - run: deno test supabase/functions/_shared/dominio
@@ -37,19 +65,81 @@ jobs:
       run:
         working-directory: app
     steps:
-      - uses: actions/checkout@v4
-      - uses: subosito/flutter-action@v2
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
         with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
           channel: stable
           cache: true
       - run: flutter pub get
       - run: flutter analyze
       - run: flutter test
+      # Build de CI aponta para o Supabase local do job `fumaca`; a chave real entra pelo --dart-define só no deploy.
       - run: >-
           flutter build web --release
-          --dart-define=SUPABASE_URL=${{ vars.SUPABASE_URL || 'http://127.0.0.1:54321' }}
-          --dart-define=SUPABASE_ANON_KEY=${{ secrets.SUPABASE_ANON_KEY || 'chave-publica-local' }}
-      - uses: actions/upload-artifact@v4
+          --dart-define=SUPABASE_URL=http://127.0.0.1:54321
+          --dart-define=SUPABASE_ANON_KEY=chave-publica-local
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: web
           path: app/build/web
+          retention-days: 7
+
+  fumaca:
+    name: fumaca (stack local + app)
+    needs: app
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: supabase/setup-cli@689adcfb80d947100a1eab127289b97d1fb07b13 # v3.2.0
+        with:
+          version: ${{ env.SUPABASE_CLI }}
+      - name: sobe o Supabase local (só o que o app usa)
+        run: supabase start -x realtime,storage-api,imgproxy,mailpit,postgres-meta,studio,edge-runtime,logflare,vector,supavisor
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: web
+          path: app/build/web
+      - name: testes do smoke.sh contra o stack local
+        run: |
+          SUPABASE_ANON_KEY_LOCAL=$(supabase status -o json | jq -r '.PUBLISHABLE_KEY')
+          export SUPABASE_ANON_KEY_LOCAL
+          bash scripts/testes/smoke_test.sh
+
+  dry-run-ensaio:
+    name: dry-run das migrações no ensaio
+    needs: banco
+    # Só quando o projeto de ensaio existe (F17) e o PR vem deste repositório (fork não tem segredos).
+    if: >-
+      vars.DEPLOY_ATIVO == 'true' &&
+      github.event_name == 'pull_request' &&
+      github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    environment: ensaio
+    env:
+      SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+      SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
+      REF: ${{ vars.SUPABASE_PROJECT_REF }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: supabase/setup-cli@689adcfb80d947100a1eab127289b97d1fb07b13 # v3.2.0
+        with:
+          version: ${{ env.SUPABASE_CLI }}
+      - run: supabase migration list --remote="$REF"
+      - run: supabase db push --dry-run --remote="$REF"
+
+  ci-ok:
+    name: ci-ok
+    if: always()
+    needs: [workflows, banco, dominio, app, fumaca, dry-run-ensaio]
+    runs-on: ubuntu-latest
+    steps:
+      - name: todos os jobs verdes (ou pulados de propósito)
+        env:
+          RESULTADOS: ${{ join(needs.*.result, ' ') }}
+        run: |
+          echo "resultados: $RESULTADOS"
+          for r in $RESULTADOS; do
+            case "$r" in success|skipped) ;; *) echo "::error::job com resultado $r"; exit 1 ;; esac
+          done

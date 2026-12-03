@@ -1,0 +1,127 @@
+name: deploy-ensaio
+
+# Depois que o `ci` passa num push da main, publica no projeto de ensaio (cota-certa-ensaio):
+# migrações → Edge Functions → Web no Cloudflare Pages → fumaça.
+# Desligado até a F17 criar os projetos: ligue com a variável de repositório DEPLOY_ATIVO=true.
+
+on:
+  workflow_run:
+    workflows: [ci]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-ensaio
+  cancel-in-progress: false # nunca interromper uma migração no meio
+
+env:
+  SUPABASE_CLI: 3.5.0
+  FLUTTER_VERSION: 3.50.1
+  # commit que o CI aprovou (no workflow_run) ou o da execução manual
+  ALVO_SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
+
+jobs:
+  desligado:
+    if: vars.DEPLOY_ATIVO != 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "::notice::Deploy desligado. Defina DEPLOY_ATIVO=true quando os projetos da F17 existirem."
+
+  banco:
+    if: >-
+      vars.DEPLOY_ATIVO == 'true' &&
+      (github.event_name == 'workflow_dispatch' ||
+       (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push'))
+    runs-on: ubuntu-latest
+    environment: ensaio
+    env:
+      SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+      SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
+      REF: ${{ vars.SUPABASE_PROJECT_REF }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ env.ALVO_SHA }}
+      - uses: supabase/setup-cli@689adcfb80d947100a1eab127289b97d1fb07b13 # v3.2.0
+        with:
+          version: ${{ env.SUPABASE_CLI }}
+      # Sem --remote o CLI 3.x mira o banco local; aqui sempre o projeto remoto.
+      - run: supabase db push --dry-run --remote="$REF"
+      - run: supabase db push --yes --remote="$REF"
+      - run: supabase migration list --remote="$REF"
+
+  functions:
+    needs: banco
+    runs-on: ubuntu-latest
+    environment: ensaio
+    env:
+      SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+      REF: ${{ vars.SUPABASE_PROJECT_REF }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ env.ALVO_SHA }}
+      - uses: supabase/setup-cli@689adcfb80d947100a1eab127289b97d1fb07b13 # v3.2.0
+        with:
+          version: ${{ env.SUPABASE_CLI }}
+      - name: publica as Edge Functions (se houver)
+        run: |
+          if find supabase/functions -mindepth 1 -maxdepth 1 -type d ! -name '_*' | grep -q .; then
+            supabase functions deploy --yes --remote="$REF"
+          else
+            echo "::notice::Nenhuma Edge Function para publicar."
+          fi
+
+  web:
+    needs: functions
+    runs-on: ubuntu-latest
+    environment: ensaio
+    permissions:
+      contents: read
+      deployments: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ env.ALVO_SHA }}
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          cache: true
+      - name: build web do ensaio
+        working-directory: app
+        env:
+          SUPABASE_URL: ${{ vars.SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ vars.SUPABASE_ANON_KEY }}
+        run: >-
+          flutter pub get &&
+          flutter build web --release
+          --dart-define=SUPABASE_URL="$SUPABASE_URL"
+          --dart-define=SUPABASE_ANON_KEY="$SUPABASE_ANON_KEY"
+      - uses: cloudflare/wrangler-action@953926a2e2182532811c01a25e53647d93bf07c0 # v4.1.3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages deploy app/build/web --project-name=${{ vars.PAGES_PROJECT }} --branch=main --commit-hash=${{ env.ALVO_SHA }}
+          gitHubToken: ${{ secrets.GITHUB_TOKEN }}
+
+  fumaca:
+    needs: web
+    runs-on: ubuntu-latest
+    environment: ensaio
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ env.ALVO_SHA }}
+      - name: fumaça pós-deploy
+        env:
+          SITE_URL: ${{ vars.SITE_URL }}
+          SUPABASE_URL: ${{ vars.SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ vars.SUPABASE_ANON_KEY }}
+          BOLAO_SMOKE: ${{ vars.BOLAO_SMOKE }}
+          CHECAR_ROTAS_SPA: '1'
+        run: bash scripts/smoke.sh

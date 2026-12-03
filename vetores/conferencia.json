@@ -1,0 +1,16 @@
+{
+  "versao": 1,
+  "jogos": [
+    {"nome":"jogo simples 4 acertos","dezenas":[4,10,17,29,1,2],"sorteadas":[4,10,17,29,44,55],"esperado":{"acertos":4,"contagens":{"sena":0,"quina":0,"quadra":1},"faixa":"quadra"}},
+    {"nome":"jogo de 8 com 5 acertos","dezenas":[4,10,17,29,44,1,2,3],"sorteadas":[4,10,17,29,44,55],"esperado":{"acertos":5,"contagens":{"sena":0,"quina":3,"quadra":15},"faixa":"quina"}},
+    {"nome":"jogo de 8 com sena","dezenas":[4,10,17,29,44,55,1,2],"sorteadas":[4,10,17,29,44,55],"esperado":{"acertos":6,"contagens":{"sena":1,"quina":12,"quadra":15},"faixa":"sena"}},
+    {"nome":"correcao documentada jogo 05","dezenas":[4,10,17,22,44,55],"sorteadas":[4,10,17,29,44,55],"esperado":{"acertos":5,"contagens":{"sena":0,"quina":1,"quadra":0},"faixa":"quina"}},
+    {"nome":"tres acertos nao premia","dezenas":[4,10,17,1,2,3],"sorteadas":[4,10,17,29,44,55],"esperado":{"acertos":3,"contagens":{"sena":0,"quina":0,"quadra":0},"faixa":null}}
+  ],
+  "lista": {"nome":"registrado e omitido (8.3)","sorteadas":[4,10,17,29,44,55],"jogos":[{"ordem":5,"dezenas":[4,10,17,22,44,55],"registrado":true},{"ordem":6,"dezenas":[4,10,17,22,44,55],"registrado":false},{"ordem":7,"dezenas":[4,10,17,29,44,1,2,3],"registrado":true}],"esperado":{"totais":{"sena":0,"quina":4,"quadra":15},"teriaAcertado":{"sena":0,"quina":1,"quadra":0}}},
+  "invalidos": [
+    {"nome":"sorteadas com 5 dezenas","dezenas":[1,2,3,4,5,6],"sorteadas":[1,2,3,4,5],"erro":"dezenas_invalidas"},
+    {"nome":"dezena 61","dezenas":[1,2,3,4,5,61],"sorteadas":[4,10,17,29,44,55],"erro":"dezenas_invalidas"},
+    {"nome":"dezena repetida","dezenas":[1,1,3,4,5,6],"sorteadas":[4,10,17,29,44,55],"erro":"dezenas_invalidas"}
+  ]
+}

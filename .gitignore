@@ -12,3 +12,4 @@ app/.dart_tool/
 .dart_tool/
 .claude/settings.local.json
 .superpowers/
+.claude/worktrees/
