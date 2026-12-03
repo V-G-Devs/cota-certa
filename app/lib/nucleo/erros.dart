@@ -159,6 +159,17 @@ const Map<String, String> _mensagens = {
   'hash_invalido': _generica,
   'data_invalida': _generica,
   'lista_inexistente': _generica,
+  // F09: folha e registro na lotérica
+  'folha_nao_baixada': 'Abra a folha com internet antes de sair de casa.',
+  'jogo_inexistente': 'Jogo não encontrado na lista selada.',
+  'volante_invalido': 'Confira o número do volante.',
+  'prova_obrigatoria': 'Anexe a prova para corrigir um jogo após concluir o registro.',
+  'motivo_invalido': 'O motivo pode ter até 500 caracteres.',
+  'valor_pago_invalido': 'Confira o valor pago na lotérica.',
+  'registro_incompleto': 'Falta confirmar ou declarar jogos da lista.',
+  'particao_invalida': 'Confira quais jogos foram registrados e quais ficaram de fora.',
+  'nenhuma_aposta_registrada': 'Nenhum jogo foi registrado. Você pode cancelar o bolão.',
+  'registro_nao_declarado': 'O registro não foi declarado antes do sorteio.',
 };
 
 String mensagemDoCodigo(String codigo) => _mensagens[codigo] ?? _generica;
