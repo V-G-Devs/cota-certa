@@ -93,11 +93,13 @@ begin
      set estado = 'verificacao_pendente'
    where p.reserva_id = p_reserva_id and p.estado in ('informado', 'divergente');
 
-  -- Cotas pagas ficam pagas até a devolução ser registrada pelo organizador.
+  -- Cotas pagas ficam pagas até a devolução ser registrada pelo organizador. Cota já transferida
+  -- (D-13.30) é do novo titular: não entra na devolução de quem desistiu.
   select coalesce(pg_catalog.sum(x.valor_ct), 0)::bigint
     into v_devolucao_ct
     from public.cota x
-   where x.reserva_id = p_reserva_id and x.estado = 'paga';
+   where x.reserva_id = p_reserva_id and x.estado = 'paga'
+     and x.titular_id = v_part.id;
 
   if v_devolucao_ct > 0 then
     select p.* into v_pag_conf
@@ -220,12 +222,22 @@ begin
 
   if v_novo_estado = 'devolvido' then
     if v_ajuste.tipo = 'desistencia' then
+      -- Só as cotas que continuam de quem desistiu; a cota transferida segue paga com o novo titular.
       if v_ajuste.pagamento_id is not null then
         update public.pagamento_cota pc
            set ativo = false
-         where pc.pagamento_id = v_ajuste.pagamento_id and pc.ativo;
+         where pc.pagamento_id = v_ajuste.pagamento_id and pc.ativo
+           and pc.cota_id in (
+             select x.id from public.cota x
+              where x.reserva_id = v_ajuste.reserva_id
+                and x.titular_id = v_ajuste.titular_origem_id
+           );
         update public.pagamento p
-           set estado = 'devolvido'
+           set estado = case
+                 when exists (select 1 from public.pagamento_cota pc
+                               where pc.pagamento_id = p.id and pc.ativo) then 'devolvido_parcial'
+                 else 'devolvido'
+               end
          where p.id = v_ajuste.pagamento_id;
       end if;
 
@@ -233,10 +245,14 @@ begin
         select coalesce(pg_catalog.array_agg(x.numero order by x.numero), '{}'::int[])
           into v_numeros
           from public.cota x
-         where x.reserva_id = v_ajuste.reserva_id;
+         where x.reserva_id = v_ajuste.reserva_id
+           and x.titular_id = v_ajuste.titular_origem_id;
 
         for v_cota in
-          select x.id from public.cota x where x.reserva_id = v_ajuste.reserva_id order by x.numero
+          select x.id from public.cota x
+           where x.reserva_id = v_ajuste.reserva_id
+             and x.titular_id = v_ajuste.titular_origem_id
+           order by x.numero
         loop
           perform interno.revogar_verificacao_cota(v_cota.id);
         end loop;
@@ -246,7 +262,8 @@ begin
                reserva_id = null,
                titular_id = null,
                nota_compartilhamento = null
-         where x.reserva_id = v_ajuste.reserva_id;
+         where x.reserva_id = v_ajuste.reserva_id
+           and x.titular_id = v_ajuste.titular_origem_id;
 
         perform public.registrar_evento(
           b.id, 'cota_liberada', v_perfil,
