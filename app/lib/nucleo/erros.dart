@@ -150,6 +150,7 @@ const Map<String, String> _mensagens = {
   'candidata_final_pendente': 'Os jogos finais ainda estão sendo montados. Tente em instantes.',
   'candidata_desatualizada': 'Os jogos mudaram. Mostramos a versão nova.',
   'sem_jogos_para_selar': 'O dinheiro confirmado não compra nenhum jogo. Só dá para cancelar com devolução.',
+  'semente_nao_confere': 'Os jogos não puderam ser selados. Fale com o suporte.',
   'passe_ligado_sem_suporte': 'A cobrança do Passe não está disponível nesta versão.',
   'cancelamento_com_aposta_registrada': 'Já existem apostas registradas. Não dá mais para cancelar o bolão.',
   'lista_nao_selada': 'A lista de jogos ainda não foi selada.',
