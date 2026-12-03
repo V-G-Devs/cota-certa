@@ -23,7 +23,7 @@ as $$
           where c.bolao_id = p_bolao_id
             and c.titular_id = s.participante_id
             and c.estado = 'paga'
-            and (r.id is null or r.estado <> 'desistente')
+            and (r.id is null or r.estado <> 'desistente' or r.participante_id <> c.titular_id)
        )
   ),
   votos as (
@@ -79,7 +79,7 @@ begin
         where c.bolao_id = b.id
           and c.titular_id = s.participante_id
           and c.estado = 'paga'
-          and (r.id is null or r.estado <> 'desistente')
+          and (r.id is null or r.estado <> 'desistente' or r.participante_id <> c.titular_id)
      );
 
   select pa.id into v_part_id
@@ -94,7 +94,7 @@ begin
      where c.bolao_id = b.id
        and c.titular_id = v_part_id
        and c.estado = 'paga'
-       and (r.id is null or r.estado <> 'desistente')
+       and (r.id is null or r.estado <> 'desistente' or r.participante_id <> c.titular_id)
   );
 
   if v_tem_cota_paga then

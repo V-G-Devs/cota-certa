@@ -35,7 +35,7 @@ begin
         where c.bolao_id = b.id
           and c.titular_id = pa.id
           and c.estado = 'paga'
-          and (r.id is null or r.estado <> 'desistente')
+          and (r.id is null or r.estado <> 'desistente' or r.participante_id <> c.titular_id)
      );
   if v_part_id is null then
     perform interno.falhar('cota_nao_paga');
