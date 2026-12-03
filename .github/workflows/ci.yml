@@ -119,11 +119,11 @@ jobs:
       - uses: denoland/setup-deno@22d081ff2d3a40755e97629de92e3bcbfa7cf2ed # v2.0.5
         with:
           deno-version: ${{ env.DENO_VERSION }}
-      - name: login, conta (F03) e criar/publicar com as Edges (F04) contra o stack local
+      - name: login, conta (F03), Edges (F04-F05) e processar_lista com o banco (F08) contra o stack local
         run: |
           SUPABASE_ANON_KEY=$(supabase status -o json | jq -r '.PUBLISHABLE_KEY')
           export SUPABASE_ANON_KEY
-          deno test --allow-net --allow-env --allow-read supabase/tests/auth/
+          deno test --allow-net --allow-env --allow-read supabase/tests/auth/ supabase/tests/edge/
 
   dry-run-ensaio:
     name: dry-run das migrações no ensaio
