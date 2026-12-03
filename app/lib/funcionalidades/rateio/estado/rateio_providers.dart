@@ -8,6 +8,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../../nucleo/erros.dart';
 import '../../../nucleo/supabase.dart';
 import '../dados/rateio_repositorio.dart';
+import '../dados/repasses_repositorio.dart';
 
 typedef AnexadorComprovante = Future<String?> Function(
   String bolaoId,
@@ -127,4 +128,21 @@ final abrirComprovanteProvider = Provider<Future<void> Function(String)>((ref) {
       throw ErroApp('erro_inesperado', mensagemDoCodigo('erro_inesperado'));
     }
   };
+});
+
+final repassesRepositorioProvider = Provider<RepassesRepositorio>((ref) {
+  final cliente = ref.watch(supabaseProvider);
+  return RepassesRepositorio(
+    (nome, params) => cliente.rpc(nome, params: params),
+  );
+});
+
+final repassesProvider = FutureProvider.autoDispose.family<Repasses, String>((
+  ref,
+  bolaoId,
+) {
+  ref.listen(rateioProvider(bolaoId), (anterior, atual) {
+    if (anterior?.hasValue == true && atual.hasValue) ref.invalidateSelf();
+  });
+  return ref.read(repassesRepositorioProvider).ler(bolaoId);
 });
