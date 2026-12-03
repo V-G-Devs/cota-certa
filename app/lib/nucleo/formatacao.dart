@@ -29,3 +29,25 @@ String formatarData(DateTime instante) {
   String dois(int n) => n.toString().padLeft(2, '0');
   return '${dois(sp.day)}/${dois(sp.month)}/${sp.year}';
 }
+
+/// Converte texto em reais (`25,00` ou `25.50` ou `25`) para centavos inteiros.
+int? lerCentavos(String texto) {
+  final limpo = texto.trim().replaceAll('R\$', '').replaceAll(' ', '');
+  if (limpo.isEmpty) return null;
+  final normalizado = limpo.contains(',')
+      ? limpo.replaceAll('.', '').replaceFirst(',', '.')
+      : limpo;
+  final partes = normalizado.split('.');
+  if (partes.length > 2) return null;
+  final reais = int.tryParse(partes[0].isEmpty ? '0' : partes[0]);
+  if (reais == null || reais < 0) return null;
+  var centavos = 0;
+  if (partes.length == 2) {
+    final frac = partes[1];
+    if (frac.length > 2) return null;
+    final parsed = int.tryParse(frac.padRight(2, '0'));
+    if (parsed == null || parsed < 0) return null;
+    centavos = parsed;
+  }
+  return reais * 100 + centavos;
+}

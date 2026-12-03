@@ -5,6 +5,9 @@
 # automatico), sem novo hash nem novo evento. No fim: uma lista selada e um evento lista_selada.
 # Cria os dados de teste e apaga tudo ao sair (a lista selada e a auditoria são imutáveis por trigger;
 # a limpeza desliga os triggers só nesta sessão do postgres).
+# O job real selar_no_limite do pg_cron fica pausado durante o teste e é reativado ao sair: sem isso
+# ele podia selar o bolão (selo_limite_em já vencido) antes da sessão A e o teste falhava às vezes.
+# A corrida continua a mesma: a sessão A roda interno.selar_vencidos(), o mesmo corpo do job.
 # Uso: bash supabase/tests/concorrencia/F08_selo_concorrente.sh
 set -euo pipefail
 CONTAINER="${CONTAINER:-supabase_db_cota-certa}"
@@ -21,7 +24,14 @@ set role authenticated;
 SQL
 }
 
+# Estado do job antes do teste, para devolver exatamente como estava.
+JOB_ATIVO=$(psql_pg -c "select coalesce((select active from cron.job where jobname = 'selar_no_limite'), false)" | tail -1)
+pausar_job() {
+  psql_pg -c "select cron.alter_job(jobid, active := $1) from cron.job where jobname = 'selar_no_limite'" >/dev/null
+}
+
 limpar() {
+  if [[ "$JOB_ATIVO" == "t" ]]; then pausar_job true || true; fi
   docker exec -i "$CONTAINER" psql -X -q -U postgres -d postgres >/dev/null 2>&1 <<SQL || true
 set session_replication_role = replica;
 create temp table b_ as select b.id from public.bolao b join public.perfil p on p.id = b.organizador_id
@@ -41,6 +51,9 @@ SQL
 }
 trap limpar EXIT
 limpar
+pausar_job false
+# Espera uma execução do job que já tivesse começado antes da pausa terminar.
+psql_pg -c "select pg_sleep(0.2)" >/dev/null
 
 # Bolão fechado, conciliação finalizada, candidata final de 2 jogos e selo_limite_em já vencido.
 DADOS=$(psql_pg <<SQL | tail -1
@@ -111,6 +124,8 @@ SELADAS=$(psql_pg -c "select count(*) from public.lista_jogos where bolao_id = '
 EVENTOS=$(psql_pg -c "select count(*) from public.evento_auditoria where bolao_id = '$BOLAO' and tipo = 'lista_selada'" | tail -1)
 HASH=$(psql_pg -c "select encode(hash, 'hex') from public.lista_jogos where id = '$LISTA'" | tail -1)
 ESTADO=$(psql_pg -c "select estado from public.bolao where id = '$BOLAO'" | tail -1)
+JOB_DEPOIS=$(psql_pg -c "select active from cron.job where jobname = 'selar_no_limite'" | tail -1)
+echo "job selar_no_limite pausado durante o teste (ativo=$JOB_DEPOIS; volta a $JOB_ATIVO ao sair)"
 if grep -q '^auto 1' <<<"$A_SAIDA" && grep -q '"origem": "automatico"' <<<"$B_SAIDA" && grep -q "\"hash\": \"$HASH\"" <<<"$B_SAIDA" \
    && [[ "$SELADAS" == "1" && "$EVENTOS" == "1" && "$ESTADO" == "montado" ]]; then
   echo "F08_selo_concorrente: ok (job selou; organizador esperou a trava e recebeu o mesmo selo; 1 lista selada, 1 evento)"

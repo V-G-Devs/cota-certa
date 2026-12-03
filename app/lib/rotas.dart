@@ -22,6 +22,10 @@ import 'funcionalidades/criar_bolao/telas/b06_publicado_tela.dart';
 import 'funcionalidades/fechamento/telas/tela_cancelar_bolao.dart';
 import 'funcionalidades/fechamento/telas/tela_conciliacao.dart';
 import 'funcionalidades/fechamento/telas/tela_devolucoes.dart';
+import 'funcionalidades/registro/telas/tela_folha_digitacao.dart';
+import 'funcionalidades/registro/telas/tela_folha_pdf.dart';
+import 'funcionalidades/registro/telas/tela_folha_volante.dart';
+import 'funcionalidades/registro/telas/tela_nao_registrados.dart';
 import 'funcionalidades/fechamento/telas/tela_fechamento.dart';
 import 'funcionalidades/fechamento/telas/tela_lista_selada.dart';
 import 'funcionalidades/gestao_bolao/telas/aceitar_coorganizacao_tela.dart';
@@ -188,6 +192,28 @@ final rotasProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/bolao/:id/cancelar',
         builder: (context, state) => TelaCancelarBolao(bolaoId: state.pathParameters['id']!),
+      ),
+      GoRoute(
+        path: '/bolao/:id/registro/volante',
+        builder: (context, state) => TelaFolhaVolante(
+          bolaoId: state.pathParameters['id']!,
+          ordemInicial: int.tryParse(state.uri.queryParameters['jogo'] ?? ''),
+        ),
+      ),
+      GoRoute(
+        path: '/bolao/:id/registro/digitacao',
+        builder: (context, state) => TelaFolhaDigitacao(
+          bolaoId: state.pathParameters['id']!,
+          ordemInicial: int.tryParse(state.uri.queryParameters['jogo'] ?? ''),
+        ),
+      ),
+      GoRoute(
+        path: '/bolao/:id/registro/pdf',
+        builder: (context, state) => TelaFolhaPdf(bolaoId: state.pathParameters['id']!),
+      ),
+      GoRoute(
+        path: '/bolao/:id/registro/nao-registrados',
+        builder: (context, state) => TelaNaoRegistrados(bolaoId: state.pathParameters['id']!),
       ),
       GoRoute(
         path: '/co-organizador/:token',

@@ -1,0 +1,128 @@
+-- Cenários da F09. Uso: \ir _apoio/F09_cenarios.psql dentro de begin … rollback (inclui F08_cenarios.psql).
+-- Funções temporárias: pg_temp.config_f09(), pg_temp.concurso_sorteio(...), pg_temp.selar_para_teste(...),
+-- pg_temp.bolao_montado(...), pg_temp.jogo_da_ordem(...), pg_temp.marcar_direto(...).
+-- Dados fictícios; a F10 inclui este arquivo antes dos seus próprios cenários.
+\ir F08_cenarios.psql
+
+-- Versão de configuração dos cenários: os padrões da F02 (mesmos prazos de 31/12 do seed, D-15)
+-- mais limites_canal.loterica.jogos_por_volante = 3. Igual a testes.inserir_config, com o ajuste de
+-- limites_canal que o apoio da F02 não aceita (a versão publicada é imutável, não dá para ajustar depois).
+create or replace function pg_temp.config_f09()
+returns uuid
+language plpgsql
+as $$
+declare
+  v_id uuid;
+begin
+  select c.id into v_id from public.config_loteria c where c.modalidade = 'megasena_f09' and c.versao = 1;
+  if v_id is not null then
+    return v_id;
+  end if;
+  insert into public.config_loteria (modalidade, versao, vigencia, estado, publicada_em, motivo,
+    universo, base, preco_base_ct, faixas, limites_canal, aliquota_ir_bp, limite_resgate_ct,
+    prazo_resgate_dias, reserva_min, politicas_prazo, flags)
+  select 'megasena_f09', 1, tstzrange('2026-12-01', null), 'publicada', now(), 'teste F09',
+    60, 6, 600, d.faixas,
+    d.limites_canal || '{"loterica": {"jogos_por_volante": 3}}'::jsonb,
+    3000, 225920, 90, 1,
+    d.politicas_prazo || '{"limite_registro":"2026-12-31T17:00:00-03:00","aviso_registro_desde":"2026-12-31T12:00:00-03:00","alerta_equipe_registro":"2026-12-31T15:00:00-03:00"}'::jsonb,
+    d.flags
+  from testes.config_padrao_json() d
+  returning id into v_id;
+  return v_id;
+end;
+$$;
+
+-- Ajusta o sorteio previsto do concurso da Virada (número 0). Padrão: 31/12/2026 20:00 -03.
+create or replace function pg_temp.concurso_sorteio(p_sorteio timestamptz default '2026-12-31 20:00-03')
+returns uuid
+language plpgsql
+as $$
+declare
+  v_id uuid;
+begin
+  update public.concurso
+     set sorteio_previsto_em = p_sorteio
+   where modalidade = 'megasena' and numero = 0
+  returning id into v_id;
+  return v_id;
+end;
+$$;
+
+-- Fecha, finaliza, monta (N jogos simples de 600) e sela a lista final de um bolão de
+-- pg_temp.bolao_fechavel. Usa a configuração dos cenários. Devolve lista_jogos.id.
+-- Preserva o relógio de teste (cota.agora) de quem chamou.
+create or replace function pg_temp.selar_para_teste(p_bolao uuid, p_jogos int)
+returns uuid
+language plpgsql
+as $$
+declare
+  v_agora_antes text := current_setting('cota.agora', true);
+  v_fech public.fechamento;
+  v_lista uuid;
+begin
+  update public.bolao set config_versao_id = pg_temp.config_f09() where id = p_bolao;
+  perform set_config('cota.ambiente', 'teste', true);
+
+  perform set_config('cota.agora', '2026-12-30 18:00:00-03', true);
+  perform interno.fechar_bolao_servico(p_bolao);
+  perform set_config('cota.agora', '2026-12-30 20:00:00-03', true);
+  perform interno.finalizar_conciliacao(p_bolao);
+
+  select f.* into v_fech from public.fechamento f where f.bolao_id = p_bolao;
+  v_lista := interno.montar_jogos(p_bolao, 'final', v_fech.base_final_hash,
+    pg_temp.lista_json_so6(p_jogos, v_fech.orcamento_ct, 600));
+  perform set_config('cota.agora', '2026-12-30 20:04:00-03', true);
+  perform interno.selar(p_bolao, v_lista, 'automatico');
+
+  perform set_config('cota.agora', coalesce(v_agora_antes, ''), true);
+  return v_lista;
+end;
+$$;
+
+-- Bolão montado (lista selada) com p_jogos jogos de 600 e p_cotas cotas pagas de 2500
+-- (36 cotas = 90.000 ct = 150 jogos). Organizador e co-organizador de bolao_fechavel.
+create or replace function pg_temp.bolao_montado(p_jogos int default 150, p_cotas int default 36)
+returns uuid
+language plpgsql
+as $$
+declare
+  v_bolao uuid;
+begin
+  perform pg_temp.concurso_sorteio();
+  v_bolao := pg_temp.bolao_fechavel(p_cotas, p_cotas, 0, 2500);
+  perform pg_temp.selar_para_teste(v_bolao, p_jogos);
+  return v_bolao;
+end;
+$$;
+
+-- jogo.id da lista selada do bolão pela ordem.
+create or replace function pg_temp.jogo_da_ordem(p_bolao uuid, p_ordem int)
+returns uuid
+language sql
+as $$
+  select j.id
+    from public.jogo j
+    join public.lista_jogos l on l.id = j.lista_id
+   where l.bolao_id = p_bolao and l.selada_em is not null and j.ordem = p_ordem;
+$$;
+
+-- Grava a versão 1 'registrado' dos jogos de ordem p_de..p_ate direto na tabela (como o dono, sem RPC),
+-- para preparar cenários grandes. Ator = organizador do bolão.
+create or replace function pg_temp.marcar_direto(p_bolao uuid, p_de int, p_ate int)
+returns int
+language plpgsql
+as $$
+declare
+  v_n int;
+begin
+  insert into public.registro_jogo (jogo_id, versao, status, volante, registrado_em, declarado_em, ator_id)
+  select j.id, 1, 'registrado', ((j.ordem - 1) / 3) + 1, '2026-12-31 09:00:00-03', '2026-12-31 09:00:00-03', b.organizador_id
+    from public.jogo j
+    join public.lista_jogos l on l.id = j.lista_id
+    join public.bolao b on b.id = l.bolao_id
+   where l.bolao_id = p_bolao and l.selada_em is not null and j.ordem between p_de and p_ate;
+  get diagnostics v_n = row_count;
+  return v_n;
+end;
+$$;

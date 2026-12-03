@@ -56,6 +56,7 @@ jobs:
       - run: bash supabase/tests/concorrencia/travar_bolao.sh
       - run: bash supabase/tests/concorrencia/F06_confirmacao_dupla.sh
       - run: bash supabase/tests/concorrencia/F08_selo_concorrente.sh
+      - run: bash supabase/tests/concorrencia/F09_registro_concorrente.sh
 
   dominio:
     runs-on: ubuntu-latest
@@ -66,7 +67,7 @@ jobs:
           deno-version: ${{ env.DENO_VERSION }}
       - run: deno fmt --check
       - run: deno lint
-      - run: deno test supabase/functions/_shared/dominio supabase/functions/simular_jogos supabase/functions/gerar_pix_teste supabase/functions/obter_convite supabase/functions/gerar_previa_convite supabase/functions/gerar_pix_cota supabase/functions/processar_lista supabase/functions/_shared/ip_cliente_test.ts
+      - run: deno test supabase/functions/_shared/dominio supabase/functions/simular_jogos supabase/functions/gerar_pix_teste supabase/functions/obter_convite supabase/functions/gerar_previa_convite supabase/functions/gerar_pix_cota supabase/functions/processar_lista supabase/functions/gerar_folha_pdf supabase/functions/_shared/ip_cliente_test.ts
 
   app:
     runs-on: ubuntu-latest
