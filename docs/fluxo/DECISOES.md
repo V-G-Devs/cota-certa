@@ -50,6 +50,7 @@ O Cota Certa é projeto pessoal: não usa o Infisical da Prefeitura. Onde os doc
 - Build do app: só a URL e a chave pública do Supabase, via `--dart-define`, vindas dos secrets do GitHub Actions (ou da máquina de quem faz o build).
 - Desenvolvimento local: Supabase local (`supabase start`) com chaves de teste; arquivo `.env` local nunca versionado (já está no `.gitignore`).
 A regra continua: nenhuma credencial real no código, em `.env` versionado ou em docker-compose.
+Ajustada pela D-17: os lugares acima continuam sendo onde os segredos são usados, mas a fonte passa a ser o Infisical Cloud próprio do Gava.
 
 ## D-12 · Hospedagem: Supabase na nuvem, plano Pro
 Backend no Supabase gerenciado, plano Pro (cerca de US$ 25/mês + computação e excedentes), com backup diário e sem pausa por inatividade. Não usar VM própria. Enquanto desenvolvemos, tudo roda localmente (`supabase start`); o projeto Pro só precisa existir perto do lançamento (por volta de 10/12). Região: preferir São Paulo (sa-east-1), pela latência e pela LGPD.
@@ -138,3 +139,14 @@ Biometria, quando entrar (Face ID e Touch ID no iPhone; reconhecimento facial e 
 - o app nunca recebe nem guarda dado biométrico. Quem confere o rosto ou o dedo é o sistema do aparelho, e o app só recebe "confirmado" ou "não confirmado". Nada disso vai para o servidor, para avisos ou para a auditoria;
 - na Web, o equivalente são as chaves de acesso (passkeys, WebAuthn), que usam a mesma biometria do aparelho. Elas entram junto, como atalho de login vinculado à conta do telefone.
 Por que a biometria também fica para depois: no navegador, o app não consegue pedir o Face ID ou o dedo só para travar uma tela; isso só existe nos apps das lojas, que saem depois da Virada. A sessão longa de 2026 já evita pedir o código toda vez.
+
+## D-17 · Infisical Cloud próprio como fonte dos segredos do time (2026-12-02)
+Os valores de configuração e as credenciais que o time compartilha passam a ter **uma fonte**: uma organização **pessoal do Gava no Infisical Cloud**, nunca a instância da Prefeitura. A região é escolhida uma vez, e todos usam MFA.
+- Projetos `cota-certa-dev` (ambiente `dev`), `cota-certa-ensaio` (`ensaio`) e `cota-certa-producao` (`producao`). Só o Gava é membro de `producao`. Os agentes de IA usam a identidade `agentes-dev`, que só lê `dev`.
+- Os GitHub Environments (`ensaio`, `producao`, `producao-leitura`) e os secrets das Edge Functions de cada projeto Supabase são **cópias**, escritas pelo Secret Sync do Infisical. Ninguém edita o destino à mão. O Vault e as configurações do Auth são aplicados à mão, a partir das pastas de referência.
+- Desenvolvimento local: `infisical sm run`. O `supabase/functions/.env` só existe gerado por `infisical sm export` e é apagado depois; continua fora do git. Os testes (`scripts/portao-verde.sh` e o CI) não dependem do Infisical, porque usam só valores de teste públicos.
+- Ficam **fora** do Infisical: a chave privada `age` dos backups, as senhas, o MFA e os códigos de recuperação das contas, e dados de participantes ou dumps.
+- Quando alguém sai do time: remover do Infisical e **rotacionar** tudo o que a pessoa podia ler.
+A regra da D-11 continua: nenhuma credencial real no código, em `.env` versionado ou em docker-compose. A D-17 substitui só o "onde nasce" da D-11.
+Por quê: compartilhar chaves sem mandar por chat, ter um lugar só para trocar e revogar, e caber no plano Free (5 identidades, 3 ambientes por projeto, 10 syncs).
+Limite aceito: o Free não tem audit log, histórico de versões nem aprovações. O portão de produção continua sendo o revisor do Environment `producao` no GitHub. O Infisical Cloud não é zero-knowledge e não tem região no Brasil. Detalhes e fontes: `docs/pesquisa/infisical-segredos.md`.

@@ -19,6 +19,7 @@ Particularidades das versões atuais (decididas na F00):
 - `supabase_flutter`: `Supabase.initialize(publishableKey: …)` (o `anonKey` está deprecated). O define continua `SUPABASE_ANON_KEY`.
 - `deno lint` com `no-import-prefix` desligado: testes importam `jsr:@std/assert@1` direto.
 - Auth local (F03): copie `supabase/.env.example` para `supabase/.env` (fora do git) com Twilio fictício e o segredo de teste do Turnstile `1x0000000000000000000000000000000AA`; reinicie com `supabase stop && supabase start`. Números de teste `+55 69 90000-0001..3`, código `123456`. O CI define as mesmas variáveis (não são segredos).
+- Segredos do time (D-17): ficam no Infisical Cloud do projeto (`cota-certa-dev` para desenvolvimento). Instale com `winget install infisical`, entre com `infisical login` e rode `infisical init` uma vez, escolhendo `cota-certa-dev` (o `.infisical.yaml` só tem o ID do projeto e pode ser commitado). Use `infisical sm run --env=dev --path=<pasta> -- <comando>` para injetar os valores sem gravar arquivo. Se precisar do `supabase/functions/.env` para as Edge Functions locais, gere com `infisical sm export --env=dev --path=/edge --format=dotenv --output-file=supabase/functions/.env` e apague ao terminar. O portão verde e o CI não precisam do Infisical: os testes só usam valores de teste públicos.
 
 ## 2. Fluxo de trabalho
 
@@ -90,7 +91,7 @@ Regras:
 - Banco não tem rollback automático: migrações **expand–contract** (primeiro acrescenta, depois de o código novo estar no ar remove), correção para frente, backup antes de produção.
 - Versão nova em produção: `git tag v0.1.0 <commit da main> && git push origin v0.1.0`, depois aprovar no Actions.
 
-Ligar o deploy (F17, quando os projetos existirem): em cada Environment (`ensaio`, `producao`, `producao-leitura`) cadastrar os secrets `SUPABASE_ACCESS_TOKEN`, `SUPABASE_DB_PASSWORD`, `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID` e as vars `SUPABASE_PROJECT_REF`, `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `PAGES_PROJECT`, `SITE_URL`, `BOLAO_SMOKE` (opcional), `BACKUP_AGE_RECIPIENT` (só `producao`); por fim a var de repositório `DEPLOY_ATIVO=true`.
+Ligar o deploy (F17, quando os projetos existirem): em cada Environment (`ensaio`, `producao`, `producao-leitura`) ter os secrets (escritos pelo Secret Sync do Infisical, D-17; nunca editados à mão no GitHub) `SUPABASE_ACCESS_TOKEN`, `SUPABASE_DB_PASSWORD`, `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID` e as vars `SUPABASE_PROJECT_REF`, `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `PAGES_PROJECT`, `SITE_URL`, `BOLAO_SMOKE` (opcional), `BACKUP_AGE_RECIPIENT` (só `producao`); por fim a var de repositório `DEPLOY_ATIVO=true`.
 
 ## 7. Regras de código (resumo das Global Constraints)
 
@@ -98,7 +99,7 @@ Ligar o deploy (F17, quando os projetos existirem): em cada Environment (`ensaio
 - Horário `timestamptz`; fuso `America/Sao_Paulo`.
 - Toda transição de estado do bolão é RPC `security definer`, `set search_path = ''`, com `select … for update` na linha do bolão.
 - Erros de RPC: `P0001` com o código `snake_case` na mensagem; o app traduz em `app/lib/nucleo/erros.dart`.
-- Segredos só nos secrets do Supabase/Vault e do GitHub. Nunca chave em código, `.env` versionado ou saída de log commitada.
+- Segredos nascem no Infisical (D-17) e chegam ao Supabase e ao GitHub por sync; o Vault e as configurações do Auth são aplicados à mão. Nunca chave em código, `.env` versionado ou saída de log commitada. A chave privada `age` dos backups nunca vai para o Infisical.
 - Textos de interface em pt-BR, frases curtas, sem emojis; nunca "checkout" nem "compre".
 
 ## 8. Antes de dizer "pronto"
