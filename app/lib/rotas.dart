@@ -19,6 +19,8 @@ import 'funcionalidades/criar_bolao/telas/b02_cotas_tela.dart';
 import 'funcionalidades/criar_bolao/telas/b03_pagamento_tela.dart';
 import 'funcionalidades/criar_bolao/telas/b05_combinados_tela.dart';
 import 'funcionalidades/criar_bolao/telas/b06_publicado_tela.dart';
+import 'funcionalidades/fechamento/telas/tela_conciliacao.dart';
+import 'funcionalidades/fechamento/telas/tela_devolucoes.dart';
 import 'funcionalidades/fechamento/telas/tela_fechamento.dart';
 import 'funcionalidades/gestao_bolao/telas/aceitar_coorganizacao_tela.dart';
 import 'funcionalidades/gestao_bolao/telas/cadastro_manual_tela.dart';
@@ -164,10 +166,18 @@ final rotasProvider = Provider<GoRouter>((ref) {
         path: '/bolao/:id/sugerir',
         builder: (context, state) => TelaSugerir(bolaoId: state.pathParameters['id']!),
       ),
-      // F08: fechamento, montagem e selo (E02).
+      // F08: fechamento, montagem e selo (E02, X14, X15).
       GoRoute(
         path: '/bolao/:id/fechamento',
         builder: (context, state) => TelaFechamento(bolaoId: state.pathParameters['id']!),
+      ),
+      GoRoute(
+        path: '/bolao/:id/conciliacao',
+        builder: (context, state) => TelaConciliacao(bolaoId: state.pathParameters['id']!),
+      ),
+      GoRoute(
+        path: '/bolao/:id/devolucoes',
+        builder: (context, state) => TelaDevolucoes(bolaoId: state.pathParameters['id']!),
       ),
       GoRoute(
         path: '/co-organizador/:token',

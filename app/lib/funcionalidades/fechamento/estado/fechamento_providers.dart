@@ -2,6 +2,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../nucleo/supabase.dart';
+import '../../pagamentos/estado/pagamentos_providers.dart';
+import '../dados/devolucoes_repositorio.dart';
 import '../dados/fechamento_repositorio.dart';
 import '../dados/modelos.dart';
 
@@ -44,4 +46,17 @@ final fechamentoProvider = FutureProvider.autoDispose.family<Fechamento, String>
 
 final listaSeladaProvider = FutureProvider.autoDispose.family<ListaSelada, String>((ref, bolaoId) {
   return ref.read(fechamentoRepositorioProvider).lerListaSelada(bolaoId);
+});
+
+final devolucoesRepositorioProvider = Provider<DevolucoesRepositorio>((ref) {
+  final cliente = ref.watch(supabaseProvider);
+  final pagamentos = ref.watch(pagamentosRepositorioProvider);
+  return DevolucoesRepositorio(
+    (nome, params) => cliente.rpc(nome, params: params),
+    pagamentos,
+  );
+});
+
+final devolucoesProvider = FutureProvider.autoDispose.family<List<Devolucao>, String>((ref, bolaoId) {
+  return ref.read(devolucoesRepositorioProvider).ler(bolaoId);
 });
