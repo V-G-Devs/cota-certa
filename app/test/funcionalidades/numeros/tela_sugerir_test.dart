@@ -168,7 +168,7 @@ void main() {
     testWidgets('cota não paga mostra a mensagem do código', (t) async {
       final repo = RepoNumerosFalso(
         resumo: resumoAberto(),
-        erroSalvar: ErroApp('cota_nao_paga', mensagemDoCodigo('cota_nao_paga')),
+        erroSalvar: erroDePostgrest(const PostgrestException(message: 'cota_nao_paga', code: 'P0001')),
       );
       await _abrirSugerir(t, repo: repo);
 

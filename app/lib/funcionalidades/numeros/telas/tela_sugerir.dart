@@ -10,6 +10,12 @@ import '../dados/numeros_repositorio.dart';
 import '../estado/numeros_providers.dart';
 import 'grade_dezenas.dart';
 
+/// Texto da E01 para `cota_nao_paga`. O código também vem de `transferir_cota` (F06), cuja mensagem
+/// global em `erros.dart` fala de transferência; aqui o contexto é sugerir números.
+const _msgCotaNaoPaga = 'Pague sua cota primeiro para sugerir números';
+
+String _mensagemErro(ErroApp e) => e.codigo == 'cota_nao_paga' ? _msgCotaNaoPaga : e.mensagem;
+
 String _formatarPrazo(DateTime instante) => formatarDataHora(instante).replaceFirst(' ', ' às ');
 
 String _textoContagem(int pessoas, int totalDezenas) {
@@ -87,7 +93,7 @@ class _TelaSugerirState extends ConsumerState<TelaSugerir> {
       setState(() {
         _erro = e.codigo == 'sem_conexao'
             ? 'Sem conexão. Suas dezenas continuam selecionadas; conecte-se para salvar.'
-            : e.mensagem;
+            : _mensagemErro(e);
       });
     } finally {
       if (mounted) {
@@ -117,7 +123,7 @@ class _TelaSugerirState extends ConsumerState<TelaSugerir> {
       setState(() {
         _erro = e.codigo == 'sem_conexao'
             ? 'Sem conexão. Conecte-se para salvar sua escolha.'
-            : e.mensagem;
+            : _mensagemErro(e);
       });
     } finally {
       if (mounted) {
@@ -261,7 +267,7 @@ class _Conteudo extends StatelessWidget {
             ),
             const SizedBox(height: 12),
             if (!resumo.possoSugerir) ...[
-              FaixaAviso(mensagemDoCodigo('cota_nao_paga'), tipo: TipoFaixa.alerta),
+              const FaixaAviso(_msgCotaNaoPaga, tipo: TipoFaixa.alerta),
               const SizedBox(height: 12),
             ],
             if (aviso != null) ...[

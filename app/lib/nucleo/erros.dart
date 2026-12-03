@@ -127,7 +127,7 @@ const Map<String, String> _mensagens = {
   'ajuste_ja_quitado': 'Esta devolução já foi quitada.',
   'valor_excede_devido': 'O valor informado passa do saldo devido.',
   'cota_inexistente': 'Cota não encontrada.',
-  'cota_nao_paga': 'Pague sua cota primeiro para sugerir números',
+  'cota_nao_paga': 'Só cotas pagas podem ser transferidas.',
   'novo_titular_invalido': 'Escolha outro participante ativo deste bolão.',
   'transferencia_encerrada': 'Transferências só são permitidas até o sorteio.',
   'cota_transferida': 'Uma cota desta reserva já foi transferida. A confirmação não pode ser desfeita.',
