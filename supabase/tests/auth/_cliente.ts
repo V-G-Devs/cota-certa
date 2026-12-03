@@ -16,6 +16,9 @@ export const FONE_3 = "+5569900000003";
 /** F04 (criar/publicar): números só desse teste, para não cair no limite de reenvio dos outros. */
 export const FONE_4 = "+5569900000004";
 export const FONE_5 = "+5569900000005";
+/** F05 (convite e reserva): números só desse teste. */
+export const FONE_6 = "+5569900000006";
+export const FONE_7 = "+5569900000007";
 export const CODIGO = "123456";
 
 export function novo(): SupabaseClient {
