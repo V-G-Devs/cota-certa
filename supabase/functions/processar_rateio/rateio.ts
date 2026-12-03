@@ -97,6 +97,19 @@ export function brutoDasFaixas(
   };
 }
 
+/** Soma das faixas premiadas cuja fonte publica o valor bruto (chamada só com faixas completas). */
+function brutoTributavel(faixas: Faixas, contagens: Contagens): number {
+  let total = 0n;
+  for (const chave of ["sena", "quina", "quadra"] as const) {
+    const qtd = contagens[chave] ?? 0;
+    const f = faixas[chave];
+    if (qtd > 0 && f && f.base !== "liquido" && f.valor_ct !== null) {
+      total += BigInt(qtd) * BigInt(f.valor_ct);
+    }
+  }
+  return Number(total);
+}
+
 function mapearCotas(entrada: EntradaRateio): {
   cotasDominio: CotaRateio[];
   idPorNumero: Map<number, string>;
@@ -114,7 +127,7 @@ function mapearCotas(entrada: EntradaRateio): {
 }
 
 export function montarEstimativa(entrada: EntradaRateio): CalculoRpc {
-  const { brutoCt, base, incompleta } = brutoDasFaixas(entrada.faixas, entrada.contagens);
+  const { brutoCt, incompleta } = brutoDasFaixas(entrada.faixas, entrada.contagens);
   if (incompleta || brutoCt === null) {
     return {
       bruto_ct: null,
@@ -129,12 +142,14 @@ export function montarEstimativa(entrada: EntradaRateio): CalculoRpc {
   }
 
   const { cotasDominio, idPorNumero } = mapearCotas(entrada);
-  const aliquota = base === "liquido" ? 0 : entrada.aliquota_ir_bp;
-  const calc = estimarRateio(brutoCt, aliquota, cotasDominio);
+  // A alíquota incide só sobre as faixas publicadas como bruto; faixa já líquida não paga IR de novo.
+  const tributavelCt = brutoTributavel(entrada.faixas, entrada.contagens);
+  const irCt = estimarRateio(tributavelCt, entrada.aliquota_ir_bp, cotasDominio).irCt!;
+  const calc = ratearLiquido(brutoCt - irCt, cotasDominio);
 
   return {
-    bruto_ct: calc.brutoCt,
-    ir_ct: calc.irCt,
+    bruto_ct: brutoCt,
+    ir_ct: irCt,
     liquido_est_ct: calc.liquidoCt,
     recebido_ct: null,
     justificativa: null,

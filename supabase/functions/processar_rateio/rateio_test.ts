@@ -71,6 +71,19 @@ Deno.test("fonte líquida não aplica IR de novo", () => {
   assertEquals(c.liquido_est_ct, 84_000);
 });
 
+Deno.test("faixas de base mista aplicam a alíquota só sobre a parte bruta", () => {
+  const mistas = {
+    quina: { ganhadores: 10, valor_ct: 40_000, base: "bruto" as const },
+    quadra: { ganhadores: 100, valor_ct: 1_000, base: "liquido" as const },
+  };
+  const c = montarEstimativa(
+    entradaCom({ faixas: mistas, contagens: { sena: 0, quina: 2, quadra: 40 }, cotas: 36 }),
+  );
+  // 80.000 bruto da quina com 30% = 24.000 de IR; os 40.000 da quadra já vêm líquidos.
+  assertEquals([c.bruto_ct, c.ir_ct, c.liquido_est_ct], [120_000, 24_000, 96_000]);
+  assertEquals(c.parcelas.reduce((s, p) => s + p.valor_ct, 0), 96_000);
+});
+
 Deno.test("final 83.999 em 36 cotas soma exato", () => {
   const c = montarFinal(
     entradaCom({ faixas, contagens: { sena: 0, quina: 2, quadra: 40 }, cotas: 36 }),
