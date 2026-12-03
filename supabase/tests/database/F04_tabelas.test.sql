@@ -29,7 +29,7 @@ select results_eq($$ select (r->>'preco_base_ct')::int, (r->>'cota_padrao_ct')::
 select pg_temp.usuario('dono') as dono \gset
 select testes.criar_bolao(:'dono') as bv \gset
 select is((interno.regras_bolao(:'bv')->>'fechamento_padrao')::timestamptz, '2026-12-30 18:00-03'::timestamptz, 'regras_bolao pela config do bolão');
-select is(interno.contagens_cotas(:'bv'), '{"livres":40,"reservadas":0,"pagas":0,"total_pago_ct":0}'::jsonb, 'contagens: todas livres');
+select is(interno.contagens_cotas(:'bv'), '{"livres":40,"reservadas":0,"pagas":0,"total_pago_ct":0,"em_oferta":0}'::jsonb, 'contagens: todas livres');
 select is(interno.pendencias_painel(:'bv'), '[]'::jsonb, 'pendências vazias');
 select lives_ok(format('select interno.apos_publicar(%L)', :'bv'), 'apos_publicar no-op');
 -- checks dos valores do bolão
