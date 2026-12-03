@@ -2,11 +2,11 @@
 
 App Flutter (Android, iOS e Web) + Supabase que organiza bolões entre amigos da Mega da Virada.
 O app não recebe dinheiro e não registra apostas.
-Projeto pessoal: não usa o Infisical da Prefeitura. Credenciais nunca em .env versionado, docker-compose ou código; segredos ficam nos secrets do Supabase (Edge Functions e Vault).
+Projeto pessoal: não usa o Infisical da Prefeitura. Credenciais nunca em .env versionado, docker-compose ou código. A fonte dos segredos é o Infisical Cloud próprio do Gava (D-17), com cópias sincronizadas nos secrets do Supabase (Edge Functions) e nos GitHub Environments; o Vault é aplicado à mão.
 
 ## Skills do projeto
 Escolhidas com /preparar-projeto em 2026-12-02 a partir do catálogo em C:\Cofre DEVS SEMEC\Dev\Skills baixadas.
-- infisical-env: não se aplica (projeto pessoal, sem o Infisical da Prefeitura).
+- infisical-env: não se aplica (é da instância da Prefeitura). Este projeto usa o Infisical Cloud próprio do Gava, conforme a D-17 e o Manual §1.
 - writing-plans (obra/superpowers): transformar o mapeamento do fluxo em plano de implementação.
 - executing-plans (obra/superpowers): executar o plano passo a passo.
 - requesting-code-review (obra/superpowers): revisão do que agy/Codex/sub-agentes produzirem.
