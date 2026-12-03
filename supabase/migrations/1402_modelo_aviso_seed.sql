@@ -29,7 +29,7 @@ insert into public.modelo_aviso (tipo, titulo, corpo, link) values
   ('registro_concluido', 'Jogos registrados no {bolao}', '{jogos} de {total} jogos registrados na lotérica.', '/bolao/{bolao_id}/transparencia'),
   ('jogos_nao_registrados', '{jogos} jogos não foram registrados no {bolao}', 'Eles ficam fora do prêmio; sua devolução de {valor_ct} está registrada.', '/bolao/{bolao_id}/transparencia'),
   ('jogo_corrigido', 'Jogo {ordem} corrigido no {bolao}', 'O bilhete oficial teve dezenas diferentes. Veja em Transparência.', '/bolao/{bolao_id}/transparencia'),
-  ('registro_pendente', 'Registre os jogos do {bolao}', 'Ou declare os não registrados até as {limite_registro}. Sem isso, o rateio fica bloqueado e todos verão "registro não declarado".', '/bolao/{bolao_id}/registro/volante'),
+  ('registro_pendente', 'Registre os jogos do {bolao}', 'Ou declare os não registrados até {limite_registro}. Sem isso, o rateio fica bloqueado e todos verão "registro não declarado".', '/bolao/{bolao_id}/registro/volante'),
   ('fotos_cobradas', 'Faltam as fotos dos bilhetes', 'Envie as fotos do {bolao} antes do sorteio, às {sorteio_previsto_em}.', '/bolao/{bolao_id}/fotos/capturar'),
   ('fotos_publicadas', 'Fotos dos bilhetes publicadas', '{fotos} fotos com hash e horário no {bolao}.', '/bolao/{bolao_id}/transparencia'),
   ('dia_do_sorteio', 'Hoje é o dia do sorteio', 'Seus {jogos} jogos do {bolao} estão registrados e conferimos sozinhos.', '/bolao/{bolao_id}/contagem'),
