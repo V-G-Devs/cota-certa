@@ -1,10 +1,12 @@
+import 'dart:convert';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:uuid/uuid.dart';
 
 import '../../../nucleo/erros.dart';
 import '../../../nucleo/formatacao.dart';
+import '../../../nucleo/idempotencia.dart';
 import '../../../nucleo/tema.dart';
 import '../estado/pagamentos_providers.dart';
 import 'dialogo_registrar_devolucao.dart';
@@ -48,6 +50,9 @@ class _CorpoTelaPessoasState extends ConsumerState<_CorpoTelaPessoas> {
   String? _mensagem;
   bool _mensagemErro = false;
 
+  /// Uma chave por ação, reenviada se a pessoa repetir depois de falha de rede.
+  final _chaves = ChavesDeAcao();
+
   void _invalidarTodosFiltros() {
     for (final f in _filtros) {
       ref.invalidate(pessoasProvider((bolaoId: widget.bolaoId, filtro: f.$1)));
@@ -60,12 +65,14 @@ class _CorpoTelaPessoasState extends ConsumerState<_CorpoTelaPessoas> {
       _mensagem = null;
       _mensagemErro = false;
     });
+    final acao = 'conciliar:${jsonEncode(itens)}';
     try {
       final res = await ref.read(pagamentosRepositorioProvider).conciliar(
             widget.bolaoId,
             itens,
-            const Uuid().v4(),
+            _chaves.para(acao),
           );
+      _chaves.concluir(acao);
       final resultados = List<Map<String, dynamic>>.from(
         (res['itens'] as List? ?? const []).map((e) => Map<String, dynamic>.from(e as Map)),
       );
