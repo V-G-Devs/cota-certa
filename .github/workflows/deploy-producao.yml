@@ -1,0 +1,200 @@
+name: deploy-producao
+
+# Produção sobe só por tag de versão (vX.Y.Z) de um commit da main que passou no `ci`.
+# O Environment `producao` exige a aprovação do Gava e só aceita tags v*.
+# Ordem: verificar → backup criptografado → migrações → Edge Functions → Web → fumaça → (rollback da Web se a fumaça falhar).
+# O banco nunca é revertido automaticamente: corrige-se para frente (migrações expand–contract), com o backup como rede.
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch: # rodar escolhendo a TAG em "Use workflow from"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-producao
+  cancel-in-progress: false
+
+env:
+  SUPABASE_CLI: 3.5.0
+  FLUTTER_VERSION: 3.50.1
+
+jobs:
+  desligado:
+    if: vars.DEPLOY_ATIVO != 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "::notice::Deploy desligado. Defina DEPLOY_ATIVO=true quando os projetos da F17 existirem."
+
+  verificar:
+    if: vars.DEPLOY_ATIVO == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      checks: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - name: é uma tag v* de um commit da main com o ci-ok verde
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          REF: ${{ github.ref }}
+        run: |
+          [[ "$REF" == refs/tags/v* ]] || { echo "::error::Produção só sobe por tag v* (recebido $REF)"; exit 1; }
+          sha=$(git rev-parse HEAD)
+          git merge-base --is-ancestor "$sha" origin/main || { echo "::error::$sha não está na main"; exit 1; }
+          ok=$(gh api "repos/$REPO/commits/$sha/check-runs?check_name=ci-ok" -q '[.check_runs[] | select(.conclusion=="success")] | length')
+          [[ "$ok" -ge 1 ]] || { echo "::error::ci-ok não passou em $sha"; exit 1; }
+          echo "ok: $sha"
+
+  backup:
+    needs: verificar
+    runs-on: ubuntu-latest
+    environment: producao # a aprovação manual acontece aqui
+    env:
+      SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+      SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
+      REF: ${{ vars.SUPABASE_PROJECT_REF }}
+      DESTINATARIO: ${{ vars.BACKUP_AGE_RECIPIENT }}
+    steps:
+      - uses: supabase/setup-cli@689adcfb80d947100a1eab127289b97d1fb07b13 # v3.2.0
+        with:
+          version: ${{ env.SUPABASE_CLI }}
+      - name: dump criptografado (o repositório é público; o dump tem dados de auth.users)
+        run: |
+          [[ -n "$DESTINATARIO" ]] || { echo "::error::Defina BACKUP_AGE_RECIPIENT (chave pública age) no environment producao"; exit 1; }
+          sudo apt-get install -y -qq age >/dev/null
+          umask 077
+          supabase db dump --remote="$REF" -f roles.sql --role-only
+          supabase db dump --remote="$REF" -f schema.sql
+          supabase db dump --remote="$REF" -f data.sql --data-only --use-copy
+          tar -czf - roles.sql schema.sql data.sql | age -r "$DESTINATARIO" -o "backup-${GITHUB_REF_NAME}.tar.gz.age"
+          shred -u roles.sql schema.sql data.sql
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: backup-pre-${{ github.ref_name }}
+          path: backup-*.tar.gz.age
+          retention-days: 30
+
+  banco:
+    needs: backup
+    runs-on: ubuntu-latest
+    environment: producao
+    env:
+      SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+      SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
+      REF: ${{ vars.SUPABASE_PROJECT_REF }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: supabase/setup-cli@689adcfb80d947100a1eab127289b97d1fb07b13 # v3.2.0
+        with:
+          version: ${{ env.SUPABASE_CLI }}
+      - run: supabase db push --dry-run --remote="$REF"
+      - run: supabase db push --yes --remote="$REF"
+      - run: supabase migration list --remote="$REF"
+
+  functions:
+    needs: banco
+    runs-on: ubuntu-latest
+    environment: producao
+    env:
+      SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+      REF: ${{ vars.SUPABASE_PROJECT_REF }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: supabase/setup-cli@689adcfb80d947100a1eab127289b97d1fb07b13 # v3.2.0
+        with:
+          version: ${{ env.SUPABASE_CLI }}
+      - name: publica as Edge Functions (se houver)
+        run: |
+          if find supabase/functions -mindepth 1 -maxdepth 1 -type d ! -name '_*' | grep -q .; then
+            supabase functions deploy --yes --remote="$REF"
+          else
+            echo "::notice::Nenhuma Edge Function para publicar."
+          fi
+
+  web:
+    needs: functions
+    runs-on: ubuntu-latest
+    environment: producao
+    permissions:
+      contents: read
+      deployments: write
+    outputs:
+      anterior: ${{ steps.anterior.outputs.id }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: guarda o deploy de produção atual (para o rollback)
+        id: anterior
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          PROJETO: ${{ vars.PAGES_PROJECT }}
+        run: |
+          id=$(curl -fsS "https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/pages/projects/$PROJETO/deployments?env=production&per_page=1" \
+                 -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" | jq -r '.result[0].id // empty')
+          echo "deploy atual: ${id:-nenhum}"
+          echo "id=$id" >> "$GITHUB_OUTPUT"
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          cache: true
+      - name: build web de produção
+        working-directory: app
+        env:
+          SUPABASE_URL: ${{ vars.SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ vars.SUPABASE_ANON_KEY }}
+        run: >-
+          flutter pub get &&
+          flutter build web --release
+          --dart-define=SUPABASE_URL="$SUPABASE_URL"
+          --dart-define=SUPABASE_ANON_KEY="$SUPABASE_ANON_KEY"
+      - uses: cloudflare/wrangler-action@953926a2e2182532811c01a25e53647d93bf07c0 # v4.1.3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages deploy app/build/web --project-name=${{ vars.PAGES_PROJECT }} --branch=main --commit-hash=${{ github.sha }}
+          gitHubToken: ${{ secrets.GITHUB_TOKEN }}
+
+  fumaca:
+    needs: web
+    runs-on: ubuntu-latest
+    environment: producao
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: fumaça pós-deploy
+        env:
+          SITE_URL: ${{ vars.SITE_URL }}
+          SUPABASE_URL: ${{ vars.SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ vars.SUPABASE_ANON_KEY }}
+          BOLAO_SMOKE: ${{ vars.BOLAO_SMOKE }}
+          CHECAR_ROTAS_SPA: '1'
+        run: bash scripts/smoke.sh
+
+  rollback-web:
+    needs: [web, fumaca]
+    if: failure() && needs.web.result == 'success'
+    runs-on: ubuntu-latest
+    environment: producao
+    steps:
+      - name: volta o Pages para o deploy anterior
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          PROJETO: ${{ vars.PAGES_PROJECT }}
+          ANTERIOR: ${{ needs.web.outputs.anterior }}
+        run: |
+          if [[ -z "$ANTERIOR" ]]; then
+            echo "::error::Fumaça falhou e não há deploy anterior para voltar. Intervenção manual."
+            exit 1
+          fi
+          curl -fsS -X POST \
+            "https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/pages/projects/$PROJETO/deployments/$ANTERIOR/rollback" \
+            -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" >/dev/null
+          echo "::error::Fumaça falhou; Web voltou para $ANTERIOR. Banco NÃO revertido: corrigir para frente."
+          exit 1

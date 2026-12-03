@@ -70,7 +70,28 @@ O script roda, em ordem, e para no primeiro vermelho:
 
 O CI (`.github/workflows/ci.yml`) roda o mesmo e tem de estar verde nos três jobs (`banco`, `dominio`, `app`) antes do merge.
 
-## 6. Regras de código (resumo das Global Constraints)
+## 6. Pipelines (GitHub Actions)
+
+Pesquisa e fontes: `docs/pesquisa/ci-cd-github-actions.md`.
+
+| Workflow | Quando roda | O que faz |
+|---|---|---|
+| `ci.yml` | PR para `main`, push na `main` | `workflows` (actionlint), `banco` (db lint + pgTAP), `dominio` (Deno), `app` (analyze, test, build web), `fumaca` (sobe o Supabase local, serve o build e roda `scripts/testes/smoke_test.sh`), `dry-run-ensaio` (só com deploy ligado). **`ci-ok`** resume tudo e é o check obrigatório da `main`. |
+| `deploy-ensaio.yml` | depois do `ci` verde num push da `main` | migrações → Edge Functions → Web no Pages → `scripts/smoke.sh` no ensaio |
+| `deploy-producao.yml` | tag `vX.Y.Z` | verifica (tag de commit da `main` com `ci-ok` verde) → **aprovação do Gava** (Environment `producao`) → backup criptografado → migrações → Functions → Web → fumaça → rollback da Web se a fumaça falhar |
+| `noturno.yml` | todo dia 03:00 BRT | fumaça em produção e drift do banco; abre a issue "Noturno falhou" |
+| `dependabot.yml` | semanal | atualiza actions, pacotes do app e do Deno |
+
+Regras:
+- Actions fixadas por SHA com o comentário da versão; `permissions` mínimas; nunca `pull_request_target`.
+- O Supabase CLI 3.x mira o banco **local** por padrão: todo comando contra projeto hospedado leva `--remote="$REF"` (e `--yes` quando altera).
+- O repositório é público: artefatos podem ser baixados por qualquer conta do GitHub. Backup só criptografado (`age`), nunca dump aberto.
+- Banco não tem rollback automático: migrações **expand–contract** (primeiro acrescenta, depois de o código novo estar no ar remove), correção para frente, backup antes de produção.
+- Versão nova em produção: `git tag v0.1.0 <commit da main> && git push origin v0.1.0`, depois aprovar no Actions.
+
+Ligar o deploy (F17, quando os projetos existirem): em cada Environment (`ensaio`, `producao`, `producao-leitura`) cadastrar os secrets `SUPABASE_ACCESS_TOKEN`, `SUPABASE_DB_PASSWORD`, `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID` e as vars `SUPABASE_PROJECT_REF`, `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `PAGES_PROJECT`, `SITE_URL`, `BOLAO_SMOKE` (opcional), `BACKUP_AGE_RECIPIENT` (só `producao`); por fim a var de repositório `DEPLOY_ATIVO=true`.
+
+## 7. Regras de código (resumo das Global Constraints)
 
 - Dinheiro sempre em centavos inteiros (`bigint`/`int`, sufixo `_ct`); nunca `float`/`double`. Multiplicações que passam de 2^53 usam `BigInt`.
 - Horário `timestamptz`; fuso `America/Sao_Paulo`.
@@ -79,10 +100,11 @@ O CI (`.github/workflows/ci.yml`) roda o mesmo e tem de estar verde nos três jo
 - Segredos só nos secrets do Supabase/Vault e do GitHub. Nunca chave em código, `.env` versionado ou saída de log commitada.
 - Textos de interface em pt-BR, frases curtas, sem emojis; nunca "checkout" nem "compre".
 
-## 7. Antes de dizer "pronto"
+## 8. Antes de dizer "pronto"
 
 - [ ] Todos os testes da tarefa foram vistos falhando e depois passando.
 - [ ] Unitários, integração e fumaça da área existem e rodam.
 - [ ] `scripts/portao-verde.sh` verde (ou `--sem-banco` com o motivo anotado).
 - [ ] Issue do Linear atualizada.
+- [ ] Mudou workflow? `actionlint` limpo. Mudou o smoke? `scripts/testes/smoke_test.sh` verde.
 - [ ] CI verde no PR.
