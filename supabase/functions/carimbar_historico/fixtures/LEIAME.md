@@ -1,0 +1,7 @@
+# Fixtures do carimbo de tempo (RFC 3161)
+
+- `resposta.tsr`: resposta real de um TSA público, pedida sem nonce (hash `b8d8e22f…abcaa`).
+- `resposta_nonce.tsr`: resposta de um TSA de teste local (`openssl ts -reply`), com nonce
+  `0b8414422fe78a59`, para o mesmo hash; o certificado do TSA vem no token e foi emitido por
+  `raiz_teste.pem`. `outra_raiz.pem` é uma raiz que não emitiu o TSA.
+- Só certificados e respostas públicas ficam aqui; as chaves privadas de teste não são versionadas.

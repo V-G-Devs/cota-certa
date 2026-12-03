@@ -1,12 +1,15 @@
 // Edge de serviço `carimbar_historico` (F10.5): consome carimbos pendentes e ancora a ponta
 // do histórico via RFC 3161. Credenciais e URL do TSA vêm só dos secrets da Edge (D-11).
 import { comBanco } from "../_shared/infra/banco.ts";
-import { carimbar, type CarimboPendente, postTsaHttp, tokenIgual } from "./tsa.ts";
+import { carimbar, type CarimboPendente, lerRaizesPem, postTsaHttp, tokenIgual } from "./tsa.ts";
 
 const tokenServico = Deno.env.get("TOKEN_SERVICO") ?? "";
 const tsaUrl = Deno.env.get("CARIMBO_TEMPO_URL") ?? "";
 const tsaNome = Deno.env.get("CARIMBO_TEMPO_NOME") ?? "tsa";
 const tsaCredencial = Deno.env.get("CARIMBO_TEMPO_CREDENCIAL") ?? "";
+// Raiz(es) PEM do emissor escolhido (D-14.1). Sem ela, o token só é aceito com assinatura válida
+// pelo certificado que vem nele; com ela, exige também a cadeia até a raiz.
+const tsaRaizes = lerRaizesPem(Deno.env.get("CARIMBO_TEMPO_RAIZ_PEM") ?? "");
 // Cada pedido ao TSA espera no máximo 10 s; o que passar disso vira falha com nova tentativa.
 const TEMPO_LIMITE_TSA_MS = 10_000;
 
@@ -53,6 +56,7 @@ Deno.serve(async (req: Request): Promise<Response> => {
 
       return await carimbar(pendentes, {
         emissor: tsaNome,
+        raizes: tsaRaizes,
         postTsa: (reqDer) =>
           postTsaHttp(reqDer, {
             url: tsaUrl,
