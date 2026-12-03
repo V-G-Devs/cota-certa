@@ -8,8 +8,14 @@ import '../../registro/dados/conexao_registro.dart';
 import '../dados/evidencias_repositorio.dart';
 import '../dados/fila_fotos_local.dart';
 import '../dados/modelos.dart';
+import '../dados/preparo_foto.dart';
 
 final seletorImagemProvider = Provider<ImagePicker>((_) => ImagePicker());
+
+/// Converte HEIC e reduz fotos grandes no navegador antes do envio (F10).
+final conversorImagemProvider = Provider<ConversorImagem>(
+  (_) => ConversorImagemNavegador(),
+);
 
 final relogioFotosProvider = Provider<DateTime Function()>((_) => DateTime.now);
 

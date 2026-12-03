@@ -3,6 +3,8 @@ import 'dart:convert';
 import 'package:cota_certa/funcionalidades/fotos/dados/evidencias_repositorio.dart';
 import 'package:cota_certa/funcionalidades/fotos/dados/fila_fotos_local.dart';
 import 'package:cota_certa/funcionalidades/fotos/dados/modelos.dart';
+import 'package:cota_certa/funcionalidades/fotos/dados/origem_captura.dart';
+import 'package:cota_certa/funcionalidades/fotos/dados/preparo_foto.dart';
 import 'package:cota_certa/funcionalidades/fotos/estado/fotos_providers.dart';
 import 'package:cota_certa/funcionalidades/fotos/telas/marcador_area_codigo.dart';
 import 'package:cota_certa/funcionalidades/fotos/telas/tela_captura_foto.dart';
@@ -39,6 +41,29 @@ class _ImagePickerFalso extends ImagePicker {
     return arquivo;
   }
 }
+
+class _ConversorFalso implements ConversorImagem {
+  _ConversorFalso(this.resposta);
+
+  final Uint8List? resposta;
+
+  @override
+  Future<Uint8List?> paraJpeg(Uint8List bytes, {required int maxPixels}) async =>
+      resposta;
+}
+
+/// Início de um HEIC do iPhone (caixa ftyp, marca heic).
+final Uint8List _heic = Uint8List.fromList([
+  0, 0, 0, 0x18, ...ascii.encode('ftypheic'), 0, 0, 0, 0, //
+  ...ascii.encode('mif1'),
+]);
+
+XFile _arquivoHeic(String nome) => XFile.fromData(
+  _heic,
+  mimeType: 'image/heic',
+  name: nome,
+  lastModified: DateTime.utc(2026, 12, 31, 12),
+);
 
 class _RepositorioFalso implements EvidenciasRepositorio {
   _RepositorioFalso(this.cobertura, {this.onEnviar});
@@ -99,6 +124,7 @@ Widget _envolver({
   ImagePicker? picker,
   ArmazenamentoBinarioLocal? storage,
   List<String>? navegouPara,
+  ConversorImagem? conversor,
 }) {
   final router = GoRouter(
     initialLocation: '/bolao/b1/fotos/capturar',
@@ -124,6 +150,8 @@ Widget _envolver({
       fotosConexaoProvider.overrideWithValue(const Stream.empty()),
       relogioFotosProvider.overrideWithValue(() => agora),
       if (picker != null) seletorImagemProvider.overrideWithValue(picker),
+      if (conversor != null)
+        conversorImagemProvider.overrideWithValue(conversor),
     ],
     child: MaterialApp.router(theme: temaCotaCerta(), routerConfig: router),
   );
@@ -202,6 +230,68 @@ void main() {
     expect(repo.enviados.length, 1);
     expect(repo.enviados.first.origem, 'galeria');
     expect(repo.enviados.first.jogoIds, ['jogo-1', 'jogo-2', 'jogo-3', 'jogo-4', 'jogo-5']);
+  });
+
+  testWidgets('HEIC que o navegador não abre: orienta antes de enviar', (
+    tester,
+  ) async {
+    final cob = _cobertura(total: 10, cobertos: 0);
+    final repo = _RepositorioFalso(cob);
+
+    await tester.pumpWidget(
+      _envolver(
+        cobertura: cob,
+        agora: DateTime.utc(2026, 12, 31, 13, 0),
+        repo: repo,
+        picker: _ImagePickerFalso(arquivo: _arquivoHeic('IMG_0001.HEIC')),
+        conversor: _ConversorFalso(null),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Escolher da galeria'));
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('Mais compatível'), findsOneWidget);
+    expect(find.byType(MarcadorAreaCodigo), findsNothing);
+    expect(repo.enviados, isEmpty);
+  });
+
+  testWidgets('HEIC convertido no navegador vai como JPEG com o hash novo', (
+    tester,
+  ) async {
+    final cob = _cobertura(total: 10, cobertos: 0);
+    final repo = _RepositorioFalso(cob);
+
+    await tester.pumpWidget(
+      _envolver(
+        cobertura: cob,
+        agora: DateTime.utc(2026, 12, 31, 13, 0),
+        repo: repo,
+        picker: _ImagePickerFalso(arquivo: _arquivoHeic('IMG_0002.HEIC')),
+        conversor: _ConversorFalso(_png1x1),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Escolher da galeria'));
+    await tester.pumpAndSettle();
+
+    final centro = tester.getCenter(find.byType(MarcadorAreaCodigo));
+    await tester.dragFrom(centro - const Offset(40, 20), const Offset(80, 40));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.byKey(const Key('faixa_de')));
+    await tester.enterText(find.byKey(const Key('faixa_de')), '1');
+    await tester.enterText(find.byKey(const Key('faixa_ate')), '1');
+    await tester.ensureVisible(find.text('Aplicar faixa'));
+    await tester.tap(find.text('Aplicar faixa'));
+    await tester.pumpAndSettle();
+    final enviar = find.widgetWithText(FilledButton, 'Enviar foto');
+    await tester.ensureVisible(enviar);
+    await tester.tap(enviar);
+    await tester.pumpAndSettle();
+
+    expect(repo.enviados.single.mime, 'image/jpeg');
+    expect(repo.enviados.single.bytes, _png1x1);
+    expect(repo.enviados.single.sha256, sha256Hex(_png1x1));
   });
 
   testWidgets('fila com 1 item mostra aviso de manter aba aberta', (tester) async {

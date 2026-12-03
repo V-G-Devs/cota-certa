@@ -5,10 +5,12 @@ import 'package:image_picker/image_picker.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:uuid/uuid.dart';
 
+import '../../../nucleo/erros.dart';
 import '../../../nucleo/formatacao.dart';
 import '../../../nucleo/tema.dart';
 import '../dados/modelos.dart';
 import '../dados/origem_captura.dart';
+import '../dados/preparo_foto.dart';
 import '../estado/fotos_providers.dart';
 import 'marcador_area_codigo.dart';
 import 'seletor_jogos_cobertos.dart';
@@ -78,17 +80,6 @@ class _ConteudoCapturaFotoState extends ConsumerState<_ConteudoCapturaFoto> {
   String? _erroCaptura;
   bool _enviando = false;
 
-  String _mimeDe(XFile arquivo) {
-    final mime = arquivo.mimeType?.toLowerCase();
-    if (mime == 'image/jpeg' || mime == 'image/png' || mime == 'image/webp') {
-      return mime!;
-    }
-    final nome = arquivo.name.toLowerCase();
-    if (nome.endsWith('.png')) return 'image/png';
-    if (nome.endsWith('.webp')) return 'image/webp';
-    return 'image/jpeg';
-  }
-
   Future<void> _selecionar(ImageSource fonte) async {
     setState(() => _erroCaptura = null);
     final abertoEm = ref.read(relogioFotosProvider)();
@@ -96,7 +87,22 @@ class _ConteudoCapturaFotoState extends ConsumerState<_ConteudoCapturaFoto> {
     try {
       final arquivo = await picker.pickImage(source: fonte);
       if (arquivo == null || !mounted) return;
-      final bytes = await arquivo.readAsBytes();
+      final FotoPreparada foto;
+      try {
+        // Formato pelos bytes: HEIC vira JPEG e foto acima de 8 MP é
+        // reduzida no navegador antes de ir para a fila.
+        foto = await prepararFoto(
+          await arquivo.readAsBytes(),
+          ref.read(conversorImagemProvider),
+        );
+      } on ErroApp catch (e) {
+        if (!mounted) return;
+        setState(() {
+          _bytesSelecionados = null;
+          _erroCaptura = e.mensagem;
+        });
+        return;
+      }
       DateTime? ultimaMod;
       try {
         ultimaMod = await arquivo.lastModified();
@@ -105,8 +111,8 @@ class _ConteudoCapturaFotoState extends ConsumerState<_ConteudoCapturaFoto> {
       }
       if (!mounted) return;
       setState(() {
-        _bytesSelecionados = bytes;
-        _mimeSelecionado = _mimeDe(arquivo);
+        _bytesSelecionados = foto.bytes;
+        _mimeSelecionado = foto.mime;
         _origemSelecionada = origemCaptura(
           viaCamera: fonte == ImageSource.camera,
           abertoEm: abertoEm,
