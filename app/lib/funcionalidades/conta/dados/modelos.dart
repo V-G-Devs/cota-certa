@@ -69,12 +69,14 @@ class DocumentoVigente {
   final String titulo;
   final String conteudo;
   final bool aceito;
+  final DateTime? aceitoEm;
   const DocumentoVigente({
     required this.tipo,
     required this.versao,
     required this.titulo,
     required this.conteudo,
     required this.aceito,
+    this.aceitoEm,
   });
 
   factory DocumentoVigente.deJson(Map<String, dynamic> j) => DocumentoVigente(
@@ -83,6 +85,7 @@ class DocumentoVigente {
         titulo: j['titulo'] as String,
         conteudo: j['conteudo'] as String,
         aceito: (j['aceito'] as bool?) ?? false,
+        aceitoEm: _data(j['aceito_em']),
       );
 }
 

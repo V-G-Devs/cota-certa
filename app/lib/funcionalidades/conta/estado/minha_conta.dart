@@ -24,7 +24,11 @@ final recursosLoginProvider = FutureProvider<RecursosLogin>(
 );
 
 /// Termos de uso e política de privacidade vigentes (lidos também sem login).
+/// Relido quando a sessão muda ("aceito" depende de quem está logado).
 final documentosVigentesProvider = FutureProvider<List<DocumentoVigente>>(
-  (ref) => ref.watch(contaRepositorioProvider).lerDocumentosVigentes(),
+  (ref) {
+    ref.watch(sessaoProvider.select((s) => s?.user.id));
+    return ref.watch(contaRepositorioProvider).lerDocumentosVigentes();
+  },
   retry: (_, _) => null,
 );

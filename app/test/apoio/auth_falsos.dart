@@ -74,3 +74,85 @@ ContaRepositorio contaRepositorioFalso({bool whatsapp = false}) => ContaReposito
       }
       throw StateError('RPC inesperada no teste: $nome');
     });
+
+/// Banco falso da conta: estado da conta que muda com as RPCs, documentos por versão, chamadas
+/// gravadas e erros por RPC (removidos ao disparar).
+class ContaFalsa {
+  ContaFalsa({
+    this.versaoTermos = 1,
+    this.aceitoEm,
+    this.nome = 'Bruno Lima',
+    this.jaAceitou = false,
+    this.aceitesPendentes = true,
+    this.revisao = 3,
+  });
+  int versaoTermos;
+  String? aceitoEm;
+  String? nome;
+  bool jaAceitou;
+  bool aceitesPendentes;
+  int revisao;
+
+  /// false simula atraso: o aceite grava mas a conta ainda não mostra.
+  bool aceiteAparece = true;
+  final chamadas = <(String, Map<String, dynamic>)>[];
+  final erros = <String, Object>{};
+
+  List<Map<String, dynamic>> get documentos => [
+        {
+          'tipo': 'politica_privacidade',
+          'versao': 1,
+          'titulo': 'Política de privacidade',
+          'conteudo': 'Texto da política.',
+          'aceito': aceitoEm != null,
+          'aceito_em': aceitoEm,
+        },
+        {
+          'tipo': 'termos_uso',
+          'versao': versaoTermos,
+          'titulo': 'Termos de uso',
+          'conteudo': 'Texto dos termos v$versaoTermos.',
+          'aceito': aceitoEm != null,
+          'aceito_em': aceitoEm,
+        },
+      ];
+
+  Map<String, dynamic> get conta => {
+        'perfil_id': 'p1',
+        'nome': nome,
+        'nome_curto': nome == null ? null : 'Bruno L.',
+        'telefone': '+5569999990002',
+        'revisao': revisao,
+        'status': 'ativo',
+        'aceites_pendentes': aceitesPendentes,
+        'ja_aceitou': jaAceitou,
+        'pedido_privacidade': null,
+      };
+
+  Iterable<Map<String, dynamic>> chamadasDe(String nome) => chamadas.where((c) => c.$1 == nome).map((c) => c.$2);
+
+  ContaRepositorio get repositorio => ContaRepositorio((rpc, params) async {
+        chamadas.add((rpc, params));
+        final e = erros.remove(rpc);
+        if (e != null) throw e;
+        switch (rpc) {
+          case 'ler_documentos_vigentes':
+            return documentos;
+          case 'ler_recursos_login':
+            return {'otp_whatsapp': false};
+          case 'ler_minha_conta':
+            return conta;
+          case 'atualizar_perfil':
+            nome = params['p_nome'] as String;
+            revisao++;
+            return conta;
+          case 'registrar_aceites_conta':
+            if (!aceiteAparece) return {'aceites': []};
+            jaAceitou = true;
+            aceitesPendentes = false;
+            aceitoEm = '2026-12-26T13:00:00Z';
+            return {'aceites': []};
+        }
+        throw StateError('RPC inesperada no teste: $rpc');
+      });
+}

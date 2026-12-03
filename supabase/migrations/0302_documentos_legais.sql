@@ -216,18 +216,21 @@ end;
 $$;
 
 create function public.ler_documentos_vigentes()
-returns table (tipo text, versao int, titulo text, conteudo text, hash_hex text, aceito boolean)
+returns table (tipo text, versao int, titulo text, conteudo text, hash_hex text, aceito boolean, aceito_em timestamptz)
 language sql
 stable
 security definer
 set search_path = ''
 as $$
   select d.tipo, d.versao, d.titulo, d.conteudo, pg_catalog.encode(d.hash, 'hex'),
-         exists (select 1 from public.aceite_conta a
-                  join public.perfil p on p.id = a.perfil_id
-                 where a.documento_id = d.id and a.declarou_18
-                   and auth.uid() is not null and p.auth_id = auth.uid())
+         a.aceito_em is not null, a.aceito_em
     from interno.documentos_vigentes() d
+    left join lateral (
+      select x.aceito_em from public.aceite_conta x
+        join public.perfil p on p.id = x.perfil_id
+       where x.documento_id = d.id and x.declarou_18
+         and auth.uid() is not null and p.auth_id = auth.uid()
+       limit 1) a on true
    order by d.tipo;
 $$;
 

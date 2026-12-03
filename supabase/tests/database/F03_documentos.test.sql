@@ -1,7 +1,7 @@
 -- F03.3: documentos legais — seed v1, imutabilidade, retorno das RPCs e casos de borda (unitário).
 begin;
 \ir _apoio/F03_cenarios.psql
-select plan(16);
+select plan(17);
 select testes.criar_usuario('+5569999990002', 'Bruno Lima') as bruno \gset
 -- seed v1 (D-14.5) com os pontos obrigatórios
 select is((select count(*) from public.documento_legal where versao = 1 and obrigatorio)::int, 2, 'termos e política v1');
@@ -24,6 +24,7 @@ select ok((select hash_hex ~ '^[0-9a-f]{64}$' from public.ler_documentos_vigente
 select testes.entrar_como(:'bruno');
 select is(jsonb_array_length(public.registrar_aceites_conta('{"termos_uso":1,"politica_privacidade":1}', true)->'aceites'), 2, 'devolve os dois aceites');
 select is((select bool_and(aceito) from public.ler_documentos_vigentes()), true, 'depois do aceite, aceito = true');
+select ok((select bool_and(aceito_em is not null) from public.ler_documentos_vigentes()), 'aceito_em para o modo leitura da X03');
 select is((select origem from public.aceite_conta limit 1), 'web', 'origem web');
 select throws_ok($$ select public.registrar_aceites_conta(null, true) $$, 'P0001', 'aceite_incompleto');
 select testes.sair();
