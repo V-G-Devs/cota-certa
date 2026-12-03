@@ -105,11 +105,13 @@ returns void
 language plpgsql
 security definer
 as $$
+declare
+  v_ate timestamptz := conciliacao_ate;
 begin
   update public.bolao b
      set estado = 'fechado',
          fechado_em = now(),
-         conciliacao_ate = testes.fechar.conciliacao_ate
+         conciliacao_ate = v_ate
    where b.id = p_bolao;
 end;
 $$;
