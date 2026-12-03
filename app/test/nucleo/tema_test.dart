@@ -25,4 +25,10 @@ void main() {
     final forma = estilo.shape!.resolve({})! as RoundedRectangleBorder;
     expect(forma.borderRadius, BorderRadius.circular(16));
   });
+  test('botão principal desabilitado não parece habilitado', () {
+    final estilo = tema.filledButtonTheme.style!;
+    const desabilitado = {WidgetState.disabled};
+    expect(estilo.backgroundColor!.resolve(desabilitado), isNot(estilo.backgroundColor!.resolve({})));
+    expect(estilo.foregroundColor!.resolve(desabilitado), isNot(estilo.foregroundColor!.resolve({})));
+  });
 }
