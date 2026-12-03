@@ -154,7 +154,12 @@ begin
       v_valor_recebido - v_pag.valor_esperado_ct, 'pendente',
       v_part.id, 'pagamento a maior', 'excesso:' || v_pag.id::text
     )
-    on conflict (bolao_id, chave_fato) do nothing;
+    -- Reconfirmação depois de desfazer: o excesso cancelado volta a ficar pendente com o valor novo.
+    on conflict (bolao_id, chave_fato) do update
+       set valor_ct = excluded.valor_ct,
+           valor_devolvido_ct = 0,
+           estado = 'pendente'
+     where public.ajuste_cota.estado = 'cancelado';
   end if;
 
   -- Primeira confirmação do bolão trava os combinados uma única vez.
