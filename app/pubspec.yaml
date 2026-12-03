@@ -17,6 +17,8 @@ dependencies:
     sdk: flutter
   go_router: ^18.1.5
   http: ^1.6.0
+  idb_shim: ^2.11.3
+  image_picker: ^1.2.4
   material_ui: ^1.1.0
   qr_flutter: ^4.1.0
   shared_preferences: ^2.5.6
