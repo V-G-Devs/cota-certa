@@ -1,0 +1,233 @@
+-- Cenários da F06. Uso: \ir _apoio/F06_cenarios.psql dentro de begin … rollback (inclui F05_cenarios.psql).
+-- Funções em testes.*: bolao_aberto, organizador, reservar, fechar, definir_conciliacao_ate,
+-- definir_estado, trocar_chave, cenario_pagamento_informado. Dados fictícios.
+\ir F05_cenarios.psql
+
+create or replace function testes.bolao_aberto(
+  p_cotas int default 10,
+  p_cota_ct bigint default 2500,
+  p_codigo text default 'FIRMA26',
+  p_nome text default 'Bolão da Firma'
+)
+returns uuid
+language plpgsql
+as $$
+declare
+  v_org uuid;
+  v_bolao uuid;
+  v_chave_norm text;
+  v_mascara text;
+begin
+  v_org := testes.criar_usuario('+5511987650000', 'Carlos A. Silva');
+  perform testes.aceitar_documentos(v_org);
+
+  perform testes.definir_claims(v_org);
+  v_bolao := (public.criar_bolao(
+    p_nome,
+    (select id from public.concurso where modalidade = 'teste_f04'),
+    'floresta',
+    'f06-b-' || gen_random_uuid()::text
+  ) ->> 'bolao_id')::uuid;
+  perform public.editar_rascunho(v_bolao, jsonb_build_object(
+    'cota_ct', p_cota_ct,
+    'total_cotas', p_cotas,
+    'max_por_pessoa', p_cotas,
+    'chave_pix_tipo', 'celular',
+    'chave_pix', '+5511987654321',
+    'nome_recebedor', 'Carlos A. Silva'
+  ));
+  perform public.publicar_bolao(v_bolao, 'f06-pub-' || gen_random_uuid()::text);
+  perform set_config('request.jwt.claims', '', true);
+
+  update public.convite
+     set codigo = p_codigo
+   where bolao_id = v_bolao and finalidade = 'participacao' and revogado_em is null;
+
+  -- garante máscara e versão 1 vigentes
+  v_chave_norm := interno.normalizar_chave_pix('celular', '+5511987654321');
+  v_mascara := public.mascarar_chave_pix('celular', v_chave_norm);
+  update public.chave_pix_historico
+     set mascara = v_mascara,
+         chave_cifrada = interno.cifrar_chave_pix(v_chave_norm),
+         vigente_desde = clock_timestamp() - interval '1 minute'
+   where bolao_id = v_bolao and versao = 1;
+
+  return v_bolao;
+end;
+$$;
+
+create or replace function testes.organizador(p_bolao uuid)
+returns uuid
+language sql
+stable
+security definer
+as $$
+  select organizador_id from public.bolao where id = p_bolao;
+$$;
+
+create or replace function testes.reservar(p_bolao uuid, p_perfil uuid, p_qtd int)
+returns uuid
+language plpgsql
+security definer
+as $$
+declare
+  v_part uuid;
+  v_nome text;
+  v_res jsonb;
+  v_reserva_id uuid;
+  v_chave_id uuid;
+begin
+  select coalesce(nome, nome_curto, 'Participante') into v_nome
+    from public.perfil where id = p_perfil;
+  v_part := interno.garantir_participante(p_bolao, p_perfil, v_nome, 'app');
+  v_res := interno.alocar_reserva(p_bolao, v_part, p_qtd, null);
+  v_reserva_id := (v_res ->> 'reserva_id')::uuid;
+
+  select k.id into v_chave_id
+    from public.chave_pix_historico k
+   where k.bolao_id = p_bolao and k.vigente_desde is not null and k.vigente_ate is null
+   order by k.versao desc limit 1;
+
+  update public.reserva
+     set versao_recebedor_id = v_chave_id,
+         criada_em = clock_timestamp()
+   where id = v_reserva_id;
+
+  return v_reserva_id;
+end;
+$$;
+
+create or replace function testes.fechar(
+  p_bolao uuid,
+  conciliacao_ate timestamptz default now() + interval '2 hours'
+)
+returns void
+language plpgsql
+security definer
+as $$
+begin
+  update public.bolao b
+     set estado = 'fechado',
+         fechado_em = now(),
+         conciliacao_ate = testes.fechar.conciliacao_ate
+   where b.id = p_bolao;
+end;
+$$;
+
+create or replace function testes.definir_conciliacao_ate(p_bolao uuid, p_ate timestamptz)
+returns void
+language plpgsql
+security definer
+as $$
+begin
+  update public.bolao set conciliacao_ate = p_ate where id = p_bolao;
+end;
+$$;
+
+create or replace function testes.definir_estado(p_bolao uuid, p_estado text)
+returns void
+language plpgsql
+security definer
+as $$
+begin
+  update public.bolao set estado = p_estado where id = p_bolao;
+end;
+$$;
+
+create or replace function testes.trocar_chave(
+  p_bolao uuid,
+  p_tipo text,
+  p_chave text,
+  p_nome text default 'Carlos A. Silva'
+)
+returns uuid
+language plpgsql
+security definer
+as $$
+declare
+  v_norm text;
+  v_masc text;
+  v_versao int;
+  v_agora timestamptz := clock_timestamp();
+  v_id uuid;
+begin
+  v_norm := interno.normalizar_chave_pix(p_tipo, p_chave);
+  v_masc := public.mascarar_chave_pix(p_tipo, v_norm);
+  select coalesce(max(versao), 0) into v_versao from public.chave_pix_historico where bolao_id = p_bolao;
+  update public.chave_pix_historico
+     set vigente_ate = v_agora
+   where bolao_id = p_bolao and vigente_ate is null and vigente_desde is not null;
+  insert into public.chave_pix_historico (
+    bolao_id, versao, tipo, chave_cifrada, mascara, nome_recebedor, vigente_desde, motivo
+  )
+  values (
+    p_bolao, v_versao + 1, p_tipo, interno.cifrar_chave_pix(v_norm), v_masc, p_nome, v_agora, 'troca teste'
+  )
+  returning id into v_id;
+  return v_id;
+end;
+$$;
+
+create or replace function testes.cenario_pagamento_informado()
+returns jsonb
+language plpgsql
+as $$
+declare
+  v_bolao uuid;
+  v_org uuid;
+  v_a uuid;
+  v_b uuid;
+  v_reserva uuid;
+  v_chave_id uuid;
+  v_pag uuid;
+  v_cota uuid;
+begin
+  v_bolao := testes.bolao_aberto(10, 2500);
+  v_org := testes.organizador(v_bolao);
+  v_a := testes.criar_usuario('+5511987650001', 'Ana Silva');
+  v_b := testes.criar_usuario('+5511987650002', 'Bruno Souza');
+  perform testes.aceitar_documentos(v_a);
+  perform testes.aceitar_documentos(v_b);
+
+  v_reserva := testes.reservar(v_bolao, v_a, 2);
+
+  select k.id into v_chave_id
+    from public.chave_pix_historico k
+   where k.bolao_id = v_bolao and k.vigente_desde is not null and k.vigente_ate is null
+   limit 1;
+
+  insert into public.pagamento (
+    bolao_id, reserva_id, recebedor_versao_id, meio, estado,
+    valor_esperado_ct, txid, informado_em
+  )
+  values (
+    v_bolao, v_reserva, v_chave_id, 'pix_chave', 'informado',
+    5000, 'FIRMA26C07', now()
+  )
+  returning id into v_pag;
+
+  select c.id into v_cota from public.cota c where c.reserva_id = v_reserva order by c.numero limit 1;
+  insert into public.pagamento_cota (pagamento_id, cota_id, valor_alocado_ct, ativo)
+  values (v_pag, v_cota, 2500, true);
+
+  return jsonb_build_object(
+    'bolao', v_bolao,
+    'perfil_a', v_a,
+    'perfil_b', v_b,
+    'reserva', v_reserva,
+    'pagamento', v_pag,
+    'organizador', v_org
+  );
+end;
+$$;
+
+grant execute on function
+  testes.bolao_aberto(int, bigint, text, text),
+  testes.organizador(uuid),
+  testes.reservar(uuid, uuid, int),
+  testes.fechar(uuid, timestamptz),
+  testes.definir_conciliacao_ate(uuid, timestamptz),
+  testes.definir_estado(uuid, text),
+  testes.trocar_chave(uuid, text, text, text),
+  testes.cenario_pagamento_informado()
+  to anon, authenticated, service_role;
