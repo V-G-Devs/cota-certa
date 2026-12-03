@@ -1,0 +1,165 @@
+-- Cenários da F07. Uso: \ir _apoio/F07_cenarios.psql dentro de begin … rollback (inclui F06_cenarios.psql).
+-- Funções em testes.*: pagar, definir_fecha_em, bolao_sugestoes. Dados fictícios.
+\ir F06_cenarios.psql
+
+create or replace function testes.pagar(p_reserva uuid)
+returns void
+language plpgsql
+security definer
+as $$
+declare
+  v_bolao uuid;
+  v_org uuid;
+begin
+  select r.bolao_id into v_bolao from public.reserva r where r.id = p_reserva;
+  select b.organizador_id into v_org from public.bolao b where b.id = v_bolao;
+
+  perform testes.definir_claims(v_org);
+  perform public.conciliar_pagamentos_manuais(
+    v_bolao,
+    jsonb_build_array(
+      jsonb_build_object('reserva_id', p_reserva, 'decisao', 'confirmar', 'meio', 'dinheiro')
+    ),
+    'f07-pag-' || gen_random_uuid()::text
+  );
+  perform set_config('request.jwt.claims', '', true);
+end;
+$$;
+
+create or replace function testes.definir_fecha_em(p_bolao uuid, p_fecha_em timestamptz)
+returns void
+language plpgsql
+security definer
+as $$
+begin
+  update public.bolao set fecha_em = p_fecha_em where id = p_bolao;
+end;
+$$;
+
+-- Bolão aberto, modo_numeros = 'sugestoes', fecha em now() + 1 day, com sugestões A–F:
+-- A {4,10,17,23,41,58} (2 cotas pagas), B {10,17,23,30,41,55}, C {10,17,44,51,58,60},
+-- D {3,10,23}, E surpresinha, F {1,2,3} (desistência + devolução registrada, L-34),
+-- mais perfil_nao_pago (reserva sem pagamento), coorganizador e perfil_fora (não membro).
+create or replace function testes.bolao_sugestoes()
+returns jsonb
+language plpgsql
+as $$
+declare
+  v_bolao uuid;
+  v_org uuid;
+  v_coorg uuid;
+  v_a uuid;
+  v_b uuid;
+  v_c uuid;
+  v_d uuid;
+  v_e uuid;
+  v_f uuid;
+  v_nao_pago uuid;
+  v_fora uuid;
+  v_res_a uuid;
+  v_res_b uuid;
+  v_res_c uuid;
+  v_res_d uuid;
+  v_res_e uuid;
+  v_res_f uuid;
+  v_res_np uuid;
+  v_part_a uuid;
+  v_part_b uuid;
+  v_part_c uuid;
+  v_part_d uuid;
+  v_part_e uuid;
+  v_part_f uuid;
+  v_ajuste_f uuid;
+begin
+  v_bolao := testes.bolao_aberto(20, 2500, 'NUM2026', 'Bolão dos Números');
+  update public.bolao
+     set modo_numeros = 'sugestoes',
+         fecha_em = now() + interval '1 day'
+   where id = v_bolao;
+
+  v_org := testes.organizador(v_bolao);
+  v_coorg := testes.criar_usuario('+5511977770000', 'Carla Co-org');
+  v_a := testes.criar_usuario('+5511977770001', 'Ana Silva');
+  v_b := testes.criar_usuario('+5511977770002', 'Bruno Souza');
+  v_c := testes.criar_usuario('+5511977770003', 'Caio Lima');
+  v_d := testes.criar_usuario('+5511977770004', 'Duda Reis');
+  v_e := testes.criar_usuario('+5511977770005', 'Eva Costa');
+  v_f := testes.criar_usuario('+5511977770006', 'Fabio Nunes');
+  v_nao_pago := testes.criar_usuario('+5511977770007', 'Gabi Pendente');
+  v_fora := testes.criar_usuario('+5511977770008', 'Hugo Externo');
+
+  perform testes.aceitar_documentos(v_coorg);
+  perform testes.aceitar_documentos(v_a);
+  perform testes.aceitar_documentos(v_b);
+  perform testes.aceitar_documentos(v_c);
+  perform testes.aceitar_documentos(v_d);
+  perform testes.aceitar_documentos(v_e);
+  perform testes.aceitar_documentos(v_f);
+  perform testes.aceitar_documentos(v_nao_pago);
+  perform testes.aceitar_documentos(v_fora);
+
+  perform testes.dar_papel(v_bolao, v_coorg, 'coorganizador');
+
+  v_res_a := testes.reservar(v_bolao, v_a, 2);
+  v_res_b := testes.reservar(v_bolao, v_b, 1);
+  v_res_c := testes.reservar(v_bolao, v_c, 1);
+  v_res_d := testes.reservar(v_bolao, v_d, 1);
+  v_res_e := testes.reservar(v_bolao, v_e, 1);
+  v_res_f := testes.reservar(v_bolao, v_f, 1);
+  v_res_np := testes.reservar(v_bolao, v_nao_pago, 1);
+
+  perform testes.pagar(v_res_a);
+  perform testes.pagar(v_res_b);
+  perform testes.pagar(v_res_c);
+  perform testes.pagar(v_res_d);
+  perform testes.pagar(v_res_e);
+  perform testes.pagar(v_res_f);
+
+  select id into v_part_a from public.participante where bolao_id = v_bolao and perfil_id = v_a;
+  select id into v_part_b from public.participante where bolao_id = v_bolao and perfil_id = v_b;
+  select id into v_part_c from public.participante where bolao_id = v_bolao and perfil_id = v_c;
+  select id into v_part_d from public.participante where bolao_id = v_bolao and perfil_id = v_d;
+  select id into v_part_e from public.participante where bolao_id = v_bolao and perfil_id = v_e;
+  select id into v_part_f from public.participante where bolao_id = v_bolao and perfil_id = v_f;
+
+  insert into public.sugestao (bolao_id, participante_id, dezenas, surpresinha) values
+    (v_bolao, v_part_a, '{4,10,17,23,41,58}', false),
+    (v_bolao, v_part_b, '{10,17,23,30,41,55}', false),
+    (v_bolao, v_part_c, '{10,17,44,51,58,60}', false),
+    (v_bolao, v_part_d, '{3,10,23}', false),
+    (v_bolao, v_part_e, null, true),
+    (v_bolao, v_part_f, '{1,2,3}', false);
+
+  -- F desiste e recebe devolução integral (L-34): sugestão continua gravada, mas sai da contagem/ranking
+  perform testes.definir_claims(v_f);
+  perform public.registrar_desistencia(v_res_f, 'imprevisto', 'f07-des-' || gen_random_uuid()::text);
+  select a.id into v_ajuste_f from public.ajuste_cota a where a.reserva_id = v_res_f and a.tipo = 'desistencia';
+  perform testes.definir_claims(v_org);
+  perform public.registrar_devolucao(v_ajuste_f, 2500, null, 'f07-dev-' || gen_random_uuid()::text);
+  perform set_config('request.jwt.claims', '', true);
+
+  return jsonb_build_object(
+    'bolao', v_bolao,
+    'organizador', v_org,
+    'coorganizador', v_coorg,
+    'perfil_a', v_a,
+    'perfil_b', v_b,
+    'perfil_c', v_c,
+    'perfil_d', v_d,
+    'perfil_e', v_e,
+    'perfil_f', v_f,
+    'perfil_nao_pago', v_nao_pago,
+    'perfil_fora', v_fora,
+    'reserva_a', v_res_a,
+    'reserva_b', v_res_b,
+    'reserva_f', v_res_f,
+    'reserva_nao_pago', v_res_np
+  );
+end;
+$$;
+
+grant execute on function
+  testes.pagar(uuid),
+  testes.definir_fecha_em(uuid, timestamptz),
+  testes.bolao_sugestoes()
+  to anon, authenticated, service_role;

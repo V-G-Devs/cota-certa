@@ -104,4 +104,9 @@ void main() {
     };
     esperadas.forEach((c, m) => expect(mensagemDoCodigo(c), m, reason: c));
   });
+
+  test('cota_nao_paga global segue a mensagem da transferencia da F06', () {
+    // A F07 nao pode trocar o texto global: transferir_cota (F06) usa o mesmo codigo.
+    expect(mensagemDoCodigo('cota_nao_paga'), 'Só cotas pagas podem ser transferidas.');
+  });
 }

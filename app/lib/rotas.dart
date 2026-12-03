@@ -24,6 +24,7 @@ import 'funcionalidades/gestao_bolao/telas/cadastro_manual_tela.dart';
 import 'funcionalidades/gestao_bolao/telas/coorganizador_tela.dart';
 import 'funcionalidades/gestao_bolao/telas/pedidos_tela.dart';
 import 'funcionalidades/inicio/telas/inicio_tela.dart';
+import 'funcionalidades/numeros/telas/tela_sugerir.dart';
 import 'funcionalidades/pagamentos/telas/tela_alerta_chave.dart';
 import 'funcionalidades/pagamentos/telas/tela_cobrar_grupo.dart';
 import 'funcionalidades/pagamentos/telas/tela_pessoas.dart';
@@ -156,6 +157,11 @@ final rotasProvider = Provider<GoRouter>((ref) {
           bolaoId: state.pathParameters['id']!,
           bloqueada: state.uri.queryParameters['bloqueada'] == '1',
         ),
+      ),
+      // F07: sugestões de números (E01).
+      GoRoute(
+        path: '/bolao/:id/sugerir',
+        builder: (context, state) => TelaSugerir(bolaoId: state.pathParameters['id']!),
       ),
       GoRoute(
         path: '/co-organizador/:token',

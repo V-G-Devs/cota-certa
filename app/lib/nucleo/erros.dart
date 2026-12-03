@@ -131,6 +131,10 @@ const Map<String, String> _mensagens = {
   'novo_titular_invalido': 'Escolha outro participante ativo deste bolão.',
   'transferencia_encerrada': 'Transferências só são permitidas até o sorteio.',
   'cota_transferida': 'Uma cota desta reserva já foi transferida. A confirmação não pode ser desfeita.',
+  // F07: números (sugestões e ranking)
+  'sugestoes_encerradas': 'O bolão já fechou',
+  'modo_sem_sugestoes': 'Neste bolão os números não vêm de sugestões',
+  'dezenas_invalidas': 'Escolha de 1 a 6 dezenas diferentes, de 01 a 60',
 };
 
 String mensagemDoCodigo(String codigo) => _mensagens[codigo] ?? _generica;
