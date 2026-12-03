@@ -48,6 +48,7 @@ import 'funcionalidades/pagamentos/telas/tela_pix_simples.dart';
 import 'funcionalidades/pagamentos/telas/tela_trocar_chave_pix.dart';
 import 'funcionalidades/painel/telas/a06_painel_tela.dart';
 import 'funcionalidades/transparencia/telas/tela_f04_transparencia.dart';
+import 'funcionalidades/verificacao/telas/tela_f05_verificacao.dart';
 import 'nucleo/tela_nao_encontrada.dart';
 
 /// Avisa o go_router para reavaliar o redirecionamento.
@@ -93,6 +94,17 @@ final rotasProvider = Provider<GoRouter>((ref) {
         ),
       ),
       GoRoute(path: '/entrar/codigo', builder: (context, state) => const CodigoTela()),
+      GoRoute(
+        path: '/verificar',
+        builder: (context, state) => TelaF05Verificacao(seloInicial: state.uri.queryParameters['selo']),
+      ),
+      GoRoute(
+        path: '/v/:codigo',
+        builder: (context, state) => TelaF05Verificacao(
+          key: ValueKey(state.pathParameters['codigo']),
+          codigo: state.pathParameters['codigo'],
+        ),
+      ),
       GoRoute(path: '/inicio', builder: (context, state) => const InicioTela()),
       GoRoute(path: '/perfil', builder: (context, state) => const MinhaContaTela()),
       GoRoute(
