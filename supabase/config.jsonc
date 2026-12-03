@@ -461,6 +461,12 @@
     }
   },
 
+  // F05: Edges públicas do convite (visitante sem conta). O JWT, quando vem, é validado dentro da Edge.
+  "functions": {
+    "obter_convite": { "verify_jwt": false },
+    "gerar_previa_convite": { "verify_jwt": false }
+  },
+
   "edge_runtime": {
     "enabled": true,
     // Supported request policies: `oneshot`, `per_worker`.

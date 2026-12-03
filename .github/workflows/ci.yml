@@ -64,7 +64,7 @@ jobs:
           deno-version: ${{ env.DENO_VERSION }}
       - run: deno fmt --check
       - run: deno lint
-      - run: deno test supabase/functions/_shared/dominio supabase/functions/simular_jogos supabase/functions/gerar_pix_teste
+      - run: deno test supabase/functions/_shared/dominio supabase/functions/simular_jogos supabase/functions/gerar_pix_teste supabase/functions/obter_convite
 
   app:
     runs-on: ubuntu-latest
