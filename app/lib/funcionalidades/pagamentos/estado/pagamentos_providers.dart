@@ -21,3 +21,8 @@ final pagamentosRepositorioProvider = Provider<PagamentosRepositorio>((ref) {
 final pixCotaProvider = FutureProvider.family<PixCota, String>((ref, reservaId) {
   return ref.read(pagamentosRepositorioProvider).gerarPix(reservaId, '$reservaId-v1');
 });
+
+final pessoasProvider =
+    FutureProvider.family<Map<String, dynamic>, ({String bolaoId, String filtro})>((ref, args) {
+  return ref.read(pagamentosRepositorioProvider).listarPessoas(args.bolaoId, filtro: args.filtro);
+});

@@ -24,6 +24,7 @@ import 'funcionalidades/gestao_bolao/telas/cadastro_manual_tela.dart';
 import 'funcionalidades/gestao_bolao/telas/coorganizador_tela.dart';
 import 'funcionalidades/gestao_bolao/telas/pedidos_tela.dart';
 import 'funcionalidades/inicio/telas/inicio_tela.dart';
+import 'funcionalidades/pagamentos/telas/tela_pessoas.dart';
 import 'funcionalidades/pagamentos/telas/tela_pix_simples.dart';
 import 'funcionalidades/painel/telas/a06_painel_tela.dart';
 import 'nucleo/tela_nao_encontrada.dart';
@@ -129,6 +130,10 @@ final rotasProvider = Provider<GoRouter>((ref) {
           bolaoId: state.pathParameters['id']!,
           reservaId: state.pathParameters['reservaId']!,
         ),
+      ),
+      GoRoute(
+        path: '/bolao/:id/pessoas',
+        builder: (context, state) => TelaPessoas(bolaoId: state.pathParameters['id']!),
       ),
       GoRoute(
         path: '/co-organizador/:token',
