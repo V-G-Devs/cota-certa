@@ -1,7 +1,7 @@
 -- F03 (fumaça): depois de `supabase db reset`, login e conta subiram inteiros e o básico responde.
 begin;
 \ir _apoio/F03_cenarios.psql
-select plan(27);
+select plan(28);
 -- tabelas, trigger e job
 select has_table('public'::name, t::name) from unnest(array['documento_legal','aceite_conta','pedido_privacidade']) t;
 select ok(exists (select 1 from pg_trigger where tgname = 'cota_certa_sincronizar_perfil' and tgrelid = 'auth.users'::regclass), 'trigger do perfil em auth.users');
@@ -12,7 +12,7 @@ select has_function('public', f, a) from (values
   ('ler_minha_conta', array[]::text[]), ('atualizar_perfil', array['text','text','integer']),
   ('ler_recursos_login', array[]::text[]), ('listar_meus_boloes', array['text','integer']),
   ('consultar_impedimentos_exclusao', array[]::text[]), ('solicitar_exclusao', array['text','text']),
-  ('consultar_pedido_privacidade', array['text','text'])) x(f, a);
+  ('consultar_pedido_privacidade', array['text','text']), ('reemitir_recibo_exclusao', array[]::text[])) x(f, a);
 select has_function('interno', f, a) from (values
   ('conta_apta', array['uuid']), ('exigir_conta_apta', array['uuid']), ('aceites_pendentes', array['uuid']),
   ('nome_curto_de', array['text']), ('impedimentos_exclusao', array['uuid']), ('desvincular_titular', array['uuid']),

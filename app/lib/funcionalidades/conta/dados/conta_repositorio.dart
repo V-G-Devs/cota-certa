@@ -48,6 +48,10 @@ class ContaRepositorio {
         _mapa(await _chamar('solicitar_exclusao', {'p_confirmacao': 'EXCLUIR', 'p_chave': chave})),
       );
 
+  /// Recibo perdido: troca o recibo do pedido ativo (o antigo deixa de valer). Pede login recente.
+  Future<PedidoExclusao> reemitirRecibo() async =>
+      PedidoExclusao.deJson(_mapa(await _chamar('reemitir_recibo_exclusao')));
+
   /// Consulta pública (X04). O banco devolve `{"erro": ...}` em vez de lançar, para o contador
   /// de tentativas sobreviver.
   Future<PedidoResumo> consultarPedido({required String protocolo, required String recibo}) async {

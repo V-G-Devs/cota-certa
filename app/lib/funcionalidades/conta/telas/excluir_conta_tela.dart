@@ -56,14 +56,19 @@ class _ExcluirContaTelaState extends ConsumerState<ExcluirContaTela> {
     super.dispose();
   }
 
-  Future<void> _pedir() async {
+  Future<void> _pedir() => _executar(() => ref.read(contaRepositorioProvider).solicitarExclusao(chave: _chave));
+
+  /// Recibo perdido (resposta sem recibo ou pedido de outra aba): troca por um novo.
+  Future<void> _reemitir() => _executar(() => ref.read(contaRepositorioProvider).reemitirRecibo());
+
+  Future<void> _executar(Future<PedidoExclusao> Function() chamada) async {
     if (_enviando) return;
     setState(() {
       _enviando = true;
       _erro = null;
     });
     try {
-      final r = await ref.read(contaRepositorioProvider).solicitarExclusao(chave: _chave);
+      final r = await chamada();
       ref.invalidate(minhaContaProvider);
       if (mounted) setState(() => _feito = r);
     } on ErroApp catch (e) {
@@ -130,7 +135,9 @@ class _ExcluirContaTelaState extends ConsumerState<ExcluirContaTela> {
 
   Widget _areaLogada() {
     final feito = _feito;
-    if (feito != null) return _Recibo(pedido: feito, aoSair: _sair);
+    if (feito != null) {
+      return _Recibo(pedido: feito, aoSair: _sair, aoReemitir: _enviando ? null : _reemitir, erro: _erro);
+    }
     return switch (ref.watch(impedimentosExclusaoProvider)) {
       AsyncData(value: final ImpedimentosExclusao? dados) when dados != null => _formulario(dados),
       AsyncError() => Column(
@@ -155,6 +162,16 @@ class _ExcluirContaTelaState extends ConsumerState<ExcluirContaTela> {
           const Text('Você já pediu a exclusão', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 16)),
           const SizedBox(height: 8),
           _ResumoPedido(pedido: ativo),
+          const SizedBox(height: 8),
+          const Text(
+            'Perdeu o recibo? Gere um novo. O anterior deixa de valer.',
+            style: TextStyle(fontSize: 13, color: CoresCotaCerta.textoSecundario),
+          ),
+          if (_erro != null) ...[const SizedBox(height: 8), FaixaAviso(_erro!, tipo: TipoFaixa.erro)],
+          Align(
+            alignment: Alignment.centerLeft,
+            child: TextButton(onPressed: _enviando ? null : _reemitir, child: const Text('Gerar novo recibo')),
+          ),
         ],
       );
     }
@@ -235,9 +252,11 @@ class _Explicacao extends StatelessWidget {
 }
 
 class _Recibo extends StatelessWidget {
-  const _Recibo({required this.pedido, required this.aoSair});
+  const _Recibo({required this.pedido, required this.aoSair, required this.aoReemitir, this.erro});
   final PedidoExclusao pedido;
   final Future<void> Function() aoSair;
+  final VoidCallback? aoReemitir;
+  final String? erro;
 
   @override
   Widget build(BuildContext context) {
@@ -269,7 +288,18 @@ class _Recibo extends StatelessWidget {
             'Guarde este recibo. Ele é a única forma de consultar o pedido depois que a conta for apagada.',
             tipo: TipoFaixa.alerta,
           ),
+        ] else ...[
+          const SizedBox(height: 8),
+          const FaixaAviso(
+            'Este aparelho não recebeu o recibo deste pedido. Gere um novo; o anterior deixa de valer.',
+            tipo: TipoFaixa.alerta,
+          ),
+          Align(
+            alignment: Alignment.centerLeft,
+            child: TextButton(onPressed: aoReemitir, child: const Text('Gerar novo recibo')),
+          ),
         ],
+        if (erro case final e?) ...[const SizedBox(height: 8), FaixaAviso(e, tipo: TipoFaixa.erro)],
         const SizedBox(height: 8),
         _ResumoPedido(
           pedido: PedidoResumo(

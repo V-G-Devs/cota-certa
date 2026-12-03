@@ -28,6 +28,8 @@ class _BancoExclusao {
   ];
   Map<String, dynamic>? pedidoAtivo;
   final chavesDeExclusao = <String>[];
+  bool reciboNaResposta = true;
+  int reemissoes = 0;
   final consultas = <(String, String)>[];
   final erros = <String, Object>{};
 
@@ -44,10 +46,19 @@ class _BancoExclusao {
             if (e != null) throw e;
             return {
               'protocolo': 'PRV-7K2M-9QXA',
-              'recibo': 'RCB-AAAA-BBBB-CCCC',
+              'recibo': reciboNaResposta ? 'RCB-AAAA-BBBB-CCCC' : null,
               'estado': 'agendado',
               'prazo_em': '2027-01-01T13:00:00Z',
               'liberacao_prevista': '2027-03-31T23:00:00Z',
+            };
+          case 'reemitir_recibo_exclusao':
+            reemissoes++;
+            if (e != null) throw e;
+            return {
+              'protocolo': 'PRV-7K2M-9QXA',
+              'recibo': 'RCB-NOVO-NOVO-NOVO',
+              'estado': 'agendado',
+              'prazo_em': '2027-01-01T13:00:00Z',
             };
           case 'consultar_pedido_privacidade':
             consultas.add((params['p_protocolo'] as String, params['p_recibo'] as String));
@@ -180,6 +191,36 @@ void main() {
     expect(find.text('Solicitado'), findsWidgets);
     expect(find.byKey(const Key('campo-confirmacao')), findsNothing);
     expect(find.text('Pedir exclusão'), findsNothing);
+  });
+
+  testWidgets('X04 resposta sem recibo (outra aba) oferece um recibo novo', (t) async {
+    final banco = _BancoExclusao()..reciboNaResposta = false;
+    await _abrir(t, banco: banco);
+    await _confirmar(t);
+    await _tocar(t, 'Pedir exclusão');
+    expect(find.text('PRV-7K2M-9QXA'), findsOneWidget);
+    expect(find.textContaining('não recebeu o recibo'), findsOneWidget);
+    await _tocar(t, 'Gerar novo recibo');
+    expect(banco.reemissoes, 1);
+    expect(find.text('RCB-NOVO-NOVO-NOVO'), findsOneWidget);
+    expect(find.textContaining('Guarde este recibo'), findsOneWidget);
+  });
+
+  testWidgets('X04 pedido ativo também gera recibo novo', (t) async {
+    final banco = _BancoExclusao()
+      ..pedidoAtivo = {'protocolo': 'PRV-7K2M-9QXA', 'estado': 'solicitado', 'prazo_em': '2027-01-01T13:00:00Z'};
+    await _abrir(t, banco: banco);
+    await _tocar(t, 'Gerar novo recibo');
+    expect(find.text('RCB-NOVO-NOVO-NOVO'), findsOneWidget);
+  });
+
+  testWidgets('X04 recibo novo com login antigo pede reautenticação', (t) async {
+    final banco = _BancoExclusao()
+      ..pedidoAtivo = {'protocolo': 'PRV-7K2M-9QXA', 'estado': 'solicitado'}
+      ..erros['reemitir_recibo_exclusao'] = const PostgrestException(message: 'reautenticacao_necessaria', code: 'P0001');
+    final (c, _, _) = await _abrir(t, banco: banco);
+    await _tocar(t, 'Gerar novo recibo');
+    expect(rotaAtual(c), '/entrar?reautenticar=1&redirectTo=%2Fprivacidade%2Fexcluir-conta');
   });
 
   testWidgets('X04 consulta por protocolo e recibo', (t) async {

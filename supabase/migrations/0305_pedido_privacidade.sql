@@ -221,6 +221,40 @@ $$;
 
 comment on function public.solicitar_exclusao(text, text) is 'rpc:autenticado';
 
+-- Recibo perdido (a resposta caiu depois do commit, ou o pedido veio de outra aba): emite um recibo
+-- novo para o pedido ativo e invalida o antigo. Exige login recente, como o pedido. Zera o contador
+-- de consultas erradas, para o titular não ficar trancado por quem tentou adivinhar.
+create function public.reemitir_recibo_exclusao()
+returns jsonb
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  v_id uuid;
+  v_pedido public.pedido_privacidade;
+  v_recibo text;
+begin
+  v_id := interno.perfil_atual();
+  if not interno.autenticou_ha_pouco() then
+    perform interno.falhar('reautenticacao_necessaria');
+  end if;
+  select pp.* into v_pedido from public.pedido_privacidade pp
+   where pp.perfil_id = v_id and pp.estado in ('solicitado', 'agendado')
+   for update;
+  if not found then
+    perform interno.falhar('pedido_nao_encontrado');
+  end if;
+  v_recibo := interno.base32_aleatorio(24);
+  update public.pedido_privacidade pp
+     set recibo_hash = extensions.digest(v_recibo, 'sha256'), falhas_consulta = 0, ultima_falha_consulta_em = null
+   where pp.id = v_pedido.id;
+  return interno.pedido_resumo_json(v_pedido) || pg_catalog.jsonb_build_object('recibo', v_recibo);
+end;
+$$;
+
+comment on function public.reemitir_recibo_exclusao() is 'rpc:autenticado';
+
 -- Consulta pública por protocolo e recibo. Erros voltam como {"erro": ...} (sem exceção) para o
 -- contador de recibos errados ser gravado: uma exceção desfaria a transação inteira da RPC.
 create function public.consultar_pedido_privacidade(p_protocolo text, p_recibo text)
@@ -289,6 +323,7 @@ revoke execute on function interno.base32_aleatorio(int), interno.impedimentos_e
   interno.pedido_resumo_json(public.pedido_privacidade), interno.autenticou_ha_pouco(interval), interno.minha_conta_json(uuid)
   from public, anon, authenticated;
 revoke execute on function public.consultar_impedimentos_exclusao(), public.solicitar_exclusao(text, text),
-  public.consultar_pedido_privacidade(text, text) from public, anon, authenticated;
-grant execute on function public.consultar_impedimentos_exclusao(), public.solicitar_exclusao(text, text) to authenticated;
+  public.reemitir_recibo_exclusao(), public.consultar_pedido_privacidade(text, text) from public, anon, authenticated;
+grant execute on function public.consultar_impedimentos_exclusao(), public.solicitar_exclusao(text, text),
+  public.reemitir_recibo_exclusao() to authenticated;
 grant execute on function public.consultar_pedido_privacidade(text, text) to anon, authenticated;

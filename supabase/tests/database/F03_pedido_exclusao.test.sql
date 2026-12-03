@@ -2,7 +2,7 @@
 -- Ruling: consultar_pedido_privacidade devolve {"erro": ...} em vez de lançar, para o contador de
 -- recibos errados ser gravado (uma exceção desfaz a transação inteira da RPC).
 begin;
-select plan(10);
+select plan(16);
 select testes.criar_usuario('+5569999990001', 'Carlos A. Silva') as carlos \gset
 select testes.criar_bolao(:'carlos', 'aberto') as b \gset
 select testes.entrar_como(:'carlos');
@@ -17,8 +17,21 @@ select is(public.solicitar_exclusao('EXCLUIR', 'chave-exclusao-2')->>'recibo', n
 select testes.entrar_anonimo();
 select is(public.consultar_pedido_privacidade((:'p'::jsonb)->>'protocolo', (:'p'::jsonb)->>'recibo')->>'estado', 'solicitado');
 select is(public.consultar_pedido_privacidade((:'p'::jsonb)->>'protocolo', 'errado')->>'erro', 'pedido_nao_encontrado');
+-- recibo perdido (resposta caiu ou outra aba): um novo recibo troca o antigo
+select testes.entrar_como(:'carlos');
+select public.reemitir_recibo_exclusao() as r \gset
+select is((:'r'::jsonb)->>'protocolo', (:'p'::jsonb)->>'protocolo', 'mesmo protocolo');
+select ok((:'r'::jsonb)->>'recibo' is not null and (:'r'::jsonb)->>'recibo' <> (:'p'::jsonb)->>'recibo', 'recibo novo');
+select testes.entrar_anonimo();
+select is(public.consultar_pedido_privacidade((:'p'::jsonb)->>'protocolo', (:'p'::jsonb)->>'recibo')->>'erro', 'pedido_nao_encontrado', 'recibo antigo deixa de valer');
+select is(public.consultar_pedido_privacidade((:'p'::jsonb)->>'protocolo', (:'r'::jsonb)->>'recibo')->>'estado', 'solicitado', 'recibo novo vale');
+select testes.sair();
+select testes.criar_usuario('+5569999990003', 'Ana P.') as ana \gset
+select testes.entrar_como(:'ana');
+select throws_ok($$ select public.reemitir_recibo_exclusao() $$, 'P0001', 'pedido_nao_encontrado');
 select testes.entrar_como(:'carlos', interval '20 minutes');
 select throws_ok($$ select public.solicitar_exclusao('EXCLUIR', 'chave-exclusao-3') $$, 'P0001', 'reautenticacao_necessaria');
+select throws_ok($$ select public.reemitir_recibo_exclusao() $$, 'P0001', 'reautenticacao_necessaria');
 select testes.sair();
 select * from finish();
 rollback;

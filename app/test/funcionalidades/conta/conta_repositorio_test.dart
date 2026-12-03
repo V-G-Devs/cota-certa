@@ -120,6 +120,23 @@ void main() {
     expect((await repo.lerRecursosLogin()).otpWhatsapp, isTrue);
   });
 
+  test('reemitirRecibo chama a RPC sem parâmetros e devolve o recibo novo', () async {
+    final rpc = RpcFalsa({
+      'reemitir_recibo_exclusao': (_) => {
+            'protocolo': 'PRV-7K2M-9QXA',
+            'recibo': 'N' * 24,
+            'estado': 'agendado',
+            'prazo_em': '2027-01-25T13:00:00+00:00',
+            'liberacao_prevista': '2027-03-31T23:00:00+00:00',
+          },
+    });
+    final p = await ContaRepositorio(rpc.call).reemitirRecibo();
+    expect(rpc.chamadas.single.$1, 'reemitir_recibo_exclusao');
+    expect(rpc.chamadas.single.$2, isEmpty);
+    expect(p.recibo, 'N' * 24);
+    expect(p.estado, 'agendado');
+  });
+
   test('consultarPedido traduz o campo erro (consulta pública não lança no banco)', () async {
     final repo = ContaRepositorio(RpcFalsa({
       'consultar_pedido_privacidade': (p) => p['p_recibo'] == 'certo'
