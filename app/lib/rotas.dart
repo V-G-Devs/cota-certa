@@ -144,21 +144,11 @@ final rotasProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(
         path: '/bolao/:id/alerta-chave',
-        builder: (context, state) {
-          final q = state.uri.queryParameters;
-          return TelaAlertaChave(
-            bolaoId: state.pathParameters['id']!,
-            versaoId: q['versaoId'],
-            mascaraAnterior: q['antes'] ?? '',
-            mascaraNova: q['agora'] ?? '',
-            nomeRecebedor: q['recebedor'] ?? '',
-            alteradaEm: q['alteradaEm'] != null ? DateTime.tryParse(q['alteradaEm']!) : null,
-            nomeOrganizador: q['org'] ?? 'organizador',
-            nomeBolao: q['bolao'] ?? 'bolão',
-            telefoneOrganizador: q['telefone'],
-            reservaId: q['reservaId'],
-          );
-        },
+        // Só o id da reserva vem do link; chave, recebedor e data vêm do servidor (anti-golpe).
+        builder: (context, state) => TelaAlertaChave(
+          bolaoId: state.pathParameters['id']!,
+          reservaId: state.uri.queryParameters['reservaId'],
+        ),
       ),
       GoRoute(
         path: '/bolao/:id/chave-pix',
