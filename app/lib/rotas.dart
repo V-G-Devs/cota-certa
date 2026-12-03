@@ -4,8 +4,9 @@ import 'package:go_router/go_router.dart';
 
 import 'funcionalidades/auth/estado/redirecionamento.dart';
 import 'funcionalidades/auth/estado/sessao.dart';
+import 'funcionalidades/auth/telas/onboarding_tela.dart';
+import 'funcionalidades/auth/telas/splash_tela.dart';
 import 'funcionalidades/conta/estado/minha_conta.dart';
-import 'funcionalidades/entrada/telas/tela_abertura.dart';
 import 'nucleo/tela_nao_encontrada.dart';
 
 /// Avisa o go_router para reavaliar o redirecionamento.
@@ -42,8 +43,8 @@ final rotasProvider = Provider<GoRouter>((ref) {
       );
     },
     routes: [
-      GoRoute(path: '/', builder: (context, state) => const TelaAbertura()),
-      GoRoute(path: '/onboarding', builder: (context, state) => const _Provisoria('Onboarding')),
+      GoRoute(path: '/', builder: (context, state) => const SplashTela()),
+      GoRoute(path: '/onboarding', builder: (context, state) => const OnboardingTela()),
       GoRoute(path: '/entrar', builder: (context, state) => const _Provisoria('Entrar')),
       GoRoute(path: '/entrar/codigo', builder: (context, state) => const _Provisoria('Código')),
       GoRoute(path: '/inicio', builder: (context, state) => const _Provisoria('Início')),

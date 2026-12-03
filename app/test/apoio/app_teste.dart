@@ -7,6 +7,7 @@ import 'package:cota_certa/rotas.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 Session sessaoDeTeste() => Session(
@@ -61,11 +62,14 @@ List<Override> overridesDeConta({Session? sessao, MinhaConta? conta}) => [
     ];
 
 /// Monta o app real (tema, rotas, redirecionamento) e devolve o container.
+/// [preferencias] simula o SharedPreferences (padrão: onboarding já visto).
 Future<ProviderContainer> montarApp(
   WidgetTester t, {
   List<Override> overrides = const [],
   String? local,
+  Map<String, Object> preferencias = const {'onboarding_visto': true},
 }) async {
+  SharedPreferences.setMockInitialValues(preferencias);
   final c = ProviderContainer(overrides: overrides, retry: (_, _) => null);
   addTearDown(c.dispose);
   await t.pumpWidget(UncontrolledProviderScope(container: c, child: const AppCotaCerta()));
