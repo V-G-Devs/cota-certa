@@ -81,7 +81,9 @@ class _CodigoTelaState extends ConsumerState<CodigoTela> {
         // conta indisponível agora: o redirecionamento cuida dos termos quando ela carregar
       }
       final destino = destinoSeguro(fluxo.redirectTo);
-      final alvo = conta?.aceitesPendentes == true && !fluxo.reautenticar
+      // L-63: pedir a exclusão não exige aceitar termos nem declarar 18+
+      final privacidade = Uri.parse(destino).path.startsWith('/privacidade/');
+      final alvo = conta?.aceitesPendentes == true && !fluxo.reautenticar && !privacidade
           ? '/conta/termos?redirectTo=${Uri.encodeComponent(destino)}'
           : destino;
       _saindo = true;

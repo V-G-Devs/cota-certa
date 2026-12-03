@@ -54,6 +54,17 @@ void main() {
     expect(c.read(fluxoLoginProvider), isNull);
   });
 
+  testWidgets('A04: aceite pendente não barra quem veio pedir a exclusão (L-63)', (t) async {
+    final (c, _) = await _abrir(
+      t,
+      conta: contaDeTeste(aceitesPendentes: true, jaAceitou: false),
+      fluxo: const FluxoLogin(telefoneE164: '+5569999990002', redirectTo: '/privacidade/excluir-conta'),
+    );
+    await t.enterText(find.byKey(const Key('campo-codigo')), '123456');
+    await t.pumpAndSettle();
+    expect(rotaAtual(c), '/privacidade/excluir-conta', reason: 'sem declarar 18+ nem aceitar termos');
+  });
+
   testWidgets('A04: aceite em dia vai direto ao destino seguro', (t) async {
     final (c, _) = await _abrir(t);
     await t.enterText(find.byKey(const Key('campo-codigo')), '123456');
