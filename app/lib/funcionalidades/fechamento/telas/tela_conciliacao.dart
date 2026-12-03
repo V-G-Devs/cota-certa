@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../nucleo/componentes.dart';
 import '../../../nucleo/erros.dart';
 import '../../../nucleo/formatacao.dart';
+import '../../../nucleo/idempotencia.dart';
 import '../../../nucleo/tema.dart';
 import '../../pagamentos/estado/pagamentos_providers.dart';
 import '../dados/modelos.dart';
@@ -54,6 +55,9 @@ class _TelaConciliacaoState extends ConsumerState<TelaConciliacao> {
   String? _erro;
   String? _sucesso;
 
+  /// Uma chave por ação (pagamento + decisão), reenviada se repetir depois de falha de rede.
+  final _chaves = ChavesDeAcao();
+
   @override
   void initState() {
     super.initState();
@@ -87,11 +91,13 @@ class _TelaConciliacaoState extends ConsumerState<TelaConciliacao> {
       if (item.reservaId.isNotEmpty) 'reserva_id': item.reservaId,
       'decisao': decisao,
     };
-    final chave = 'x14-${item.pagamentoId}-$decisao-${DateTime.now().microsecondsSinceEpoch}';
+    final acao = 'x14:${item.pagamentoId}:$decisao';
+    final chave = _chaves.para(acao);
     try {
       final res = await ref
           .read(pagamentosRepositorioProvider)
           .conciliar(widget.bolaoId, [payload], chave);
+      _chaves.concluir(acao);
       if (!mounted) return;
       final itens = res['itens'] as List?;
       final primeiro = itens != null && itens.isNotEmpty

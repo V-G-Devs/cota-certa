@@ -4,6 +4,7 @@ import 'package:cota_certa/funcionalidades/fechamento/estado/fechamento_provider
 import 'package:cota_certa/funcionalidades/fechamento/telas/tela_conciliacao.dart';
 import 'package:cota_certa/funcionalidades/pagamentos/dados/pagamentos_repositorio.dart';
 import 'package:cota_certa/funcionalidades/pagamentos/estado/pagamentos_providers.dart';
+import 'package:cota_certa/nucleo/erros.dart';
 import 'package:cota_certa/nucleo/tema.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -29,6 +30,8 @@ class _RepoPagamentosFalso extends PagamentosRepositorio {
   _RepoPagamentosFalso() : super((_, _) async => <String, dynamic>{}, (_, _) async => <String, dynamic>{});
 
   final List<List<Map<String, dynamic>>> chamadasConciliar = [];
+  final List<String> chaves = [];
+  int falhasDeRede = 0;
 
   @override
   Future<Map<String, dynamic>> conciliar(
@@ -37,6 +40,11 @@ class _RepoPagamentosFalso extends PagamentosRepositorio {
     String chave,
   ) async {
     chamadasConciliar.add(itens);
+    chaves.add(chave);
+    if (falhasDeRede > 0) {
+      falhasDeRede--;
+      throw const ErroApp('sem_conexao', 'Sem conexão.');
+    }
     return {
       'itens': itens.map((i) => {'ok': true, 'estado': 'confirmado'}).toList(),
     };
@@ -191,5 +199,41 @@ void main() {
       expect(find.text('Só o organizador confirma pagamentos'), findsOneWidget);
       expect(find.text('Confirmar'), findsNothing);
     });
-  });
+  
+    testWidgets('repetir Confirmar depois de falha de rede reenvia a mesma chave', (t) async {
+      final repoPag = _RepoPagamentosFalso()..falhasDeRede = 1;
+      final fechamento = Fechamento(
+        estado: 'fechado',
+        fase: FaseFechamento.conciliando,
+        fechaEm: _fechaEm,
+        conciliacaoAte: _conciliacaoAte,
+        seloLimiteEm: _seloLimiteEm,
+        agoraServidor: _agora1840,
+        formato: 'so6',
+        cotasPagas: 34,
+        totalPagoCt: 85000,
+        cotasFora: 2,
+        ehOrganizador: true,
+        pendentesConfirmacao: 2,
+        verificacoesPendentes: const [
+          VerificacaoPendente(pagamentoId: 'p1', reservaId: 'r1', nomeCurto: 'Ana Silva', valorCt: 2500, estado: 'informado'),
+          VerificacaoPendente(pagamentoId: 'p2', reservaId: 'r2', nomeCurto: 'Bruno Souza', valorCt: 2500, estado: 'informado'),
+        ],
+      );
+      await t.pumpWidget(_appX14(fechamento: fechamento, repoPag: repoPag));
+      await t.pumpAndSettle();
+
+      await t.tap(find.widgetWithText(FilledButton, 'Confirmar').first);
+      await t.pumpAndSettle();
+      expect(find.text('Sem conexão.'), findsOneWidget);
+      await t.tap(find.widgetWithText(FilledButton, 'Confirmar').first);
+      await t.pumpAndSettle();
+      await t.tap(find.widgetWithText(FilledButton, 'Confirmar').last);
+      await t.pumpAndSettle();
+
+      expect(repoPag.chaves, hasLength(3));
+      expect(repoPag.chaves[1], repoPag.chaves[0], reason: 'o servidor deduplica pela chave');
+      expect(repoPag.chaves[2], isNot(repoPag.chaves[0]), reason: 'outro pagamento é outra ação');
+    });
+});
 }

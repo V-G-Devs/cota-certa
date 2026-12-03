@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../nucleo/componentes.dart';
 import '../../../nucleo/erros.dart';
 import '../../../nucleo/formatacao.dart';
+import '../../../nucleo/idempotencia.dart';
 import '../../../nucleo/tema.dart';
 import '../dados/modelos.dart';
 import '../estado/fechamento_providers.dart';
@@ -57,6 +58,9 @@ class _TelaDevolucoesState extends ConsumerState<TelaDevolucoes> {
   String? _erro;
   String? _sucesso;
 
+  /// Uma chave por ação (ajuste + valor), reenviada se repetir depois de falha de rede.
+  final _chaves = ChavesDeAcao();
+
   TextEditingController _controladorPara(Devolucao d) {
     return _controladores.putIfAbsent(
       d.ajusteId,
@@ -91,9 +95,10 @@ class _TelaDevolucoesState extends ConsumerState<TelaDevolucoes> {
       _erro = null;
       _sucesso = null;
     });
-    final chave = 'x15-${d.ajusteId}-$valorCt-${DateTime.now().microsecondsSinceEpoch}';
+    final acao = 'x15:${d.ajusteId}:$valorCt';
     try {
-      await ref.read(devolucoesRepositorioProvider).registrar(d.ajusteId, valorCt, chave);
+      await ref.read(devolucoesRepositorioProvider).registrar(d.ajusteId, valorCt, _chaves.para(acao));
+      _chaves.concluir(acao);
       if (!mounted) return;
       setState(() => _sucesso = 'Devolução registrada.');
       ref.invalidate(devolucoesProvider(widget.bolaoId));

@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../nucleo/componentes.dart';
 import '../../../nucleo/erros.dart';
+import '../../../nucleo/idempotencia.dart';
 import '../../../nucleo/tema.dart';
 import '../estado/fechamento_providers.dart';
 
@@ -23,6 +24,9 @@ class _TelaCancelarBolaoState extends ConsumerState<TelaCancelarBolao> {
   bool _redirecionou = false;
   bool _enviando = false;
   String? _erro;
+
+  /// Chave do cancelamento (por motivo), reenviada se repetir depois de falha de rede.
+  final _chaves = ChavesDeAcao();
 
   @override
   void initState() {
@@ -69,9 +73,10 @@ class _TelaCancelarBolaoState extends ConsumerState<TelaCancelarBolao> {
       _enviando = true;
       _erro = null;
     });
-    final chave = 'cancelar-${widget.bolaoId}-${DateTime.now().microsecondsSinceEpoch}';
+    final acao = 'cancelar:$motivo';
     try {
-      await ref.read(fechamentoRepositorioProvider).cancelar(widget.bolaoId, motivo, chave);
+      await ref.read(fechamentoRepositorioProvider).cancelar(widget.bolaoId, motivo, _chaves.para(acao));
+      _chaves.concluir(acao);
       if (!mounted) return;
       context.go('/bolao/${widget.bolaoId}/devolucoes');
     } on ErroApp catch (e) {

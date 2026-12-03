@@ -15,6 +15,8 @@ class _RepoDevolucoesFalso implements DevolucoesRepositorio {
   Object? erroRegistrar;
   int? ultimoValorRegistrado;
   String? ultimoAjusteRegistrado;
+  final List<String> chaves = [];
+  int falhasDeRede = 0;
 
   @override
   Future<List<Devolucao>> ler(String bolaoId) async => lista;
@@ -23,6 +25,11 @@ class _RepoDevolucoesFalso implements DevolucoesRepositorio {
   Future<void> registrar(String ajusteId, int valorCt, String chave) async {
     ultimoAjusteRegistrado = ajusteId;
     ultimoValorRegistrado = valorCt;
+    chaves.add(chave);
+    if (falhasDeRede > 0) {
+      falhasDeRede--;
+      throw const ErroApp('sem_conexao', 'Sem conexão.');
+    }
     if (erroRegistrar != null) throw erroRegistrar!;
   }
 }
@@ -80,5 +87,33 @@ void main() {
       expect(repo.ultimoValorRegistrado, 3000);
       expect(find.text(mensagemDoCodigo('valor_acima_do_devido')), findsOneWidget);
     });
-  });
+  
+    testWidgets('repetir a devolução depois de falha de rede reenvia a mesma chave', (t) async {
+      final repo = _RepoDevolucoesFalso(
+        lista: const [
+          Devolucao(
+            ajusteId: 'aj-1',
+            cotaNumero: 7,
+            titularNomeCurto: 'Ana Silva',
+            tipo: 'devolucao_cancelamento',
+            valorDevidoCt: 2500,
+            valorDevolvidoCt: 0,
+            estado: 'pendente',
+          ),
+        ],
+      )..falhasDeRede = 1;
+      await t.pumpWidget(_appX15(repo));
+      await t.pumpAndSettle();
+
+      await t.enterText(find.byType(TextField).first, '25,00');
+      await t.tap(find.widgetWithText(FilledButton, 'Registrar devolução'));
+      await t.pumpAndSettle();
+      expect(find.text('Sem conexão.'), findsOneWidget);
+      await t.tap(find.widgetWithText(FilledButton, 'Registrar devolução'));
+      await t.pumpAndSettle();
+
+      expect(repo.chaves, hasLength(2));
+      expect(repo.chaves[1], repo.chaves[0], reason: 'o servidor deduplica pela chave');
+    });
+});
 }

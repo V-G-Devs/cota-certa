@@ -18,6 +18,8 @@ class _RepoCancelarFalso extends FechamentoRepositorio {
   final bool ehOrganizador;
   Object? erroCancelar;
   String? motivoEnviado;
+  final List<String> chaves = [];
+  int falhasDeRede = 0;
 
   @override
   Future<Fechamento> ler(String bolaoId) async => Fechamento(
@@ -36,6 +38,11 @@ class _RepoCancelarFalso extends FechamentoRepositorio {
   @override
   Future<void> cancelar(String bolaoId, String motivo, String chave) async {
     motivoEnviado = motivo;
+    chaves.add(chave);
+    if (falhasDeRede > 0) {
+      falhasDeRede--;
+      throw const ErroApp('sem_conexao', 'Sem conexão.');
+    }
     if (erroCancelar != null) throw erroCancelar!;
   }
 }
@@ -127,5 +134,24 @@ void main() {
 
       expect(find.text('PAINEL_b1'), findsOneWidget);
     });
-  });
+  
+    testWidgets('repetir o cancelamento depois de falha de rede reenvia a mesma chave', (t) async {
+      final repo = _RepoCancelarFalso(ehOrganizador: true)..falhasDeRede = 1;
+      await t.pumpWidget(_appCancelar(repo));
+      await t.pumpAndSettle();
+
+      await t.enterText(find.byType(TextField), 'Grupo desistiu do bolão');
+      await t.pump();
+      for (var i = 0; i < 2; i++) {
+        await t.tap(find.widgetWithText(FilledButton, 'Cancelar bolão'));
+        await t.pumpAndSettle();
+        await t.tap(find.widgetWithText(FilledButton, 'Confirmar cancelamento'));
+        await t.pumpAndSettle();
+      }
+
+      expect(repo.chaves, hasLength(2));
+      expect(repo.chaves[1], repo.chaves[0], reason: 'o servidor deduplica pela chave');
+      expect(find.text('X15_DEVOLUCOES_b1'), findsOneWidget);
+    });
+});
 }
