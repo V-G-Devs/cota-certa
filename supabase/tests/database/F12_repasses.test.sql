@@ -1,6 +1,6 @@
 begin;
 \ir _apoio/F12_cenarios.psql
-select plan(15);
+select plan(18);
 select testes.bolao_rateavel(3) as bolao \gset
 select organizador_id as org from public.bolao where id = :'bolao' \gset
 select testes.perfil('bia') as bia \gset
@@ -42,6 +42,13 @@ select throws_ok(format('select public.contestar_repasse(%L,%L)', :'premio', 'ok
   'P0001', 'motivo_invalido', 'motivo curto é recusado');
 select is((select estado from public.contestar_repasse(:'premio', 'Não entrou na minha conta')),
   'contestado', 'participante contesta');
+select is((select estado from public.contestar_repasse(:'premio', 'Não entrou na minha conta')),
+  'contestado', 'repetir a mesma contestação devolve o mesmo repasse');
+select is((select count(*) from public.evento_auditoria where bolao_id = :'bolao'
+  and tipo = 'repasse_contestado' and dados_publicaveis->>'premio_participante_id' = :'premio'),
+  1::bigint, 'repetição não gera outro evento');
+select throws_ok(format('select public.contestar_repasse(%L,%L)', :'premio', 'Outro motivo qualquer'),
+  'P0001', 'estado_invalido', 'nova contestação só depois de novo envio');
 select testes.sair();
 
 select testes.entrar_como(:'org');
