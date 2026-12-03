@@ -12,6 +12,7 @@ if [[ "${1:-}" != "--sem-banco" ]]; then
   supabase test db 2>&1 | grep -v -E "^(Try the new|To switch|Steps and|Coding agents)" | tail -4
   bash supabase/tests/sessao/equipe_login.sh | tail -1
   bash supabase/tests/sessao/F15_equipe_login.sh | tail -1
+  bash supabase/tests/sessao/F11_equipe_resultado.sh | tail -1
   bash supabase/tests/concorrencia/travar_bolao.sh | tail -1
   bash supabase/tests/concorrencia/F05_ultima_cota.sh | tail -1
   bash supabase/tests/concorrencia/F06_confirmacao_dupla.sh | tail -1
