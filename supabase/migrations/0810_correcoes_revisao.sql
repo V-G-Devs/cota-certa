@@ -91,3 +91,75 @@ $$;
 
 revoke execute on function interno.ranking_congelado(uuid) from public, anon, authenticated;
 grant execute on function interno.ranking_congelado(uuid) to service_role;
+
+-- 2) Os jobs de fechar e de finalizar não falham em silêncio: o bolão com erro não derruba os
+--    demais, mas a equipe recebe alerta_montado (F15.2, idempotente por bolão e tipo) com o código.
+create or replace function interno.fechar_vencidos()
+returns int
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  r record;
+  v_n int := 0;
+begin
+  for r in
+    select b.id
+      from public.bolao b
+     where b.estado = 'aberto'
+       and b.fecha_em is not null
+       and b.fecha_em <= interno.agora()
+     order by b.fecha_em, b.id
+  loop
+    begin
+      perform interno.fechar_bolao_servico(r.id);
+      v_n := v_n + 1;
+    exception when others then
+      perform interno.abrir_ocorrencia_sistema(
+        r.id,
+        'alerta_montado',
+        'critica',
+        pg_catalog.jsonb_build_object('motivo', 'erro_fechamento', 'erro', sqlerrm)
+      );
+    end;
+  end loop;
+  return v_n;
+end;
+$$;
+
+create or replace function interno.finalizar_vencidas()
+returns int
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  r record;
+  v_n int := 0;
+begin
+  for r in
+    select b.id
+      from public.bolao b
+      join public.fechamento f on f.bolao_id = b.id
+     where b.estado = 'fechado'
+       and f.finalizado_em is null
+       and b.conciliacao_ate is not null
+       and b.conciliacao_ate <= interno.agora()
+     order by b.conciliacao_ate, b.id
+  loop
+    begin
+      perform interno.finalizar_conciliacao(r.id);
+      v_n := v_n + 1;
+    exception when others then
+      perform interno.abrir_ocorrencia_sistema(
+        r.id,
+        'alerta_montado',
+        'critica',
+        pg_catalog.jsonb_build_object('motivo', 'erro_finalizacao', 'erro', sqlerrm)
+      );
+    end;
+  end loop;
+  return v_n;
+end;
+$$;
