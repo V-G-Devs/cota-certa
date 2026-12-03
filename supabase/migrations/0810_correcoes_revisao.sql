@@ -574,3 +574,22 @@ begin
   );
 end;
 $$;
+
+-- 5) Canal privado `bolao:<id>` do Broadcast `fechamento` (montar_jogos e selar). Canal privado só
+--    entrega a quem passa numa política de leitura em realtime.messages; sem ela a E02 não recebe a
+--    candidata nova (Review Focus 4). Só membros do bolão (organizador, co-organizador, participante).
+--    Tópico fora do formato `bolao:<uuid>` não casa (sem cast que quebre a política).
+create policy fechamento_membros_recebem on realtime.messages
+  for select to authenticated
+  using (
+    realtime.messages.extension = 'broadcast'
+    and realtime.messages.topic = realtime.topic()
+    and case
+      when realtime.topic() ~ '^bolao:[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'
+        then interno.tem_papel(
+          pg_catalog.substr(realtime.topic(), 7)::uuid,
+          array['organizador', 'coorganizador', 'participante']
+        )
+      else false
+    end
+  );
