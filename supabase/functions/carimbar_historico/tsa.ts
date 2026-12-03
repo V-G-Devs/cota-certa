@@ -152,6 +152,41 @@ export async function carimbar(
   return { carimbados, falhas };
 }
 
+export type ConfigTsaHttp = {
+  url: string;
+  /** Valor do cabeçalho Authorization, só quando o emissor exige (secret CARIMBO_TEMPO_CREDENCIAL). */
+  credencial: string;
+  tempoLimiteMs: number;
+  fetch?: typeof fetch;
+};
+
+/**
+ * POST RFC 3161 com tempo limite: um TSA que não responde vira falha do item (com nova tentativa e
+ * backoff) em vez de prender o lote da Edge até o fim do tempo de execução.
+ */
+export async function postTsaHttp(reqDer: Uint8Array, cfg: ConfigTsaHttp): Promise<Uint8Array> {
+  const headers: Record<string, string> = { "Content-Type": "application/timestamp-query" };
+  if (cfg.credencial) headers["Authorization"] = cfg.credencial;
+  const sinal = AbortSignal.timeout(cfg.tempoLimiteMs);
+  let resp: Response;
+  try {
+    resp = await (cfg.fetch ?? fetch)(cfg.url, {
+      method: "POST",
+      headers,
+      body: reqDer as BodyInit,
+      signal: sinal,
+    });
+  } catch (erro) {
+    if (sinal.aborted) throw new Error("tsa_tempo_esgotado");
+    throw erro;
+  }
+  if (!resp.ok) {
+    await resp.body?.cancel();
+    throw new Error(`tsa_http_${resp.status}`);
+  }
+  return new Uint8Array(await resp.arrayBuffer());
+}
+
 /** Comparação em tempo constante para TOKEN_SERVICO. */
 export function tokenIgual(a: string, b: string): boolean {
   const enc = new TextEncoder();
