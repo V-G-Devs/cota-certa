@@ -90,6 +90,18 @@ class EnvioFotosNotifier extends Notifier<List<FotoPendente>> {
     await enviarPendentes();
   }
 
+  /// Tira da tela e da fila local uma foto que falhou de vez (ex.: formato ou hash recusado
+  /// pelo servidor); sem isso ela voltaria a cada visita, presa no IndexedDB.
+  Future<void> descartar(String id) async {
+    try {
+      await _fila.concluir(id);
+    } on Exception {
+      // Sem IndexedDB a foto só existe na memória da aba.
+    }
+    if (!ref.mounted) return;
+    state = state.where((f) => f.id != id).toList();
+  }
+
   Future<void> enviarPendentes() {
     if (_emEnvio case final emCurso?) return emCurso;
     final futuro = _processarFila();

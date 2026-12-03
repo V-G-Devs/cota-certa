@@ -120,4 +120,30 @@ void main() {
     expect(estado.first.estado, 'erro');
     expect(estado.first.erro, isNotNull);
   });
+
+  test('foto com erro definitivo pode ser descartada da tela e da fila local', () async {
+    final repo = _RepositorioFalso(
+      (_) => throw const ErroApp('formato_nao_suportado', 'Formato não suportado.'),
+    );
+    final fila = FilaFotosLocal(ArmazenamentoMemoria());
+
+    final container = ProviderContainer(
+      overrides: [
+        evidenciasRepositorioProvider.overrideWithValue(repo),
+        filaFotosProvider.overrideWithValue(fila),
+        fotosConexaoProvider.overrideWithValue(const Stream.empty()),
+      ],
+    );
+    addTearDown(container.dispose);
+
+    final notifier = container.read(envioFotosProvider('b1').notifier);
+    await notifier.adicionar(_foto('f3', 'd' * 64));
+    expect(container.read(envioFotosProvider('b1')).single.estado, 'erro');
+    expect(await fila.pendentes('b1'), hasLength(1));
+
+    await notifier.descartar('f3');
+
+    expect(container.read(envioFotosProvider('b1')), isEmpty);
+    expect(await fila.pendentes('b1'), isEmpty);
+  });
 }

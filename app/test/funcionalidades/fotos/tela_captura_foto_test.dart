@@ -241,6 +241,40 @@ void main() {
     );
   });
 
+  testWidgets('foto recusada pelo servidor mostra o erro e pode ser descartada', (tester) async {
+    final cob = _cobertura(total: 10, cobertos: 0);
+    final repo = _RepositorioFalso(
+      cob,
+      onEnviar: (_) => throw const ErroApp('formato_nao_suportado', 'Formato não suportado.'),
+    );
+    final storage = ArmazenamentoMemoria();
+    await storage.gravar(
+      FotoPendente(
+        id: 'p2',
+        bolaoId: 'b1',
+        bytes: _png1x1,
+        mime: 'image/png',
+        sha256: 'e' * 64,
+        jogoIds: const ['jogo-1'],
+        origem: null,
+        area: const AreaCodigo(x: 0.1, y: 0.1, largura: 0.4, altura: 0.2),
+        criadaEm: DateTime.utc(2026, 12, 31, 13, 0),
+      ),
+    );
+
+    await tester.pumpWidget(
+      _envolver(cobertura: cob, agora: DateTime.utc(2026, 12, 31, 13, 5), repo: repo, storage: storage),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Formato não suportado.'), findsOneWidget);
+    await tester.tap(find.text('Descartar'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Formato não suportado.'), findsNothing);
+    expect(await storage.listar('b1'), isEmpty);
+  });
+
   testWidgets('apos limite_registro e antes do sorteio mostra aviso do selo amarelo', (tester) async {
     final cob = _cobertura();
     final repo = _RepositorioFalso(cob);
