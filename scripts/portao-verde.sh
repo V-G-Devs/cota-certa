@@ -12,6 +12,9 @@ if [[ "${1:-}" != "--sem-banco" ]]; then
   supabase test db 2>&1 | grep -v -E "^(Try the new|To switch|Steps and|Coding agents)" | tail -4
   bash supabase/tests/sessao/equipe_login.sh | tail -1
   bash supabase/tests/concorrencia/travar_bolao.sh | tail -1
+  # F03: login por telefone e conta contra o Auth local (precisa do stack completo no ar)
+  SUPABASE_ANON_KEY=$(supabase status -o env 2>/dev/null | sed -n 's/^PUBLISHABLE_KEY="\(.*\)"$/\1/p') \
+    deno test --allow-net --allow-env --allow-read supabase/tests/auth/ 2>&1 | grep -E "passed|failed"
 else
   echo "== banco: pulado (--sem-banco)"
 fi
