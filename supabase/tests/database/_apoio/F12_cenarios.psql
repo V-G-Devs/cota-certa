@@ -116,3 +116,18 @@ begin
 end;
 $$;
 
+
+create function testes.estimar_rateio(p_bolao uuid, p_liquido bigint)
+returns uuid
+language sql
+set search_path = ''
+as $$
+  select (interno.calcular_rateio(b.id, r.id, 'estimativa',
+    testes.calculo_rateio(b.id, p_liquido) || pg_catalog.jsonb_build_object(
+      'bruto_ct', 120000, 'ir_ct', 120000 - p_liquido, 'liquido_est_ct', p_liquido
+    )
+  )).id
+  from public.bolao b join public.resultado r on r.concurso_id = b.concurso_id and r.estado = 'oficial'
+  where b.id = p_bolao;
+$$;
+
