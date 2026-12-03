@@ -66,6 +66,17 @@
     For more details:
     * https://docs.flutter.dev/platform-integration/web/initialization
   -->
+  <script>
+    // F05.10: guarda o pedido de instalação do Chrome/Android para o convite "Adicionar à tela
+    // inicial" (InstalacaoWeb lê window.cotaCertaPromptInstalacao).
+    window.addEventListener('beforeinstallprompt', function (e) {
+      e.preventDefault();
+      window.cotaCertaPromptInstalacao = e;
+    });
+    window.addEventListener('appinstalled', function () {
+      window.cotaCertaPromptInstalacao = null;
+    });
+  </script>
   <script src="flutter_bootstrap.js" async></script>
 </body>
 </html>
