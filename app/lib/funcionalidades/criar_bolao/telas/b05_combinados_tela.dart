@@ -7,6 +7,7 @@ import '../../../nucleo/componentes.dart';
 import '../../../nucleo/erros.dart';
 import '../../../nucleo/formatacao.dart';
 import '../../../nucleo/tema.dart';
+import '../../inicio/estado/meus_boloes.dart';
 import '../dados/modelos.dart';
 import '../estado/criar_bolao_provider.dart';
 import 'estrutura_passo.dart';
@@ -65,6 +66,8 @@ class _B05CombinadosTelaState extends ConsumerState<B05CombinadosTela> {
           .read(criarBolaoProvider(widget.rascunhoId).notifier)
           .editar({'modo_numeros': _modoNumeros, 'formato': _formato});
       await ref.read(criarBolaoRepositorioProvider).publicar(widget.rascunhoId, chave: _chave);
+      // A A05 guarda a lista em cache; o bolão mudou de rascunho para aberto.
+      ref.invalidate(meusBoloesProvider);
       if (mounted) context.go('/bolao/${widget.rascunhoId}/publicado');
     } on ErroApp catch (e) {
       if (mounted) {

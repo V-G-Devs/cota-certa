@@ -7,6 +7,7 @@ import '../../../nucleo/componentes.dart';
 import '../../../nucleo/erros.dart';
 import '../../../nucleo/formatacao.dart';
 import '../../../nucleo/tema.dart';
+import '../../inicio/estado/meus_boloes.dart';
 import '../dados/modelos.dart';
 import '../estado/criar_bolao_provider.dart';
 import 'estrutura_passo.dart';
@@ -68,6 +69,7 @@ class _B01NomeTelaState extends ConsumerState<B01NomeTela> {
               chave: _chave,
             );
         id = r.bolaoId;
+        ref.invalidate(meusBoloesProvider); // o rascunho novo aparece na A05
       } else {
         id = widget.rascunhoId!;
         await ref.read(criarBolaoProvider(id).notifier).editar({'nome': nome, 'cor': _cor});

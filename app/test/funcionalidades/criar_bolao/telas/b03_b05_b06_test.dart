@@ -1,11 +1,14 @@
 // B03 (chave, prazo, Pix de teste), B05 (combinados e publicar) e B06 (compartilhar).
 import 'package:cota_certa/funcionalidades/criar_bolao/dados/modelos.dart';
+import 'package:cota_certa/funcionalidades/inicio/dados/inicio_repositorio.dart';
 import 'package:cota_certa/nucleo/erros.dart';
+import 'package:cota_certa/rotas.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../apoio/app_teste.dart';
 import '../apoio.dart';
+import '../../inicio/inicio_tela_test.dart' show RepoInicioFalso;
 
 const _chave = {'tipo': 'cpf', 'mascara': '***.982.247-**', 'nome_recebedor': 'Carlos A. Silva'};
 const _combinados = [
@@ -170,6 +173,37 @@ void main() {
       expect(find.text('FIRMA7KQ2'), findsOneWidget);
       expect(find.text('Bolão publicado!'), findsOneWidget);
       expect(find.text('Agora é só chamar a galera.'), findsOneWidget);
+    });
+
+    testWidgets('depois de publicar, a A05 relê a lista (bug do roteiro no navegador)', (t) async {
+      final inicio = RepoInicioFalso([
+        <BolaoResumo>[],
+        [
+          BolaoResumo(
+            bolaoId: 'b1',
+            nome: 'Bolão da Firma 2026',
+            estado: 'aberto',
+            papel: 'organizador',
+            concursoNome: 'Mega da Virada 2026',
+            sorteioPrevistoEm: DateTime.utc(2027, 1, 1, 14),
+            totalCotas: 40,
+            cotasPagas: 0,
+          ),
+        ],
+      ]);
+      final c = await abrirAssistente(
+        t,
+        rota: '/inicio',
+        repo: repoB05(),
+        overrides: [inicioRepositorioProvider.overrideWithValue(inicio)],
+      );
+      expect(find.text('Você ainda não está em nenhum bolão'), findsOneWidget);
+      c.read(rotasProvider).go('/bolao/novo/combinados?rascunho=b1');
+      await t.pumpAndSettle();
+      await _tocar(t, 'b05-publicar');
+      c.read(rotasProvider).go('/inicio');
+      await t.pumpAndSettle();
+      expect(find.text('Bolão da Firma 2026'), findsWidgets);
     });
 
     testWidgets('erro de rede mantém a escolha de formato', (t) async {
