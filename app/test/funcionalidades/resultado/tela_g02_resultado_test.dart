@@ -161,4 +161,19 @@ void main() {
     expect(find.widgetWithText(FilledButton, 'Ver resumo e encerrar'), findsOneWidget);
     expect(find.widgetWithText(OutlinedButton, 'Avisar o grupo'), findsOneWidget);
   });
+
+  testWidgets('G02 oficial ainda nao conferido no bolao nao diz Nao foi dessa vez', (t) async {
+    final fixture = {
+      ..._fixtureOficialSemPremio,
+      'estado_bolao': 'registrado',
+      'conferido': false,
+    };
+    await t.pumpWidget(_comResultado(fixture, const TelaG02Resultado(bolaoId: 'b1')));
+    await t.pump();
+
+    expect(find.text('Conferindo os jogos do bolão...'), findsOneWidget);
+    expect(find.textContaining('Não foi dessa vez'), findsNothing);
+    expect(find.widgetWithText(FilledButton, 'Ver resumo e encerrar'), findsNothing);
+    expect(find.widgetWithText(OutlinedButton, 'Avisar o grupo'), findsNothing);
+  });
 }

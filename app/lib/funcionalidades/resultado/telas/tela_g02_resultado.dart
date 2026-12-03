@@ -149,7 +149,9 @@ class TelaG02Resultado extends ConsumerWidget {
                   ),
                   const SizedBox(height: 16),
                   Text(
-                    resumoResultadoTexto(dados),
+                    dados.conferido
+                        ? resumoResultadoTexto(dados)
+                        : 'Conferindo os jogos do bolão...',
                     textAlign: TextAlign.center,
                     style: const TextStyle(
                       color: CoresCotaCerta.papel,
@@ -174,7 +176,7 @@ class TelaG02Resultado extends ConsumerWidget {
               ),
             ),
           ],
-          if (dados.jogos.isNotEmpty) ...[
+          if (dados.conferido && dados.jogos.isNotEmpty) ...[
             const SizedBox(height: 20),
             Text(
               'Jogos com acertos',
@@ -184,21 +186,23 @@ class TelaG02Resultado extends ConsumerWidget {
             for (final jogo in dados.jogos) _buildCardJogo(jogo),
           ],
           const SizedBox(height: 20),
-          if (dados.premiado)
-            FilledButton(
-              onPressed: oficial ? () => context.push('/bolao/$bolaoId/rateio') : null,
-              child: const Text('Ver divisão do prêmio'),
-            )
-          else if (oficial)
-            FilledButton(
-              onPressed: () => context.push('/bolao/$bolaoId/encerrado'),
-              child: const Text('Ver resumo e encerrar'),
+          if (dados.conferido) ...[
+            if (dados.premiado)
+              FilledButton(
+                onPressed: oficial ? () => context.push('/bolao/$bolaoId/rateio') : null,
+                child: const Text('Ver divisão do prêmio'),
+              )
+            else if (oficial)
+              FilledButton(
+                onPressed: () => context.push('/bolao/$bolaoId/encerrado'),
+                child: const Text('Ver resumo e encerrar'),
+              ),
+            const SizedBox(height: 12),
+            OutlinedButton(
+              onPressed: () => _avisarGrupo(context, dados),
+              child: const Text('Avisar o grupo'),
             ),
-          const SizedBox(height: 12),
-          OutlinedButton(
-            onPressed: () => _avisarGrupo(context, dados),
-            child: const Text('Avisar o grupo'),
-          ),
+          ],
         ],
       ),
     );

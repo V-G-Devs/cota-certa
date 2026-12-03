@@ -144,6 +144,7 @@ class ResultadoBolao {
     required this.registroNaoDeclarado,
     required this.contagem,
     required this.resultado,
+    this.conferido = true,
     required this.premiado,
     required this.resumo,
     required this.jogos,
@@ -153,6 +154,10 @@ class ResultadoBolao {
   final bool registroNaoDeclarado;
   final ContagemSorteio contagem;
   final ResultadoConcurso? resultado;
+
+  /// A versão em [resultado] já foi conferida neste bolão (no estado em que está).
+  /// Falso no intervalo entre a confirmação e a conferência: o resumo ainda não vale.
+  final bool conferido;
   final bool premiado;
   final ResumoConferencia resumo;
   final List<JogoConferido> jogos;
@@ -167,6 +172,7 @@ class ResultadoBolao {
       resultado: resRaw is Map<String, dynamic>
           ? ResultadoConcurso.fromJson(resRaw)
           : null,
+      conferido: json['conferido'] as bool? ?? true,
       premiado: json['premiado'] as bool,
       resumo: ResumoConferencia.fromJson(json['resumo'] as Map<String, dynamic>),
       jogos: jogosRaw
