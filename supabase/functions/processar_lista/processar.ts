@@ -49,6 +49,9 @@ export type DepsProcessar = {
 export function listaParaBanco(lista: ListaMontada): Record<string, unknown> {
   const resumo: Record<string, unknown> = {
     dezenas_sugeridas_usadas: lista.dezenasRankingUsadas,
+    surpresinha: lista.jogos
+      .filter((jogo) => jogo.origem === "surpresinha")
+      .map((jogo) => ({ contexto: jogo.contexto, quantidade: 1, ordens: [jogo.ordem] })),
   };
   if (lista.motivoSobra) {
     resumo.motivo_sobra = lista.motivoSobra;
