@@ -19,11 +19,12 @@ ResumoSugestoes resumoAberto({
   bool surpresinha = false,
   bool possoSugerir = true,
   List<({int dezena, int votos})>? ranking,
+  DateTime? prazo,
 }) =>
     ResumoSugestoes(
       pessoas: pessoas,
       totalDezenas: totalDezenas,
-      podeAlterarAte: _prazo,
+      podeAlterarAte: prazo ?? _prazo,
       modo: modo,
       minhas: minhas,
       surpresinha: surpresinha,
@@ -218,6 +219,33 @@ void main() {
       await t.pump();
       expect(find.bySemanticsLabel('Dezena 10, selecionada'), findsOneWidget);
       expect(find.bySemanticsLabel('Dezena 01, selecionada'), findsNothing);
+    });
+
+    testWidgets('RF2: prazo vencido antes do cron mostra que o bolão fechou, não pede pagamento', (t) async {
+      // Pago, já sugeriu, fecha_em passou mas o estado ainda é aberto (sem ranking): posso_sugerir = false.
+      final repo = RepoNumerosFalso(
+        resumo: resumoAberto(
+          minhas: [10, 17],
+          possoSugerir: false,
+          prazo: DateTime.now().toUtc().subtract(const Duration(minutes: 1)),
+        ),
+      );
+      await _abrirSugerir(t, repo: repo);
+
+      expect(find.text('O bolão já fechou'), findsOneWidget);
+      expect(find.text('Pague sua cota primeiro para sugerir números'), findsNothing);
+    });
+
+    testWidgets('sem cota paga e dentro do prazo pede o pagamento', (t) async {
+      final repo = RepoNumerosFalso(
+        resumo: resumoAberto(
+          possoSugerir: false,
+          prazo: DateTime.now().toUtc().add(const Duration(days: 1)),
+        ),
+      );
+      await _abrirSugerir(t, repo: repo);
+
+      expect(find.text('Pague sua cota primeiro para sugerir números'), findsOneWidget);
     });
 
     testWidgets('modo sem sugestões informa que números não vêm de sugestões', (t) async {

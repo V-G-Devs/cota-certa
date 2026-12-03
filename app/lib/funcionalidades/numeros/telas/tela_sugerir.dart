@@ -267,7 +267,13 @@ class _Conteudo extends StatelessWidget {
             ),
             const SizedBox(height: 12),
             if (!resumo.possoSugerir) ...[
-              const FaixaAviso(_msgCotaNaoPaga, tipo: TipoFaixa.alerta),
+              // posso_sugerir também é falso quando fecha_em passou e o cron ainda não fechou.
+              FaixaAviso(
+                DateTime.now().isBefore(resumo.podeAlterarAte)
+                    ? _msgCotaNaoPaga
+                    : mensagemDoCodigo('sugestoes_encerradas'),
+                tipo: TipoFaixa.alerta,
+              ),
               const SizedBox(height: 12),
             ],
             if (aviso != null) ...[
