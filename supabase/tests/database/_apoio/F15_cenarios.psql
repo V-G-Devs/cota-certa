@@ -1,0 +1,14 @@
+-- Cenário comum da F15. Uso: \ir _apoio/F15_cenarios.psql (dentro de begin … rollback, depois de plan()).
+-- Perfis :gava, :bia, :zeca (equipe em potencial), :carlos organizador do bolão :b (aberto),
+-- :bruno participante de :b, :estranho sem vínculo. Logins eq_gava e eq_bia (membros de cota_equipe),
+-- criados na transação e desfeitos no rollback. Dados fictícios.
+select testes.criar_usuario('+5569999991501', 'Gava Equipe') as gava \gset
+select testes.criar_usuario('+5569999991502', 'Bia Equipe') as bia \gset
+select testes.criar_usuario('+5569999991503', 'Zeca Teste') as zeca \gset
+select testes.criar_usuario('+5569999991504', 'Carlos Organizador') as carlos \gset
+select testes.criar_usuario('+5569999991505', 'Bruno Participante') as bruno \gset
+select testes.criar_usuario('+5569999991506', 'Estranho Teste') as estranho \gset
+select testes.criar_bolao(:'carlos', 'aberto', 'Bolão da Firma') as b \gset
+select testes.dar_papel(:'b', :'bruno', 'participante');
+create role eq_gava login in role cota_equipe;
+create role eq_bia login in role cota_equipe;

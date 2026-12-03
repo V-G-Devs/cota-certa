@@ -1,7 +1,7 @@
 -- F02.11: varredura permanente de segurança (prefixo zz: roda depois dos outros testes).
 -- Nunca afrouxar: se falhar, corrigir a migração que criou o objeto. As fases seguintes só acrescentam.
 begin;
-select plan(23);
+select plan(26);
 select is(array(select c.relname::text from pg_class c join pg_namespace n on n.oid = c.relnamespace
   where n.nspname = 'public' and c.relkind = 'r' and not c.relrowsecurity), '{}'::text[], 'toda tabela de public com RLS');
 select is(array(select c.relname::text from pg_class c join pg_namespace n on n.oid = c.relnamespace
@@ -24,7 +24,7 @@ select ok(not has_schema_privilege('anon', 'interno', 'USAGE') and not has_schem
 select is(array(select t from unnest(array['public.equipe_papel','public.comando_idempotente']) t
   where has_table_privilege('anon', t, 'SELECT') or has_table_privilege('authenticated', t, 'SELECT')
     or exists (select 1 from pg_policies pp where pp.schemaname || '.' || pp.tablename = t)), '{}'::text[], 'equipe_papel e comando_idempotente fechadas ao cliente');
-select is(array(select t from unnest(array['public.bolao','public.perfil','public.bolao_papel','public.comando_idempotente','public.equipe_papel','public.pagamento','public.participante_privado','public.reserva','public.ajuste_cota','public.chave_pix_historico','public.conexao_abacatepay']) t
+select is(array(select t from unnest(array['public.bolao','public.perfil','public.bolao_papel','public.comando_idempotente','public.equipe_papel','public.pagamento','public.participante_privado','public.reserva','public.ajuste_cota','public.chave_pix_historico','public.conexao_abacatepay','public.auditoria_equipe','public.ocorrencia','public.ocorrencia_privado','public.ocorrencia_decisao']) t
   where to_regclass(t) is not null and exists (select 1 from pg_publication_tables pt where pt.pubname = 'supabase_realtime' and pt.schemaname || '.' || pt.tablename = t)), '{}'::text[], 'tabelas privadas fora do Realtime');
 -- extras da F02
 select is(array(select c.relname::text from pg_class c join pg_namespace n on n.oid = c.relnamespace
@@ -41,6 +41,20 @@ select is(array(select c.relname::text from pg_class c join pg_namespace n on n.
     and (has_any_column_privilege('anon', c.oid, 'SELECT') or has_any_column_privilege('authenticated', c.oid, 'SELECT'))
     and not coalesce('security_invoker=true' = any (c.reloptions), false)), '{}'::text[], 'view legível pelo cliente só com security_invoker');
 select ok(not has_table_privilege('service_role', 'public.equipe_papel', 'INSERT,UPDATE,DELETE,TRUNCATE'), 'equipe_papel sem escrita para service_role');
+-- F14.1: caixa de avisos e catálogo só mudam por enfileirar_aviso / migração, nem pela Edge
+select is(array(select t from unnest(array['public.notificacao','public.modelo_aviso']) t
+  where has_table_privilege('service_role', t, 'INSERT') or has_table_privilege('service_role', t, 'UPDATE')
+    or has_table_privilege('service_role', t, 'DELETE') or has_table_privilege('service_role', t, 'TRUNCATE')), '{}'::text[],
+  'F14.1: notificacao e modelo_aviso sem escrita para service_role');
+-- F15.1: trilha da equipe fechada a todos os papéis de aplicação (leitura e escrita só por RPC)
+select is(array(select r from unnest(array['anon','authenticated','service_role','cota_equipe']) r
+  where has_table_privilege(r, 'public.auditoria_equipe', 'SELECT,INSERT,UPDATE,DELETE,TRUNCATE')), '{}'::text[],
+  'F15.1: auditoria_equipe sem acesso direto de nenhum papel de aplicação');
+-- F15.2: fila de ocorrências, relato e decisões fechados a todos os papéis de aplicação
+select is(array(select r || ':' || t from unnest(array['anon','authenticated','service_role','cota_equipe']) r,
+    unnest(array['public.ocorrencia','public.ocorrencia_privado','public.ocorrencia_decisao']) t
+  where has_table_privilege(r, t, 'SELECT,INSERT,UPDATE,DELETE,TRUNCATE')), '{}'::text[],
+  'F15.2: ocorrencia, ocorrencia_privado e ocorrencia_decisao sem acesso direto de nenhum papel de aplicação');
 -- controles negativos: a varredura de fato pega cada tipo de erro (objetos desfeitos no rollback)
 create table public.f02_zz_sem_rls (id int);
 select ok('f02_zz_sem_rls' = any (array(select c.relname::text from pg_class c join pg_namespace n on n.oid = c.relnamespace
