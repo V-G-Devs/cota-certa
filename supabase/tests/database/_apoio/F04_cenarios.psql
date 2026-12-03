@@ -1,0 +1,94 @@
+-- Cenários da F04. Uso: \ir _apoio/F04_cenarios.psql dentro de begin … rollback (antes ou depois de plan()).
+-- Modalidade `teste_f04` com a configuração padrão no ano 2099 (fechamento padrão 2099-12-30 18:00-03,
+-- máximo 20:00-03, abertura das lotéricas 2099-12-31 08:00-03), para os testes não vencerem.
+-- Variáveis psql: :concurso_teste, :config_teste e o vetor do compromisso da F01 (:vetor_*).
+-- Segredos de teste do Vault criados com bytes aleatórios (nenhum valor literal). Dados fictícios.
+\ir F03_cenarios.psql
+
+do $$
+declare v_nome text;
+begin
+  foreach v_nome in array array['cifra_chave_pix', 'chave_dados_v1', 'chave_token_cota_v1'] loop
+    if not exists (select 1 from vault.secrets s where s.name = v_nome) then
+      perform vault.create_secret(encode(extensions.gen_random_bytes(32), 'hex'), v_nome, 'teste F04');
+    end if;
+  end loop;
+end $$;
+
+select testes.inserir_config('teste_f04', 1, tstzrange('2026-12-01', null),
+  (select replace(d.politicas_prazo::text, '2026-12-', '2099-12-')::jsonb from testes.config_padrao_json() d)) as config_teste \gset
+
+insert into public.concurso (config_id, modalidade, numero, nome, fuso, encerra_apostas_em, sorteio_previsto_em, origem_calendario)
+values (:'config_teste', 'teste_f04', 1, 'Concurso de teste F04', 'America/Sao_Paulo',
+        '2099-12-31 17:00-03', '2099-12-31 20:00-03', 'teste')
+returning id as concurso_teste \gset
+
+-- vetor do compromisso da semente (vetores/semente.json, F01)
+\set vetor_bolao_id '00000000-0000-0000-0000-000000000001'
+\set vetor_semente_hex '000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f'
+\set vetor_compromisso_hex '8c7873f3837eb6f395dca5b42348e0a9db0542fbbe59d3ad8c35b36651acdae4'
+
+-- Usuário com telefone +5569 + 9 dígitos derivados do rótulo; o rótulo vira o nome. Sem aceites.
+create or replace function pg_temp.usuario(p_rotulo text) returns uuid
+language plpgsql as $$
+begin
+  return testes.criar_usuario('+5569' || lpad((abs(hashtext('f04:' || p_rotulo)) % 1000000000)::text, 9, '0'), p_rotulo);
+end $$;
+
+-- Rascunho publicável criado pela sessão atual (o organizador) via RPC: chave CPF de teste.
+create or replace function pg_temp.rascunho_valido(p_org uuid) returns uuid
+language plpgsql as $$
+declare v_id uuid;
+begin
+  v_id := (public.criar_bolao('Bolão Válido', (select id from public.concurso where modalidade = 'teste_f04'),
+                              'floresta', 'rv-' || gen_random_uuid()::text) ->> 'bolao_id')::uuid;
+  perform public.editar_rascunho(v_id, '{"chave_pix_tipo":"cpf","chave_pix":"529.982.247-25","nome_recebedor":"Carlos A. Silva"}');
+  return v_id;
+end $$;
+
+-- Nova versão da configuração de teste com as chaves alteradas (como publicar_configuracao da F15):
+-- chaves de politicas_prazo, de limites_canal.amigos, de flags ou colunas (ex.: preco_base_ct).
+create or replace function pg_temp.publicar_config_teste(p_alteracoes jsonb) returns uuid
+language plpgsql security definer as $$
+declare
+  v public.config_loteria;
+  v_id uuid;
+  k text;
+begin
+  select c.* into v from public.config_loteria c
+   where c.modalidade = 'teste_f04' and c.estado = 'publicada' and upper_inf(c.vigencia);
+  update public.config_loteria c set vigencia = tstzrange(lower(c.vigencia), now()) where c.id = v.id;
+  for k in select jsonb_object_keys(p_alteracoes) loop
+    if v.politicas_prazo ? k then
+      v.politicas_prazo := v.politicas_prazo || jsonb_build_object(k, p_alteracoes -> k);
+    elsif v.limites_canal -> 'amigos' ? k then
+      v.limites_canal := jsonb_set(v.limites_canal, array['amigos', k], p_alteracoes -> k);
+    elsif v.flags ? k then
+      v.flags := v.flags || jsonb_build_object(k, p_alteracoes -> k);
+    elsif k = 'preco_base_ct' then
+      v.preco_base_ct := (p_alteracoes ->> k)::bigint;
+    else
+      raise exception 'chave de teste desconhecida: %', k;
+    end if;
+  end loop;
+  insert into public.config_loteria (modalidade, versao, vigencia, estado, publicada_em, motivo, universo, base,
+    preco_base_ct, faixas, limites_canal, aliquota_ir_bp, limite_resgate_ct, prazo_resgate_dias, reserva_min,
+    politicas_prazo, flags)
+  values ('teste_f04', v.versao + 1, tstzrange(now(), null), 'publicada', now(), 'teste', v.universo, v.base,
+    v.preco_base_ct, v.faixas, v.limites_canal, v.aliquota_ir_bp, v.limite_resgate_ct, v.prazo_resgate_dias,
+    v.reserva_min, v.politicas_prazo, v.flags)
+  returning id into v_id;
+  return v_id;
+end $$;
+
+-- Recua bolao.atualizado_em sem o trigger regravar now() (roda como o dono, superusuário).
+create or replace function pg_temp.envelhecer_rascunho(p_bolao_id uuid, p_dias int) returns void
+language plpgsql security definer as $$
+begin
+  perform set_config('session_replication_role', 'replica', true);
+  update public.bolao set atualizado_em = now() - make_interval(days => p_dias) where id = p_bolao_id;
+  perform set_config('session_replication_role', 'origin', true);
+end $$;
+
+grant execute on function pg_temp.usuario(text), pg_temp.rascunho_valido(uuid), pg_temp.publicar_config_teste(jsonb),
+  pg_temp.envelhecer_rascunho(uuid, int) to anon, authenticated, service_role;
