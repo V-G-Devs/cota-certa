@@ -3,10 +3,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:qr_flutter/qr_flutter.dart';
-import 'package:uuid/uuid.dart';
 
 import '../../../nucleo/erros.dart';
 import '../../../nucleo/formatacao.dart';
+import '../../../nucleo/idempotencia.dart';
 import '../../../nucleo/relogio.dart';
 import '../../../nucleo/tema.dart';
 import '../dados/modelos.dart';
@@ -59,6 +59,19 @@ class _CorpoPixSimplesState extends ConsumerState<_CorpoPixSimples> {
   bool _informado = false;
   bool _semConexao = false;
   String? _erroAcao;
+
+  /// Uma chave por ação, reenviada se a pessoa repetir depois de falha de rede.
+  final _chaves = ChavesDeAcao();
+
+  /// Motivo da desistência: vive com a tela (e não com o diálogo) para não ser descartado enquanto
+  /// o diálogo ainda fecha, e para a repetição depois de falha manter o motivo e a mesma chave.
+  final _motivoDesistencia = TextEditingController();
+
+  @override
+  void dispose() {
+    _motivoDesistencia.dispose();
+    super.dispose();
+  }
 
   String _formatarRestante(DateTime expiraEm) {
     final agora = ref.read(agoraProvider)();
@@ -115,7 +128,6 @@ class _CorpoPixSimplesState extends ConsumerState<_CorpoPixSimples> {
   }
 
   Future<void> _desistir() async {
-    final controlador = TextEditingController();
     final confirmou = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
@@ -127,7 +139,7 @@ class _CorpoPixSimplesState extends ConsumerState<_CorpoPixSimples> {
             const Text('Suas cotas voltarão para o bolão. Se já pagou, o organizador devolve pelo banco.'),
             const SizedBox(height: 12),
             TextField(
-              controller: controlador,
+              controller: _motivoDesistencia,
               decoration: const InputDecoration(labelText: 'Motivo (opcional)'),
             ),
           ],
@@ -138,27 +150,26 @@ class _CorpoPixSimplesState extends ConsumerState<_CorpoPixSimples> {
         ],
       ),
     );
-    if (confirmou != true || !mounted) {
-      controlador.dispose();
-      return;
-    }
+    if (confirmou != true || !mounted) return;
     setState(() {
       _enviando = true;
       _erroAcao = null;
     });
+    final motivo = _motivoDesistencia.text.trim();
+    final acao = 'desistir:${widget.reservaId}:$motivo';
     try {
       await ref.read(pagamentosRepositorioProvider).registrarDesistencia(
             widget.reservaId,
-            controlador.text.trim(),
-            const Uuid().v4(),
+            motivo,
+            _chaves.para(acao),
           );
+      _chaves.concluir(acao);
       if (!mounted) return;
       context.go('/inicio');
     } on ErroApp catch (e) {
       if (!mounted) return;
       setState(() => _erroAcao = e.mensagem);
     } finally {
-      controlador.dispose();
       if (mounted) setState(() => _enviando = false);
     }
   }

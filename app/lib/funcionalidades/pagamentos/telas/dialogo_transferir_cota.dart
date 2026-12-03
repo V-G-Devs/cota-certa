@@ -1,8 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:uuid/uuid.dart';
 
 import '../../../nucleo/erros.dart';
+import '../../../nucleo/idempotencia.dart';
 import '../../../nucleo/tema.dart';
 import '../estado/pagamentos_providers.dart';
 
@@ -45,6 +45,9 @@ class _DialogoTransferirCotaState extends ConsumerState<DialogoTransferirCota> {
   bool _enviando = false;
   String? _erro;
 
+  /// Uma chave por ação, reenviada se a pessoa repetir depois de falha de rede.
+  final _chaves = ChavesDeAcao();
+
   @override
   void initState() {
     super.initState();
@@ -67,13 +70,16 @@ class _DialogoTransferirCotaState extends ConsumerState<DialogoTransferirCota> {
       _enviando = true;
       _erro = null;
     });
+    final motivo = _motivo.text.trim();
+    final acao = 'transferir:$_cotaId:$_novoParticipanteId:$motivo';
     try {
       await ref.read(pagamentosRepositorioProvider).transferirCota(
             _cotaId!,
             _novoParticipanteId!,
-            _motivo.text.trim(),
-            const Uuid().v4(),
+            motivo,
+            _chaves.para(acao),
           );
+      _chaves.concluir(acao);
       if (!mounted) return;
       Navigator.of(context).pop(true);
     } on ErroApp catch (e) {

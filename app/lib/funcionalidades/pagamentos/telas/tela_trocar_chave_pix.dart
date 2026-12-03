@@ -1,8 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:uuid/uuid.dart';
 
 import '../../../nucleo/erros.dart';
+import '../../../nucleo/idempotencia.dart';
 import '../../../nucleo/tema.dart';
 import '../estado/pagamentos_providers.dart';
 
@@ -41,6 +41,9 @@ class _TelaTrocarChavePixState extends ConsumerState<TelaTrocarChavePix> {
   late bool _bloqueada;
   String? _erro;
   String? _sucessoMascara;
+
+  /// Uma chave por ação, reenviada se a pessoa repetir depois de falha de rede.
+  final _chaves = ChavesDeAcao();
 
   @override
   void initState() {
@@ -81,6 +84,7 @@ class _TelaTrocarChavePixState extends ConsumerState<TelaTrocarChavePix> {
       _erro = null;
       _sucessoMascara = null;
     });
+    final acao = 'alterar_recebedor:$_tipo:$chave:$nome:$motivo';
     try {
       final res = await ref.read(pagamentosRepositorioProvider).alterarRecebedor(
             bolaoId: widget.bolaoId,
@@ -88,8 +92,9 @@ class _TelaTrocarChavePixState extends ConsumerState<TelaTrocarChavePix> {
             chave: chave,
             nome: nome,
             motivo: motivo,
-            chaveComando: const Uuid().v4(),
+            chaveComando: _chaves.para(acao),
           );
+      _chaves.concluir(acao);
       if (!mounted) return;
       setState(() => _sucessoMascara = res['mascara'] as String?);
     } on ErroApp catch (e) {

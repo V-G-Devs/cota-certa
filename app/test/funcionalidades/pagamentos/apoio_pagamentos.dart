@@ -66,6 +66,20 @@ class RepoFalso implements PagamentosRepositorio {
   int falhasDevolucao = 0;
   List<Map<String, dynamic>> ultimoLote = const [];
 
+  /// Chaves de idempotência recebidas por ação (`conciliar`, `alterarRecebedor`, `desistir`,
+  /// `transferir`), na ordem, e quantas chamadas de cada ação falham por falta de rede.
+  final chavesPorAcao = <String, List<String>>{};
+  final falhasPorAcao = <String, int>{};
+
+  void _registrarChave(String acao, String chave) {
+    chavesPorAcao.putIfAbsent(acao, () => []).add(chave);
+    final falhas = falhasPorAcao[acao] ?? 0;
+    if (falhas > 0) {
+      falhasPorAcao[acao] = falhas - 1;
+      throw const ErroApp('sem_conexao', 'Sem conexão.');
+    }
+  }
+
   @override
   Future<PixCota> gerarPix(String reservaId, String chaveRepeticao) async {
     chamadas.add('gerarPix:$reservaId');
@@ -88,6 +102,7 @@ class RepoFalso implements PagamentosRepositorio {
   ) async {
     chamadas.add('conciliar:$bolaoId:${itens.length}');
     ultimoLote = List<Map<String, dynamic>>.from(itens);
+    _registrarChave('conciliar', chave);
     if (resultadoConciliar != null) return resultadoConciliar!;
     return {
       'itens': [
@@ -124,6 +139,7 @@ class RepoFalso implements PagamentosRepositorio {
     required String chaveComando,
   }) async {
     chamadas.add('alterarRecebedor:$bolaoId:$tipo');
+    _registrarChave('alterarRecebedor', chaveComando);
     if (erroAlterar != null) throw erroAlterar!;
     return {'versao_id': 'v2', 'versao': 2, 'mascara': 'c***@email.com'};
   }
@@ -131,6 +147,7 @@ class RepoFalso implements PagamentosRepositorio {
   @override
   Future<void> registrarDesistencia(String reservaId, String motivo, String chave) async {
     chamadas.add('desistir:$reservaId');
+    _registrarChave('desistir', chave);
   }
 
   @override
@@ -157,6 +174,7 @@ class RepoFalso implements PagamentosRepositorio {
     String chave,
   ) async {
     chamadas.add('transferir:$cotaId:$novoParticipanteId');
+    _registrarChave('transferir', chave);
   }
 
   @override

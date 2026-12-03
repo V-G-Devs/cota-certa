@@ -134,7 +134,31 @@ const Map<String, String> _mensagens = {
   // F07: números (sugestões e ranking)
   'sugestoes_encerradas': 'O bolão já fechou',
   'modo_sem_sugestoes': 'Neste bolão os números não vêm de sugestões',
+  'modo_sem_jogos_manuais': 'Neste bolão os jogos não são escolhidos pelo organizador.',
   'dezenas_invalidas': 'Escolha de 1 a 6 dezenas diferentes, de 01 a 60',
+  // F08: fechamento, montagem e selo
+  'item_selado_imutavel': 'A lista já está selada e não pode mudar.',
+  'fechamento_antes_do_horario': 'O bolão só fecha no horário marcado.',
+  'configuracao_invalida': _generica,
+  'base_final_pendente': 'Aguarde o fim da confirmação de pagamentos.',
+  'base_mudou': 'Os pagamentos mudaram. Atualizando os jogos.',
+  'custo_invalido': _generica,
+  'orcamento_excedido': 'O custo dos jogos passa do dinheiro confirmado.',
+  'sobra_invalida': _generica,
+  'jogos_repetidos': 'Dois jogos não podem ter 6 ou mais dezenas iguais.',
+  'prazo_nao_vencido': 'O prazo de confirmação ainda não acabou.',
+  'conciliacao_em_andamento': 'Ainda dá para confirmar pagamentos até {hora}. O selo libera depois disso.',
+  'candidata_final_pendente': 'Os jogos finais ainda estão sendo montados. Tente em instantes.',
+  'candidata_desatualizada': 'Os jogos mudaram. Mostramos a versão nova.',
+  'sem_jogos_para_selar': 'O dinheiro confirmado não compra nenhum jogo. Só dá para cancelar com devolução.',
+  'semente_nao_confere': 'Os jogos não puderam ser selados. Fale com o suporte.',
+  'passe_ligado_sem_suporte': 'A cobrança do Passe não está disponível nesta versão.',
+  'cancelamento_com_aposta_registrada': 'Já existem apostas registradas. Não dá mais para cancelar o bolão.',
+  'lista_nao_selada': 'A lista de jogos ainda não foi selada.',
+  'valor_acima_do_devido': 'O valor informado passa do saldo devido.',
+  'hash_invalido': _generica,
+  'data_invalida': _generica,
+  'lista_inexistente': _generica,
 };
 
 String mensagemDoCodigo(String codigo) => _mensagens[codigo] ?? _generica;

@@ -241,10 +241,13 @@ class _Conteudo extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 12),
-          if (modoSemSugestoes) ...[
+          if (fechado) ...[
+            const FaixaAviso('O bolão já fechou', tipo: TipoFaixa.info),
+            const SizedBox(height: 12),
+          ] else if (modoSemSugestoes) ...[
             FaixaAviso(mensagemDoCodigo('modo_sem_sugestoes'), tipo: TipoFaixa.info),
             const SizedBox(height: 12),
-          ] else if (!fechado) ...[
+          ] else ...[
             Wrap(
               spacing: 12,
               runSpacing: 4,

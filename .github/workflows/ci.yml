@@ -55,6 +55,7 @@ jobs:
       - run: bash supabase/tests/sessao/F15_equipe_login.sh
       - run: bash supabase/tests/concorrencia/travar_bolao.sh
       - run: bash supabase/tests/concorrencia/F06_confirmacao_dupla.sh
+      - run: bash supabase/tests/concorrencia/F08_selo_concorrente.sh
 
   dominio:
     runs-on: ubuntu-latest
@@ -65,7 +66,7 @@ jobs:
           deno-version: ${{ env.DENO_VERSION }}
       - run: deno fmt --check
       - run: deno lint
-      - run: deno test supabase/functions/_shared/dominio supabase/functions/simular_jogos supabase/functions/gerar_pix_teste supabase/functions/obter_convite supabase/functions/gerar_previa_convite supabase/functions/gerar_pix_cota supabase/functions/_shared/ip_cliente_test.ts
+      - run: deno test supabase/functions/_shared/dominio supabase/functions/simular_jogos supabase/functions/gerar_pix_teste supabase/functions/obter_convite supabase/functions/gerar_previa_convite supabase/functions/gerar_pix_cota supabase/functions/processar_lista supabase/functions/_shared/ip_cliente_test.ts
 
   app:
     runs-on: ubuntu-latest
@@ -118,11 +119,11 @@ jobs:
       - uses: denoland/setup-deno@22d081ff2d3a40755e97629de92e3bcbfa7cf2ed # v2.0.5
         with:
           deno-version: ${{ env.DENO_VERSION }}
-      - name: login, conta (F03) e criar/publicar com as Edges (F04) contra o stack local
+      - name: login, conta (F03), Edges (F04-F05) e processar_lista com o banco (F08) contra o stack local
         run: |
           SUPABASE_ANON_KEY=$(supabase status -o json | jq -r '.PUBLISHABLE_KEY')
           export SUPABASE_ANON_KEY
-          deno test --allow-net --allow-env --allow-read supabase/tests/auth/
+          deno test --allow-net --allow-env --allow-read supabase/tests/auth/ supabase/tests/edge/
 
   dry-run-ensaio:
     name: dry-run das migrações no ensaio
