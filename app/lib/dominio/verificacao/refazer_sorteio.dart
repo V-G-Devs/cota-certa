@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'compromisso.dart';
+import 'conferencia.dart';
 import 'maior_resto.dart';
 import 'semente.dart' show gerarSurpresinha;
 import 'selo.dart';
@@ -12,6 +13,7 @@ class DadosVerificacao {
   final Map<String, dynamic> semente;
   final Map<String, dynamic> reproducao;
   final Map<String, dynamic> rateio;
+  final Map<String, dynamic> conferencia;
   final int fotosNoPrazo;
 
   const DadosVerificacao._({
@@ -21,6 +23,7 @@ class DadosVerificacao {
     required this.semente,
     required this.reproducao,
     required this.rateio,
+    required this.conferencia,
     required this.fotosNoPrazo,
   });
 
@@ -32,6 +35,7 @@ class DadosVerificacao {
         semente: _objeto(json['semente']),
         reproducao: _objeto(json['reproducao']),
         rateio: _objeto(json['rateio']),
+        conferencia: _objeto(json['conferencia']),
         fotosNoPrazo: json['fotos_no_prazo'] as int? ?? 0,
       );
 }
@@ -52,12 +56,18 @@ class ResultadoRefazer {
   final String? codigoCalculado;
   final bool? rateioConfere;
 
+  /// `null` quando ainda não há resultado aplicado ao bolão.
+  final bool? conferenciaConfere;
+  final Contagens? totaisCalculados;
+
   const ResultadoRefazer({
     required this.compromissoConfere,
     required this.seloConfere,
     required this.jogos,
     required this.codigoCalculado,
     required this.rateioConfere,
+    this.conferenciaConfere,
+    this.totaisCalculados,
   });
 }
 
@@ -161,11 +171,55 @@ bool? _conferirRateio(Map<String, dynamic> rateio) {
   }
 }
 
+Contagens _contagensDe(Object? json) {
+  final mapa = _objeto(json);
+  return Contagens(
+    mapa['sena'] as int,
+    mapa['quina'] as int,
+    mapa['quadra'] as int,
+  );
+}
+
+/// Refaz a conferência com as dezenas da lista selada (ou as reais, quando o registro foi
+/// corrigido) e compara com os totais que o servidor usou no rateio.
+({bool confere, Contagens? totais}) _conferirResultado(
+  Map<String, dynamic> conferencia,
+  List<JogoParaSelo> selados,
+) {
+  try {
+    final porOrdem = {for (final j in selados) j.ordem: j};
+    final itens = (conferencia['jogos'] as List).map(_objeto).toList();
+    final ordens = {for (final item in itens) item['ordem'] as int};
+    if (ordens.length != itens.length ||
+        ordens.length != porOrdem.length ||
+        !ordens.every(porOrdem.containsKey)) {
+      return (confere: false, totais: null);
+    }
+    final r = conferirLista([
+      for (final item in itens)
+        JogoConferencia(
+          ordem: item['ordem'] as int,
+          dezenas:
+              (item['dezenas_reais'] as List?)?.cast<int>() ??
+              porOrdem[item['ordem']]!.dezenas,
+          registrado: item['vale_para_premio'] as bool,
+        ),
+    ], (conferencia['sorteadas'] as List).cast<int>());
+    return (
+      confere: r.totais == _contagensDe(conferencia['totais']),
+      totais: r.totais,
+    );
+  } catch (_) {
+    return (confere: false, totais: null);
+  }
+}
+
 Future<ResultadoRefazer> refazerSorteio(DadosVerificacao dados) async {
   var compromissoConfere = false;
   var seloConfere = false;
   String? codigoCalculado;
   var jogos = const <JogoConferido>[];
+  ({bool confere, Contagens? totais})? conferencia;
   final revelada = dados.semente['revelada_hex'] as String?;
   try {
     final texto = dados.lista['canonica'] as String;
@@ -191,6 +245,9 @@ Future<ResultadoRefazer> refazerSorteio(DadosVerificacao dados) async {
         texto == selo.canonico &&
         dados.lista['hash_hex'] == selo.hashHex &&
         dados.lista['codigo_publico'] == selo.codigoPublico;
+    if (dados.conferencia.isNotEmpty) {
+      conferencia = _conferirResultado(dados.conferencia, entrada.jogos);
+    }
     if (revelada != null) {
       compromissoConfere =
           (dados.reproducao['bolao_id'] ?? entrada.bolaoId) ==
@@ -209,5 +266,9 @@ Future<ResultadoRefazer> refazerSorteio(DadosVerificacao dados) async {
     jogos: jogos,
     codigoCalculado: codigoCalculado,
     rateioConfere: _conferirRateio(dados.rateio),
+    conferenciaConfere: dados.conferencia.isEmpty
+        ? null
+        : conferencia?.confere ?? false,
+    totaisCalculados: conferencia?.totais,
   );
 }
