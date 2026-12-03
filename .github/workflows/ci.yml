@@ -56,6 +56,7 @@ jobs:
       - run: bash supabase/tests/concorrencia/travar_bolao.sh
       - run: bash supabase/tests/concorrencia/F06_confirmacao_dupla.sh
       - run: bash supabase/tests/concorrencia/F08_selo_concorrente.sh
+      - run: bash supabase/tests/concorrencia/F09_registro_concorrente.sh
 
   dominio:
     runs-on: ubuntu-latest

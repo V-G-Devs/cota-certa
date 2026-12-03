@@ -16,6 +16,7 @@ if [[ "${1:-}" != "--sem-banco" ]]; then
   bash supabase/tests/concorrencia/F05_ultima_cota.sh | tail -1
   bash supabase/tests/concorrencia/F06_confirmacao_dupla.sh | tail -1
   bash supabase/tests/concorrencia/F08_selo_concorrente.sh | tail -1
+  bash supabase/tests/concorrencia/F09_registro_concorrente.sh | tail -1
   # F03/F04: login, conta e criar/publicar com as Edges contra o stack local (precisa do stack completo no ar)
   SUPABASE_ANON_KEY=$(supabase status -o env 2>/dev/null | sed -n 's/^PUBLISHABLE_KEY="\(.*\)"$/\1/p') \
     deno test --allow-net --allow-env --allow-read supabase/tests/auth/ supabase/tests/edge/ 2>&1 | grep -E "passed|failed"
