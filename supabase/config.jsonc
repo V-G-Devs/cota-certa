@@ -476,7 +476,9 @@
     "gerar_folha_pdf": { "verify_jwt": false },
     // F10: job de serviço autenticado por TOKEN_SERVICO em tempo constante.
     "carimbar_historico": { "verify_jwt": false },
-    "limpar_orfaos": { "verify_jwt": false }
+    "limpar_orfaos": { "verify_jwt": false },
+    // F11: jobs de serviço autenticados por TOKEN_TAREFAS/TOKEN_SERVICO em tempo constante.
+    "buscar_resultado": { "verify_jwt": false }
   },
 
   "edge_runtime": {

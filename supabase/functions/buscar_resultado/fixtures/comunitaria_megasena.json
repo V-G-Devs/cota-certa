@@ -1,0 +1,26 @@
+{
+  "loteria": "megasena",
+  "concurso": 2950,
+  "data": "31/12/2026",
+  "dezenas": ["04", "10", "17", "29", "44", "55"],
+  "premiacoes": [
+    {
+      "faixa": 1,
+      "descricao": "6 acertos",
+      "ganhadores": 2,
+      "valorPremio": 294445510.74
+    },
+    {
+      "faixa": 2,
+      "descricao": "5 acertos",
+      "ganhadores": 1240,
+      "valorPremio": 51234.56
+    },
+    {
+      "faixa": 3,
+      "descricao": "4 acertos",
+      "ganhadores": 98420,
+      "valorPremio": 1025.4
+    }
+  ]
+}
