@@ -23,6 +23,8 @@ import 'funcionalidades/fechamento/telas/tela_cancelar_bolao.dart';
 import 'funcionalidades/fechamento/telas/tela_conciliacao.dart';
 import 'funcionalidades/fechamento/telas/tela_devolucoes.dart';
 import 'funcionalidades/fotos/telas/tela_captura_foto.dart';
+import 'funcionalidades/resultado/telas/tela_g01_contagem.dart';
+import 'funcionalidades/resultado/telas/tela_g02_resultado.dart';
 import 'funcionalidades/registro/telas/tela_folha_digitacao.dart';
 import 'funcionalidades/registro/telas/tela_folha_pdf.dart';
 import 'funcionalidades/registro/telas/tela_folha_volante.dart';
@@ -220,6 +222,15 @@ final rotasProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/bolao/:id/fotos/capturar',
         builder: (context, state) => TelaCapturaFoto(bolaoId: state.pathParameters['id']!),
+      ),
+      // F11: resultado e conferência (G01, G02).
+      GoRoute(
+        path: '/bolao/:id/contagem',
+        builder: (context, state) => TelaG01Contagem(bolaoId: state.pathParameters['id']!),
+      ),
+      GoRoute(
+        path: '/bolao/:id/resultado',
+        builder: (context, state) => TelaG02Resultado(bolaoId: state.pathParameters['id']!),
       ),
       GoRoute(
         path: '/co-organizador/:token',
