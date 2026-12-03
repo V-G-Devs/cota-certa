@@ -165,3 +165,77 @@ Deno.test("handler HTTP mapeia 200, 400, 401, 403 e 409", async () => {
   assertEquals(corpo.path, `${BOLAO}/${ARQ}.jpg`);
   assertEquals(corpo.token, "tok");
 });
+
+Deno.test("F12.3: aceita categorias comprovante_resgate e comprovante_repasse inclusive PDF", async () => {
+  const categorias: string[] = [];
+  const buckets: string[] = [];
+  const resResgate = await autorizar(
+    {
+      bolao_id: BOLAO,
+      categoria: "comprovante_resgate",
+      mime: "application/pdf",
+      bytes: 50_000,
+    },
+    ATOR,
+    {
+      autorizarNoBanco: (_bolaoId, _ator, categoria) => {
+        categorias.push(categoria);
+        return Promise.resolve();
+      },
+      criarUrl: (path, bucket) => {
+        buckets.push(bucket);
+        return Promise.resolve({ signedUrl: `https://ex/${bucket}/${path}`, token: "tok-r" });
+      },
+      novoId: () => ARQ,
+    },
+  );
+  assertEquals(resResgate.path, `${BOLAO}/${ARQ}.pdf`);
+  assertEquals(categorias, ["comprovante_resgate"]);
+  assertEquals(buckets, ["comprovantes-resgate"]);
+
+  const resRepasse = await autorizar(
+    {
+      bolao_id: BOLAO,
+      categoria: "comprovante_repasse",
+      mime: "image/png",
+      bytes: 20_000,
+    },
+    ATOR,
+    {
+      autorizarNoBanco: (_bolaoId, _ator, categoria) => {
+        categorias.push(categoria);
+        return Promise.resolve();
+      },
+      criarUrl: (path, bucket) => {
+        buckets.push(bucket);
+        return Promise.resolve({ signedUrl: `https://ex/${bucket}/${path}`, token: "tok-p" });
+      },
+      novoId: () => ARQ,
+    },
+  );
+  assertEquals(resRepasse.path, `${BOLAO}/${ARQ}.png`);
+  assertEquals(categorias, ["comprovante_resgate", "comprovante_repasse"]);
+  assertEquals(buckets, ["comprovantes-resgate", "comprovantes-repasse"]);
+});
+
+Deno.test("F12.3: rejeita categoria desconhecida com campo_invalido", async () => {
+  const err = await assertRejects(
+    () =>
+      autorizar(
+        {
+          bolao_id: BOLAO,
+          categoria: "invalida" as never,
+          mime: "image/jpeg",
+          bytes: 100,
+        },
+        ATOR,
+        {
+          autorizarNoBanco: () => Promise.resolve(),
+          criarUrl: () => Promise.resolve({ signedUrl: "https://ex/u", token: "t" }),
+          novoId: () => ARQ,
+        },
+      ),
+    ErroUpload,
+  );
+  assertEquals(err.codigo, "campo_invalido");
+});

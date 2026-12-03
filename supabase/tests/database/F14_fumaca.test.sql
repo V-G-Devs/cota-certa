@@ -7,7 +7,7 @@ select has_function('interno', 'formatar_centavos', array['bigint']);
 select has_function('interno', 'renderizar_aviso', array['text', 'jsonb', 'text']);
 select has_function('interno', 'enfileirar_aviso', array['uuid', 'text', 'uuid', 'text', 'jsonb', 'timestamp with time zone']);
 select has_function('interno', 'enfileirar_aviso_membros', array['uuid', 'text', 'text', 'jsonb', 'text[]', 'uuid[]']);
-select is((select count(*) from public.modelo_aviso)::int, 39, 'catálogo de modelos semeado (35 + entrada_decidida da F05 + selo_impossivel_sem_jogos da F08 + alerta_resultado_equipe e resultado_corrigido da F11)');
+select is((select count(*) from public.modelo_aviso)::int, 44, 'catálogo inclui os modelos da F12');
 select ok(exists (select 1 from public.modelo_aviso where tipo = 'cota_confirmada'), 'modelo cota_confirmada presente');
 select is(interno.formatar_centavos(123456), 'R$ 1.234,56', 'formatação de dinheiro responde');
 \ir _apoio/F14_cenarios.psql

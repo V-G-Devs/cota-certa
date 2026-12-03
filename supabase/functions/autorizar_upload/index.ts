@@ -1,8 +1,10 @@
-// Edge `autorizar_upload` (F10.3): valida formato/tamanho e papel no banco e emite URL assinada
-// de upload para o bucket privado `bilhetes-originais` (sem insert direto do cliente).
+// Edge `autorizar_upload` (F10.3 + F12.3): valida formato/tamanho e papel no banco e emite URL
+// assinada de upload para buckets privados (bilhetes-originais, comprovantes-resgate e
+// comprovantes-repasse), sem escrita direta do cliente.
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { comBanco } from "../_shared/infra/banco.ts";
-import { criarHandler, ErroUpload } from "./autorizar.ts";
+import { sha256Hex } from "../_shared/dominio/hash.ts";
+import { criarHandler, ErroUpload, TAMANHO_MAX_BYTES } from "./autorizar.ts";
 
 const servico = createClient(
   Deno.env.get("SUPABASE_URL")!,
@@ -33,23 +35,55 @@ Deno.serve(
       if (erroPerfil || !perfil?.id) return null;
       return String(perfil.id);
     },
-    autorizarNoBanco: async (bolaoId, ator) => {
+    autorizarNoBanco: async (bolaoId, ator, categoria) => {
       await comBanco(async (sql) => {
         try {
-          await sql`select interno.autorizar_evidencia(${bolaoId}::uuid, ${ator}::uuid)`;
+          if (categoria === "bilhete_original") {
+            await sql`select interno.autorizar_evidencia(${bolaoId}::uuid, ${ator}::uuid)`;
+          } else {
+            await sql`select interno.autorizar_comprovante_premio(
+              ${bolaoId}::uuid,
+              ${ator}::uuid,
+              ${categoria}::text
+            )`;
+          }
         } catch (erro) {
           converterErroPg(erro);
         }
       });
     },
-    criarUrl: async (path) => {
+    criarUrl: async (path, bucket) => {
       const { data, error } = await servico.storage
-        .from("bilhetes-originais")
+        .from(bucket)
         .createSignedUploadUrl(path);
       if (error || !data) {
         throw new Error("falha_url_assinada");
       }
       return { signedUrl: data.signedUrl, token: data.token };
+    },
+    registrarComprovante: async (p) => {
+      const { data, error } = await servico.storage.from(p.bucket).download(p.storageKey);
+      if (error || !data || data.size < 1) throw new ErroUpload("comprovante_obrigatorio");
+      if (data.size > TAMANHO_MAX_BYTES) throw new ErroUpload("arquivo_grande_demais");
+      if (data.type !== p.mime) throw new ErroUpload("formato_nao_suportado");
+      const hash = await sha256Hex(new Uint8Array(await data.arrayBuffer()));
+      await comBanco(async (sql) => {
+        try {
+          await sql`select interno.registrar_comprovante_premio(
+            ${p.arquivoId}::uuid,
+            ${p.bolaoId}::uuid,
+            ${p.categoria}::text,
+            ${p.bucket}::text,
+            ${p.storageKey}::text,
+            ${p.mime}::text,
+            ${data.size}::bigint,
+            decode(${hash}, 'hex'),
+            ${p.ator}::uuid
+          )`;
+        } catch (erro) {
+          converterErroPg(erro);
+        }
+      });
     },
     novoId: () => crypto.randomUUID(),
   }),

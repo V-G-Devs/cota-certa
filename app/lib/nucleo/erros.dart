@@ -192,6 +192,16 @@ const Map<String, String> _mensagens = {
   'conteudo_diferente': 'As dezenas não batem com a proposta. Confira a fonte.',
   'conferencia_inconsistente': _generica,
   'append_only': _generica,
+  // F12: rateio e prêmio
+  'resultado_nao_oficial': 'Aguarde a confirmação oficial do resultado.',
+  'sem_cotas_elegiveis': 'Não há cotas elegíveis para o rateio.',
+  'comprovante_obrigatorio': 'Anexe o comprovante antes de continuar.',
+  'justificativa_obrigatoria': 'Explique a diferença para o grupo.',
+  'rateio_inconsistente': _generica,
+  'rateio_nao_calculado': 'Calcule o rateio pelo líquido recebido antes de confirmar.',
+  'resultado_retificado': 'O resultado oficial foi retificado. Os repasses foram pausados.',
+  'premio_inexistente': 'Repasse de prêmio não encontrado.',
+  'total_invalido': 'Confira o valor informado.',
 };
 
 String mensagemDoCodigo(String codigo) => _mensagens[codigo] ?? _generica;
