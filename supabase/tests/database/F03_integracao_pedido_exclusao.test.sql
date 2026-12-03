@@ -21,7 +21,7 @@ select testes.entrar_como(:'bruno');
 select is((select array_agg(i->>'bolao_nome') from jsonb_array_elements(public.consultar_impedimentos_exclusao()->'impedimentos') i),
   array['Bolão da Firma 2026'], 'rascunho, encerrado, cancelado e co-organização não impedem');
 select is(public.consultar_impedimentos_exclusao()->'impedimentos'->0->>'motivo', 'participa_bolao_em_andamento');
-select is(public.consultar_impedimentos_exclusao()->'apaga_agora', '["nome","nome_curto","telefone","sessoes"]'::jsonb);
+select is(public.consultar_impedimentos_exclusao()->'apaga_agora', '["nome","nome_curto","telefone","sessoes","avisos"]'::jsonb);
 select is(public.consultar_impedimentos_exclusao()->'retido', '["aceites_de_documentos","historico_dos_boloes"]'::jsonb);
 select is(public.consultar_impedimentos_exclusao()->'pedido_ativo', 'null'::jsonb, 'sem pedido ativo');
 -- pedido: duplo toque com a mesma chave não gera dois protocolos (Review Focus 4)

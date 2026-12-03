@@ -42,6 +42,9 @@ begin
      set nome = null, nome_curto = 'Participante removido', status = 'excluido'
    where p.id = p_perfil_id;
 
+  -- caixa de avisos do titular (F14.1, chave perfil.id): texto pessoal, sem valor de histórico
+  delete from public.notificacao n where n.destinatario_id = p_perfil_id;
+
   if v_auth is not null then
     delete from auth.users u where u.id = v_auth;     -- perfil.auth_id vira null pela FK
   end if;

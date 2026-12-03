@@ -117,7 +117,7 @@ begin
    where pp.perfil_id = v_id and pp.estado in ('solicitado', 'agendado');
   return pg_catalog.jsonb_build_object(
     'impedimentos', interno.impedimentos_json(v_id),
-    'apaga_agora', pg_catalog.jsonb_build_array('nome', 'nome_curto', 'telefone', 'sessoes'),
+    'apaga_agora', pg_catalog.jsonb_build_array('nome', 'nome_curto', 'telefone', 'sessoes', 'avisos'),
     'retido', pg_catalog.jsonb_build_array('aceites_de_documentos', 'historico_dos_boloes'),
     'pedido_ativo', v_ativo);
 end;

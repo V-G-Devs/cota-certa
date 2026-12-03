@@ -2,7 +2,7 @@
 -- co-organização desfeita, sessões revogadas, falha isolada por pedido e consulta depois da exclusão.
 begin;
 \ir _apoio/F03_cenarios.psql
-select plan(22);
+select plan(23);
 select testes.criar_usuario('+5569999990001', 'Carlos A. Silva') as carlos \gset
 select testes.criar_usuario('+5569999990002', 'Bruno Lima') as bruno \gset
 select testes.criar_usuario('+5569999990003', 'Ana P.') as ana \gset
@@ -13,6 +13,7 @@ select testes.dar_papel(:'b', :'bruno', 'coorganizador');
 select testes.criar_bolao(:'bruno', 'rascunho', 'Rascunho do Bruno') as rasc \gset
 select (select auth_id from public.perfil where id = :'bruno') as bruno_auth \gset
 insert into auth.sessions (id, user_id, created_at, updated_at) values (gen_random_uuid(), :'bruno_auth', now(), now());
+select interno.enfileirar_aviso(:'bruno', 'reserva_expirada', :'b', 'f03-exclusao', '{}'::jsonb);
 select testes.entrar_como(:'bruno');
 select public.solicitar_exclusao('EXCLUIR', 'chave-exclusao-bruno') as pb \gset
 select testes.entrar_como(:'ana');
@@ -33,6 +34,7 @@ select is((select auth_id from public.perfil where id = :'bruno'), null, 'víncu
 select is((select count(*) from auth.sessions where user_id = :'bruno_auth')::int, 0, 'sessões revogadas');
 select is((select count(*) from auth.users where phone = '+5569999990002')::int, 0, 'telefone apagado');
 select is((select ativo from public.bolao_papel where bolao_id = :'b' and perfil_id = :'bruno' and papel = 'coorganizador'), false, 'co-organização desfeita');
+select is((select count(*) from public.notificacao where destinatario_id = :'bruno')::int, 0, 'caixa de avisos do titular apagada (F14)');
 -- o que fica
 select is((select ativo from public.bolao_papel where bolao_id = :'antigo' and perfil_id = :'bruno'), true, 'histórico do bolão encerrado preservado');
 select is((select count(*) from public.aceite_conta where perfil_id = :'bruno')::int, 0, 'Bruno nunca aceitou: nada retido');
