@@ -1,7 +1,7 @@
 -- F02.11: varredura permanente de segurança (prefixo zz: roda depois dos outros testes).
 -- Nunca afrouxar: se falhar, corrigir a migração que criou o objeto. As fases seguintes só acrescentam.
 begin;
-select plan(23);
+select plan(24);
 select is(array(select c.relname::text from pg_class c join pg_namespace n on n.oid = c.relnamespace
   where n.nspname = 'public' and c.relkind = 'r' and not c.relrowsecurity), '{}'::text[], 'toda tabela de public com RLS');
 select is(array(select c.relname::text from pg_class c join pg_namespace n on n.oid = c.relnamespace
@@ -41,6 +41,11 @@ select is(array(select c.relname::text from pg_class c join pg_namespace n on n.
     and (has_any_column_privilege('anon', c.oid, 'SELECT') or has_any_column_privilege('authenticated', c.oid, 'SELECT'))
     and not coalesce('security_invoker=true' = any (c.reloptions), false)), '{}'::text[], 'view legível pelo cliente só com security_invoker');
 select ok(not has_table_privilege('service_role', 'public.equipe_papel', 'INSERT,UPDATE,DELETE,TRUNCATE'), 'equipe_papel sem escrita para service_role');
+-- F14.1: caixa de avisos e catálogo só mudam por enfileirar_aviso / migração, nem pela Edge
+select is(array(select t from unnest(array['public.notificacao','public.modelo_aviso']) t
+  where has_table_privilege('service_role', t, 'INSERT') or has_table_privilege('service_role', t, 'UPDATE')
+    or has_table_privilege('service_role', t, 'DELETE') or has_table_privilege('service_role', t, 'TRUNCATE')), '{}'::text[],
+  'F14.1: notificacao e modelo_aviso sem escrita para service_role');
 -- controles negativos: a varredura de fato pega cada tipo de erro (objetos desfeitos no rollback)
 create table public.f02_zz_sem_rls (id int);
 select ok('f02_zz_sem_rls' = any (array(select c.relname::text from pg_class c join pg_namespace n on n.oid = c.relnamespace
