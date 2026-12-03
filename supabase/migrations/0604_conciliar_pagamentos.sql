@@ -328,6 +328,9 @@ begin
     perform interno.falhar('valor_recebido_obrigatorio');
   end if;
   v_valor_recebido := (p_item ->> 'valor_recebido_ct')::bigint;
+  if v_valor_recebido < 0 then
+    perform interno.falhar('campo_invalido');
+  end if;
 
   select pa.* into v_part from public.participante pa where pa.id = v_reserva.participante_id;
 
