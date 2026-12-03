@@ -320,7 +320,10 @@
       "test_otp": {
         "5569900000001": "123456",
         "5569900000002": "123456",
-        "5569900000003": "123456"
+        "5569900000003": "123456",
+        // F04: organizador e outro usuário do teste de integração de criar/publicar
+        "5569900000004": "123456",
+        "5569900000005": "123456"
       },
 
       // Configure one of the supported SMS providers: `twilio`, `twilio_verify`, `messagebird`, `textlocal`, `vonage`.

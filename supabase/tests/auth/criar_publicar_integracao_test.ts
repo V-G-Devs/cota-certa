@@ -3,7 +3,7 @@
 // recebe 403 nas duas Edges. Rodar com o stack completo (`supabase start`, com edge-runtime).
 import { assert, assertEquals, assertMatch } from "jsr:@std/assert@1";
 import type { SupabaseClient } from "npm:@supabase/supabase-js@2";
-import { CAPTCHA, CODIGO, FONE_1, FONE_2, novo } from "./_cliente.ts";
+import { CAPTCHA, CODIGO, FONE_4, FONE_5, novo } from "./_cliente.ts";
 
 async function entrar(fone: string): Promise<SupabaseClient> {
   const c = novo();
@@ -32,8 +32,8 @@ async function erroDaEdge(e: unknown): Promise<[number, string]> {
 }
 
 Deno.test("criar → chave → simular → Pix de teste → publicar → meus bolões", async (t) => {
-  const org = await entrar(FONE_2);
-  const outro = await entrar(FONE_1);
+  const org = await entrar(FONE_4);
+  const outro = await entrar(FONE_5);
   const chave = `integracao-${crypto.randomUUID()}`;
 
   const concursos = await org.rpc("listar_concursos_disponiveis");
