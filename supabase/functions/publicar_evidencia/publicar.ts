@@ -56,8 +56,13 @@ export type ResultadoBilhete = {
 };
 
 export type DepsPublicar = {
+  /** Papel de organizador ou co-organizador e bolão selado; lança ErroPublicacao do banco. */
+  autorizarNoBanco(bolaoId: string, ator: string): Promise<void>;
+  /** O original com este arquivo_id já pertence a um bilhete (nunca pode ser apagado). */
+  originalRegistrado(arquivoId: string): Promise<boolean>;
   baixar(path: string): Promise<Uint8Array>;
   apagar(path: string): Promise<void>;
+  apagarPublico(path: string): Promise<void>;
   enviarPublico(path: string, bytes: Uint8Array): Promise<void>;
   registrar(args: RegistroBilhete): Promise<ResultadoBilhete>;
   novoId?(): string;
@@ -92,22 +97,32 @@ export async function publicar(
     throw new ErroPublicacao("hash_divergente");
   }
 
+  // Só quem pode enviar evidência neste bolão chega ao Storage (nem leitura nem remoção antes disso).
+  await deps.autorizarNoBanco(pedido.bolao_id, ator);
+
+  // Original que já é evidência de um bilhete nunca é apagado por esta Edge.
+  const apagarOriginalNaoRegistrado = async () => {
+    if (!(await deps.originalRegistrado(pedido.arquivo_id))) {
+      await deps.apagar(pedido.path);
+    }
+  };
+
   const bytes = await deps.baixar(pedido.path);
 
   if (bytes.length === 0 || bytes.length > TAMANHO_MAX_BYTES) {
-    await deps.apagar(pedido.path);
+    await apagarOriginalNaoRegistrado();
     throw new ErroPublicacao("arquivo_grande_demais");
   }
 
   const mime = detectarMime(bytes);
   if (!mime) {
-    await deps.apagar(pedido.path);
+    await apagarOriginalNaoRegistrado();
     throw new ErroPublicacao("formato_nao_suportado");
   }
 
   const hashServidor = await sha256Hex(bytes);
   if (hashServidor !== pedido.sha256_cliente.toLowerCase()) {
-    await deps.apagar(pedido.path);
+    await apagarOriginalNaoRegistrado();
     throw new ErroPublicacao("hash_divergente");
   }
 
@@ -115,40 +130,58 @@ export async function publicar(
   try {
     borrada = await borrarArea(bytes, pedido.area_codigo);
   } catch {
-    await deps.apagar(pedido.path);
+    await apagarOriginalNaoRegistrado();
     throw new ErroPublicacao("formato_nao_suportado");
   }
 
+  // A versão borrada é outro arquivo, com id e caminho próprios (<bolao_id>/<arquivo_id>.jpg):
+  // não colide com o storage_key do original nem sobrescreve a versão de outro bilhete.
+  const redigidoId = deps.novoId ? deps.novoId() : crypto.randomUUID();
   const hashBorrada = await sha256Hex(borrada);
-  const pathPublico = `${pedido.bolao_id}/${pedido.arquivo_id}.jpg`;
+  const pathPublico = `${pedido.bolao_id}/${redigidoId}.jpg`;
   await deps.enviarPublico(pathPublico, borrada);
 
-  const redigidoId = deps.novoId ? deps.novoId() : crypto.randomUUID();
-
-  return await deps.registrar({
-    bolao_id: pedido.bolao_id,
-    ator,
-    original: {
-      arquivo_id: pedido.arquivo_id,
-      bucket: "bilhetes-originais",
-      storage_key: pedido.path,
-      mime,
-      bytes: bytes.length,
+  let resultado: ResultadoBilhete;
+  try {
+    resultado = await deps.registrar({
+      bolao_id: pedido.bolao_id,
+      ator,
+      original: {
+        arquivo_id: pedido.arquivo_id,
+        bucket: "bilhetes-originais",
+        storage_key: pedido.path,
+        mime,
+        bytes: bytes.length,
+        hash_hex: hashServidor,
+      },
+      redigido: {
+        arquivo_id: redigidoId,
+        bucket: "bilhetes-publicos",
+        storage_key: pathPublico,
+        mime: "image/jpeg",
+        bytes: borrada.length,
+        hash_hex: hashBorrada,
+      },
       hash_hex: hashServidor,
-    },
-    redigido: {
-      arquivo_id: redigidoId,
-      bucket: "bilhetes-publicos",
-      storage_key: pathPublico,
-      mime: "image/jpeg",
-      bytes: borrada.length,
-      hash_hex: hashBorrada,
-    },
-    hash_hex: hashServidor,
-    jogo_ids: pedido.jogo_ids,
-    origem_captura: pedido.origem_captura,
-    substitui_id: pedido.substitui_id ?? null,
-  });
+      jogo_ids: pedido.jogo_ids,
+      origem_captura: pedido.origem_captura,
+      substitui_id: pedido.substitui_id ?? null,
+    });
+  } catch (erro) {
+    // Nada foi registrado: a borrada e o original desta tentativa não ficam soltos no Storage.
+    if (erro instanceof ErroPublicacao) {
+      await deps.apagarPublico(pathPublico);
+      await apagarOriginalNaoRegistrado();
+    }
+    throw erro;
+  }
+
+  if (resultado.duplicado) {
+    // Mesma foto já registrada: vale o bilhete existente; os objetos desta tentativa sobram.
+    await deps.apagarPublico(pathPublico);
+    await apagarOriginalNaoRegistrado();
+  }
+  return resultado;
 }
 
 export const CORS: Record<string, string> = {

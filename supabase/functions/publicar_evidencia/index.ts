@@ -33,6 +33,24 @@ Deno.serve(
       if (erroPerfil || !perfil?.id) return null;
       return String(perfil.id);
     },
+    autorizarNoBanco: async (bolaoId, ator) => {
+      await comBanco(async (sql) => {
+        try {
+          await sql`select interno.autorizar_evidencia(${bolaoId}::uuid, ${ator}::uuid)`;
+        } catch (erro) {
+          converterErroPg(erro);
+        }
+      });
+    },
+    originalRegistrado: async (arquivoId) => {
+      return await comBanco(async (sql) => {
+        const linhas = await sql`select 1 from public.arquivo where id = ${arquivoId}::uuid`;
+        return linhas.length > 0;
+      });
+    },
+    apagarPublico: async (path) => {
+      await servico.storage.from("bilhetes-publicos").remove([path]);
+    },
     baixar: async (path) => {
       const { data, error } = await servico.storage.from("bilhetes-originais").download(path);
       if (error || !data) {
@@ -46,7 +64,7 @@ Deno.serve(
     enviarPublico: async (path, bytes) => {
       const { error } = await servico.storage.from("bilhetes-publicos").upload(path, bytes, {
         contentType: "image/jpeg",
-        upsert: true,
+        upsert: false,
       });
       if (error) {
         throw new Error("falha_envio_publico");
