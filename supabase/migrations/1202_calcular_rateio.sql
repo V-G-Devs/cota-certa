@@ -228,3 +228,84 @@ revoke execute on function interno.contagens_premio(uuid, uuid), interno.cotas_d
 grant execute on function interno.ler_entrada_rateio(uuid), interno.calcular_rateio(uuid, uuid, text, jsonb, uuid)
   to service_role;
 
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+select b, b, false, 15728640, array['image/jpeg', 'image/png', 'image/webp', 'application/pdf']
+from (values ('comprovantes-resgate'), ('comprovantes-repasse')) buckets(b)
+on conflict (id) do nothing;
+
+-- A leitura do objeto segue a política da linha de arquivo, inclusive para o comprovante
+-- do repasse depois que ele é associado ao destinatário.
+create policy comprovantes_premio_leitura on storage.objects
+  for select to authenticated using (
+    bucket_id in ('comprovantes-resgate', 'comprovantes-repasse')
+    and exists (
+      select 1 from public.arquivo a where a.bucket = bucket_id and a.storage_key = name
+    )
+  );
+
+create function interno.autorizar_comprovante_premio(
+  p_bolao_id uuid, p_ator uuid, p_categoria text
+)
+returns void
+language plpgsql stable security definer
+set search_path = ''
+as $$
+declare
+  b public.bolao;
+begin
+  select * into b from public.bolao where id = p_bolao_id;
+  if not found then
+    perform interno.falhar('bolao_inexistente');
+  end if;
+  if p_ator is distinct from b.organizador_id then
+    perform interno.falhar('sem_permissao');
+  end if;
+  if (p_categoria = 'comprovante_resgate' and b.estado = 'sorteado')
+    or (p_categoria = 'comprovante_repasse' and b.estado = 'rateado') then
+    return;
+  end if;
+  perform interno.falhar('estado_invalido');
+end;
+$$;
+
+create function interno.registrar_comprovante_premio(
+  p_id uuid, p_bolao_id uuid, p_categoria text, p_bucket text, p_key text,
+  p_mime text, p_bytes bigint, p_hash bytea, p_ator uuid
+)
+returns void
+language plpgsql security definer
+set search_path = ''
+as $$
+begin
+  perform public.travar_bolao(p_bolao_id);
+  perform interno.autorizar_comprovante_premio(p_bolao_id, p_ator, p_categoria);
+  if p_bucket is distinct from (case p_categoria when 'comprovante_resgate' then 'comprovantes-resgate'
+      else 'comprovantes-repasse' end)
+    or p_key is distinct from (p_bolao_id::text || '/' || p_id::text || case p_mime
+        when 'image/jpeg' then '.jpg' when 'image/png' then '.png'
+        when 'image/webp' then '.webp' when 'application/pdf' then '.pdf' end)
+    or not exists (select 1 from storage.objects o where o.bucket_id = p_bucket and o.name = p_key)
+  then
+    perform interno.falhar('comprovante_obrigatorio');
+  end if;
+  insert into public.arquivo (id, bolao_id, categoria, bucket, storage_key, mime, bytes, hash, enviado_por)
+  values (p_id, p_bolao_id, p_categoria, p_bucket, p_key, p_mime, p_bytes, p_hash, p_ator)
+  on conflict (id) do nothing;
+  if not exists (
+    select 1 from public.arquivo a where a.id = p_id and a.bolao_id = p_bolao_id
+      and a.categoria = p_categoria and a.bucket = p_bucket and a.storage_key = p_key
+      and a.hash = p_hash and a.enviado_por = p_ator
+  ) then
+    perform interno.falhar('comprovante_obrigatorio');
+  end if;
+end;
+$$;
+
+revoke execute on function interno.autorizar_comprovante_premio(uuid, uuid, text),
+  interno.registrar_comprovante_premio(uuid, uuid, text, text, text, text, bigint, bytea, uuid)
+  from public, anon, authenticated;
+grant execute on function interno.autorizar_comprovante_premio(uuid, uuid, text),
+  interno.registrar_comprovante_premio(uuid, uuid, text, text, text, text, bigint, bytea, uuid)
+  to service_role;
+
+
