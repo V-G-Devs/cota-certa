@@ -27,6 +27,11 @@ class DialogoRegistrarDevolucao extends ConsumerStatefulWidget {
 class _DialogoRegistrarDevolucaoState extends ConsumerState<DialogoRegistrarDevolucao> {
   late final TextEditingController _valor;
   bool _enviando = false;
+
+  /// Chave de idempotência da ação: criada uma vez e reenviada se a pessoa repetir depois de uma
+  /// falha de rede, para o servidor não registrar a devolução duas vezes. Valor novo é outra ação.
+  String _chave = const Uuid().v4();
+  int? _centavosDaChave;
   String? _erro;
 
   @override
@@ -62,6 +67,10 @@ class _DialogoRegistrarDevolucaoState extends ConsumerState<DialogoRegistrarDevo
       setState(() => _erro = 'Informe um valor válido.');
       return;
     }
+    if (_centavosDaChave != null && _centavosDaChave != centavos) {
+      _chave = const Uuid().v4();
+    }
+    _centavosDaChave = centavos;
     setState(() {
       _enviando = true;
       _erro = null;
@@ -70,7 +79,7 @@ class _DialogoRegistrarDevolucaoState extends ConsumerState<DialogoRegistrarDevo
       await ref.read(pagamentosRepositorioProvider).registrarDevolucao(
             widget.ajusteId,
             centavos,
-            const Uuid().v4(),
+            _chave,
           );
       if (!mounted) return;
       Navigator.of(context).pop(true);

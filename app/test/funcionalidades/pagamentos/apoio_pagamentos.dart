@@ -1,3 +1,4 @@
+import 'package:cota_certa/nucleo/erros.dart';
 import 'package:cota_certa/funcionalidades/pagamentos/dados/modelos.dart';
 import 'package:cota_certa/funcionalidades/pagamentos/dados/pagamentos_repositorio.dart';
 import 'package:cota_certa/funcionalidades/pagamentos/estado/pagamentos_providers.dart';
@@ -59,6 +60,10 @@ class RepoFalso implements PagamentosRepositorio {
   Object? erroLembrete;
 
   final chamadas = <String>[];
+  /// Chaves de idempotência recebidas em `registrarDevolucao`, na ordem.
+  final chavesDevolucao = <String>[];
+  /// Quantas chamadas de `registrarDevolucao` falham por falta de rede antes de dar certo.
+  int falhasDevolucao = 0;
   List<Map<String, dynamic>> ultimoLote = const [];
 
   @override
@@ -136,6 +141,11 @@ class RepoFalso implements PagamentosRepositorio {
     String? comprovanteId,
   }) async {
     chamadas.add('devolver:$ajusteId:$valorCt');
+    chavesDevolucao.add(chave);
+    if (falhasDevolucao > 0) {
+      falhasDevolucao--;
+      throw const ErroApp('sem_conexao', 'Sem conexão.');
+    }
     return {'ajuste_id': ajusteId, 'estado': 'devolvido', 'valor_devolvido_ct': valorCt, 'saldo_ct': 0};
   }
 
