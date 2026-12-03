@@ -16,7 +16,8 @@ insert into public.config_loteria (
   '[{"faixa":"sena","acertos":6},{"faixa":"quina","acertos":5},{"faixa":"quadra","acertos":4}]',
   '{"amigos": {"nome_min": 3, "nome_max": 40, "cota_padrao_ct": 2500, "total_cotas_padrao": 40,
                 "max_por_pessoa_padrao": 4, "participantes_max": 50, "cota_min_ct": 100,
-                "total_cotas_max": 100, "dezenas_min": 6, "dezenas_max": 15}}',
+                "total_cotas_max": 100, "dezenas_min": 6, "dezenas_max": 15},
+    "loterica": {"jogos_por_volante": 3}}', -- quantidade provisória para a F17 confirmar
   3000,     -- IR só para estimativa (D-13.25)
   225920,   -- conferir com a CAIXA na F17
   90, 1,
