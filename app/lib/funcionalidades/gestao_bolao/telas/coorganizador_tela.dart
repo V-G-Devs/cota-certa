@@ -30,8 +30,10 @@ class _CoorganizadorTelaState extends ConsumerState<CoorganizadorTela> {
       _aviso = null;
     });
     try {
+      final compartilhar = ref.read(compartilharWhatsAppProvider);
       final r = await ref.read(gestaoRepositorioProvider).convidarCoorganizador(widget.bolaoId);
-      await ref.read(compartilharWhatsAppProvider)(
+      if (!mounted) return; // saiu da tela: não abre o WhatsApp do nada (o link vence em 7 dias)
+      await compartilhar(
         textoConviteCoorganizador(nomeBolao: p.nome, link: linkCoorganizacao(r.token)),
       );
       if (mounted) setState(() => _enviado = 'Convite enviado. O link vale 7 dias.');
@@ -59,9 +61,11 @@ class _CoorganizadorTelaState extends ConsumerState<CoorganizadorTela> {
       _ocupado = true;
       _aviso = null;
     });
+    // a tela pode fechar antes da resposta: o container vale depois do dispose, o ref não
+    final container = ProviderScope.containerOf(context, listen: false);
     try {
-      await ref.read(gestaoRepositorioProvider).removerCoorganizador(widget.bolaoId);
-      ref.invalidate(painelProvider(widget.bolaoId));
+      await container.read(gestaoRepositorioProvider).removerCoorganizador(widget.bolaoId);
+      container.invalidate(painelProvider(widget.bolaoId));
     } on ErroApp catch (e) {
       if (mounted) setState(() => _aviso = e.mensagem);
     } finally {
