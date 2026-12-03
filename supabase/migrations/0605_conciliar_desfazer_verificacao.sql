@@ -41,6 +41,20 @@ begin
     perform interno.falhar('prazo_desfazer_encerrado');
   end if;
 
+  -- Desistência registrada: a devolução pendente é o caminho; desfazer deixaria cotas pagas sem alocação.
+  if v_reserva.estado <> 'ativa' then
+    perform interno.falhar('reserva_nao_ativa');
+  end if;
+
+  -- Cota já transferida (D-13.30): desfazer tiraria a cota paga do novo titular.
+  if exists (
+    select 1 from public.cota c
+     where c.reserva_id = v_reserva_id
+       and c.titular_id is distinct from v_reserva.participante_id
+  ) then
+    perform interno.falhar('cota_transferida');
+  end if;
+
   select p.* into v_pag
     from public.pagamento p
    where p.reserva_id = v_reserva_id and p.estado = 'confirmado'

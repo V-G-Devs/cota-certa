@@ -130,6 +130,7 @@ const Map<String, String> _mensagens = {
   'cota_nao_paga': 'Só cotas pagas podem ser transferidas.',
   'novo_titular_invalido': 'Escolha outro participante ativo deste bolão.',
   'transferencia_encerrada': 'Transferências só são permitidas até o sorteio.',
+  'cota_transferida': 'Uma cota desta reserva já foi transferida. A confirmação não pode ser desfeita.',
 };
 
 String mensagemDoCodigo(String codigo) => _mensagens[codigo] ?? _generica;
