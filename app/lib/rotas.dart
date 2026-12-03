@@ -12,6 +12,7 @@ import 'funcionalidades/conta/estado/minha_conta.dart';
 import 'funcionalidades/conta/telas/excluir_conta_tela.dart';
 import 'funcionalidades/conta/telas/minha_conta_tela.dart';
 import 'funcionalidades/conta/telas/termos_tela.dart';
+import 'funcionalidades/convite/telas/c02_convite_tela.dart';
 import 'funcionalidades/criar_bolao/telas/b01_nome_tela.dart';
 import 'funcionalidades/criar_bolao/telas/b02_cotas_tela.dart';
 import 'funcionalidades/criar_bolao/telas/b03_pagamento_tela.dart';
@@ -101,6 +102,11 @@ final rotasProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/bolao/:id',
         builder: (context, state) => A06PainelTela(bolaoId: state.pathParameters['id']!),
+      ),
+      // F05: convite público (sem login; /b/ é prefixo público em redirecionamento.dart).
+      GoRoute(
+        path: '/b/:codigo',
+        builder: (context, state) => C02ConviteTela(codigo: state.pathParameters['codigo']!.toUpperCase()),
       ),
     ],
     errorBuilder: (context, state) => const TelaNaoEncontrada(),

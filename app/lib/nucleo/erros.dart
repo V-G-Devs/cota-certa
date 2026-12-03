@@ -4,7 +4,10 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 class ErroApp implements Exception {
   final String codigo;
   final String mensagem;
-  const ErroApp(this.codigo, this.mensagem);
+
+  /// `detail` da RPC (ex.: quantas cotas ainda cabem em `limite_por_pessoa`); vazio vira `null`.
+  final String? detalhe;
+  const ErroApp(this.codigo, this.mensagem, {this.detalhe});
 
   @override
   String toString() => 'ErroApp($codigo)';
@@ -101,6 +104,7 @@ const Map<String, String> _mensagens = {
   'organizador_nao_pode': 'Você já organiza este bolão.',
   'convite_coorganizacao_invalido': 'Convite inválido ou expirado.',
   'pedido_ja_decidido': 'Este pedido já foi decidido.',
+  'pedido_inexistente': 'Este pedido não existe mais.',
   'limite_participantes': 'Este bolão já chegou ao número máximo de participantes.',
 };
 
@@ -113,5 +117,6 @@ bool codigoConhecido(String codigo) => _mensagens.containsKey(codigo);
 /// Qualquer outro erro do Postgres vira `erro_inesperado`, sem expor o texto cru.
 ErroApp erroDePostgrest(PostgrestException e) {
   final codigo = e.code == 'P0001' ? e.message : 'erro_inesperado';
-  return ErroApp(codigo, mensagemDoCodigo(codigo));
+  final detalhe = e.code == 'P0001' && e.details is String && (e.details as String).isNotEmpty ? e.details as String : null;
+  return ErroApp(codigo, mensagemDoCodigo(codigo), detalhe: detalhe);
 }
