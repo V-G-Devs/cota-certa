@@ -24,8 +24,10 @@ select is((select fecha_em from bolao where id = (:'r'::jsonb->>'bolao_id')::uui
 select matches(:'r'::jsonb->>'codigo', '^FIRMA[2-9A-HJ-NP-Z]{4}$', 'código FIRMA + 4');
 select ok(exists(select 1 from bolao_papel where perfil_id = :'org' and papel = 'organizador' and ativo), 'papel organizador');
 select is((select tipo from evento_auditoria where bolao_id = (:'r'::jsonb->>'bolao_id')::uuid order by seq limit 1), 'bolao_criado', 'evento');
+select testes.entrar_servico();
 select is((select dados_publicaveis from evento_auditoria where bolao_id = (:'r'::jsonb->>'bolao_id')::uuid and tipo = 'bolao_criado'),
   '{"concurso":1}'::jsonb, 'evento só com o número do concurso');
+select testes.entrar_como(:'org');
 select is(public.criar_bolao('Bolão da Firma 2026', :'concurso_teste', 'floresta', 'chave-k1')->>'bolao_id', :'r'::jsonb->>'bolao_id', 'idempotente');
 select throws_ok(format('select public.criar_bolao(%L, %L, %L, %L)', 'Outro nome', :'concurso_teste', 'floresta', 'chave-k1'),
   'P0001', 'idempotencia_conflito', 'mesma chave com outros dados');
