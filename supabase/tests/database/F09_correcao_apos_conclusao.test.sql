@@ -11,6 +11,10 @@ select pg_temp.marcar_direto(:'bolao', 1, 7);
 select organizador_id as organizador from public.bolao where id = :'bolao' \gset
 select pg_temp.jogo_da_ordem(:'bolao', 1) as jogo1, pg_temp.jogo_da_ordem(:'bolao', 8) as jogo8,
        gen_random_uuid() as prova \gset
+-- A prova é um arquivo de evidência do próprio bolão (FK e trava da F10).
+insert into public.arquivo (id, bolao_id, categoria, bucket, storage_key, mime, bytes, hash, criado_em, enviado_por)
+values (:'prova', :'bolao', 'prova_registro', 'bilhetes-originais', :'bolao' || '/' || :'prova' || '.jpg',
+        'image/jpeg', 1024, decode(repeat('cc', 32), 'hex'), now(), :'organizador');
 
 set local cota.agora = '2026-12-31 15:00-03';
 select testes.entrar_como(:'organizador');

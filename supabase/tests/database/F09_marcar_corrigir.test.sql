@@ -13,6 +13,9 @@ select pg_temp.jogo_da_ordem(:'bolao', 5) as jogo5, pg_temp.jogo_da_ordem(:'bola
        pg_temp.jogo_da_ordem(:'bolao', 7) as jogo7, pg_temp.jogo_da_ordem(:'bolao', 8) as jogo8,
        pg_temp.jogo_da_ordem(:'bolao2', 1) as jogo_b2, gen_random_uuid() as prova \gset
 
+insert into public.arquivo (id, bolao_id, categoria, bucket, storage_key, mime, bytes, hash, criado_em, enviado_por)
+values (:'prova', :'bolao2', 'prova_registro', 'bilhetes-originais', :'bolao2' || '/' || :'prova' || '.jpg', 'image/jpeg', 1024, decode(repeat('cc', 32), 'hex'), now(), :'org2');
+
 set local cota.agora = '2026-12-31 10:00-03';
 select testes.entrar_como(:'organizador');
 select public.marcar_registro_jogo(:'jogo5', 2, 'marcar-01') as marcada \gset

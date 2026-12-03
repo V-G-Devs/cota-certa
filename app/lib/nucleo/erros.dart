@@ -170,6 +170,19 @@ const Map<String, String> _mensagens = {
   'particao_invalida': 'Confira quais jogos foram registrados e quais ficaram de fora.',
   'nenhuma_aposta_registrada': 'Nenhum jogo foi registrado. Você pode cancelar o bolão.',
   'registro_nao_declarado': 'O registro não foi declarado antes do sorteio.',
+  // F10: fotos e evidência
+  'formato_nao_suportado': 'Envie uma foto em JPEG, PNG ou WebP.',
+  'arquivo_grande_demais': 'A foto passa do limite de 15 MB.',
+  'imagem_grande_demais':
+      'A foto tem resolução maior do que o app consegue enviar. Tire a foto de novo com resolução menor.',
+  'formato_heic': 'Esta foto está em HEIC, formato que este navegador não abre. Escolha outra foto em JPEG.',
+  'hash_divergente': 'A foto chegou corrompida ao servidor. Envie novamente.',
+  'area_codigo_obrigatoria': 'Marque o código de controle para borrar antes de enviar.',
+  'jogo_fora_da_lista': 'Escolha apenas jogos registrados da lista selada.',
+  'fotos_completas': 'Todos os jogos já têm foto publicada.',
+  'arquivo_nao_encontrado': 'Arquivo não encontrado para publicação. Envie novamente.',
+  'carimbo_inexistente': _generica,
+  'tsa_nao_configurado': _generica,
 };
 
 String mensagemDoCodigo(String codigo) => _mensagens[codigo] ?? _generica;

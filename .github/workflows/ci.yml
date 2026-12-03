@@ -67,7 +67,7 @@ jobs:
           deno-version: ${{ env.DENO_VERSION }}
       - run: deno fmt --check
       - run: deno lint
-      - run: deno test supabase/functions/_shared/dominio supabase/functions/simular_jogos supabase/functions/gerar_pix_teste supabase/functions/obter_convite supabase/functions/gerar_previa_convite supabase/functions/gerar_pix_cota supabase/functions/processar_lista supabase/functions/gerar_folha_pdf supabase/functions/_shared/ip_cliente_test.ts
+      - run: deno test --allow-read --allow-net=deno.land supabase/functions/_shared/dominio supabase/functions/simular_jogos supabase/functions/gerar_pix_teste supabase/functions/obter_convite supabase/functions/gerar_previa_convite supabase/functions/gerar_pix_cota supabase/functions/processar_lista supabase/functions/gerar_folha_pdf supabase/functions/autorizar_upload supabase/functions/publicar_evidencia supabase/functions/carimbar_historico supabase/functions/limpar_orfaos supabase/functions/_shared/infra supabase/functions/_shared/ip_cliente_test.ts
 
   app:
     runs-on: ubuntu-latest
@@ -106,8 +106,9 @@ jobs:
         with:
           version: ${{ env.SUPABASE_CLI }}
       # edge-runtime sobe desde a F04: o teste de integração chama simular_jogos e gerar_pix_teste.
+      # storage-api desde a F10: a integração envia a foto por URL assinada e confere as políticas do Storage.
       - name: sobe o Supabase local (só o que o app usa)
-        run: supabase start -x realtime,storage-api,imgproxy,mailpit,postgres-meta,studio,logflare,vector,supavisor
+        run: supabase start -x realtime,imgproxy,mailpit,postgres-meta,studio,logflare,vector,supavisor
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: web
@@ -120,7 +121,7 @@ jobs:
       - uses: denoland/setup-deno@22d081ff2d3a40755e97629de92e3bcbfa7cf2ed # v2.0.5
         with:
           deno-version: ${{ env.DENO_VERSION }}
-      - name: login, conta (F03), Edges (F04-F05) e processar_lista com o banco (F08) contra o stack local
+      - name: login, conta (F03), Edges (F04-F05, F09, F10) e processar_lista com o banco (F08) contra o stack local
         run: |
           SUPABASE_ANON_KEY=$(supabase status -o json | jq -r '.PUBLISHABLE_KEY')
           export SUPABASE_ANON_KEY
