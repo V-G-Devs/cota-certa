@@ -163,3 +163,153 @@ begin
   return v_n;
 end;
 $$;
+
+-- 3) O selo confere a semente com o compromisso antes de revelá-la (D-13.12). A Edge confere antes
+--    de montar; o banco confere de novo onde a semente é revelada, na mesma transação do hash.
+create or replace function interno.selar(p_bolao_id uuid, p_lista_id uuid, p_origem text)
+returns jsonb
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  b public.bolao;
+  v_fech public.fechamento;
+  v_selada public.lista_jogos;
+  v_ultima public.lista_jogos;
+  v_qtd_jogos int;
+  v_selada_em timestamptz;
+  v_canonico text;
+  v_hash bytea;
+  v_codigo text;
+  v_semente bytea;
+  v_ator uuid := null;
+begin
+  if p_origem is null or p_origem not in ('manual', 'automatico') then
+    perform interno.falhar('campo_invalido');
+  end if;
+
+  b := public.travar_bolao(p_bolao_id);
+
+  -- Idempotência (Review Focus 1): se já existe lista selada, devolve o mesmo resultado sem novo evento.
+  select l.* into v_selada
+    from public.lista_jogos l
+   where l.bolao_id = p_bolao_id and l.selada_em is not null
+   limit 1;
+  if found then
+    return pg_catalog.jsonb_build_object(
+      'lista_id', v_selada.id,
+      'hash', pg_catalog.encode(v_selada.hash, 'hex'),
+      'codigo_publico', v_selada.codigo_publico,
+      'selada_em', interno.instante_utc(v_selada.selada_em),
+      'origem', v_selada.origem_selo
+    );
+  end if;
+
+  if b.estado <> 'fechado' then
+    perform interno.falhar('estado_invalido');
+  end if;
+
+  select f.* into v_fech
+    from public.fechamento f
+   where f.bolao_id = p_bolao_id;
+  if not found then
+    perform interno.falhar('estado_invalido');
+  end if;
+
+  if v_fech.finalizado_em is null then
+    perform interno.falhar('conciliacao_em_andamento');
+  end if;
+
+  select l.* into v_ultima
+    from public.lista_jogos l
+   where l.bolao_id = p_bolao_id
+     and l.base = 'final'
+     and l.base_hash = v_fech.base_final_hash
+   order by l.versao desc
+   limit 1;
+  if not found then
+    perform interno.falhar('candidata_final_pendente');
+  end if;
+
+  if p_lista_id is distinct from v_ultima.id then
+    perform interno.falhar('candidata_desatualizada');
+  end if;
+
+  select pg_catalog.count(*)::int into v_qtd_jogos
+    from public.jogo j
+   where j.lista_id = v_ultima.id;
+
+  if v_qtd_jogos = 0 then
+    perform interno.falhar('sem_jogos_para_selar');
+  end if;
+
+  perform interno.verificar_passe_no_selo(p_bolao_id, p_origem);
+
+  v_selada_em := pg_catalog.date_trunc('second', interno.agora());
+  v_canonico := interno.canonico_lista_v1(v_ultima.id, v_selada_em);
+  v_hash := extensions.digest(pg_catalog.convert_to(v_canonico, 'UTF8'), 'sha256');
+  v_codigo := interno.codigo_publico(v_hash);
+  v_semente := interno.semente_do_bolao(p_bolao_id);
+  -- A semente revelada tem de bater com o compromisso publicado na publicação (D-13.12).
+  if interno.compromisso_semente(p_bolao_id, v_semente) is distinct from b.compromisso_semente then
+    perform interno.falhar('semente_nao_confere');
+  end if;
+
+  -- Único UPDATE permitido em lista_jogos pelo trigger de imutabilidade (selada_em: null -> preenchido).
+  update public.lista_jogos l
+     set selada_em = v_selada_em,
+         origem_selo = p_origem,
+         lista_canonica = v_canonico,
+         hash = v_hash,
+         codigo_publico = v_codigo,
+         semente_revelada = v_semente
+   where l.id = v_ultima.id;
+
+  update public.bolao
+     set estado = 'montado'
+   where id = p_bolao_id;
+
+  if p_origem = 'manual' and auth.uid() is not null then
+    select p.id into v_ator from public.perfil p where p.auth_id = auth.uid();
+  end if;
+
+  perform public.registrar_evento(
+    p_bolao_id,
+    'lista_selada',
+    v_ator,
+    pg_catalog.jsonb_build_object(
+      'hash', pg_catalog.encode(v_hash, 'hex'),
+      'codigo_publico', v_codigo,
+      'selada_em', interno.instante_utc(v_selada_em),
+      'origem', p_origem,
+      'jogos', v_qtd_jogos,
+      'custo_ct', v_ultima.custo_ct,
+      'semente_hex', pg_catalog.encode(v_semente, 'hex')
+    )
+  );
+
+  perform interno.enfileirar_aviso_membros(
+    p_bolao_id,
+    'jogos_selados',
+    'lista:' || v_ultima.id::text || ':selada',
+    pg_catalog.jsonb_build_object('jogos', v_qtd_jogos, 'codigo_publico', v_codigo),
+    array['participante', 'coorganizador', 'organizador']
+  );
+
+  perform realtime.send(
+    pg_catalog.jsonb_build_object('versao', v_ultima.versao, 'selada', true),
+    'fechamento',
+    'bolao:' || p_bolao_id::text,
+    true
+  );
+
+  return pg_catalog.jsonb_build_object(
+    'lista_id', v_ultima.id,
+    'hash', pg_catalog.encode(v_hash, 'hex'),
+    'codigo_publico', v_codigo,
+    'selada_em', interno.instante_utc(v_selada_em),
+    'origem', p_origem
+  );
+end;
+$$;
