@@ -144,6 +144,30 @@ class RascunhoBolao {
     this.combinados = const [],
   });
 
+  /// Mesma projeção com outra lista de combinados.
+  RascunhoBolao comCombinados(List<String> itens) => RascunhoBolao(
+        id: id,
+        nome: nome,
+        cor: cor,
+        estado: estado,
+        concursoId: concursoId,
+        codigo: codigo,
+        cotaCt: cotaCt,
+        totalCotas: totalCotas,
+        maxPorPessoa: maxPorPessoa,
+        fechaEm: fechaEm,
+        conciliacaoAte: conciliacaoAte,
+        seloLimiteEm: seloLimiteEm,
+        modoNumeros: modoNumeros,
+        formato: formato,
+        modoPix: modoPix,
+        exigeAprovacao: exigeAprovacao,
+        chavePix: chavePix,
+        passoRascunho: passoRascunho,
+        regras: regras,
+        combinados: itens,
+      );
+
   factory RascunhoBolao.deJson(Map<String, dynamic> j) {
     final chave = j['chave_pix'] as Map?;
     final combinados = j['combinados'] as Map?;

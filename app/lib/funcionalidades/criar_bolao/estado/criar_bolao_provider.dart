@@ -26,36 +26,21 @@ class CriarBolaoNotifier extends AsyncNotifier<RascunhoBolao?> {
   /// Salva [campos] no servidor. Em erro, o estado anterior fica e o [ErroApp] sobe para a tela,
   /// que mantém o que a pessoa digitou.
   Future<RascunhoBolao> editar(Map<String, Object?> campos) async {
-    final r = await ref.read(criarBolaoRepositorioProvider).editar(bolaoId!, campos);
-    final antes = state.value;
-    // `editar_rascunho` não devolve os combinados; mantém os que já vieram de `ler_rascunho`.
-    state = AsyncData(
-      antes == null || r.combinados.isNotEmpty
-          ? r
-          : RascunhoBolao(
-              id: r.id,
-              nome: r.nome,
-              cor: r.cor,
-              estado: r.estado,
-              concursoId: r.concursoId,
-              codigo: r.codigo,
-              cotaCt: r.cotaCt,
-              totalCotas: r.totalCotas,
-              maxPorPessoa: r.maxPorPessoa,
-              fechaEm: r.fechaEm,
-              conciliacaoAte: r.conciliacaoAte,
-              seloLimiteEm: r.seloLimiteEm,
-              modoNumeros: r.modoNumeros,
-              formato: r.formato,
-              modoPix: r.modoPix,
-              exigeAprovacao: r.exigeAprovacao,
-              chavePix: r.chavePix,
-              passoRascunho: r.passoRascunho,
-              regras: r.regras,
-              combinados: antes.combinados,
-            ),
-    );
-    return r;
+    final repo = ref.read(criarBolaoRepositorioProvider);
+    final r = await repo.editar(bolaoId!, campos);
+    // `editar_rascunho` não devolve os combinados, e eles dependem do que mudou (o item do selo
+    // depende do fechamento). Relê; sem conexão, fica sem combinados e o B05 pede para recarregar
+    // em vez de mostrar um texto velho.
+    var atual = r;
+    if (r.combinados.isEmpty) {
+      try {
+        atual = await repo.ler(bolaoId!);
+      } on Object {
+        atual = r;
+      }
+    }
+    state = AsyncData(atual);
+    return atual;
   }
 }
 

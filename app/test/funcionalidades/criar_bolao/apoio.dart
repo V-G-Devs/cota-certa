@@ -142,7 +142,7 @@ class RepoFalso implements CriarBolaoRepositorio {
     camposEditados.add(campos);
     final erro = editarLanca?.call(campos);
     if (erro != null) throw erro;
-    return rascunho;
+    return rascunho.comCombinados(const []); // como o servidor: a edição não traz os combinados
   }
 
   @override
@@ -163,7 +163,8 @@ class RepoFalso implements CriarBolaoRepositorio {
   @override
   Future<BolaoPublicado> publicar(String bolaoId, {required String chave}) async {
     chamadas.add('publicar');
-    if (publicarLanca != null) throw publicarLanca!;
+    final erro = publicarLanca is Object? Function() ? (publicarLanca! as Object? Function())() : publicarLanca;
+    if (erro != null) throw erro;
     return publicarDevolve;
   }
 

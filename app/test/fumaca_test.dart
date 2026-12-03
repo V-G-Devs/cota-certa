@@ -64,6 +64,10 @@ void main() {
       expect((s.jogos, s.sobraCt, s.suficiente), (166, 400, true));
       expect(simularSo6(cotaCt: 100, totalCotas: 5, precoBaseCt: 600).suficiente, isFalse);
       expect(centavosDoTexto('1.234,5'), 123450);
+      expect(centavosDoTexto('12.50'), 1250); // teclado com ponto decimal
+      expect(centavosDoTexto('12.5'), 1250);
+      expect(centavosDoTexto('1.234'), 123400); // ponto de milhar
+      expect(centavosDoTexto('1.234.567'), 123456700);
       expect(instanteDeBrasilia('30/12/2026', '18:00'), DateTime.utc(2026, 12, 30, 21));
       expect(intervaloDoPostgres('02:00:00'), const Duration(hours: 2));
       final convite = textoConvite(

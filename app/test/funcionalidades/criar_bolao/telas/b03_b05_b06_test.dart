@@ -206,6 +206,47 @@ void main() {
       expect(find.text('Bolão da Firma 2026'), findsWidgets);
     });
 
+    testWidgets('repetir Publicar depois de a rede cair no meio chega ao B06', (t) async {
+      // 1ª tentativa: o servidor publicou, mas a resposta se perdeu. Na 2ª, o rascunho já está aberto
+      // (editar recusa com estado_invalido) e publicar com a mesma chave devolve o resultado guardado.
+      var tentativas = 0;
+      final repo = RepoFalso(
+        rascunho: rascunhoDeTeste(chavePix: _chave, combinados: _combinados),
+        editarLanca: (_) => tentativas > 0 ? ErroApp('estado_invalido', mensagemDoCodigo('estado_invalido')) : null,
+        publicarLanca: () => tentativas++ == 0 ? ErroApp('sem_conexao', mensagemDoCodigo('sem_conexao')) : null,
+      );
+      final c = await abrirAssistente(t, rota: '/bolao/novo/combinados?rascunho=b1', repo: repo);
+      await _tocar(t, 'b05-publicar');
+      expect(find.text('Conecte-se à internet para publicar seu bolão'), findsOneWidget);
+      await _tocar(t, 'b05-publicar');
+      expect(rotaAtual(c), '/bolao/b1/publicado');
+    });
+
+    testWidgets('sem os combinados carregados, Publicar fica bloqueado', (t) async {
+      await abrirAssistente(
+        t,
+        rota: '/bolao/novo/combinados?rascunho=b1',
+        repo: RepoFalso(rascunho: rascunhoDeTeste(chavePix: _chave)),
+      );
+      expect(find.text('Tentar novamente'), findsOneWidget);
+      expect(t.widget<FilledButton>(find.byKey(const Key('b05-publicar'))).onPressed, isNull);
+    });
+
+    testWidgets('B05 mostra os combinados do prazo salvo no B03', (t) async {
+      final repo = RepoFalso(
+        rascunho: rascunhoDeTeste(chavePix: _chave, combinados: const ['Selo até 30/12 22:00.']),
+      );
+      final c = await abrirAssistente(t, rota: '/bolao/novo/pagamento?rascunho=b1', repo: repo);
+      // o servidor recalcula o item do selo com o fechamento novo
+      repo.rascunho = rascunhoDeTeste(chavePix: _chave, combinados: const ['Selo até 31/12 00:00.']);
+      await t.enterText(find.byKey(const Key('b03-fechamento-hora')), '20:00');
+      await t.pump();
+      await _tocar(t, 'b03-continuar');
+      expect(rotaAtual(c), '/bolao/novo/combinados?rascunho=b1');
+      expect(find.text('Selo até 31/12 00:00.'), findsOneWidget);
+      expect(find.text('Selo até 30/12 22:00.'), findsNothing);
+    });
+
     testWidgets('erro de rede mantém a escolha de formato', (t) async {
       final repo = repoB05(publicarLanca: ErroApp('sem_conexao', mensagemDoCodigo('sem_conexao')));
       final c = await abrirAssistente(t, rota: '/bolao/novo/combinados?rascunho=b1', repo: repo);

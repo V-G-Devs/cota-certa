@@ -14,7 +14,11 @@ import 'estrutura_passo.dart';
 
 /// "1,50", "1.234,50", "25" → centavos. Nulo se não for um valor.
 int? centavosDoTexto(String texto) {
-  final t = texto.trim().replaceAll('R\$', '').replaceAll(' ', '').replaceAll('.', '');
+  var t = texto.trim().replaceAll('R\$', '').replaceAll(' ', '');
+  // Sem vírgula, um único ponto seguido de 1 ou 2 dígitos no fim é decimal (teclado com ponto:
+  // "12.50"); nos demais casos o ponto separa milhares ("1.234").
+  if (!t.contains(',') && RegExp(r'^\d+\.\d{1,2}$').hasMatch(t)) t = t.replaceFirst('.', ',');
+  t = t.replaceAll('.', '');
   final m = RegExp(r'^(\d{1,7})(?:,(\d{1,2}))?$').firstMatch(t);
   if (m == null) return null;
   final centavos = (m.group(2) ?? '').padRight(2, '0');
