@@ -133,11 +133,10 @@ if (import.meta.main) {
       dispararProcessamento: async (concursoId) => {
         if (!tokenTarefas) return;
         const itens = await comBanco(async (sql) => {
+          // Reserva o lote como o cron (sem despachar de novo o que o cron já mandou).
           return await sql<{ bolao_id: string; resultado_id: string }[]>`
             select p.bolao_id, p.resultado_id
-              from interno.boloes_para_processar(50) p
-              join public.bolao b on b.id = p.bolao_id
-             where b.concurso_id = ${concursoId}::uuid
+              from interno.reservar_processamento_resultado(50, ${concursoId}::uuid) p
           `;
         });
         if (itens.length === 0) return;
