@@ -54,6 +54,7 @@ jobs:
       - run: bash supabase/tests/sessao/equipe_login.sh
       - run: bash supabase/tests/sessao/F15_equipe_login.sh
       - run: bash supabase/tests/concorrencia/travar_bolao.sh
+      - run: bash supabase/tests/concorrencia/F06_confirmacao_dupla.sh
 
   dominio:
     runs-on: ubuntu-latest
