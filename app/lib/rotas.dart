@@ -10,6 +10,7 @@ import 'funcionalidades/auth/telas/onboarding_tela.dart';
 import 'funcionalidades/auth/telas/splash_tela.dart';
 import 'funcionalidades/conta/estado/minha_conta.dart';
 import 'funcionalidades/conta/telas/termos_tela.dart';
+import 'funcionalidades/inicio/telas/inicio_tela.dart';
 import 'nucleo/tela_nao_encontrada.dart';
 
 /// Avisa o go_router para reavaliar o redirecionamento.
@@ -59,7 +60,7 @@ final rotasProvider = Provider<GoRouter>((ref) {
         ),
       ),
       GoRoute(path: '/entrar/codigo', builder: (context, state) => const CodigoTela()),
-      GoRoute(path: '/inicio', builder: (context, state) => const _Provisoria('Início')),
+      GoRoute(path: '/inicio', builder: (context, state) => const InicioTela()),
       GoRoute(path: '/perfil', builder: (context, state) => const _Provisoria('Minha conta')),
       GoRoute(
         path: '/conta/termos',
