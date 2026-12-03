@@ -122,6 +122,7 @@ declare
   v_reserva public.reserva;
   v_pag public.pagamento;
   v_valor bigint;
+  v_ajuste_id uuid;
 begin
   begin
     v_reserva_id := (p_item ->> 'reserva_id')::uuid;
@@ -170,7 +171,18 @@ begin
     coalesce(p_item ->> 'nota', 'Pix encontrado na verificação'),
     'verificacao:' || v_pag.id::text
   )
-  on conflict (bolao_id, chave_fato) do nothing;
+  on conflict (bolao_id, chave_fato) do nothing
+  returning id into v_ajuste_id;
+
+  -- "Achei o Pix" repetido (outro toque, outra chave de comando): o fato já está registrado.
+  -- Devolve o mesmo resultado sem gravar outro evento na cadeia de auditoria.
+  if v_ajuste_id is null then
+    return pg_catalog.jsonb_build_object(
+      'reserva_id', v_reserva_id,
+      'ok', true,
+      'estado', 'verificacao_pendente'
+    );
+  end if;
 
   perform public.registrar_evento(
     p_bolao.id, 'devolucao_pendente', p_ator,
