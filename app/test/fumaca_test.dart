@@ -5,6 +5,11 @@ import 'package:cota_certa/dominio/verificacao/selo.dart';
 import 'package:cota_certa/dominio/verificacao/semente.dart';
 import 'package:cota_certa/funcionalidades/auth/dados/telefone.dart';
 import 'package:cota_certa/funcionalidades/auth/estado/redirecionamento.dart';
+import 'package:cota_certa/funcionalidades/convite/textos_convite.dart';
+import 'package:cota_certa/funcionalidades/criar_bolao/dados/modelos.dart';
+import 'package:cota_certa/funcionalidades/criar_bolao/estado/simulacao_local.dart';
+import 'package:cota_certa/funcionalidades/criar_bolao/telas/b02_cotas_tela.dart' show centavosDoTexto;
+import 'package:cota_certa/funcionalidades/criar_bolao/telas/b03_pagamento_tela.dart' show instanteDeBrasilia;
 import 'package:cota_certa/funcionalidades/inicio/telas/entrar_com_codigo.dart';
 import 'package:cota_certa/nucleo/erros.dart';
 import 'package:cota_certa/nucleo/formatacao.dart';
@@ -50,6 +55,29 @@ void main() {
       expect(normalizarCodigoConvite(' ab12 cd '), 'AB12CD');
       expect(formatarData(DateTime.utc(2027, 3, 31, 23)), '31/03/2027');
       expect(mensagemDoCodigo('reautenticacao_necessaria'), isNot(mensagemDoCodigo('codigo_que_nao_existe')));
+    });
+  });
+
+  group('criar e publicar (F04)', () {
+    test('simulação, valores, prazo, convite e mensagens', () {
+      final s = simularSo6(cotaCt: 2500, totalCotas: 40, precoBaseCt: 600);
+      expect((s.jogos, s.sobraCt, s.suficiente), (166, 400, true));
+      expect(simularSo6(cotaCt: 100, totalCotas: 5, precoBaseCt: 600).suficiente, isFalse);
+      expect(centavosDoTexto('1.234,5'), 123450);
+      expect(instanteDeBrasilia('30/12/2026', '18:00'), DateTime.utc(2026, 12, 30, 21));
+      expect(intervaloDoPostgres('02:00:00'), const Duration(hours: 2));
+      final convite = textoConvite(
+        nomeBolao: 'Bolão',
+        cotaCt: 2500,
+        totalCotas: 40,
+        maxPorPessoa: 4,
+        fechaEm: DateTime.utc(2026, 12, 30, 21),
+        link: linkConvite('ABCD'),
+        organizador: 'Ana',
+      );
+      expect(convite, contains('https://cotacerta.app/b/ABCD'));
+      expect(convite, endsWith('Só participe se conhecer quem organiza.'));
+      expect(mensagemDoCodigo('chave_pix_ausente'), 'Informe a chave Pix antes de publicar.');
     });
   });
 }
