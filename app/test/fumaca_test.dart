@@ -11,6 +11,8 @@ import 'package:cota_certa/funcionalidades/criar_bolao/estado/simulacao_local.da
 import 'package:cota_certa/funcionalidades/criar_bolao/telas/b02_cotas_tela.dart' show centavosDoTexto;
 import 'package:cota_certa/funcionalidades/criar_bolao/telas/b03_pagamento_tela.dart' show instanteDeBrasilia;
 import 'package:cota_certa/funcionalidades/inicio/telas/entrar_com_codigo.dart';
+import 'package:cota_certa/funcionalidades/resultado/dados/resultado_repositorio.dart';
+import 'package:cota_certa/funcionalidades/resultado/telas/mensagem_resultado.dart';
 import 'package:cota_certa/nucleo/erros.dart';
 import 'package:cota_certa/nucleo/formatacao.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -82,6 +84,37 @@ void main() {
       expect(convite, contains('https://cotacerta.app/b/ABCD'));
       expect(convite, endsWith('Só participe se conhecer quem organiza.'));
       expect(mensagemDoCodigo('chave_pix_ausente'), 'Informe a chave Pix antes de publicar.');
+    });
+  });
+
+  group('resultado e conferência (F11)', () {
+    test('projeção do resultado, resumo das faixas e mensagens de erro', () {
+      final r = ResultadoBolao.fromJson(const {
+        'estado_bolao': 'sorteado',
+        'registro_nao_declarado': false,
+        'contagem': {
+          'sorteio_previsto_em': '2026-12-31T23:00:00Z',
+          'jogos_registrados': 4,
+          'jogos_nao_registrados': 1,
+          'codigo_publico': 'A3F9-77C2',
+          'fotos_com_hash': 2,
+          'cotas_pagas': 2,
+          'total_pago_ct': 5000,
+        },
+        'resultado': {
+          'versao': 1,
+          'estado': 'oficial',
+          'origem': 'manual',
+          'dezenas': [4, 10, 17, 29, 44, 55],
+          'oficial_em': '2026-12-31T23:17:00Z',
+          'faixas': {},
+        },
+        'premiado': true,
+        'resumo': {'sena': 0, 'quina': 1, 'quadra': 3},
+        'jogos': [],
+      });
+      expect(mensagemResultado(r, 'Bolão da Firma'), contains('O bolão foi premiado! 1 quina · 3 quadras'));
+      expect(mensagemDoCodigo('conteudo_diferente'), 'As dezenas não batem com a proposta. Confira a fonte.');
     });
   });
 }
