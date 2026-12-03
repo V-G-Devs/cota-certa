@@ -12,7 +12,7 @@ select has_function('public', f, a) from (values
   ('reservar_cotas', array['text','integer','text','text','boolean','integer','text']),
   ('aceitar_combinados', array['uuid','integer','boolean']),
   ('entrar_fila', array['text','integer','text','boolean','integer']),
-  ('aceitar_oferta_vaga', array['uuid','integer','text']), ('sair_da_fila', array['uuid']),
+  ('aceitar_oferta_vaga', array['uuid','integer','integer','text','text']), ('sair_da_fila', array['uuid']),
   ('configurar_aprovacao', array['uuid','boolean']), ('listar_pedidos_entrada', array['uuid']),
   ('decidir_entrada', array['uuid','boolean','text']), ('rotacionar_convite', array['uuid']),
   ('reservar_presencial', array['uuid','text','integer','boolean','text']),

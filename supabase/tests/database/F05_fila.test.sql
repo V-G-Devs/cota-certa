@@ -41,14 +41,14 @@ select is((select quantidade from fila_entrada where id = :'fa'), 2, 'Ana recebe
 select is((select count(*)::int from public.notificacao where destinatario_id = :'ana' and tipo = 'vaga_lista_espera'), 1, 'aviso da vaga pela F14.1');
 select is((select estado from fila_entrada where participante_id = (select id from participante where perfil_id = :'bia')), 'aguardando', 'Bia espera');
 select testes.entrar_como(:'ana');
-select lives_ok(format('select public.aceitar_oferta_vaga(%L, 1, %L)', :'fa', 'o1'), 'Ana aceita 1');
+select lives_ok(format('select public.aceitar_oferta_vaga(%L, 1, 1, null, %L)', :'fa', 'o1'), 'Ana aceita 1');
 select testes.sair();
 select is((select estado from fila_entrada where participante_id = (select id from participante where perfil_id = :'bia')), 'ofertada', 'a sobra vai para Bia');
 select is((select count(*)::int from cota c join participante p on p.id = c.titular_id where p.perfil_id = :'ana' and c.estado = 'reservada'), 1, 'Ana ficou com 1 cota');
 select testes.entrar_como(:'ana');
-select throws_ok(format('select public.aceitar_oferta_vaga(%L, 1, %L)', :'fa', 'o2'), 'P0001', 'oferta_inexistente');
+select throws_ok(format('select public.aceitar_oferta_vaga(%L, 1, 1, null, %L)', :'fa', 'o2'), 'P0001', 'oferta_inexistente');
 select testes.entrar_como(:'bia');
-select throws_ok(format('select public.aceitar_oferta_vaga(%L, 1, %L)', :'fa', 'o3'), 'P0001', 'oferta_inexistente', 'oferta de outra pessoa não existe para mim');
+select throws_ok(format('select public.aceitar_oferta_vaga(%L, 1, 1, null, %L)', :'fa', 'o3'), 'P0001', 'oferta_inexistente', 'oferta de outra pessoa não existe para mim');
 select testes.entrar_servico();
 update fila_entrada set oferta_ate = now() - interval '1 minute' where estado = 'ofertada';
 select is(interno.ofertar_vaga(:'b'), 0, 'ninguém mais na fila');

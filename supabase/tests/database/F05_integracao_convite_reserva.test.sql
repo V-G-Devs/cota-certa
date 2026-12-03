@@ -70,7 +70,7 @@ select throws_ok(format('select public.rotacionar_convite(%L)', :'b'), 'P0001', 
 select testes.entrar_como(:'estranho');
 select throws_ok(format('select public.decidir_entrada(%L, true)', :'fd'), 'P0001', 'sem_permissao', 'estranho não decide');
 select throws_ok(format('select public.sair_da_fila(%L)', :'fd'), 'P0001', 'sem_permissao', 'estranho não tira outro da fila');
-select throws_ok(format('select public.aceitar_oferta_vaga(%L, 1, %L)', :'fd', 'int-o1'), 'P0001', 'oferta_inexistente', 'estranho não vê a entrada de outro');
+select throws_ok(format('select public.aceitar_oferta_vaga(%L, 1, 1, null, %L)', :'fd', 'int-o1'), 'P0001', 'oferta_inexistente', 'estranho não vê a entrada de outro');
 select testes.entrar_como(:'org');
 select is(public.decidir_entrada(:'fd', true)->>'estado', 'aprovada', 'organizador aprova');
 select testes.entrar_como(:'dani');
