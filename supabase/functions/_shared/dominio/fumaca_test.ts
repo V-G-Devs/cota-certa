@@ -8,6 +8,7 @@ import { sha256Hex } from "./hash.ts";
 import { calcularSelo } from "./selo.ts";
 import { calcularEntradaHash, compromissoSemente } from "./semente.ts";
 import { montarJogos } from "./montagem.ts";
+import { contarVotos, ordenarRanking } from "./ranking.ts";
 import { conferirLista } from "./conferencia.ts";
 import { ratearLiquido } from "./rateio.ts";
 
@@ -54,5 +55,6 @@ Deno.test("fumaça: montagem → selo → conferência → rateio", async () => 
   assertEquals(rateio.parcelas.map((p) => p.valorCt), [50, 50]);
   assertEquals(distribuirMaiorResto(10, [1, 1, 1], [1, 2, 3]), [4, 3, 3]);
   assertEquals(canonicalizar({ b: 1, a: 2 }), '{"a":2,"b":1}');
+  assertEquals(await ordenarRanking(contarVotos([[10, 20], [10]]), semente), [10, 20]);
   assertEquals(new ErroDominio("x").codigo, "x");
 });
