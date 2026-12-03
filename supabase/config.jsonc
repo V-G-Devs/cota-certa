@@ -326,7 +326,10 @@
         "5569900000005": "123456",
         // F05: organizador e participante do teste de integração do convite
         "5569900000006": "123456",
-        "5569900000007": "123456"
+        "5569900000007": "123456",
+        // F06: organizador e participante do teste de integração do Pix
+        "5569900000008": "123456",
+        "5569900000009": "123456"
       },
 
       // Configure one of the supported SMS providers: `twilio`, `twilio_verify`, `messagebird`, `textlocal`, `vonage`.
