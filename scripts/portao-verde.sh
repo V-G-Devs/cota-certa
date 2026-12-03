@@ -13,6 +13,7 @@ if [[ "${1:-}" != "--sem-banco" ]]; then
   bash supabase/tests/sessao/equipe_login.sh | tail -1
   bash supabase/tests/sessao/F15_equipe_login.sh | tail -1
   bash supabase/tests/concorrencia/travar_bolao.sh | tail -1
+  bash supabase/tests/concorrencia/F05_ultima_cota.sh | tail -1
   # F03/F04: login, conta e criar/publicar com as Edges contra o stack local (precisa do stack completo no ar)
   SUPABASE_ANON_KEY=$(supabase status -o env 2>/dev/null | sed -n 's/^PUBLISHABLE_KEY="\(.*\)"$/\1/p') \
     deno test --allow-net --allow-env --allow-read supabase/tests/auth/ 2>&1 | grep -E "passed|failed"
@@ -23,7 +24,7 @@ fi
 echo "== dominio"
 deno fmt --check
 deno lint
-deno test supabase/functions/_shared/dominio supabase/functions/simular_jogos supabase/functions/gerar_pix_teste 2>&1 | grep -E "passed|failed"
+deno test supabase/functions/_shared/dominio supabase/functions/simular_jogos supabase/functions/gerar_pix_teste supabase/functions/obter_convite supabase/functions/gerar_previa_convite 2>&1 | grep -E "passed|failed"
 
 echo "== app"
 (cd app && flutter analyze | tail -1 && flutter test | tail -1)

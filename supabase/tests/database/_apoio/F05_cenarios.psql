@@ -1,0 +1,59 @@
+-- Cenários da F05. Uso: \ir _apoio/F05_cenarios.psql dentro de begin … rollback (inclui F04_cenarios.psql).
+-- Funções pg_temp: bolao_aberto, participante_apto, aceitar_termos, lotar, liberar. Dados fictícios.
+\ir F04_cenarios.psql
+
+-- Aceita os termos da conta (alias curto usado nos testes da F05).
+create or replace function pg_temp.aceitar_termos(p_perfil uuid) returns void
+language plpgsql security definer as $$
+begin
+  perform testes.aceitar_documentos(p_perfil);
+end $$;
+
+-- Bolão aberto criado e publicado pela sessão atual (o organizador) via RPC, R$ 25 por cota.
+create or replace function pg_temp.bolao_aberto(p_org uuid, p_total int default 40, p_max int default 4) returns uuid
+language plpgsql as $$
+declare v_id uuid;
+begin
+  v_id := pg_temp.rascunho_valido(p_org);
+  perform public.editar_rascunho(v_id, jsonb_build_object('cota_ct', 2500, 'total_cotas', p_total, 'max_por_pessoa', p_max));
+  perform public.publicar_bolao(v_id, 'pub-' || gen_random_uuid()::text);
+  return v_id;
+end $$;
+
+-- Usuário com telefone verificado e termos aceitos. Pode ser chamado de qualquer papel.
+create or replace function pg_temp.participante_apto(p_rotulo text) returns uuid
+language plpgsql security definer as $$
+declare v uuid;
+begin
+  v := pg_temp.usuario(p_rotulo);
+  perform testes.aceitar_documentos(v);
+  return v;
+end $$;
+
+-- Reserva todas as cotas livres para um participante presencial de apoio (sem perfil).
+create or replace function pg_temp.lotar(p_bolao_id uuid) returns void
+language plpgsql security definer as $$
+declare v_part uuid; v_res uuid;
+begin
+  insert into public.participante (bolao_id, nome_curto, status, origem)
+  values (p_bolao_id, 'Apoio L.', 'ativo', 'presencial') returning id into v_part;
+  insert into public.reserva (bolao_id, participante_id, estado, expira_em, total_ct)
+  values (p_bolao_id, v_part, 'ativa', now() + interval '48 hours',
+          (select coalesce(sum(valor_ct), 0) from public.cota where bolao_id = p_bolao_id and estado = 'livre'))
+  returning id into v_res;
+  update public.cota set estado = 'reservada', reserva_id = v_res, titular_id = v_part
+   where bolao_id = p_bolao_id and estado = 'livre';
+end $$;
+
+-- Devolve as p_n maiores cotas reservadas a livre (como a expiração da F06 faria).
+create or replace function pg_temp.liberar(p_bolao_id uuid, p_n int) returns void
+language plpgsql security definer as $$
+begin
+  update public.cota c set estado = 'livre', reserva_id = null, titular_id = null
+   where c.id in (select x.id from public.cota x where x.bolao_id = p_bolao_id and x.estado = 'reservada'
+                   order by x.numero desc limit p_n);
+end $$;
+
+grant execute on function pg_temp.aceitar_termos(uuid), pg_temp.bolao_aberto(uuid, int, int),
+  pg_temp.participante_apto(text), pg_temp.lotar(uuid), pg_temp.liberar(uuid, int)
+  to anon, authenticated, service_role;

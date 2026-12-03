@@ -323,7 +323,10 @@
         "5569900000003": "123456",
         // F04: organizador e outro usuário do teste de integração de criar/publicar
         "5569900000004": "123456",
-        "5569900000005": "123456"
+        "5569900000005": "123456",
+        // F05: organizador e participante do teste de integração do convite
+        "5569900000006": "123456",
+        "5569900000007": "123456"
       },
 
       // Configure one of the supported SMS providers: `twilio`, `twilio_verify`, `messagebird`, `textlocal`, `vonage`.
@@ -459,6 +462,12 @@
       // Allow dynamic client registration
       "allow_dynamic_registration": false
     }
+  },
+
+  // F05: Edges públicas do convite (visitante sem conta). O JWT, quando vem, é validado dentro da Edge.
+  "functions": {
+    "obter_convite": { "verify_jwt": false },
+    "gerar_previa_convite": { "verify_jwt": false }
   },
 
   "edge_runtime": {

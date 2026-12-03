@@ -56,11 +56,11 @@ void main() {
       expect(mensagemDoCodigo(c), 'Algo deu errado. Tente de novo.', reason: c);
     }
   });
-  test('todo código lançado pelas migrations da F02, F03 e F04 está no catálogo', () {
+  test('todo código lançado pelas migrations da F02 a F05 está no catálogo', () {
     final arquivos = Directory('../supabase/migrations')
         .listSync()
         .whereType<File>()
-        .where((f) => RegExp(r'^0[234]\d\d_.*\.sql$').hasMatch(f.uri.pathSegments.last));
+        .where((f) => RegExp(r'^0[2345]\d\d_.*\.sql$').hasMatch(f.uri.pathSegments.last));
     expect(arquivos, isNotEmpty);
     final codigos = {
       for (final f in arquivos)
@@ -76,6 +76,12 @@ void main() {
     expect(mensagemDoCodigo('confirmacao_invalida'), 'Digite EXCLUIR para confirmar.');
     expect(mensagemDoCodigo('pedido_nao_encontrado'), 'Protocolo ou recibo não confere.');
     expect(mensagemDoCodigo('telefone_invalido'), 'Confira o número com DDD.');
+  });
+  test('mensagens da F05 em pt-BR', () {
+    expect(mensagemDoCodigo('convite_revogado'), 'Link expirado — peça o link novo ao organizador.');
+    expect(mensagemDoCodigo('cotas_esgotadas'), 'As cotas acabaram agora.');
+    expect(mensagemDoCodigo('combinados_nao_aceitos'), 'Marque os dois aceites para continuar.');
+    expect(mensagemDoCodigo('limite_participantes'), 'Este bolão já chegou ao número máximo de participantes.');
   });
   test('mensagens da F04 em pt-BR', () {
     const esperadas = {

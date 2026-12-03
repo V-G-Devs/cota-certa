@@ -4,7 +4,10 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 class ErroApp implements Exception {
   final String codigo;
   final String mensagem;
-  const ErroApp(this.codigo, this.mensagem);
+
+  /// `detail` da RPC (ex.: quantas cotas ainda cabem em `limite_por_pessoa`); vazio vira `null`.
+  final String? detalhe;
+  const ErroApp(this.codigo, this.mensagem, {this.detalhe});
 
   @override
   String toString() => 'ErroApp($codigo)';
@@ -78,6 +81,31 @@ const Map<String, String> _mensagens = {
   'cifra_indisponivel': _generica,
   'cursor_invalido': _generica,
   'ocupacao_invalida': _generica,
+  // F05: convite e reserva
+  'convite_inexistente': 'Código não encontrado.',
+  'convite_revogado': 'Link expirado — peça o link novo ao organizador.',
+  'bolao_nao_aberto': 'Este bolão não está aceitando reservas.',
+  'prazo_encerrado': 'O prazo para reservar acabou.',
+  'cotas_esgotadas': 'As cotas acabaram agora.',
+  'limite_por_pessoa': 'Você já chegou ao máximo de cotas por pessoa.',
+  'declaracao_18_obrigatoria': 'Marque os dois aceites para continuar.',
+  'combinados_nao_aceitos': 'Marque os dois aceites para continuar.',
+  'combinados_desatualizados': 'Os combinados mudaram. Leia e aceite a versão nova.',
+  'combinados_hash_invalido': _generica,
+  'aprovacao_pendente': 'O organizador precisa aprovar sua entrada.',
+  'pedido_recusado': 'O organizador recusou o pedido.',
+  'ja_na_fila': 'Você já está na fila.',
+  'ha_vagas': 'Ainda há cotas livres. Reserve direto.',
+  'oferta_inexistente': 'Esta vaga não está mais disponível.',
+  'oferta_expirada': 'O prazo da vaga acabou.',
+  'quantidade_invalida': 'Escolha uma quantidade válida.',
+  'nome_obrigatorio': 'Informe seu nome.',
+  'coorganizador_ja_definido': 'Este bolão já tem co-organizador.',
+  'organizador_nao_pode': 'Você já organiza este bolão.',
+  'convite_coorganizacao_invalido': 'Convite inválido ou expirado.',
+  'pedido_ja_decidido': 'Este pedido já foi decidido.',
+  'pedido_inexistente': 'Este pedido não existe mais.',
+  'limite_participantes': 'Este bolão já chegou ao número máximo de participantes.',
 };
 
 String mensagemDoCodigo(String codigo) => _mensagens[codigo] ?? _generica;
@@ -89,5 +117,6 @@ bool codigoConhecido(String codigo) => _mensagens.containsKey(codigo);
 /// Qualquer outro erro do Postgres vira `erro_inesperado`, sem expor o texto cru.
 ErroApp erroDePostgrest(PostgrestException e) {
   final codigo = e.code == 'P0001' ? e.message : 'erro_inesperado';
-  return ErroApp(codigo, mensagemDoCodigo(codigo));
+  final detalhe = e.code == 'P0001' && e.details is String && (e.details as String).isNotEmpty ? e.details as String : null;
+  return ErroApp(codigo, mensagemDoCodigo(codigo), detalhe: detalhe);
 }

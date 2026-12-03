@@ -10,6 +10,7 @@ import '../../../nucleo/formatacao.dart';
 import '../../../nucleo/tema.dart';
 import '../../conta/estado/minha_conta.dart';
 import '../../convite/textos_convite.dart';
+import '../../gestao_bolao/telas/novo_codigo.dart';
 import '../dados/painel_repositorio.dart';
 import '../estado/painel_providers.dart';
 import 'menu_bolao.dart';
@@ -59,7 +60,16 @@ class _A06PainelTelaState extends ConsumerState<A06PainelTela> {
           onPressed: () => context.go('/inicio'),
         ),
         title: const Text('Painel do organizador', style: TextStyle(fontSize: 16)),
-        actions: [if (p != null) MenuBolao(painel: p, itens: itensMenuF04(p))],
+        actions: [
+          if (p != null)
+            MenuBolao(
+              painel: p,
+              itens: [
+                ...itensMenuF04(p),
+                ...itensMenuF05(p, novoCodigo: () => confirmarNovoCodigo(context, ref, p.id)),
+              ],
+            ),
+        ],
       ),
       body: SafeArea(
         child: p != null
@@ -197,7 +207,12 @@ class _Resumo extends ConsumerWidget {
             const SizedBox(height: 8),
             for (final pend in p.pendencias)
               Card(
-                child: ListTile(title: Text(pend.titulo), subtitle: pend.detalhe == null ? null : Text(pend.detalhe!)),
+                child: ListTile(
+                  title: Text(pend.titulo),
+                  subtitle: pend.detalhe == null ? null : Text(pend.detalhe!),
+                  trailing: pend.rota == null ? null : const Icon(Icons.chevron_right),
+                  onTap: pend.rota == null ? null : () => context.go(pend.rota!),
+                ),
               ),
           ],
           if (p.organizador && p.codigo != null) ...[
