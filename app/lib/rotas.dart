@@ -9,6 +9,7 @@ import 'funcionalidades/auth/telas/entrar_tela.dart';
 import 'funcionalidades/auth/telas/onboarding_tela.dart';
 import 'funcionalidades/auth/telas/splash_tela.dart';
 import 'funcionalidades/conta/estado/minha_conta.dart';
+import 'funcionalidades/conta/telas/excluir_conta_tela.dart';
 import 'funcionalidades/conta/telas/minha_conta_tela.dart';
 import 'funcionalidades/conta/telas/termos_tela.dart';
 import 'funcionalidades/inicio/telas/inicio_tela.dart';
@@ -17,14 +18,6 @@ import 'nucleo/tela_nao_encontrada.dart';
 /// Avisa o go_router para reavaliar o redirecionamento.
 class _Reavaliar extends ChangeNotifier {
   void avisar() => notifyListeners();
-}
-
-/// Tela provisória das rotas cuja tela chega nas próximas tarefas da F03.
-class _Provisoria extends StatelessWidget {
-  const _Provisoria(this.titulo);
-  final String titulo;
-  @override
-  Widget build(BuildContext context) => Center(child: Text(titulo));
 }
 
 /// Rotas do app. Cada fase acrescenta as suas (02-frontend.md §2).
@@ -70,7 +63,7 @@ final rotasProvider = Provider<GoRouter>((ref) {
           modoLeitura: state.uri.queryParameters['modo'] == 'leitura',
         ),
       ),
-      GoRoute(path: '/privacidade/excluir-conta', builder: (context, state) => const _Provisoria('Excluir conta')),
+      GoRoute(path: '/privacidade/excluir-conta', builder: (context, state) => const ExcluirContaTela()),
     ],
     errorBuilder: (context, state) => const TelaNaoEncontrada(),
   );

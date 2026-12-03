@@ -22,3 +22,10 @@ String formatarDataHora(DateTime instante) {
   String dois(int n) => n.toString().padLeft(2, '0');
   return '${dois(sp.day)}/${dois(sp.month)} ${dois(sp.hour)}:${dois(sp.minute)}';
 }
+
+/// Formata um instante como `dd/MM/aaaa` no horário de São Paulo (mesma suposição de UTC−3).
+String formatarData(DateTime instante) {
+  final sp = instante.toUtc().subtract(const Duration(hours: 3));
+  String dois(int n) => n.toString().padLeft(2, '0');
+  return '${dois(sp.day)}/${dois(sp.month)}/${sp.year}';
+}

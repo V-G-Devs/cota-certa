@@ -15,4 +15,8 @@ void main() {
     expect(formatarDataHora(DateTime.utc(2026, 12, 31, 2, 59)), '30/12 23:59');
     expect(formatarDataHora(DateTime.utc(2026, 12, 30, 21)), '30/12 18:00');
   });
+  test('data com ano em São Paulo', () {
+    expect(formatarData(DateTime.utc(2027, 3, 31, 23)), '31/03/2027');
+    expect(formatarData(DateTime.utc(2027, 1, 1, 2, 59)), '31/12/2026');
+  });
 }
