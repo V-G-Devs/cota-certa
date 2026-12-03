@@ -21,6 +21,12 @@ env:
   SUPABASE_CLI: 3.5.0
   FLUTTER_VERSION: 3.50.1
   DENO_VERSION: v2.9.8
+  # Auth local (F03.1): não são segredos. Twilio fictício (os números de test_otp não enviam SMS) e o
+  # segredo de teste público do Turnstile, que sempre aprova. O config.jsonc só referencia env(...).
+  SUPABASE_AUTH_SMS_TWILIO_ACCOUNT_SID: ACficticio_ci
+  SUPABASE_AUTH_SMS_TWILIO_MESSAGE_SERVICE_SID: MGficticio_ci
+  SUPABASE_AUTH_SMS_TWILIO_AUTH_TOKEN: ficticio_ci
+  SUPABASE_AUTH_CAPTCHA_SECRET: 1x0000000000000000000000000000000AA
 
 jobs:
   workflows:
@@ -107,6 +113,14 @@ jobs:
           SUPABASE_ANON_KEY_LOCAL=$(supabase status -o json | jq -r '.PUBLISHABLE_KEY')
           export SUPABASE_ANON_KEY_LOCAL
           bash scripts/testes/smoke_test.sh
+      - uses: denoland/setup-deno@22d081ff2d3a40755e97629de92e3bcbfa7cf2ed # v2.0.5
+        with:
+          deno-version: ${{ env.DENO_VERSION }}
+      - name: login por telefone e conta contra o Auth local (F03)
+        run: |
+          SUPABASE_ANON_KEY=$(supabase status -o json | jq -r '.PUBLISHABLE_KEY')
+          export SUPABASE_ANON_KEY
+          deno test --allow-net --allow-env --allow-read supabase/tests/auth/
 
   dry-run-ensaio:
     name: dry-run das migrações no ensaio

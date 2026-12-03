@@ -18,6 +18,7 @@ Particularidades das versões atuais (decididas na F00):
 - O Flutter 3.50 deprecou `package:flutter/material.dart`: use `package:material_ui/material_ui.dart`; delegates de idioma em `GlobalMaterialLocalizations.delegates`.
 - `supabase_flutter`: `Supabase.initialize(publishableKey: …)` (o `anonKey` está deprecated). O define continua `SUPABASE_ANON_KEY`.
 - `deno lint` com `no-import-prefix` desligado: testes importam `jsr:@std/assert@1` direto.
+- Auth local (F03): copie `supabase/.env.example` para `supabase/.env` (fora do git) com Twilio fictício e o segredo de teste do Turnstile `1x0000000000000000000000000000000AA`; reinicie com `supabase stop && supabase start`. Números de teste `+55 69 90000-0001..3`, código `123456`. O CI define as mesmas variáveis (não são segredos).
 
 ## 2. Fluxo de trabalho
 

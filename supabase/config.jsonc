@@ -230,7 +230,7 @@
       // Number of emails that can be sent per hour. Requires auth.email.smtp to be enabled.
       "email_sent": 2,
       // Number of SMS messages that can be sent per hour. Requires auth.sms to be enabled.
-      "sms_sent": 30,
+      "sms_sent": 300,
       // Number of anonymous sign-ins that can be made per hour per IP address. Requires enable_anonymous_sign_ins = true.
       "anonymous_users": 30,
       // Number of sessions that can be refreshed in a 5 minute interval per IP address.
@@ -243,17 +243,19 @@
       "web3": 30
     },
 
-    // Configure one of the supported captcha providers: `hcaptcha`, `turnstile`.
-    // "captcha": {
-    //   "enabled": true,
-    //   "provider": "hcaptcha",
-    //   "secret": ""
-    // },
+    // F03.1 (D-13.19): captcha antes de enviar o código. Segredo só por env (supabase/.env local,
+    // ajustes do Auth no projeto hospedado). Local: segredo de teste público da Cloudflare.
+    "captcha": {
+      "enabled": true,
+      "provider": "turnstile",
+      "secret": "env(SUPABASE_AUTH_CAPTCHA_SECRET)"
+    },
 
     "email": {
       // Allow/disallow the email provider. When false, users can't sign up or sign in with email.
       // To block new signups only, set enable_signup = false under [auth] instead.
-      "enabled": true,
+      // F03.1 (D-13.19): sem login por e-mail em 2026; o telefone é a identidade.
+      "enabled": false,
       // If enabled, a user will be required to confirm any email change on both the old, and new email
       // addresses. If disabled, only the new email is required to confirm.
       "double_confirm_changes": true,
@@ -307,29 +309,34 @@
       // If enabled, users need to confirm their phone number before signing in.
       "enable_confirmations": true,
       // Template for sending OTP to users
-      "template": "Your code is {{ .Code }}",
+      "template": "Seu código do Cota Certa: {{ .Code }}. Ninguém do Cota Certa pede este código, nem o organizador.",
       // Controls the minimum amount of time that must pass before sending another sms otp.
-      "max_frequency": "5s",
+      // F03.1: limite por número (D-13.19).
+      "max_frequency": "60s",
 
       // Use pre-defined map of phone number to OTP for testing.
       // Keys are the phone number with country code and without the + prefix.
       // Só no Supabase local; não são segredos. Usados pela F03.
       "test_otp": {
         "5569900000001": "123456",
-        "5569900000002": "123456"
+        "5569900000002": "123456",
+        "5569900000003": "123456"
       },
 
       // Configure one of the supported SMS providers: `twilio`, `twilio_verify`, `messagebird`, `textlocal`, `vonage`.
+      // F03.1: Twilio por env; local com valores fictícios (os números de test_otp não enviam SMS).
       "twilio": {
-        "enabled": false,
-        "account_sid": "",
-        "message_service_sid": "",
+        "enabled": true,
+        "account_sid": "env(SUPABASE_AUTH_SMS_TWILIO_ACCOUNT_SID)",
+        "message_service_sid": "env(SUPABASE_AUTH_SMS_TWILIO_MESSAGE_SERVICE_SID)",
         // DO NOT commit your Twilio auth token to git. Use environment variable substitution instead:
         "auth_token": "env(SUPABASE_AUTH_SMS_TWILIO_AUTH_TOKEN)"
       }
     },
 
     // Configure logged in session timeouts.
+    // D-13.19: sessão longa, uma entrada por aparelho até sair. Por isso sem timebox e sem
+    // inactivity_timeout (deixar comentado).
     // "sessions": {
     //   // Force log out after the specified duration.
     //   "timebox": "24h",

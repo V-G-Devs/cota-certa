@@ -70,11 +70,16 @@ ThemeData temaCotaCerta() {
           RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         ),
         backgroundColor: WidgetStateProperty.resolveWith(
-          (estados) => estados.contains(WidgetState.pressed)
-              ? CoresCotaCerta.esmeraldaPressionada
-              : CoresCotaCerta.esmeralda,
+          (estados) => estados.contains(WidgetState.disabled)
+              ? CoresCotaCerta.linha
+              : estados.contains(WidgetState.pressed)
+                  ? CoresCotaCerta.esmeraldaPressionada
+                  : CoresCotaCerta.esmeralda,
         ),
-        foregroundColor: const WidgetStatePropertyAll(CoresCotaCerta.papel),
+        foregroundColor: WidgetStateProperty.resolveWith(
+          (estados) =>
+              estados.contains(WidgetState.disabled) ? CoresCotaCerta.textoSecundario : CoresCotaCerta.papel,
+        ),
       ),
     ),
   );

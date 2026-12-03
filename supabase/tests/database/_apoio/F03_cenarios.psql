@@ -1,0 +1,15 @@
+-- Cenários da F03. Uso: \ir _apoio/F03_cenarios.psql dentro de begin … rollback (pode ser incluído
+-- por mais de um teste: só create or replace).
+-- testes.aceitar_documentos: aceita todos os documentos obrigatórios vigentes com declaração 18+.
+create or replace function testes.aceitar_documentos(p_perfil_id uuid)
+returns void language plpgsql as $$
+begin
+  insert into public.aceite_conta (perfil_id, documento_id, declarou_18, origem, hash_documento)
+  select p_perfil_id, d.id, true, 'web', d.hash
+    from (select distinct on (dl.tipo) dl.*
+            from public.documento_legal dl
+           where dl.obrigatorio and dl.publicado_em <= now()
+           order by dl.tipo, dl.versao desc) d
+  on conflict (perfil_id, documento_id) do nothing;
+end $$;
+grant execute on function testes.aceitar_documentos(uuid) to anon, authenticated, service_role;

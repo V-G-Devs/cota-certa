@@ -7,7 +7,7 @@ grant usage on schema testes to anon, authenticated, service_role;
 -- funções acrescentadas nas tarefas F02.3, F02.4 e F02.6; cenários em _apoio/F02_cenarios.psql (F02.6)
 
 -- ===== F02.3: usuários e sessão =====
--- Cria auth.users + perfil e devolve perfil.id (a F03 passa a criar o perfil por trigger).
+-- Cria auth.users (o trigger da F03.2 cria o perfil), preenche nome e nome curto e devolve perfil.id.
 create or replace function testes.criar_usuario(p_telefone text, p_nome text default null)
 returns uuid language plpgsql as $$
 declare v_auth uuid := gen_random_uuid(); v_perfil uuid;
@@ -15,10 +15,10 @@ begin
   insert into auth.users (id, instance_id, aud, role, phone, phone_confirmed_at, created_at, updated_at)
   values (v_auth, '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated',
           p_telefone, now(), now(), now());
-  insert into public.perfil (auth_id, nome, nome_curto, verificado_em)
-  values (v_auth, p_nome, split_part(p_nome, ' ', 1), now())
-  on conflict (auth_id) do nothing;
-  select id into v_perfil from public.perfil where auth_id = v_auth;
+  update public.perfil
+     set nome = p_nome, nome_curto = split_part(p_nome, ' ', 1), verificado_em = now()
+   where auth_id = v_auth
+  returning id into v_perfil;
   return v_perfil;
 end $$;
 

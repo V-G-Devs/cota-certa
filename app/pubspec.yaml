@@ -7,6 +7,7 @@ environment:
   sdk: ^3.14.0
 
 dependencies:
+  cloudflare_turnstile: ^3.8.1
   crypto: ^3.0.8
   flutter:
     sdk: flutter
@@ -15,9 +16,12 @@ dependencies:
     sdk: flutter
   go_router: ^18.1.5
   material_ui: ^1.1.0
+  shared_preferences: ^2.5.6
   supabase_flutter: ^2.18.3
+  uuid: ^4.6.0
 
 dev_dependencies:
+  http: ^1.6.0
   flutter_test:
     sdk: flutter
   flutter_lints: ^6.0.0

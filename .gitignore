@@ -5,6 +5,7 @@ design/videos/sheet.png
 *.log
 .env
 .env.*
+!supabase/.env.example
 supabase/.branches/
 supabase/.temp/
 app/build/

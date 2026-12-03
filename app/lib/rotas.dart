@@ -1,18 +1,75 @@
+import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import 'funcionalidades/entrada/telas/tela_abertura.dart';
+import 'funcionalidades/auth/estado/redirecionamento.dart';
+import 'funcionalidades/auth/estado/sessao.dart';
+import 'funcionalidades/auth/telas/codigo_tela.dart';
+import 'funcionalidades/auth/telas/entrar_tela.dart';
+import 'funcionalidades/auth/telas/onboarding_tela.dart';
+import 'funcionalidades/auth/telas/splash_tela.dart';
+import 'funcionalidades/conta/estado/minha_conta.dart';
+import 'funcionalidades/conta/telas/excluir_conta_tela.dart';
+import 'funcionalidades/conta/telas/minha_conta_tela.dart';
+import 'funcionalidades/conta/telas/termos_tela.dart';
+import 'funcionalidades/inicio/telas/inicio_tela.dart';
 import 'nucleo/tela_nao_encontrada.dart';
+
+/// Avisa o go_router para reavaliar o redirecionamento.
+class _Reavaliar extends ChangeNotifier {
+  void avisar() => notifyListeners();
+}
 
 /// Rotas do app. Cada fase acrescenta as suas (02-frontend.md §2).
 final rotasProvider = Provider<GoRouter>((ref) {
+  final reavaliar = _Reavaliar();
+  ref.listen(sessaoProvider, (_, _) => reavaliar.avisar());
+  ref.listen(minhaContaProvider, (_, _) => reavaliar.avisar());
+
   final rotas = GoRouter(
     initialLocation: '/',
+    refreshListenable: reavaliar,
+    redirect: (context, state) {
+      // Rota que não existe vai direto para a página não encontrada, com ou sem login.
+      if (state.fullPath == null || state.fullPath!.isEmpty) return null;
+      // A04 decide o destino depois do login (termos pendentes ou redirectTo); o router não
+      // tira a pessoa dali enquanto o fluxo de login está aberto.
+      if (state.uri.path == '/entrar/codigo' && ref.read(fluxoLoginProvider) != null) return null;
+      final logado = ref.read(sessaoProvider) != null;
+      final conta = ref.read(minhaContaProvider).value;
+      return decidirRedirecionamento(
+        destino: state.uri,
+        logado: logado,
+        nuncaAceitou: conta == null ? null : !conta.jaAceitou,
+      );
+    },
     routes: [
-      GoRoute(path: '/', builder: (context, state) => const TelaAbertura()),
+      GoRoute(path: '/', builder: (context, state) => const SplashTela()),
+      GoRoute(path: '/onboarding', builder: (context, state) => const OnboardingTela()),
+      GoRoute(
+        path: '/entrar',
+        builder: (context, state) => EntrarTela(
+          redirectTo: state.uri.queryParameters['redirectTo'],
+          reautenticar: state.uri.queryParameters['reautenticar'] == '1',
+        ),
+      ),
+      GoRoute(path: '/entrar/codigo', builder: (context, state) => const CodigoTela()),
+      GoRoute(path: '/inicio', builder: (context, state) => const InicioTela()),
+      GoRoute(path: '/perfil', builder: (context, state) => const MinhaContaTela()),
+      GoRoute(
+        path: '/conta/termos',
+        builder: (context, state) => TermosTela(
+          redirectTo: state.uri.queryParameters['redirectTo'],
+          modoLeitura: state.uri.queryParameters['modo'] == 'leitura',
+        ),
+      ),
+      GoRoute(path: '/privacidade/excluir-conta', builder: (context, state) => const ExcluirContaTela()),
     ],
     errorBuilder: (context, state) => const TelaNaoEncontrada(),
   );
-  ref.onDispose(rotas.dispose);
+  ref.onDispose(() {
+    rotas.dispose();
+    reavaliar.dispose();
+  });
   return rotas;
 });

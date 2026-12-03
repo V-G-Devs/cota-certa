@@ -41,7 +41,8 @@ create role $BIA login in role cota_equipe;
 insert into auth.users (id, instance_id, aud, role, phone, phone_confirmed_at, created_at, updated_at) values
   (gen_random_uuid(), '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated', '$FONE_G', now(), now(), now()),
   (gen_random_uuid(), '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated', '$FONE_B', now(), now(), now());
-insert into public.perfil (auth_id, nome) select id, 'Equipe Teste' from auth.users where phone in ('$FONE_G', '$FONE_B');
+insert into public.perfil (auth_id, nome) select id, 'Equipe Teste' from auth.users where phone in ('$FONE_G', '$FONE_B')
+  on conflict (auth_id) do update set nome = excluded.nome;
 select interno.conceder_papel_equipe((select p.id from public.perfil p join auth.users u on u.id = p.auth_id where u.phone = '$FONE_G'),
   array['auditoria','moderacao'], '$GAVA', 'bootstrap do teste');
 SQL
