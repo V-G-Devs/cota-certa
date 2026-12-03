@@ -83,6 +83,47 @@ void main() {
     }
   });
 
+  test('aceitar oferta manda a versão dos combinados e o "dividida com" (PGX-399)', () async {
+    final log = <String>[];
+    await repo(
+      log: log,
+      rpc: (_, _) async => {
+        'reserva_id': 'r2',
+        'bolao_id': 'b1',
+        'numeros': [7],
+        'expira_em': '2026-12-28T13:00:00+00:00',
+        'total_ct': 2500,
+      },
+    ).aceitarOferta(const PedidoReserva(
+      codigo: 'FIRMA7KQ2',
+      quantidade: 1,
+      nome: 'Bruno Lima',
+      divididaCom: 'Mari',
+      declarou18: true,
+      versaoCombinados: 2,
+      chave: 'k-2',
+      filaId: 'f7',
+    ));
+    expect(log.single, startsWith('aceitar_oferta_vaga:'));
+    for (final p in ['p_fila_id: f7', 'p_quantidade: 1', 'p_versao_combinados: 2', 'p_dividida_com: Mari',
+        'p_chave_idempotencia: k-2']) {
+      expect(log.single, contains(p));
+    }
+  });
+
+  test('minha situação lê entrada_liberada do servidor (PGX-399)', () async {
+    Future<bool?> liberada(Object? valor) async => (await repo(edge: (_) => (200, resumoAbertoJson(minha: {
+          'papel': 'participante',
+          'cotas': 0,
+          'fila': null,
+          'entrada_liberada': ?valor,
+          'reaceite_pendente': false,
+        }))).obter('FIRMA7KQ2')).minhaSituacao?.entradaLiberada;
+    expect(await liberada(true), isTrue);
+    expect(await liberada(false), isFalse);
+    expect(await liberada(null), isFalse, reason: 'sem o campo, não libera');
+  });
+
   test('erro da RPC chega traduzido com o detalhe', () async {
     final r = repo(rpc: (_, _) async => throw const PostgrestException(message: 'limite_por_pessoa', code: 'P0001', details: '1'));
     await expectLater(
