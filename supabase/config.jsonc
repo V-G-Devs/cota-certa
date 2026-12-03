@@ -473,7 +473,9 @@
     "gerar_previa_convite": { "verify_jwt": false },
     "processar_lista": { "verify_jwt": false },
     // F09: a Edge repassa o JWT original; a RPC com o usuário decide o acesso.
-    "gerar_folha_pdf": { "verify_jwt": false }
+    "gerar_folha_pdf": { "verify_jwt": false },
+    // F10: job de serviço autenticado por TOKEN_SERVICO em tempo constante.
+    "carimbar_historico": { "verify_jwt": false }
   },
 
   "edge_runtime": {
