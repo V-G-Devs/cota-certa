@@ -1,0 +1,138 @@
+-- Cenários da F10. Uso: \ir _apoio/F10_cenarios.psql dentro de begin ... rollback (inclui F09_cenarios.psql).
+-- Define variáveis psql:
+--   :'bolao', :'bolao2', :'bolao_fechado', :'organizador', :'coorganizador',
+--   :'participante', :'participante_pago', :'participante_fora_do_jogo', :'estranho',
+--   :'jogo1', :'jogo2', :'jogo_de_outro_bolao', :'orig', :'red', :'h1' .. :'h4'.
+\ir F09_cenarios.psql
+
+-- Bolão principal: 5 cotas (4 pagas -> 10.000 ct -> 10 jogos de 600? 4*2500=10000 -> 16 jogos;
+-- usamos 3 cotas pagas + 1 informada = 7500 ct, 10 jogos de 600 = 6000 ct com sobra?
+-- Atenção: montar_jogos exige sobra < preco_base_ct (600), então orcamento = 6000 ct = 3 cotas de 2000 ct
+-- (10 jogos exatos de 600 ct = 6000 ct, sobra 0) + 1 cota informada (fica fora de cota_elegivel).
+select pg_temp.concurso_sorteio() as _concurso_f10 \gset
+select pg_temp.bolao_fechavel(4, 3, 1, 2000) as bolao \gset
+select pg_temp.selar_para_teste(:'bolao', 10) as _lista_f10 \gset
+
+select organizador_id as organizador from public.bolao where id = :'bolao' \gset
+select bp.perfil_id as coorganizador
+  from public.bolao_papel bp
+ where bp.bolao_id = :'bolao' and bp.papel = 'coorganizador' and bp.ativo
+ limit 1 \gset
+
+select p.perfil_id as participante_pago
+  from public.cota_elegivel ce
+  join public.fechamento f on f.id = ce.fechamento_id
+  join public.participante p on p.id = ce.titular_id
+ where f.bolao_id = :'bolao'
+ order by ce.numero
+ limit 1 \gset
+
+select :'participante_pago' as participante \gset
+
+select p.perfil_id as participante_fora_do_jogo
+  from public.participante p
+ where p.bolao_id = :'bolao'
+   and p.perfil_id is not null
+   and not exists (
+     select 1
+       from public.cota_elegivel ce
+       join public.fechamento f on f.id = ce.fechamento_id
+      where f.bolao_id = :'bolao' and ce.titular_id = p.id
+   )
+ limit 1 \gset
+
+select testes.criar_usuario(pg_temp.proximo_telefone(), 'Estranho F10') as estranho \gset
+select testes.aceitar_documentos(:'estranho') as _doc_estranho \gset
+
+select pg_temp.jogo_da_ordem(:'bolao', 1) as jogo1 \gset
+select pg_temp.jogo_da_ordem(:'bolao', 2) as jogo2 \gset
+
+-- Bolão 2: 2 jogos de 600 ct (1 cota paga de 1200 ct, sobra 0), compartilhando organizador e coorganizador.
+select pg_temp.bolao_fechavel(1, 1, 0, 1200) as bolao2 \gset
+select pg_temp.selar_para_teste(:'bolao2', 2) as _lista_f10_2 \gset
+update public.bolao_papel set ativo = false where bolao_id = :'bolao2' and papel in ('organizador', 'coorganizador');
+update public.bolao set organizador_id = :'organizador' where id = :'bolao2';
+select testes.dar_papel(:'bolao2', :'organizador', 'organizador') as _p_org2 \gset
+select testes.dar_papel(:'bolao2', :'coorganizador', 'coorganizador') as _p_coorg2 \gset
+select pg_temp.jogo_da_ordem(:'bolao2', 1) as jogo_de_outro_bolao \gset
+select pg_temp.jogo_da_ordem(:'bolao2', 2) as _jogo2_bolao2 \gset
+
+-- Bolão fechado ainda sem selo, com o mesmo organizador.
+select pg_temp.bolao_fechavel(2, 2, 0, 1200) as bolao_fechado \gset
+update public.bolao set config_versao_id = pg_temp.config_f09() where id = :'bolao_fechado';
+update public.bolao_papel set ativo = false where bolao_id = :'bolao_fechado' and papel = 'organizador';
+update public.bolao set organizador_id = :'organizador' where id = :'bolao_fechado';
+select testes.dar_papel(:'bolao_fechado', :'organizador', 'organizador') as _p_org_fechado \gset
+select set_config('cota.agora', '2026-12-30 18:00:00-03', true) as _cfg_agora_f \gset
+select interno.fechar_bolao_servico(:'bolao_fechado') as _fech_f10 \gset
+select set_config('cota.agora', '', true) as _cfg_agora_limpo \gset
+
+-- Hashes de 32 bytes e metadados de arquivo para testes de evidência.
+select '\x1111111111111111111111111111111111111111111111111111111111111111'::bytea as h1,
+       '\x2222222222222222222222222222222222222222222222222222222222222222'::bytea as h2,
+       '\x3333333333333333333333333333333333333333333333333333333333333333'::bytea as h3,
+       '\x4444444444444444444444444444444444444444444444444444444444444444'::bytea as h4 \gset
+
+select gen_random_uuid() as _arq_orig_id, gen_random_uuid() as _arq_red_id \gset
+
+select jsonb_build_object(
+         'arquivo_id', :'_arq_orig_id',
+         'bucket', 'bilhetes-originais',
+         'storage_key', :'bolao' || '/' || :'_arq_orig_id' || '.jpg',
+         'mime', 'image/jpeg',
+         'bytes', 123456,
+         'hash_hex', '1111111111111111111111111111111111111111111111111111111111111111'
+       ) as orig,
+       jsonb_build_object(
+         'arquivo_id', :'_arq_red_id',
+         'bucket', 'bilhetes-publicos',
+         'storage_key', :'bolao' || '/' || :'_arq_red_id' || '.jpg',
+         'mime', 'image/jpeg',
+         'bytes', 98765,
+         'hash_hex', '5555555555555555555555555555555555555555555555555555555555555555'
+       ) as red \gset
+
+create or replace function pg_temp.preparar_evidencia_f10(
+  p_bolao uuid,
+  p_bolao2 uuid,
+  p_org uuid,
+  p_j1 uuid,
+  p_j2 uuid
+)
+returns void
+language plpgsql
+as $$
+declare
+  v_a_orig uuid := gen_random_uuid();
+  v_a_red uuid := gen_random_uuid();
+  v_bil uuid := gen_random_uuid();
+  v_h bytea := decode(repeat('aa', 32), 'hex');
+  v_h_red bytea := decode(repeat('bb', 32), 'hex');
+  v_seq bigint;
+begin
+  -- Objetos de Storage de exemplo para testar políticas de leitura da F10.1.
+  if exists (select 1 from storage.buckets where id = 'bilhetes-originais') then
+    insert into storage.objects (bucket_id, name)
+    values
+      ('bilhetes-originais', p_bolao::text || '/a.jpg'),
+      ('bilhetes-publicos', p_bolao::text || '/a.jpg');
+  end if;
+
+  if to_regclass('public.bilhete') is not null then
+    insert into public.arquivo (id, bolao_id, categoria, bucket, storage_key, mime, bytes, hash, criado_em, enviado_por)
+    values
+      (v_a_orig, p_bolao2, 'bilhete_original', 'bilhetes-originais', p_bolao2::text || '/' || v_a_orig || '.jpg', 'image/jpeg', 10000, v_h, '2026-12-31 10:00:00-03', p_org),
+      (v_a_red,  p_bolao2, 'bilhete_publico',  'bilhetes-publicos',  p_bolao2::text || '/' || v_a_red  || '.jpg', 'image/jpeg', 8000,  v_h_red, '2026-12-31 10:00:00-03', p_org);
+
+    v_seq := public.registrar_evento(p_bolao2, 'foto_publicada', p_org,
+      jsonb_build_object('bilhete_id', v_bil, 'jogos', jsonb_build_array(1, 2)));
+
+    insert into public.bilhete (id, bolao_id, arquivo_original_id, arquivo_redigido_id, hash_original, recebido_em, classificacao, origem_captura, enviado_por, evento_seq)
+    values (v_bil, p_bolao2, v_a_orig, v_a_red, v_h, '2026-12-31 10:00:00-03', 'no_prazo', 'camera', p_org, v_seq);
+
+    insert into public.bilhete_jogo (bilhete_id, jogo_id, registro_versao)
+    values (v_bil, p_j1, null), (v_bil, p_j2, null);
+  end if;
+end $$;
+
+select pg_temp.preparar_evidencia_f10(:'bolao', :'bolao2', :'organizador', :'jogo_de_outro_bolao', :'_jogo2_bolao2') as _prep_f10 \gset

@@ -48,7 +48,7 @@ select is((select max(seq) from public.evento_auditoria where bolao_id = :'b'), 
 -- imutável mesmo para o dono
 select throws_ok(format($$ update public.evento_auditoria set tipo = 'adulterado' where bolao_id = %L $$, :'b'), 'P0001', 'auditoria_imutavel');
 select throws_ok(format($$ delete from public.evento_auditoria where bolao_id = %L $$, :'b'), 'P0001', 'auditoria_imutavel');
-select throws_ok($$ truncate public.evento_auditoria $$, 'P0001', 'auditoria_imutavel', 'truncate barrado');
+select throws_ok($$ truncate public.evento_auditoria cascade $$, 'P0001', 'auditoria_imutavel', 'truncate barrado');
 select throws_ok(format($$ delete from public.bolao where id = %L $$, :'b'), '23503', null, 'bolão com eventos não se apaga');
 -- privilégios
 select ok(not has_table_privilege('service_role', 'public.evento_auditoria', 'INSERT') and not has_table_privilege('service_role', 'public.evento_auditoria', 'UPDATE')
