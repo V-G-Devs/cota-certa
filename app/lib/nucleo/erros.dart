@@ -55,6 +55,29 @@ const Map<String, String> _mensagens = {
   'documento_imutavel': _generica,
   'documento_hash_invalido': _generica,
   'aceite_imutavel': _generica,
+  // F04 — criar e publicar bolão
+  'nome_bolao_invalido': 'O nome precisa ter de 3 a 40 letras.',
+  'cor_invalida': _generica,
+  'concurso_indisponivel': 'Este concurso não está aceitando bolões.',
+  'cota_invalida': 'Informe um valor de cota maior que zero.',
+  'total_cotas_invalido': 'Quantidade de cotas fora do limite.',
+  'max_por_pessoa_invalido': 'O máximo por pessoa precisa ficar entre 1 e o total de cotas.',
+  'arrecadacao_insuficiente': 'Com esses valores não dá para comprar nem um jogo.',
+  'fechamento_no_passado': 'Escolha um horário de fechamento no futuro.',
+  'fechamento_apos_maximo': 'O fechamento passou do horário máximo.',
+  'selo_apos_abertura_lotericas':
+      'Com esse fechamento, o selo automático cairia depois da abertura das lotéricas.',
+  'chave_pix_invalida': 'Chave Pix inválida para o tipo escolhido.',
+  'chave_pix_ausente': 'Informe a chave Pix antes de publicar.',
+  'nome_recebedor_invalido': 'Informe o nome de quem recebe, como aparece no banco.',
+  'modo_pix_indisponivel': 'O modo automático ainda não está disponível.',
+  'estado_invalido': 'Esta ação não vale no estado atual do bolão.',
+  'regras_travadas': 'As regras travaram no primeiro pagamento e não mudam mais.',
+  'campo_desconhecido': _generica,
+  'campo_invalido': 'Confira os dados informados.',
+  'cifra_indisponivel': _generica,
+  'cursor_invalido': _generica,
+  'ocupacao_invalida': _generica,
 };
 
 String mensagemDoCodigo(String codigo) => _mensagens[codigo] ?? _generica;

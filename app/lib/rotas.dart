@@ -12,6 +12,8 @@ import 'funcionalidades/conta/estado/minha_conta.dart';
 import 'funcionalidades/conta/telas/excluir_conta_tela.dart';
 import 'funcionalidades/conta/telas/minha_conta_tela.dart';
 import 'funcionalidades/conta/telas/termos_tela.dart';
+import 'funcionalidades/criar_bolao/telas/b01_nome_tela.dart';
+import 'funcionalidades/criar_bolao/telas/b02_cotas_tela.dart';
 import 'funcionalidades/inicio/telas/inicio_tela.dart';
 import 'nucleo/tela_nao_encontrada.dart';
 
@@ -19,6 +21,10 @@ import 'nucleo/tela_nao_encontrada.dart';
 class _Reavaliar extends ChangeNotifier {
   void avisar() => notifyListeners();
 }
+
+/// Passos 2 a 4 do assistente precisam do rascunho; sem ele, volta ao passo 1.
+String? _exigeRascunho(GoRouterState state) =>
+    (state.uri.queryParameters['rascunho'] ?? '').isEmpty ? '/bolao/novo/nome' : null;
 
 /// Rotas do app. Cada fase acrescenta as suas (02-frontend.md §2).
 final rotasProvider = Provider<GoRouter>((ref) {
@@ -64,6 +70,16 @@ final rotasProvider = Provider<GoRouter>((ref) {
         ),
       ),
       GoRoute(path: '/privacidade/excluir-conta', builder: (context, state) => const ExcluirContaTela()),
+      // F04: assistente de criação. Sem `rascunho`, só B01 abre (cria o rascunho).
+      GoRoute(
+        path: '/bolao/novo/nome',
+        builder: (context, state) => B01NomeTela(rascunhoId: state.uri.queryParameters['rascunho']),
+      ),
+      GoRoute(
+        path: '/bolao/novo/cotas',
+        redirect: (context, state) => _exigeRascunho(state),
+        builder: (context, state) => B02CotasTela(rascunhoId: state.uri.queryParameters['rascunho']!),
+      ),
     ],
     errorBuilder: (context, state) => const TelaNaoEncontrada(),
   );

@@ -56,17 +56,17 @@ void main() {
       expect(mensagemDoCodigo(c), 'Algo deu errado. Tente de novo.', reason: c);
     }
   });
-  test('todo código lançado pelas migrations da F02 e da F03 está no catálogo', () {
+  test('todo código lançado pelas migrations da F02, F03 e F04 está no catálogo', () {
     final arquivos = Directory('../supabase/migrations')
         .listSync()
         .whereType<File>()
-        .where((f) => RegExp(r'^0[23]\d\d_.*\.sql$').hasMatch(f.uri.pathSegments.last));
+        .where((f) => RegExp(r'^0[234]\d\d_.*\.sql$').hasMatch(f.uri.pathSegments.last));
     expect(arquivos, isNotEmpty);
     final codigos = {
       for (final f in arquivos)
-        for (final m in RegExp(r"falhar\('([a-z0-9_]+)'\)").allMatches(f.readAsStringSync())) m.group(1)!,
+        for (final m in RegExp(r"falhar\('([a-z0-9_]+)'").allMatches(f.readAsStringSync())) m.group(1)!,
     };
-    expect(codigos, contains('revisao_conflito'));
+    expect(codigos, containsAll(['revisao_conflito', 'chave_pix_ausente', 'campo_invalido', 'cifra_indisponivel']));
     for (final c in codigos) {
       expect(codigoConhecido(c), isTrue, reason: c);
     }
@@ -76,5 +76,26 @@ void main() {
     expect(mensagemDoCodigo('confirmacao_invalida'), 'Digite EXCLUIR para confirmar.');
     expect(mensagemDoCodigo('pedido_nao_encontrado'), 'Protocolo ou recibo não confere.');
     expect(mensagemDoCodigo('telefone_invalido'), 'Confira o número com DDD.');
+  });
+  test('mensagens da F04 em pt-BR', () {
+    const esperadas = {
+      'nome_bolao_invalido': 'O nome precisa ter de 3 a 40 letras.',
+      'concurso_indisponivel': 'Este concurso não está aceitando bolões.',
+      'cota_invalida': 'Informe um valor de cota maior que zero.',
+      'total_cotas_invalido': 'Quantidade de cotas fora do limite.',
+      'max_por_pessoa_invalido': 'O máximo por pessoa precisa ficar entre 1 e o total de cotas.',
+      'arrecadacao_insuficiente': 'Com esses valores não dá para comprar nem um jogo.',
+      'fechamento_no_passado': 'Escolha um horário de fechamento no futuro.',
+      'fechamento_apos_maximo': 'O fechamento passou do horário máximo.',
+      'selo_apos_abertura_lotericas':
+          'Com esse fechamento, o selo automático cairia depois da abertura das lotéricas.',
+      'chave_pix_invalida': 'Chave Pix inválida para o tipo escolhido.',
+      'chave_pix_ausente': 'Informe a chave Pix antes de publicar.',
+      'nome_recebedor_invalido': 'Informe o nome de quem recebe, como aparece no banco.',
+      'modo_pix_indisponivel': 'O modo automático ainda não está disponível.',
+      'estado_invalido': 'Esta ação não vale no estado atual do bolão.',
+      'regras_travadas': 'As regras travaram no primeiro pagamento e não mudam mais.',
+    };
+    esperadas.forEach((c, m) => expect(mensagemDoCodigo(c), m, reason: c));
   });
 }
