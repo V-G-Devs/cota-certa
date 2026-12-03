@@ -1,18 +1,64 @@
+import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import 'funcionalidades/auth/estado/redirecionamento.dart';
+import 'funcionalidades/auth/estado/sessao.dart';
+import 'funcionalidades/conta/estado/minha_conta.dart';
 import 'funcionalidades/entrada/telas/tela_abertura.dart';
 import 'nucleo/tela_nao_encontrada.dart';
 
+/// Avisa o go_router para reavaliar o redirecionamento.
+class _Reavaliar extends ChangeNotifier {
+  void avisar() => notifyListeners();
+}
+
+/// Tela provisória das rotas cuja tela chega nas próximas tarefas da F03.
+class _Provisoria extends StatelessWidget {
+  const _Provisoria(this.titulo);
+  final String titulo;
+  @override
+  Widget build(BuildContext context) => Center(child: Text(titulo));
+}
+
 /// Rotas do app. Cada fase acrescenta as suas (02-frontend.md §2).
 final rotasProvider = Provider<GoRouter>((ref) {
+  final reavaliar = _Reavaliar();
+  ref.listen(sessaoProvider, (_, _) => reavaliar.avisar());
+  ref.listen(minhaContaProvider, (_, _) => reavaliar.avisar());
+
   final rotas = GoRouter(
     initialLocation: '/',
+    refreshListenable: reavaliar,
+    redirect: (context, state) {
+      // Rota que não existe vai direto para a página não encontrada, com ou sem login.
+      if (state.fullPath == null || state.fullPath!.isEmpty) return null;
+      final logado = ref.read(sessaoProvider) != null;
+      final conta = ref.read(minhaContaProvider).value;
+      return decidirRedirecionamento(
+        destino: state.uri,
+        logado: logado,
+        nuncaAceitou: conta == null ? null : !conta.jaAceitou,
+      );
+    },
     routes: [
       GoRoute(path: '/', builder: (context, state) => const TelaAbertura()),
+      GoRoute(path: '/onboarding', builder: (context, state) => const _Provisoria('Onboarding')),
+      GoRoute(path: '/entrar', builder: (context, state) => const _Provisoria('Entrar')),
+      GoRoute(path: '/entrar/codigo', builder: (context, state) => const _Provisoria('Código')),
+      GoRoute(path: '/inicio', builder: (context, state) => const _Provisoria('Início')),
+      GoRoute(path: '/perfil', builder: (context, state) => const _Provisoria('Minha conta')),
+      GoRoute(path: '/conta/termos', builder: (context, state) => const _Provisoria('Termos e privacidade')),
+      GoRoute(
+        path: '/privacidade/excluir-conta',
+        builder: (context, state) => const _Provisoria('Excluir conta'),
+      ),
     ],
     errorBuilder: (context, state) => const TelaNaoEncontrada(),
   );
-  ref.onDispose(rotas.dispose);
+  ref.onDispose(() {
+    rotas.dispose();
+    reavaliar.dispose();
+  });
   return rotas;
 });

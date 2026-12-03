@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:cota_certa/nucleo/erros.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -53,5 +55,26 @@ void main() {
     ]) {
       expect(mensagemDoCodigo(c), 'Algo deu errado. Tente de novo.', reason: c);
     }
+  });
+  test('todo código lançado pelas migrations da F02 e da F03 está no catálogo', () {
+    final arquivos = Directory('../supabase/migrations')
+        .listSync()
+        .whereType<File>()
+        .where((f) => RegExp(r'^0[23]\d\d_.*\.sql$').hasMatch(f.uri.pathSegments.last));
+    expect(arquivos, isNotEmpty);
+    final codigos = {
+      for (final f in arquivos)
+        for (final m in RegExp(r"falhar\('([a-z0-9_]+)'\)").allMatches(f.readAsStringSync())) m.group(1)!,
+    };
+    expect(codigos, contains('revisao_conflito'));
+    for (final c in codigos) {
+      expect(codigoConhecido(c), isTrue, reason: c);
+    }
+  });
+  test('mensagens da F03 em pt-BR', () {
+    expect(mensagemDoCodigo('revisao_conflito'), 'Seus dados mudaram em outro aparelho. Confira e salve de novo.');
+    expect(mensagemDoCodigo('confirmacao_invalida'), 'Digite EXCLUIR para confirmar.');
+    expect(mensagemDoCodigo('pedido_nao_encontrado'), 'Protocolo ou recibo não confere.');
+    expect(mensagemDoCodigo('telefone_invalido'), 'Confira o número com DDD.');
   });
 }

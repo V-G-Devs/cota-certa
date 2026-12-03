@@ -1,0 +1,41 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
+
+import '../../../nucleo/supabase.dart';
+import '../dados/autenticacao_repositorio.dart';
+
+final authProvider = Provider<GoTrueClient>((ref) => ref.watch(supabaseProvider).auth);
+
+/// Sessão atual. Começa síncrona com `currentSession` (o redirecionamento não espera) e segue
+/// `onAuthStateChange` (login, renovação, saída).
+class SessaoNotifier extends Notifier<Session?> {
+  @override
+  Session? build() {
+    final auth = ref.watch(authProvider);
+    final sub = auth.onAuthStateChange.listen((e) => state = e.session);
+    ref.onDispose(sub.cancel);
+    return auth.currentSession;
+  }
+}
+
+final sessaoProvider = NotifierProvider<SessaoNotifier, Session?>(SessaoNotifier.new);
+
+final autenticacaoRepositorioProvider =
+    Provider<AutenticacaoRepositorio>((ref) => AutenticacaoRepositorio(ref.watch(authProvider)));
+
+/// Login em andamento entre A03 e A04.
+class FluxoLogin {
+  final String telefoneE164;
+  final String? redirectTo;
+  final bool reautenticar;
+  const FluxoLogin({required this.telefoneE164, this.redirectTo, this.reautenticar = false});
+}
+
+class FluxoLoginNotifier extends Notifier<FluxoLogin?> {
+  @override
+  FluxoLogin? build() => null;
+  void iniciar(FluxoLogin fluxo) => state = fluxo;
+  void limpar() => state = null;
+}
+
+final fluxoLoginProvider = NotifierProvider<FluxoLoginNotifier, FluxoLogin?>(FluxoLoginNotifier.new);
