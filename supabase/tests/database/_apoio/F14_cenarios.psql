@@ -1,0 +1,9 @@
+-- Cenário comum da F14. Uso: \ir _apoio/F14_cenarios.psql (dentro de begin … rollback, depois de plan()).
+-- :perfil_a, :perfil_b, :perfil_c com conta; :org organizador do bolão :bolao "Bolão da Firma"
+-- (aberto, fechamento 30/12/2026 18:00 de Brasília). Dados fictícios.
+select testes.criar_usuario('+5569999991401', 'Alice Teste') as perfil_a \gset
+select testes.criar_usuario('+5569999991402', 'Beto Teste') as perfil_b \gset
+select testes.criar_usuario('+5569999991403', 'Caio Teste') as perfil_c \gset
+select testes.criar_usuario('+5569999991404', 'Carlos Organizador') as org \gset
+select testes.criar_bolao(:'org', 'aberto', 'Bolão da Firma') as bolao \gset
+update public.bolao set fecha_em = '2026-12-30 18:00-03' where id = :'bolao';

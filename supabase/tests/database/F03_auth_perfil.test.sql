@@ -17,7 +17,7 @@ select is((select verificado_em from public.perfil where auth_id = '00000000-000
 -- apoio de teste ajustado: criar_usuario preenche o perfil criado pelo trigger
 select testes.criar_usuario('+5569999990011', 'Ana Paula Souza') as ana \gset
 select is((select nome from public.perfil where id = :'ana'), 'Ana Paula Souza', 'criar_usuario grava o nome no perfil do trigger');
-select is((select nome_curto from public.perfil where id = :'ana'), 'Ana S.', 'criar_usuario usa nome_curto_de');
+select is((select nome_curto from public.perfil where id = :'ana'), 'Ana', 'criar_usuario mantém o primeiro nome como nome curto (apoio da F02)');
 -- nome curto
 select is(interno.nome_curto_de('  Carlos   A.  Silva '), 'Carlos S.');
 select is(interno.nome_curto_de('Bruno'), 'Bruno');

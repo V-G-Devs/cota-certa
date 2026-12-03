@@ -16,7 +16,7 @@ begin
   values (v_auth, '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated',
           p_telefone, now(), now(), now());
   update public.perfil
-     set nome = p_nome, nome_curto = interno.nome_curto_de(p_nome), verificado_em = now()
+     set nome = p_nome, nome_curto = split_part(p_nome, ' ', 1), verificado_em = now()
    where auth_id = v_auth
   returning id into v_perfil;
   return v_perfil;
