@@ -120,7 +120,8 @@ if (import.meta.main) {
                     ${args.resultadoId}::uuid,
                     ${args.operadorId}::uuid,
                     ${args.dezenas}::smallint[],
-                    ${faixasJson}
+                    ${faixasJson},
+                    ${args.chave}::text
                   ) r
               `;
               return rows[0];

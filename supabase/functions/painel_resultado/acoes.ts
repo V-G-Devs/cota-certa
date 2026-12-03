@@ -70,6 +70,8 @@ export type DepsPainel = {
     operadorId: string;
     dezenas: number[];
     faixas: Record<string, unknown>;
+    /** Chave da ação de confirmar: o reenvio com a mesma chave devolve o resultado da primeira vez. */
+    chave: string | null;
   }): Promise<ResultadoRegistro>;
   dispararProcessamento(concursoId: string): Promise<void>;
 };
@@ -206,7 +208,10 @@ export function criarHandler(deps: DepsPainel): (req: Request) => Promise<Respon
         if (
           typeof corpo.resultado_id !== "string" ||
           !corpo.resultado_id ||
-          !dezenasValidasEntrada(corpo.dezenas)
+          !dezenasValidasEntrada(corpo.dezenas) ||
+          !(corpo.chave === undefined || corpo.chave === null ||
+            (typeof corpo.chave === "string" && corpo.chave.length >= 8 &&
+              corpo.chave.length <= 200))
         ) {
           return jsonResposta(400, { codigo: "campo_invalido" });
         }
@@ -215,6 +220,7 @@ export function criarHandler(deps: DepsPainel): (req: Request) => Promise<Respon
           operadorId,
           dezenas: corpo.dezenas,
           faixas: objetoJson(corpo.faixas),
+          chave: typeof corpo.chave === "string" ? corpo.chave : null,
         });
         if (resultado.estado === "oficial") {
           try {

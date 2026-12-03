@@ -24,6 +24,7 @@ set session_replication_role = replica;
 delete from public.resultado_confirmacao where resultado_id in (select r.id from public.resultado r join public.concurso c on c.id = r.concurso_id where c.numero = $NUMERO);
 delete from public.resultado where concurso_id in (select id from public.concurso where numero = $NUMERO);
 delete from public.concurso where numero = $NUMERO;
+delete from public.comando_idempotente where escopo in (select 'confirmar_resultado:' || p.id from public.perfil p join auth.users u on u.id = p.auth_id where u.phone in ('$FONE_A', '$FONE_B', '$FONE_C'));
 delete from public.equipe_papel where perfil_id in (select p.id from public.perfil p join auth.users u on u.id = p.auth_id where u.phone in ('$FONE_A', '$FONE_B', '$FONE_C'));
 delete from public.perfil where auth_id in (select id from auth.users where phone in ('$FONE_A', '$FONE_B', '$FONE_C'));
 delete from auth.users where phone in ('$FONE_A', '$FONE_B', '$FONE_C');
@@ -89,7 +90,9 @@ confere "ninguém confirma em nome de outra pessoa" "ERROR:  sem_permissao" \
 confere "segunda pessoa com dezena diferente não confirma" "ERROR:  conteudo_diferente" \
   "$(erro $BIA "select interno.confirmar_resultado('$RID', '$PB', '{4,10,17,29,44,56}', '{}');")"
 confere "segunda pessoa diferente sobre o mesmo hash torna oficial" "oficial" \
-  "$(echo "select (interno.confirmar_resultado('$RID', '$PB', $DZ, '{}')).estado;" | psql_como $BIA)"
+  "$(echo "select (interno.confirmar_resultado('$RID', '$PB', $DZ, '{}', 'conf-sessao-bia-01')).estado;" | psql_como $BIA)"
+confere "reenvio da mesma ação (mesma chave) devolve o oficial" "oficial"   "$(echo "select (interno.confirmar_resultado('$RID', '$PB', $DZ, '{}', 'conf-sessao-bia-01')).estado;" | psql_como $BIA)"
+confere "outra ação da mesma pessoa continua recusada" "ERROR:  versao_desatualizada"   "$(erro $BIA "select interno.confirmar_resultado('$RID', '$PB', $DZ, '{}', 'conf-sessao-bia-02');")"
 confere "duas confirmações de pessoas diferentes, com vínculo registrado" "2|2|2" \
   "$(echo "select count(*) || '|' || count(distinct operador_id) || '|' || count(*) filter (where vinculo ? 'tem_vinculo') from public.resultado_confirmacao where resultado_id = '$RID';" | psql_como postgres)"
 

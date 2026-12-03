@@ -129,16 +129,20 @@ class PainelResultadoRepositorio {
     return VersaoResultado.fromJson(dados['resultado'] as Map<String, dynamic>);
   }
 
+  /// [chave] identifica a ação de confirmar: o reenvio com a mesma chave (depois de uma falha de rede)
+  /// devolve o resultado da primeira vez em vez de `operador_repetido`.
   Future<VersaoResultado> confirmar(
     String resultadoId,
     List<int> dezenas,
-    Map<String, dynamic> faixas,
-  ) async {
+    Map<String, dynamic> faixas, {
+    String? chave,
+  }) async {
     final dados = await _chamar({
       'acao': 'confirmar',
       'resultado_id': resultadoId,
       'dezenas': dezenas,
       'faixas': faixas,
+      'chave': ?chave,
     });
     return VersaoResultado.fromJson(dados['resultado'] as Map<String, dynamic>);
   }

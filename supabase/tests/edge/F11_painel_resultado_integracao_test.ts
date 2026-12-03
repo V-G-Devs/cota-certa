@@ -2,7 +2,8 @@
 // com JWT de pessoas reais. O operador sai do JWT, nunca do corpo; pessoa sem papel `resultado` recebe
 // 403; a segunda pessoa não vê as dezenas da proposta antes de digitar (L-70); quem propôs não confirma
 // de novo; dezena diferente não confirma; a segunda pessoa diferente torna o resultado oficial e as duas
-// confirmações ficam gravadas com o vínculo; dezena fora de 1..60 nunca é gravada.
+// confirmações ficam gravadas com o vínculo; o reenvio com a mesma chave devolve o oficial sem gravar de
+// novo; dezena fora de 1..60 nunca é gravada.
 // Rodar com o stack completo (`supabase start`): `deno test --allow-net --allow-env --allow-read supabase/tests/edge/`.
 import { assert, assertEquals } from "jsr:@std/assert@1";
 import postgres from "npm:postgres@3";
@@ -72,6 +73,8 @@ Deno.test("painel_resultado com JWT real: duas pessoas diferentes sobre o mesmo 
       await tx`delete from public.resultado_confirmacao where resultado_id in (${resultados})`;
       await tx`delete from public.resultado where id in (${resultados})`;
       await tx`delete from public.concurso where numero = ${numero}`;
+      await tx`delete from public.comando_idempotente where escopo in (select 'confirmar_resultado:' || p.id
+                 from public.perfil p join auth.users u on u.id = p.auth_id where u.phone = any(${fones}::text[]))`;
       await tx`delete from public.equipe_papel where perfil_id in (select p.id from public.perfil p
                  join auth.users u on u.id = p.auth_id where u.phone = any(${fones}::text[]))`;
       await tx`delete from public.perfil where auth_id in (select id from auth.users where phone = any(${fones}::text[]))`;
@@ -127,6 +130,7 @@ Deno.test("painel_resultado com JWT real: duas pessoas diferentes sobre o mesmo 
     });
 
     let resultadoId = "";
+    const chaveBia = crypto.randomUUID();
     await t.step("ana propõe; o operador vem do JWT mesmo com outro no corpo", async () => {
       const r = await painel(jwtAna, {
         acao: "propor",
@@ -186,6 +190,7 @@ Deno.test("painel_resultado com JWT real: duas pessoas diferentes sobre o mesmo 
           dezenas,
           faixas: {},
           operador_id: ana.id,
+          chave: chaveBia,
         });
         assertEquals(r.status, 200);
         assertEquals((r.json.resultado as Record<string, unknown>).estado, "oficial");
@@ -194,6 +199,33 @@ Deno.test("painel_resultado com JWT real: duas pessoas diferentes sobre o mesmo 
           from public.resultado_confirmacao where resultado_id = ${resultadoId} order by confirmado_em`;
         assertEquals(conf.map((c) => c.operador_id), [ana.id, bia.id]);
         assertEquals(conf.map((c) => c.tem_vinculo), [false, false]);
+      },
+    );
+
+    await t.step(
+      "bia repete Confirmar com a mesma chave (resposta perdida): recebe o oficial, sem gravar de novo",
+      async () => {
+        const r = await painel(jwtBia, {
+          acao: "confirmar",
+          resultado_id: resultadoId,
+          dezenas,
+          faixas: {},
+          chave: chaveBia,
+        });
+        assertEquals(r.status, 200);
+        const res = r.json.resultado as Record<string, unknown>;
+        assertEquals([res.id, res.estado], [resultadoId, "oficial"]);
+        const outra = await painel(jwtBia, {
+          acao: "confirmar",
+          resultado_id: resultadoId,
+          dezenas,
+          faixas: {},
+          chave: crypto.randomUUID(),
+        });
+        assertEquals(outra.status, 409, "outra ação da bia continua recusada");
+        const [{ n }] = await sql<{ n: number }[]>`
+          select count(*)::int as n from public.resultado_confirmacao where resultado_id = ${resultadoId}`;
+        assertEquals(n, 2);
       },
     );
   } finally {

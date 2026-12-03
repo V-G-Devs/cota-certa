@@ -18,6 +18,7 @@ class _RepositorioFalso extends PainelResultadoRepositorio {
     String resultadoId,
     List<int> dezenas,
     Map<String, dynamic> faixas,
+    String? chave,
   )? aoConfirmar;
   final Future<VersaoResultado> Function(
     String concursoId,
@@ -56,10 +57,11 @@ class _RepositorioFalso extends PainelResultadoRepositorio {
   Future<VersaoResultado> confirmar(
     String resultadoId,
     List<int> dezenas,
-    Map<String, dynamic> faixas,
-  ) async {
+    Map<String, dynamic> faixas, {
+    String? chave,
+  }) async {
     if (aoConfirmar != null) {
-      return aoConfirmar!(resultadoId, dezenas, faixas);
+      return aoConfirmar!(resultadoId, dezenas, faixas, chave);
     }
     return VersaoResultado(
       id: resultadoId,
@@ -135,7 +137,7 @@ void main() {
   testWidgets('erro conteudo_diferente exibe mensagem traduzida', (t) async {
     final repo = _RepositorioFalso(
       versoes: [_versaoPendente],
-      aoConfirmar: (_, _, _) async {
+      aoConfirmar: (_, _, _, _) async {
         throw ErroApp('conteudo_diferente', mensagemDoCodigo('conteudo_diferente'));
       },
     );
@@ -230,5 +232,63 @@ void main() {
 
     expect(dezenasEnviadas, [4, 10, 17, 29, 44, 55]);
     expect(find.text('Outra pessoa da equipe precisa confirmar.'), findsOneWidget);
+  });
+
+  testWidgets('repetir Confirmar depois de falha de rede reenvia a mesma chave; nova abertura, nova chave', (t) async {
+    final chaves = <String?>[];
+    final repo = _RepositorioFalso(
+      versoes: [_versaoPendente],
+      aoConfirmar: (resultadoId, dezenas, faixas, chave) async {
+        chaves.add(chave);
+        if (chaves.length == 1) {
+          throw ErroApp('rede', 'Sem conexão. Tente de novo.');
+        }
+        return VersaoResultado(
+          id: resultadoId,
+          versao: 1,
+          estado: 'provisorio',
+          origem: 'api_caixa',
+          faixas: faixas,
+          criadoEm: DateTime.utc(2026, 12, 31, 23, 5),
+          confirmacoes: 1,
+          confirmadoPeloOperador: true,
+          dezenas: dezenas,
+        );
+      },
+    );
+    await t.pumpWidget(_montar(repo));
+    await t.pumpAndSettle();
+
+    Future<void> abrirEDigitar() async {
+      await t.tap(find.widgetWithText(FilledButton, 'Confirmar'));
+      await t.pumpAndSettle();
+      final campos = find.byType(TextField);
+      final digitadas = ['04', '10', '17', '29', '44', '55'];
+      for (var i = 0; i < 6; i++) {
+        await t.enterText(campos.at(i), digitadas[i]);
+      }
+      await t.pump();
+      await t.tap(find.widgetWithText(FilledButton, 'Continuar'));
+      await t.pumpAndSettle();
+    }
+
+    await abrirEDigitar();
+    await t.tap(find.widgetWithText(FilledButton, 'Confirmar resultado'));
+    await t.pumpAndSettle();
+    expect(find.text('Sem conexão. Tente de novo.'), findsOneWidget);
+
+    await t.tap(find.widgetWithText(FilledButton, 'Confirmar resultado'));
+    await t.pumpAndSettle();
+    expect(find.text('Outra pessoa da equipe precisa confirmar.'), findsOneWidget);
+
+    await abrirEDigitar();
+    await t.tap(find.widgetWithText(FilledButton, 'Confirmar resultado'));
+    await t.pumpAndSettle();
+
+    expect(chaves, hasLength(3));
+    expect(chaves[0], isNotNull);
+    expect(chaves[0]!.length, greaterThanOrEqualTo(8));
+    expect(chaves[1], chaves[0], reason: 'o reenvio da mesma ação usa a mesma chave');
+    expect(chaves[2], isNot(chaves[0]), reason: 'outra abertura da confirmação é outra ação');
   });
 }

@@ -199,3 +199,40 @@ Deno.test("erro conteudo_diferente da RPC vira 409 com o codigo", async () => {
   assertEquals(resp.status, 409);
   assertEquals(await resp.json(), { codigo: "conteudo_diferente" });
 });
+
+Deno.test("confirmar repassa a chave de acao do corpo (reenvio depois de falha de rede)", async () => {
+  const chaves: (string | null)[] = [];
+  const handler = criarHandler(
+    criarDepsBase({
+      confirmarResultado: (args) => {
+        chaves.push(args.chave);
+        return Promise.reject(new ErroPainel("conteudo_diferente", 409));
+      },
+    }),
+  );
+  const pedir = (corpo: Record<string, unknown>) =>
+    handler(
+      new Request("http://localhost/painel_resultado", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: "Bearer jwt-bia" },
+        body: JSON.stringify({
+          acao: "confirmar",
+          resultado_id: "r1",
+          dezenas: [4, 10, 17, 29, 44, 55],
+          faixas: {},
+          ...corpo,
+        }),
+      }),
+    );
+
+  await pedir({ chave: "6f1d2c3b-aaaa-4bbb-8ccc-000000000001" });
+  await pedir({});
+  assertEquals(chaves, ["6f1d2c3b-aaaa-4bbb-8ccc-000000000001", null]);
+
+  for (const chave of ["curta", 42, "x".repeat(201)]) {
+    const resp = await pedir({ chave });
+    assertEquals(resp.status, 400);
+    assertEquals(await resp.json(), { codigo: "campo_invalido" });
+  }
+  assertEquals(chaves.length, 2);
+});

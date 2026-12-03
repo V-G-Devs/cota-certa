@@ -1,6 +1,7 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:uuid/uuid.dart';
 
 import '../../nucleo/erros.dart';
 import '../../nucleo/formatacao.dart';
@@ -45,6 +46,10 @@ class _X09CorpoState extends ConsumerState<_X09Corpo> {
   bool _enviando = false;
   List<VersaoResultado> _versoes = const [];
   VersaoResultado? _alvoConfirmacao;
+
+  /// Uma chave por abertura da confirmação: repetir "Confirmar resultado" depois de uma falha
+  /// reenvia a mesma ação; abrir a confirmação de novo é outra ação.
+  String? _chaveConfirmacao;
   String? _erro;
   String? _avisoSucesso;
 
@@ -140,6 +145,7 @@ class _X09CorpoState extends ConsumerState<_X09Corpo> {
     _limparDezenas();
     setState(() {
       _alvoConfirmacao = versao;
+      _chaveConfirmacao = const Uuid().v4();
       _modo = _ModoX09.confirmarPasso1;
       _erro = null;
       _avisoSucesso = null;
@@ -241,7 +247,7 @@ class _X09CorpoState extends ConsumerState<_X09Corpo> {
 
     try {
       final repo = ref.read(painelResultadoRepositorioProvider);
-      final res = await repo.confirmar(alvo.id, dezenas, alvo.faixas);
+      final res = await repo.confirmar(alvo.id, dezenas, alvo.faixas, chave: _chaveConfirmacao);
       if (!mounted) return;
       final mensagem = switch (res.estado) {
         'oficial' => 'Resultado oficial. Os bolões estão sendo conferidos.',
