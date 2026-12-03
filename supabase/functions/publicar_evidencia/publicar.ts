@@ -1,7 +1,14 @@
 // Lógica pura e handler HTTP da Edge `publicar_evidencia` (F10.4).
 // Valida magic bytes, recalcula SHA-256 no servidor, borra o código de controle e registra no banco.
 import { sha256Hex } from "../_shared/dominio/hash.ts";
-import { type Area, areaValida, borrarArea, detectarMime } from "./imagem.ts";
+import {
+  type Area,
+  areaValida,
+  borrarArea,
+  detectarMime,
+  dimensoesImagem,
+  MAX_PIXELS,
+} from "./imagem.ts";
 
 export const TAMANHO_MAX_BYTES = 15_728_640; // 15 MiB
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -118,6 +125,17 @@ export async function publicar(
   if (!mime) {
     await apagarOriginalNaoRegistrado();
     throw new ErroPublicacao("formato_nao_suportado");
+  }
+
+  // Decodificar acima do teto estoura a memória da Edge: recusa pelo cabeçalho, antes de abrir.
+  const dims = dimensoesImagem(bytes);
+  if (!dims) {
+    await apagarOriginalNaoRegistrado();
+    throw new ErroPublicacao("formato_nao_suportado");
+  }
+  if (dims.largura * dims.altura > MAX_PIXELS) {
+    await apagarOriginalNaoRegistrado();
+    throw new ErroPublicacao("imagem_grande_demais");
   }
 
   const hashServidor = await sha256Hex(bytes);

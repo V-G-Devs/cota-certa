@@ -43,6 +43,79 @@ export function detectarMime(bytes: Uint8Array): MimeSuportado | null {
   return null;
 }
 
+/**
+ * Teto de pixels por foto. Medido com imagescript 1.3 no Deno 2 (pico de RSS do borrarArea):
+ * 8 MP ≈ 175–190 MiB, 12 MP ≈ 250 MiB, 24 MP ≈ 390 MiB, 48 MP ≈ 700 MiB. A Edge da Supabase tem
+ * 256 MB, então 8 MP é o maior tamanho com folga. O app reduz no navegador o que passar disso.
+ */
+export const MAX_PIXELS = 8_000_000;
+
+export type Dimensoes = { largura: number; altura: number };
+
+function u16be(b: Uint8Array, i: number): number {
+  return (b[i] << 8) | b[i + 1];
+}
+
+function u32be(b: Uint8Array, i: number): number {
+  return ((b[i] << 24) >>> 0) + (b[i + 1] << 16) + (b[i + 2] << 8) + b[i + 3];
+}
+
+function u24le(b: Uint8Array, i: number): number {
+  return b[i] | (b[i + 1] << 8) | (b[i + 2] << 16);
+}
+
+/** Largura e altura lidas do cabeçalho (sem decodificar), ou null se não der para ler. */
+export function dimensoesImagem(bytes: Uint8Array): Dimensoes | null {
+  const mime = detectarMime(bytes);
+  if (mime === "image/png") {
+    if (bytes.length < 24) return null;
+    return { largura: u32be(bytes, 16), altura: u32be(bytes, 20) };
+  }
+  if (mime === "image/webp") {
+    if (bytes.length < 30) return null;
+    const tipo = String.fromCharCode(bytes[12], bytes[13], bytes[14], bytes[15]);
+    if (tipo === "VP8X") {
+      return { largura: u24le(bytes, 24) + 1, altura: u24le(bytes, 27) + 1 };
+    }
+    if (tipo === "VP8L" && bytes[20] === 0x2f) {
+      const v = bytes[21] | (bytes[22] << 8) | (bytes[23] << 16) | (bytes[24] << 24);
+      return { largura: (v & 0x3fff) + 1, altura: ((v >>> 14) & 0x3fff) + 1 };
+    }
+    if (tipo === "VP8 " && bytes[23] === 0x9d && bytes[24] === 0x01 && bytes[25] === 0x2a) {
+      return {
+        largura: (bytes[26] | (bytes[27] << 8)) & 0x3fff,
+        altura: (bytes[28] | (bytes[29] << 8)) & 0x3fff,
+      };
+    }
+    return null;
+  }
+  if (mime === "image/jpeg") {
+    let i = 2;
+    while (i + 9 < bytes.length) {
+      if (bytes[i] !== 0xff) return null;
+      const marcador = bytes[i + 1];
+      if (marcador === 0xff) {
+        i++;
+        continue;
+      }
+      // SOF0..SOF15, menos DHT (C4), JPG (C8) e DAC (CC).
+      if (
+        marcador >= 0xc0 && marcador <= 0xcf && marcador !== 0xc4 && marcador !== 0xc8 &&
+        marcador !== 0xcc
+      ) {
+        return { largura: u16be(bytes, i + 7), altura: u16be(bytes, i + 5) };
+      }
+      if (marcador === 0xd8 || (marcador >= 0xd0 && marcador <= 0xd7) || marcador === 0x01) {
+        i += 2;
+        continue;
+      }
+      i += 2 + u16be(bytes, i + 2);
+    }
+    return null;
+  }
+  return null;
+}
+
 export function areaValida(area: unknown): area is Area {
   if (!area || typeof area !== "object") return false;
   const a = area as Record<string, unknown>;

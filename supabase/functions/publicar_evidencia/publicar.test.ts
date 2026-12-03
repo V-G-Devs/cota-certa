@@ -8,6 +8,7 @@ import {
   type RegistroBilhete,
   type ResultadoBilhete,
 } from "./publicar.ts";
+import { cabecalhoJpeg } from "./teste_apoio.ts";
 
 const fixtureJpg = Deno.readFileSync(new URL("./fixtures/bilhete.jpg", import.meta.url));
 const BOLAO = "11111111-1111-4111-8111-111111111111";
@@ -189,4 +190,16 @@ Deno.test("recusa do banco no registro apaga a borrada e o original nao registra
   assertEquals(err.codigo, "jogo_fora_da_lista");
   assertEquals(rastro.apagadosPublico, [PATH_PUBLICO]);
   assertEquals(rastro.apagados, [PATH]);
+});
+
+Deno.test("foto acima de 8 MP é recusada pelo cabeçalho, antes de decodificar, e apagada", async () => {
+  const grande = cabecalhoJpeg(8000, 6000);
+  const { deps, rastro } = falsos({ baixar: () => Promise.resolve(grande) });
+  const err = await assertRejects(
+    async () => publicar(await pedido({ sha256_cliente: await sha256Hex(grande) }), ATOR, deps),
+    ErroPublicacao,
+  );
+  assertEquals(err.codigo, "imagem_grande_demais");
+  assertEquals(rastro.apagados, [PATH]);
+  assertEquals(rastro.registros.length, 0);
 });
