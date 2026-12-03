@@ -59,7 +59,7 @@ select throws_ok(format($$ insert into public.notificacao (destinatario_id, tipo
 select throws_ok(format($$ update public.notificacao set lida_em = now() where id = %L $$, :'aviso_a'), '42501', null, 'authenticated não altera notificacao');
 select throws_ok(format($$ delete from public.notificacao where id = %L $$, :'aviso_a'), '42501', null, 'authenticated não apaga notificacao');
 select throws_ok(format($$ select interno.enfileirar_aviso(%L, 'cota_confirmada', %L, 'y') $$, :'perfil_a', :'bolao'), '42501', null, 'authenticated não chama enfileirar_aviso');
-select is((select count(*) from public.modelo_aviso)::int, 35, 'authenticated lê o catálogo de modelos');
+select is((select count(*) from public.modelo_aviso)::int, 36, 'authenticated lê o catálogo de modelos');
 select throws_ok($$ update public.modelo_aviso set titulo = 'x' $$, '42501', null, 'authenticated não altera modelos');
 -- anon
 select testes.entrar_anonimo();
