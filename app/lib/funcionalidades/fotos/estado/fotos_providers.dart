@@ -1,12 +1,17 @@
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:image_picker/image_picker.dart';
 
 import '../../../nucleo/erros.dart';
 import '../../registro/dados/conexao_registro.dart';
 import '../dados/evidencias_repositorio.dart';
 import '../dados/fila_fotos_local.dart';
 import '../dados/modelos.dart';
+
+final seletorImagemProvider = Provider<ImagePicker>((_) => ImagePicker());
+
+final relogioFotosProvider = Provider<DateTime Function()>((_) => DateTime.now);
 
 final evidenciasRepositorioProvider = Provider<EvidenciasRepositorio>(
   EvidenciasRepositorio.new,
