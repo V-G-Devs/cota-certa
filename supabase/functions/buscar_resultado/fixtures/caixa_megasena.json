@@ -1,0 +1,28 @@
+{
+  "tipoJogo": "MEGA_SENA",
+  "numero": 2950,
+  "dataApuracao": "31/12/2026",
+  "listaDezenas": ["04", "10", "17", "29", "44", "55"],
+  "dezenasSorteadasOrdemSorteio": ["55", "04", "29", "10", "44", "17"],
+  "acumulado": false,
+  "listaRateioPremio": [
+    {
+      "faixa": 1,
+      "descricaoFaixa": "6 acertos",
+      "numeroDeGanhadores": 2,
+      "valorPremio": 294445510.74
+    },
+    {
+      "faixa": 2,
+      "descricaoFaixa": "5 acertos",
+      "numeroDeGanhadores": 1240,
+      "valorPremio": 51234.56
+    },
+    {
+      "faixa": 3,
+      "descricaoFaixa": "4 acertos",
+      "numeroDeGanhadores": 98420,
+      "valorPremio": 1025.4
+    }
+  ]
+}

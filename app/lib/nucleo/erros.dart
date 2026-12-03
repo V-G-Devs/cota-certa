@@ -183,6 +183,15 @@ const Map<String, String> _mensagens = {
   'arquivo_nao_encontrado': 'Arquivo não encontrado para publicação. Envie novamente.',
   'carimbo_inexistente': _generica,
   'tsa_nao_configurado': _generica,
+  // F11: resultado e conferência
+  'resultado_invalido': 'Informe 6 dezenas diferentes, de 01 a 60.',
+  'faixas_invalidas': 'Confira os valores informados nas faixas de premiação.',
+  'concurso_inexistente': 'Concurso não encontrado.',
+  'resultado_inexistente': 'Versão do resultado não encontrada.',
+  'operador_repetido': 'Outra pessoa da equipe precisa confirmar este resultado.',
+  'conteudo_diferente': 'As dezenas não batem com a proposta. Confira a fonte.',
+  'conferencia_inconsistente': _generica,
+  'append_only': _generica,
 };
 
 String mensagemDoCodigo(String codigo) => _mensagens[codigo] ?? _generica;

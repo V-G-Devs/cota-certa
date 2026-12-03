@@ -1,0 +1,391 @@
+-- Cenários da F11 (incluído com \ir _apoio/F11_cenarios.psql dentro de begin ... rollback).
+-- Funções no esquema `testes` (criado pela F02) com SECURITY DEFINER para funcionar sob qualquer
+-- papel simulado durante os testes (postgres, service_role, authenticated, anon).
+-- Não recria testes.entrar_como, testes.entrar_servico, testes.entrar_anonimo nem testes.sair (vêm da F02).
+
+create or replace function testes.concurso(p_numero int)
+returns uuid
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  v_id uuid;
+  v_cfg_id uuid;
+begin
+  select c.id into v_id
+    from public.concurso c
+   where c.modalidade = 'megasena' and c.numero = p_numero;
+  if found then
+    return v_id;
+  end if;
+
+  select cfg.id into v_cfg_id
+    from public.config_loteria cfg
+   where cfg.modalidade = 'megasena' and cfg.versao = 1;
+
+  insert into public.concurso (
+    config_id, modalidade, numero, nome, fuso,
+    encerra_apostas_em, sorteio_previsto_em, origem_calendario
+  )
+  values (
+    v_cfg_id, 'megasena', p_numero, 'Concurso Teste ' || p_numero::text, 'America/Sao_Paulo',
+    '2026-12-31 17:00:00-03'::timestamptz,
+    '2026-12-31 20:00:00-03'::timestamptz,
+    'teste F11'
+  )
+  returning id into v_id;
+  return v_id;
+end;
+$$;
+
+create or replace function testes.perfil(p_nome text)
+returns uuid
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  v_hash text := pg_catalog.md5('f11_perfil:' || coalesce(p_nome, ''));
+  v_num bigint := (('x' || pg_catalog.substr(v_hash, 1, 8))::bit(32)::bigint & 2147483647) % 100000000;
+  v_tel text := '+55699' || pg_catalog.lpad(v_num::text, 8, '0');
+  v_id uuid;
+begin
+  select p.id into v_id
+    from public.perfil p
+    join auth.users u on u.id = p.auth_id
+   where u.phone = v_tel
+   limit 1;
+  if found then
+    return v_id;
+  end if;
+  return testes.criar_usuario(v_tel, p_nome);
+end;
+$$;
+
+create or replace function testes.operador(p_nome text)
+returns uuid
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  v_id uuid := testes.perfil(p_nome);
+begin
+  if not exists (
+    select 1
+      from public.equipe_papel e
+     where e.perfil_id = v_id
+       and e.papel = 'resultado'
+       and e.ativo
+       and e.revogado_em is null
+  ) then
+    insert into public.equipe_papel (perfil_id, papel, ativo, motivo)
+    values (v_id, 'resultado', true, 'teste F11');
+  end if;
+  return v_id;
+end;
+$$;
+
+create or replace function testes.jogos_virada()
+returns jsonb
+language sql
+immutable
+as $$
+  select '[
+    {"ordem": 1, "dezenas": [1, 2, 4, 10, 17, 29]},
+    {"ordem": 2, "dezenas": [4, 10, 17, 29, 44, 55]},
+    {"ordem": 3, "dezenas": [3, 8, 15, 22, 33, 49]}
+  ]'::jsonb;
+$$;
+
+create or replace function testes.membros(p_bolao_id uuid)
+returns setof uuid
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select distinct m.perfil_id
+    from (
+      select bp.perfil_id
+        from public.bolao_papel bp
+       where bp.bolao_id = p_bolao_id
+         and bp.ativo
+         and bp.papel in ('organizador', 'coorganizador', 'participante')
+      union
+      select b.organizador_id
+        from public.bolao b
+       where b.id = p_bolao_id
+    ) m
+   order by m.perfil_id;
+$$;
+
+create or replace function testes.cenario_bolao(
+  p_estado text,
+  p_jogos jsonb,
+  p_registrados int[]
+)
+returns uuid
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  v_org uuid;
+  v_bia uuid;
+  v_bolao uuid;
+  v_estado_real text;
+  v_nao_declarado boolean := (p_estado = 'montado_nao_declarado');
+  v_fech_id uuid;
+  v_lista_id uuid;
+  v_part_org uuid;
+  v_part_bia uuid;
+  v_cota1 uuid;
+  v_cota2 uuid;
+  v_total_custo bigint := 0;
+  v_item jsonb;
+  v_ordem int;
+  v_dezenas smallint[];
+  v_dezenas_reais smallint[];
+  v_custo bigint;
+  v_custo_real bigint;
+  v_jogo_id uuid;
+  v_base_hash bytea := extensions.digest('base-f11-' || pg_catalog.gen_random_uuid()::text, 'sha256');
+  v_selo_hash bytea := extensions.digest('selo-f11-' || pg_catalog.gen_random_uuid()::text, 'sha256');
+begin
+  v_estado_real := case when v_nao_declarado then 'montado' else p_estado end;
+  v_org := testes.perfil('org_' || pg_catalog.substr(pg_catalog.gen_random_uuid()::text, 1, 8));
+  v_bia := testes.perfil('bia');
+
+  v_bolao := testes.criar_bolao(v_org, v_estado_real, 'Bolao Virada F11');
+
+  if v_nao_declarado then
+    update public.bolao
+       set registro_nao_declarado_em = '2026-12-31 20:00:00-03'::timestamptz
+     where id = v_bolao;
+  end if;
+
+  perform testes.dar_papel(v_bolao, v_bia, 'participante');
+
+  insert into public.participante (bolao_id, perfil_id, nome_curto, status, origem)
+  values (v_bolao, v_org, 'Org', 'ativo', 'app')
+  returning id into v_part_org;
+
+  insert into public.participante (bolao_id, perfil_id, nome_curto, status, origem)
+  values (v_bolao, v_bia, 'Bia', 'ativo', 'app')
+  returning id into v_part_bia;
+
+  insert into public.cota (bolao_id, numero, estado, valor_ct, titular_id)
+  values (v_bolao, 1, 'paga', 2500, v_part_org)
+  returning id into v_cota1;
+
+  insert into public.cota (bolao_id, numero, estado, valor_ct, titular_id)
+  values (v_bolao, 2, 'paga', 2500, v_part_bia)
+  returning id into v_cota2;
+
+  -- Calcula custo total dos jogos para coerência no fechamento/lista
+  for v_item in select value from pg_catalog.jsonb_array_elements(p_jogos) loop
+    select pg_catalog.array_agg(x::smallint order by x::smallint)
+      into v_dezenas
+      from pg_catalog.jsonb_array_elements_text(v_item -> 'dezenas') x;
+    v_total_custo := v_total_custo + interno.combinacoes(pg_catalog.cardinality(v_dezenas), 6) * 600;
+  end loop;
+
+  insert into public.fechamento (
+    bolao_id, corte_em, entrada_canonica, entrada_hash, algoritmo_versao,
+    total_pago_ct, taxas_dedutiveis_ct, orcamento_ct, finalizado_em, base_final_hash
+  )
+  values (
+    v_bolao,
+    '2026-12-30 18:00:00-03'::timestamptz,
+    '{"v":"entrada-v1"}',
+    extensions.digest('{"v":"entrada-v1"}', 'sha256'),
+    'montagem-v1',
+    greatest(v_total_custo, 5000), 0, greatest(v_total_custo, 5000),
+    '2026-12-30 20:00:00-03'::timestamptz,
+    v_base_hash
+  )
+  returning id into v_fech_id;
+
+  insert into public.cota_elegivel (fechamento_id, cota_id, titular_id, numero, peso, valor_ct)
+  values
+    (v_fech_id, v_cota1, v_part_org, 1, 1, 2500),
+    (v_fech_id, v_cota2, v_part_bia, 2, 1, 2500);
+
+  insert into public.lista_jogos (
+    bolao_id, fechamento_id, versao, base, base_hash, formato,
+    custo_ct, sobra_ct, resumo, criada_em
+  )
+  values (
+    v_bolao, v_fech_id, 1, 'final', v_base_hash, 'so6',
+    v_total_custo, greatest(v_total_custo, 5000) - v_total_custo,
+    '{}'::jsonb, '2026-12-30 20:05:00-03'::timestamptz
+  )
+  returning id into v_lista_id;
+
+  for v_item in select value from pg_catalog.jsonb_array_elements(p_jogos) loop
+    v_ordem := (v_item ->> 'ordem')::int;
+    select pg_catalog.array_agg(x::smallint order by x::smallint)
+      into v_dezenas
+      from pg_catalog.jsonb_array_elements_text(v_item -> 'dezenas') x;
+    v_custo := interno.combinacoes(pg_catalog.cardinality(v_dezenas), 6) * 600;
+
+    insert into public.jogo (lista_id, ordem, dezenas, custo_ct, origem)
+    values (v_lista_id, v_ordem, v_dezenas, v_custo, 'surpresinha')
+    returning id into v_jogo_id;
+
+    if v_ordem = any(coalesce(p_registrados, '{}'::int[])) then
+      if v_item ? 'dezenas_reais' and pg_catalog.jsonb_typeof(v_item -> 'dezenas_reais') = 'array' then
+        select pg_catalog.array_agg(x::smallint order by x::smallint)
+          into v_dezenas_reais
+          from pg_catalog.jsonb_array_elements_text(v_item -> 'dezenas_reais') x;
+        v_custo_real := interno.combinacoes(pg_catalog.cardinality(v_dezenas_reais), 6) * 600;
+        insert into public.registro_jogo (
+          jogo_id, versao, status, volante, dezenas_reais, custo_real_ct,
+          registrado_em, declarado_em, motivo, ator_id
+        )
+        values (
+          v_jogo_id, 1, 'corrigido', 1, v_dezenas_reais, v_custo_real,
+          '2026-12-31 10:00:00-03'::timestamptz, '2026-12-31 10:00:00-03'::timestamptz,
+          'correcao teste F11', v_org
+        );
+      else
+        insert into public.registro_jogo (
+          jogo_id, versao, status, volante, registrado_em, declarado_em, ator_id
+        )
+        values (
+          v_jogo_id, 1, 'registrado', 1,
+          '2026-12-31 10:00:00-03'::timestamptz, '2026-12-31 10:00:00-03'::timestamptz,
+          v_org
+        );
+      end if;
+    elsif not v_nao_declarado then
+      insert into public.registro_jogo (
+        jogo_id, versao, status, volante, declarado_em, motivo, ator_id
+      )
+      values (
+        v_jogo_id, 1, 'nao_registrado', null,
+        '2026-12-31 10:30:00-03'::timestamptz, 'nao registrado teste F11', v_org
+      );
+    end if;
+  end loop;
+
+  update public.lista_jogos
+     set selada_em = '2026-12-30 22:00:00-03'::timestamptz,
+         origem_selo = 'manual',
+         lista_canonica = '{"v":"lista-v1"}',
+         hash = v_selo_hash,
+         codigo_publico = 'A3F9-77C2'
+   where id = v_lista_id;
+
+  return v_bolao;
+end;
+$$;
+
+grant execute on function
+  testes.concurso(int),
+  testes.perfil(text),
+  testes.operador(text),
+  testes.jogos_virada(),
+  testes.membros(uuid),
+  testes.cenario_bolao(text, jsonb, int[])
+  to anon, authenticated, service_role;
+
+-- Casos do §8.3 / vetores/conferencia.json contra sorteadas {4,10,17,29,44,55}:
+-- jogo 1: 6 dezenas com 4 acertos (1 quadra)
+-- jogo 2: 8 dezenas com 5 acertos (3 quinas, 15 quadras)
+-- jogo 3: 8 dezenas com 6 acertos (1 sena, 12 quinas, 15 quadras)
+-- jogo 4: 6 dezenas {4,10,17,22,44,55} (não registrado -> teria acertado 1 quina)
+-- jogo 5: corrigido para dezenas reais {4,10,17,22,44,55} (registrado -> 1 quina)
+create or replace function testes.jogos_casos_8_3()
+returns jsonb
+language sql
+immutable
+as $$
+  select '[
+    {"ordem": 1, "dezenas": [1, 2, 4, 10, 17, 29]},
+    {"ordem": 2, "dezenas": [1, 2, 3, 4, 10, 17, 29, 44]},
+    {"ordem": 3, "dezenas": [1, 2, 4, 10, 17, 29, 44, 55]},
+    {"ordem": 4, "dezenas": [4, 10, 17, 22, 44, 55]},
+    {"ordem": 5, "dezenas": [4, 10, 17, 23, 44, 55], "dezenas_reais": [4, 10, 17, 22, 44, 55]}
+  ]'::jsonb;
+$$;
+
+create or replace function testes.conferencia_esperada_8_3(
+  p_bolao_id uuid,
+  p_sorteadas smallint[] default '{4,10,17,29,44,55}'
+)
+returns jsonb
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  with dados as (
+    select j.id as jogo_id,
+           j.ordem,
+           rv.versao as rv_versao,
+           coalesce(rv.status in ('registrado', 'corrigido'), false) as registrado,
+           case
+             when coalesce(rv.status in ('registrado', 'corrigido'), false) then coalesce(rj.dezenas_reais, j.dezenas)
+             else j.dezenas
+           end as dez
+      from public.lista_jogos l
+      join public.jogo j on j.lista_id = l.id
+      left join interno.registro_vigente rv on rv.jogo_id = j.id
+      left join public.registro_jogo rj on rj.jogo_id = j.id and rj.versao = rv.versao
+     where l.bolao_id = p_bolao_id
+       and l.selada_em is not null
+  ), calc as (
+    select d.jogo_id,
+           d.ordem,
+           case when d.registrado then d.rv_versao else null end as registro_versao,
+           d.registrado,
+           pg_catalog.cardinality(d.dez) as n,
+           pg_catalog.cardinality(
+             array(select pg_catalog.unnest(d.dez) intersect select pg_catalog.unnest(p_sorteadas))
+           ) as k
+      from dados d
+  )
+  select coalesce(
+    pg_catalog.jsonb_agg(
+      pg_catalog.jsonb_build_object(
+        'jogo_id', c.jogo_id,
+        'registro_versao', c.registro_versao,
+        'acertos', c.k,
+        'contagens', pg_catalog.jsonb_build_object(
+          'sena', interno.combinacoes(c.k, 6) * interno.combinacoes(c.n - c.k, 0),
+          'quina', interno.combinacoes(c.k, 5) * interno.combinacoes(c.n - c.k, 1),
+          'quadra', interno.combinacoes(c.k, 4) * interno.combinacoes(c.n - c.k, 2)
+        ),
+        'vale_para_premio', c.registrado
+      )
+      order by c.ordem
+    ),
+    '[]'::jsonb
+  )
+    from calc c;
+$$;
+
+create or replace function testes.resultado_provisorio(p_numero int)
+returns uuid
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  v_concurso uuid := testes.concurso(p_numero);
+  v_res public.resultado;
+begin
+  perform pg_catalog.set_config('request.jwt.claims', '{"role":"service_role"}', true);
+  v_res := interno.propor_resultado(v_concurso, 'api_caixa', '{4,10,17,29,44,55}', '{}');
+  return v_res.id;
+end;
+$$;
+
+grant execute on function
+  testes.jogos_casos_8_3(),
+  testes.conferencia_esperada_8_3(uuid, smallint[]),
+  testes.resultado_provisorio(int)
+  to anon, authenticated, service_role;
