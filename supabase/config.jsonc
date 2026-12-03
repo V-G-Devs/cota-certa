@@ -478,7 +478,8 @@
     "carimbar_historico": { "verify_jwt": false },
     "limpar_orfaos": { "verify_jwt": false },
     // F11: jobs de serviço autenticados por TOKEN_TAREFAS/TOKEN_SERVICO em tempo constante.
-    "buscar_resultado": { "verify_jwt": false }
+    "buscar_resultado": { "verify_jwt": false },
+    "processar_resultado": { "verify_jwt": false }
   },
 
   "edge_runtime": {
