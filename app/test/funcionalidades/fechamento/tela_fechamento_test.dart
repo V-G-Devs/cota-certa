@@ -238,6 +238,37 @@ void main() {
       expect(find.text('DESTINO_SELADO_b1'), findsOneWidget);
     });
 
+    testWidgets('depois do corte, com a lista final ainda montando, explica e não sela a provisória', (t) async {
+      final provisoria = fechamentoRevisao150(fase: FaseFechamento.conciliando);
+      final revisaoSemFinal = Fechamento(
+        estado: 'fechado',
+        fase: FaseFechamento.revisao,
+        fechaEm: provisoria.fechaEm,
+        conciliacaoAte: provisoria.conciliacaoAte,
+        seloLimiteEm: provisoria.seloLimiteEm,
+        compromissoSementeHex: provisoria.compromissoSementeHex,
+        formato: provisoria.formato,
+        cotasPagas: 37,
+        totalPagoCt: 92500,
+        cotasFora: 3,
+        ehOrganizador: true,
+        lista: provisoria.lista,
+      );
+      final repo = RepoFechamentoFalso(respostasLer: [revisaoSemFinal]);
+      await t.pumpWidget(_appComRouter(repo: repo));
+      await t.pumpAndSettle();
+
+      expect(
+        find.text('Montando os jogos finais com os pagamentos confirmados. Aguarde alguns segundos.'),
+        findsOneWidget,
+      );
+      expect(find.textContaining('150 jogos'), findsNothing);
+      final botao = t.widget<FilledButton>(
+        find.widgetWithText(FilledButton, 'Selar lista e avisar o grupo'),
+      );
+      expect(botao.onPressed, isNull);
+    });
+
     testWidgets('formato equilibrado mostra texto educativo e sem conexão bloqueia selo', (t) async {
       final repo = RepoFechamentoFalso(
         respostasLer: [fechamentoRevisao150(formato: 'equilibrado', jogos: 96)],

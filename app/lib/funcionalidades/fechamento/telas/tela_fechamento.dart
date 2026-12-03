@@ -165,6 +165,9 @@ class _ConteudoFechamento extends StatelessWidget {
     final horaConciliacao = _horaSp(f.conciliacaoAte);
     final semJogos = f.fase == FaseFechamento.semJogos;
     final conciliando = f.fase == FaseFechamento.conciliando;
+    // Depois do corte a lista provisória não vale mais: até a final chegar, nada de prévia nem selo.
+    final aguardandoFinal =
+        f.fase == FaseFechamento.revisao && (lista == null || lista.base != 'final');
     final podeSelar =
         f.fase == FaseFechamento.revisao &&
         lista != null &&
@@ -219,7 +222,7 @@ class _ConteudoFechamento extends StatelessWidget {
                   'Formato: ${_rotuloFormato(f.formato)}',
                   style: const TextStyle(fontSize: 14, color: CoresCotaCerta.textoSecundario),
                 ),
-                if (lista != null && !semJogos) ...[
+                if (lista != null && !semJogos && !aguardandoFinal) ...[
                   const SizedBox(height: 6),
                   Text(
                     _resumoLista(f, lista),
@@ -250,7 +253,12 @@ class _ConteudoFechamento extends StatelessWidget {
               child: const Text('Cancelar bolão'),
             ),
           ] else ...[
-            if (lista == null) ...[
+            if (aguardandoFinal) ...[
+              const SizedBox(height: 16),
+              const FaixaAviso(
+                'Montando os jogos finais com os pagamentos confirmados. Aguarde alguns segundos.',
+              ),
+            ] else if (lista == null) ...[
               const SizedBox(height: 16),
               const FaixaAviso('Montando a lista de jogos. Aguarde alguns segundos.'),
             ] else ...[
