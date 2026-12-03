@@ -1,5 +1,6 @@
 // Edge `obter_convite` (F05.2), sem I/O: o visitante lê o convite /b/CODIGO sem conta.
 // O IP só entra como SHA-256 (limite por IP no banco); o usuário logado vem do JWT validado.
+import { ipDoCliente } from "../_shared/ip_cliente.ts";
 
 export type MinhaSituacao = {
   papel: string;
@@ -68,11 +69,6 @@ export function respostaConvite(resumo: ResumoConvite): { status: number; corpo:
   }
 }
 
-/** Primeiro item de `x-forwarded-for` (o proxy do Supabase acrescenta os seus depois). */
-export function ipDaRequisicao(req: Request): string {
-  return (req.headers.get("x-forwarded-for") ?? "").split(",")[0].trim();
-}
-
 export async function hashIp(ip: string): Promise<string> {
   const d = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(`ip-v1|${ip}`));
   return Array.from(new Uint8Array(d), (b) => b.toString(16).padStart(2, "0")).join("");
@@ -121,7 +117,7 @@ export async function tratarObterConvite(req: Request, d: Dependencias): Promise
   const { data, error } = await d.servicoObterConvite(
     codigo,
     authId,
-    await hashIp(ipDaRequisicao(req)),
+    await hashIp(ipDoCliente(req)),
   );
   if (error) return json(500, { erro: "erro_inesperado" });
   const { status, corpo } = respostaConvite(data as ResumoConvite);

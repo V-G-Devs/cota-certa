@@ -8,6 +8,7 @@ import {
   tratarPrevia,
   versaoCapa,
 } from "./previa.ts";
+import { hashIp } from "../obter_convite/convite.ts";
 
 const resumo = {
   situacao: "ok",
@@ -130,4 +131,47 @@ Deno.test("capa=1: PNG; falha na imagem → 302 para a capa padrão", async () =
   const falha = await tratarPrevia(req("?codigo=FIRMA7KQ2&capa=1"), deps("ok", true).d);
   assertEquals(falha.status, 302);
   assertEquals(falha.headers.get("location"), "https://cotacerta.app/og/convite-padrao.png");
+});
+
+// --- IP do limite (o cliente não escolhe; a borda só repassa o visitante com a chave)
+
+function depsIp(chaveBorda?: string) {
+  const ips: string[] = [];
+  const { d } = deps();
+  return {
+    ips,
+    d: {
+      ...d,
+      chaveBorda,
+      servicoObterConvite: (_c: string, _a: null, ip: string) => {
+        ips.push(ip);
+        return Promise.resolve({ data: resumo, error: null });
+      },
+    },
+  };
+}
+const reqH = (h: Record<string, string>) =>
+  new Request("http://local/gerar_previa_convite?codigo=FIRMA7KQ2", { headers: h });
+
+Deno.test("x-forwarded-for forjado pelo cliente não muda a chave do limite", async () => {
+  const { d, ips } = depsIp();
+  const plataforma = { "cf-connecting-ip": "198.51.100.4" };
+  await tratarPrevia(reqH(plataforma), d);
+  await tratarPrevia(reqH({ ...plataforma, "x-forwarded-for": "1.2.3.4, 198.51.100.4" }), d);
+  const esperado = await hashIp("198.51.100.4");
+  assertEquals(ips, [esperado, esperado]);
+});
+
+Deno.test("borda com a chave repassa o IP do visitante; sem a chave, vale o da plataforma", async () => {
+  const borda = {
+    "cf-connecting-ip": "2a06:98c0:3600::103",
+    "x-cota-ip-visitante": "203.0.113.50",
+    "x-cota-chave-borda": "chave-teste",
+  };
+  const comChave = depsIp("chave-teste");
+  await tratarPrevia(reqH(borda), comChave.d);
+  assertEquals(comChave.ips, [await hashIp("203.0.113.50")]);
+  const semChave = depsIp();
+  await tratarPrevia(reqH(borda), semChave.d);
+  assertEquals(semChave.ips, [await hashIp("2a06:98c0:3600::103")]);
 });

@@ -28,18 +28,21 @@ async function entrar(fone: string): Promise<SupabaseClient> {
   return c;
 }
 
-/** GET direto na Edge (como o navegador do visitante), com IP próprio no x-forwarded-for. */
+/** GET direto na Edge (como o navegador do visitante). O IP vai em `cf-connecting-ip`, como a
+ * plataforma do Supabase faz no hospedado; `forjado` simula um x-forwarded-for escrito pelo cliente. */
 async function getEdge(
   nome: string,
   query: string,
   ip: string,
   jwt?: string,
+  forjado?: string,
 ): Promise<{ status: number; corpo: Record<string, unknown> }> {
   const r = await fetch(`${URL}/functions/v1/${nome}?${query}`, {
     headers: {
       apikey: CHAVE,
       authorization: `Bearer ${jwt ?? CHAVE}`,
-      "x-forwarded-for": ip,
+      "cf-connecting-ip": ip,
+      ...(forjado ? { "x-forwarded-for": forjado } : {}),
     },
   });
   return { status: r.status, corpo: await r.json() };
@@ -148,6 +151,14 @@ Deno.test("convite público → reserva → situação do logado → prévia →
     assertEquals((await getEdge("obter_convite", "codigo=ERRADO10X", ipVarredura)).status, 429);
     const certo = await getEdge("obter_convite", `codigo=${codigo}`, ipVarredura);
     assertEquals([certo.status, certo.corpo.erro], [429, "muitas_tentativas"]);
+    const forjado = await getEdge(
+      "obter_convite",
+      `codigo=${codigo}`,
+      ipVarredura,
+      undefined,
+      ipAleatorio(),
+    );
+    assertEquals(forjado.status, 429, "x-forwarded-for forjado não troca a chave do limite");
     assertEquals((await getEdge("obter_convite", `codigo=${codigo}`, ip)).status, 200);
   });
 
