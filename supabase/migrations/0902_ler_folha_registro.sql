@@ -30,7 +30,8 @@ begin
 
   select b.* into v_bolao from public.bolao b where b.id = p_bolao_id;
   select c.* into v_concurso from public.concurso c where c.id = v_bolao.concurso_id;
-  select p.nome into v_organizador from public.perfil p where p.id = v_bolao.organizador_id;
+  select coalesce(nullif(pg_catalog.btrim(p.nome), ''), nullif(pg_catalog.btrim(p.nome_curto), ''), 'Organizador')
+    into v_organizador from public.perfil p where p.id = v_bolao.organizador_id;
   v_config := public.config_vigente(p_bolao_id);
   v_por_volante := (v_config.limites_canal #>> '{loterica,jogos_por_volante}')::int;
   if v_por_volante is null or v_por_volante < 1 then

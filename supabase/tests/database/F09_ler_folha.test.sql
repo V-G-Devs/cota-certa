@@ -1,6 +1,6 @@
 begin;
 \ir _apoio/F09_cenarios.psql
-select plan(16);
+select plan(17);
 
 select pg_temp.bolao_montado() as bolao \gset
 select pg_temp.bolao_fechavel(2, 2, 0) as fechado \gset
@@ -41,6 +41,12 @@ select is((public.ler_folha_registro(:'bolao')->>'limite_registro')::timestamptz
 select testes.sair();
 select ok(coalesce((limites_canal #>> '{loterica,jogos_por_volante}')::int > 0, false), 'seed configura os volantes')
   from public.config_loteria where modalidade = 'megasena' and versao = 1;
+
+update public.perfil set nome = null, nome_curto = null where id = :'organizador';
+select testes.entrar_como(:'organizador');
+select is(public.ler_folha_registro(:'bolao')->>'organizador_nome', 'Organizador',
+  'folha segue legível quando o perfil da organização não tem nome');
+select testes.sair();
 
 select * from finish();
 rollback;
