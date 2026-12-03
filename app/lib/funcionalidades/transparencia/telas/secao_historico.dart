@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../dominio/verificacao/encadeamento.dart';
 import '../../../nucleo/componentes.dart';
 import '../../../nucleo/formatacao.dart';
 import '../estado/transparencia_providers.dart';
@@ -59,6 +60,8 @@ class _SecaoHistoricoState extends ConsumerState<SecaoHistorico> {
           if (pagina.eventos.isEmpty) const Text('Ainda não há eventos.'),
           for (final evento in [...pagina.eventos, ..._mais])
             _EventoHistorico(evento),
+          if (pagina.eventos.isNotEmpty)
+            _Encadeamento([...pagina.eventos, ..._mais]),
           if (_erro)
             const FaixaAviso(
               'Não foi possível carregar mais eventos.',
@@ -121,6 +124,31 @@ class _EventoHistorico extends StatelessWidget {
             ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+class _Encadeamento extends StatelessWidget {
+  const _Encadeamento(this.eventos);
+  final List<Map<String, dynamic>> eventos;
+
+  @override
+  Widget build(BuildContext context) {
+    final quebra = primeiroEloQuebrado(eventos);
+    if (quebra != null) {
+      return FaixaAviso(
+        'Não confere: elo quebrado no evento $quebra',
+        tipo: TipoFaixa.erro,
+      );
+    }
+    final n = eventos.length;
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 8),
+      child: Text(
+        n == 1
+            ? 'O encadeamento confere no evento carregado'
+            : 'O encadeamento confere nos $n eventos carregados',
       ),
     );
   }
