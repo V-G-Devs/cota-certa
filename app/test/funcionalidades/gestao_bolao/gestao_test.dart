@@ -41,11 +41,13 @@ class GestaoFalsa implements GestaoRepositorio {
   Future<void> configurarAprovacao(String bolaoId, bool exige) async {
     chamadas.add('configurar:$exige');
     if (segurar != null) await segurar;
+    if (!exige) lista = [];
   }
 
   @override
   Future<String> novoCodigo(String bolaoId) async {
     chamadas.add('novoCodigo');
+    if (segurar != null) await segurar;
     return 'FIRMANOVO';
   }
 
@@ -313,6 +315,32 @@ void main() {
     await t.pumpAndSettle();
     expect(g.chamadas, contains('novoCodigo'));
     expect(find.text('Código novo: FIRMANOVO'), findsOneWidget);
+  });
+
+  testWidgets('novo código: sair do painel antes da resposta não lança erro (PGX-399)', (t) async {
+    final resposta = Completer<void>();
+    final g = GestaoFalsa()..segurar = resposta.future;
+    await abrir(t, '/bolao/b1', gestao: g);
+    await t.tap(find.byKey(const Key('menu-bolao')));
+    await t.pumpAndSettle();
+    await t.tap(find.text('Novo código de convite'));
+    await t.pumpAndSettle();
+    await t.tap(find.widgetWithText(FilledButton, 'Gerar código novo'));
+    await t.pump();
+    await sairAntesDaResposta(t, g, resposta);
+    expect(g.chamadas, contains('novoCodigo'));
+  });
+
+  testWidgets('pedidos: desligar a aprovação recarrega a lista (PGX-399)', (t) async {
+    final g = GestaoFalsa(pedidos: [pedidoDani()]);
+    final painel = painelJson();
+    (painel['bolao'] as Map<String, dynamic>)['exige_aprovacao'] = true;
+    await abrir(t, '/bolao/b1/pedidos', gestao: g, painel: painel);
+    expect(find.text('Dani Souza'), findsOneWidget);
+    await t.tap(find.byType(Switch));
+    await t.pumpAndSettle();
+    expect(g.chamadas, contains('configurar:false'));
+    expect(find.text('Dani Souza'), findsNothing, reason: 'o servidor aprovou o pedido; a lista não pode ficar velha');
   });
 
   testWidgets('pendência do painel leva à rota', (t) async {

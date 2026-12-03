@@ -21,9 +21,11 @@ Future<void> confirmarNovoCodigo(BuildContext context, WidgetRef ref, String bol
   );
   if (ok != true || !context.mounted) return;
   final mensageiro = ScaffoldMessenger.of(context);
+  // o painel pode fechar antes da resposta: o container vale depois do dispose, o ref não
+  final container = ProviderScope.containerOf(context, listen: false);
   try {
-    final codigo = await ref.read(gestaoRepositorioProvider).novoCodigo(bolaoId);
-    ref.invalidate(painelProvider(bolaoId));
+    final codigo = await container.read(gestaoRepositorioProvider).novoCodigo(bolaoId);
+    container.invalidate(painelProvider(bolaoId));
     mensageiro.showSnackBar(SnackBar(content: Text('Código novo: $codigo')));
   } on ErroApp catch (e) {
     mensageiro.showSnackBar(SnackBar(content: Text(e.mensagem)));

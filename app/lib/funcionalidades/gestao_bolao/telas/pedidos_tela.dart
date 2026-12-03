@@ -40,6 +40,8 @@ class _PedidosTelaState extends ConsumerState<PedidosTela> {
     try {
       await container.read(gestaoRepositorioProvider).configurarAprovacao(widget.bolaoId, v);
       container.invalidate(painelProvider(widget.bolaoId));
+      // desligar aprova os pedidos abertos no servidor: a lista precisa recarregar
+      container.invalidate(pedidosEntradaProvider(widget.bolaoId));
     } on ErroApp catch (e) {
       if (mounted) {
         setState(() {
