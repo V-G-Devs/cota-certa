@@ -65,6 +65,12 @@ class _A06PainelTelaState extends ConsumerState<A06PainelTela> {
         ),
         title: const Text('Painel do organizador', style: TextStyle(fontSize: 16)),
         actions: [
+          if (p != null && p.estado != 'rascunho')
+            IconButton(
+              tooltip: 'Transparência',
+              icon: const Icon(Icons.history),
+              onPressed: () => context.push('/bolao/${p.id}/transparencia'),
+            ),
           if (p != null)
             MenuBolao(
               painel: p,

@@ -47,6 +47,7 @@ import 'funcionalidades/pagamentos/telas/tela_pessoas.dart';
 import 'funcionalidades/pagamentos/telas/tela_pix_simples.dart';
 import 'funcionalidades/pagamentos/telas/tela_trocar_chave_pix.dart';
 import 'funcionalidades/painel/telas/a06_painel_tela.dart';
+import 'funcionalidades/transparencia/telas/tela_f04_transparencia.dart';
 import 'nucleo/tela_nao_encontrada.dart';
 
 /// Avisa o go_router para reavaliar o redirecionamento.
@@ -130,6 +131,19 @@ final rotasProvider = Provider<GoRouter>((ref) {
         path: '/bolao/:id',
         builder: (context, state) => A06PainelTela(bolaoId: state.pathParameters['id']!),
       ),
+      for (final (segmento, secao) in [
+        ('transparencia', SecaoF04.topo),
+        ('caixa', SecaoF04.caixa),
+        ('historico', SecaoF04.historico),
+      ])
+        GoRoute(
+          path: '/bolao/:id/$segmento',
+          builder: (context, state) => TelaF04Transparencia(
+            key: ValueKey((state.pathParameters['id'], secao)),
+            bolaoId: state.pathParameters['id']!,
+            secao: secao,
+          ),
+        ),
       // F05: gestão mínima do organizador (D-13.23). O servidor recusa quem não é organizador.
       GoRoute(
         path: '/bolao/:id/pedidos',
