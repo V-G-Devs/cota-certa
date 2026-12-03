@@ -18,6 +18,7 @@ declare
   v_registrados int;
   v_nao_registrados int;
   v_esperado_ct bigint;
+  v_pode_editar boolean;
 begin
   perform public.exigir_papel(p_bolao_id, array['organizador', 'coorganizador']);
 
@@ -44,6 +45,7 @@ begin
            'custo_ct', j.custo_ct,
            'status', coalesce(r.status, 'pendente'),
            'dezenas_reais', case when r.status = 'corrigido' then r.dezenas_efetivas end,
+           'custo_real_ct', g.custo_real_ct,
            'versao', r.versao
          ) order by j.ordem),
          pg_catalog.count(*),
@@ -53,8 +55,10 @@ begin
     into v_jogos, v_total, v_registrados, v_nao_registrados, v_esperado_ct
     from public.jogo j
     left join interno.registro_vigente r on r.jogo_id = j.id
+    left join public.registro_jogo g on g.jogo_id = j.id and g.versao = r.versao
    where j.lista_id = v_lista.id;
 
+  v_pode_editar := interno.tem_papel(p_bolao_id, array['organizador']);
   return pg_catalog.jsonb_build_object(
     'bolao_id', p_bolao_id,
     'nome_bolao', v_bolao.nome,
@@ -73,9 +77,12 @@ begin
     'total_jogos', v_total,
     'registrados', v_registrados,
     'nao_registrados', v_nao_registrados,
-    'pode_editar', interno.tem_papel(p_bolao_id, array['organizador']),
+    'pode_editar', v_pode_editar,
     'jogos', coalesce(v_jogos, '[]'::jsonb)
-  );
+  ) || case when v_pode_editar then pg_catalog.jsonb_build_object('cotas_elegiveis',
+    array(select c.numero from public.cota_elegivel c
+      where c.fechamento_id = v_lista.fechamento_id order by c.numero)
+  ) else '{}'::jsonb end;
 end;
 $$;
 

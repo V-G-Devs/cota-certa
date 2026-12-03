@@ -1,6 +1,6 @@
 begin;
 \ir _apoio/F09_cenarios.psql
-select plan(14);
+select plan(16);
 
 select pg_temp.bolao_montado() as bolao \gset
 select pg_temp.bolao_fechavel(2, 2, 0) as fechado \gset
@@ -22,9 +22,12 @@ select is(:'folha'::jsonb#>>'{jogos,4,status}', 'pendente', 'jogo sem versão fi
 select is((:'folha'::jsonb->>'limite_registro')::timestamptz, '2026-12-31T17:00:00-03:00'::timestamptz, 'prazo configurado');
 select is((:'folha'::jsonb->>'sorteio_previsto_em')::timestamptz, '2026-12-31T20:00:00-03:00'::timestamptz, 'sorteio do concurso');
 select ok(:'folha' !~ '\+55|telefone|comprovante', 'folha sem contatos nem comprovantes');
+select is(:'folha'::jsonb->'cotas_elegiveis', to_jsonb(array(select generate_series(1, 36))),
+  'organizador recebe os números congelados para a prévia de devolução');
 
 select testes.entrar_como(:'coorganizador');
-select is(public.ler_folha_registro(:'bolao'), :'folha'::jsonb || '{"pode_editar":false}', 'co-organizador só lê');
+select is(public.ler_folha_registro(:'bolao'), (:'folha'::jsonb - 'cotas_elegiveis') || '{"pode_editar":false}', 'co-organizador só lê');
+select ok(not (public.ler_folha_registro(:'bolao') ? 'cotas_elegiveis'), 'prévia somente para organizador');
 select testes.entrar_como(:'participante');
 select throws_ok(format('select public.ler_folha_registro(%L)', :'bolao'), 'P0001', 'sem_permissao', 'participante não lê a folha');
 select testes.entrar_como(:'org_fechado');

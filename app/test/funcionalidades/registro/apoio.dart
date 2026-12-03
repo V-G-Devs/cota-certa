@@ -36,6 +36,10 @@ FolhaRegistro folhaDeTeste({bool podeEditar = true, int registrados = 4}) =>
       'registrados': registrados,
       'nao_registrados': 0,
       'pode_editar': podeEditar,
+      if (podeEditar)
+        'cotas_elegiveis': [
+          for (var numero = 1; numero <= 36; numero++) numero,
+        ],
       'jogos': [
         for (var ordem = 1; ordem <= 150; ordem++)
           {

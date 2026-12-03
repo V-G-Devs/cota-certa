@@ -16,7 +16,7 @@ String _rotuloMotivo(String tipo) => switch (tipo) {
   'verificacao' => 'Pix encontrado após o corte',
   'desistencia' => 'Desistência',
   'excesso' => 'Valor pago a maior',
-  'nao_registrado' => 'Jogo não registrado',
+  'nao_registrado' || 'devolucao_jogo_nao_registrado' => 'Jogo não registrado',
   _ => tipo,
 };
 
