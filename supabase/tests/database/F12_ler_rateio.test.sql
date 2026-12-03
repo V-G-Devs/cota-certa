@@ -36,4 +36,3 @@ select is(public.ler_rateio(:'bloqueado')->'por_participante', '[]'::jsonb, 'blo
 select testes.sair();
 select * from finish();
 rollback;
-

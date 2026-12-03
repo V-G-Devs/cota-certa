@@ -63,4 +63,3 @@ select is(jsonb_array_length(interno.ler_entrada_rateio(:'bolao')->'cotas'),
 
 select * from finish();
 rollback;
-

@@ -144,4 +144,3 @@ $$;
 comment on function public.ler_rateio(uuid) is 'rpc:autenticado';
 revoke execute on function interno.divisao_rateio(uuid), public.ler_rateio(uuid) from public, anon, authenticated;
 grant execute on function public.ler_rateio(uuid) to authenticated;
-

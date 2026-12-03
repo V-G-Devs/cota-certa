@@ -24,6 +24,3 @@ select is((select count(*) from storage.buckets
 
 select * from finish();
 rollback;
-
-
-

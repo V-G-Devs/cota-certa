@@ -130,4 +130,3 @@ as $$
   from public.bolao b join public.resultado r on r.concurso_id = b.concurso_id and r.estado = 'oficial'
   where b.id = p_bolao;
 $$;
-

@@ -180,4 +180,3 @@ revoke execute on function interno.encerrar_bolao(uuid), interno.travar_meu_repa
 grant execute on function interno.encerrar_bolao(uuid) to service_role;
 grant execute on function public.comprovante_repasse_visivel(uuid), public.declarar_repasse(uuid, uuid, text),
   public.confirmar_recebimento(uuid), public.contestar_repasse(uuid, text) to authenticated;
-

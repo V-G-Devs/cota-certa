@@ -40,4 +40,3 @@ select ok((select pix_premio_cifrado is not null and position(convert_to(:'chave
 
 select * from finish();
 rollback;
-

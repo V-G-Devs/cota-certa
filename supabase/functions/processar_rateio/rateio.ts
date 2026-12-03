@@ -306,6 +306,8 @@ export function criarHandler(
           (corpo.justificativa as string | null | undefined) ?? null,
           estimativa.liquido_est_ct,
         );
+        calculo.bruto_ct = estimativa.bruto_ct;
+        calculo.ir_ct = estimativa.ir_ct;
       }
 
       const rateio = await deps.rpc("calcular_rateio", {

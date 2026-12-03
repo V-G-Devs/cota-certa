@@ -58,4 +58,3 @@ select is((select count(*) from public.evento_auditoria where bolao_id = :'bolao
   1::bigint, 'um evento para dois toques em Recebi');
 select * from finish();
 rollback;
-

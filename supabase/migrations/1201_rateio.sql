@@ -98,4 +98,3 @@ $$;
 
 revoke execute on function interno.ratear_maior_resto_sql(bigint, jsonb)
   from public, anon, authenticated;
-

@@ -56,4 +56,3 @@ select throws_ok(format('select public.confirmar_rateio(%L,%L,%L)',
 select testes.sair();
 select * from finish();
 rollback;
-

@@ -102,4 +102,3 @@ revoke execute on function public.salvar_chave_premio(uuid, text, text), public.
   from public, anon, authenticated;
 grant execute on function public.salvar_chave_premio(uuid, text, text), public.ler_repasses(uuid)
   to authenticated;
-

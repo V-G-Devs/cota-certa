@@ -67,4 +67,3 @@ $$;
 comment on function public.confirmar_rateio(uuid, uuid, text) is 'rpc:autenticado';
 revoke execute on function public.confirmar_rateio(uuid, uuid, text) from public, anon, authenticated;
 grant execute on function public.confirmar_rateio(uuid, uuid, text) to authenticated;
-

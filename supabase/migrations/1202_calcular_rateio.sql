@@ -127,6 +127,9 @@ begin
   if p_resultado_id is distinct from (v_entrada ->> 'resultado_id')::uuid then
     perform interno.falhar('resultado_nao_oficial');
   end if;
+  if v_entrada -> 'contagens' = '{"sena":0,"quina":0,"quadra":0}'::jsonb then
+    perform interno.falhar('sem_premio');
+  end if;
   v_cotas := v_entrada -> 'cotas';
   if v_cotas = '[]'::jsonb then
     perform interno.falhar('sem_cotas_elegiveis');
@@ -162,10 +165,18 @@ begin
     select * into v_est from public.rateio
     where bolao_id = b.id and resultado_id = p_resultado_id and estado = 'estimado'
     order by versao desc limit 1;
-    v_bruto := v_est.bruto_ct;
-    v_ir := v_est.ir_ct;
-    v_liquido := v_est.liquido_est_ct;
-    v_incompleta := coalesce(v_est.estimativa_incompleta, true);
+    if found then
+      v_bruto := v_est.bruto_ct;
+      v_ir := v_est.ir_ct;
+      v_liquido := v_est.liquido_est_ct;
+      v_incompleta := v_est.estimativa_incompleta;
+    else
+      -- A Edge já calculou a estimativa oficial, mesmo antes do primeiro ciclo do cron.
+      v_bruto := (p_calculo ->> 'bruto_ct')::bigint;
+      v_ir := (p_calculo ->> 'ir_ct')::bigint;
+      v_liquido := (p_calculo ->> 'liquido_est_ct')::bigint;
+      v_incompleta := v_liquido is null;
+    end if;
     v_diferenca := v_recebido - v_liquido;
     v_justificativa := nullif(pg_catalog.btrim(p_calculo ->> 'justificativa'), '');
     if v_diferenca <> 0 and v_justificativa is null then
@@ -307,5 +318,3 @@ revoke execute on function interno.autorizar_comprovante_premio(uuid, uuid, text
 grant execute on function interno.autorizar_comprovante_premio(uuid, uuid, text),
   interno.registrar_comprovante_premio(uuid, uuid, text, text, text, text, bigint, bytea, uuid)
   to service_role;
-
-
