@@ -23,6 +23,7 @@ import 'funcionalidades/fechamento/telas/tela_cancelar_bolao.dart';
 import 'funcionalidades/fechamento/telas/tela_conciliacao.dart';
 import 'funcionalidades/fechamento/telas/tela_devolucoes.dart';
 import 'funcionalidades/fotos/telas/tela_captura_foto.dart';
+import 'funcionalidades/rateio/telas/tela_g03_rateio.dart';
 import 'funcionalidades/resultado/telas/tela_g01_contagem.dart';
 import 'funcionalidades/resultado/telas/tela_g02_resultado.dart';
 import 'funcionalidades/registro/telas/tela_folha_digitacao.dart';
@@ -231,6 +232,11 @@ final rotasProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/bolao/:id/resultado',
         builder: (context, state) => TelaG02Resultado(bolaoId: state.pathParameters['id']!),
+      ),
+      // F12: divisão do prêmio.
+      GoRoute(
+        path: '/bolao/:id/rateio',
+        builder: (context, state) => TelaG03Rateio(bolaoId: state.pathParameters['id']!),
       ),
       GoRoute(
         path: '/co-organizador/:token',

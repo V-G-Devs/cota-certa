@@ -60,7 +60,8 @@ begin
     end if;
 
     select coalesce(pg_catalog.jsonb_agg(pg_catalog.jsonb_build_object(
-      'faixa', f.key, 'quantidade', f.value::bigint, 'valor_unitario_ct', res.faixas -> f.key -> 'valor_ct'
+      'faixa', f.key, 'quantidade', f.value::bigint,
+      'valor_unitario_ct', res.faixas -> f.key -> 'valor_ct', 'base', res.faixas -> f.key -> 'base'
     ) order by case f.key when 'sena' then 0 when 'quina' then 1 else 2 end), '[]'::jsonb)
     into v_faixas from pg_catalog.jsonb_each_text(interno.contagens_premio(b.id, res.id)) f
     where f.value::bigint > 0;
