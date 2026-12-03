@@ -16,6 +16,9 @@ class SessaoNotifier extends Notifier<Session?> {
     ref.onDispose(sub.cancel);
     return auth.currentSession;
   }
+
+  /// Publica a sessão que acabou de nascer no login (A04), antes do evento do GoTrue chegar.
+  void definir(Session? sessao) => state = sessao;
 }
 
 final sessaoProvider = NotifierProvider<SessaoNotifier, Session?>(SessaoNotifier.new);

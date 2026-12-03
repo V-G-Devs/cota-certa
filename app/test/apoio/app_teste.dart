@@ -1,5 +1,6 @@
 // Apoio dos testes de tela: sessão, conta e repositórios falsos; monta o app real com overrides.
 import 'package:cota_certa/app.dart';
+import 'package:cota_certa/funcionalidades/auth/dados/captcha.dart';
 import 'package:cota_certa/funcionalidades/auth/estado/sessao.dart';
 import 'package:cota_certa/funcionalidades/conta/dados/modelos.dart';
 import 'package:cota_certa/funcionalidades/conta/estado/minha_conta.dart';
@@ -9,6 +10,8 @@ import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+
+import 'auth_falsos.dart';
 
 Session sessaoDeTeste() => Session(
       accessToken: 'token-de-teste',
@@ -62,15 +65,20 @@ List<Override> overridesDeConta({Session? sessao, MinhaConta? conta}) => [
     ];
 
 /// Monta o app real (tema, rotas, redirecionamento) e devolve o container.
-/// [preferencias] simula o SharedPreferences (padrão: onboarding já visto).
+/// [preferencias] simula o SharedPreferences (padrão: onboarding já visto); [captcha] padrão é um
+/// falso que resolve sozinho (o Turnstile real precisa de WebView).
 Future<ProviderContainer> montarApp(
   WidgetTester t, {
   List<Override> overrides = const [],
   String? local,
   Map<String, Object> preferencias = const {'onboarding_visto': true},
+  Captcha? captcha,
 }) async {
   SharedPreferences.setMockInitialValues(preferencias);
-  final c = ProviderContainer(overrides: overrides, retry: (_, _) => null);
+  final c = ProviderContainer(
+    overrides: [captchaProvider.overrideWithValue(captcha ?? CaptchaFalso(resolveCom: 'tok')), ...overrides],
+    retry: (_, _) => null,
+  );
   addTearDown(c.dispose);
   await t.pumpWidget(UncontrolledProviderScope(container: c, child: const AppCotaCerta()));
   if (local != null) {

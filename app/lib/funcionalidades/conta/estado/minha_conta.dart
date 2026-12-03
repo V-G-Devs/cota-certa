@@ -22,3 +22,9 @@ final minhaContaProvider = FutureProvider<MinhaConta?>((ref) async {
 final recursosLoginProvider = FutureProvider<RecursosLogin>(
   (ref) => ref.watch(contaRepositorioProvider).lerRecursosLogin(),
 );
+
+/// Termos de uso e política de privacidade vigentes (lidos também sem login).
+final documentosVigentesProvider = FutureProvider<List<DocumentoVigente>>(
+  (ref) => ref.watch(contaRepositorioProvider).lerDocumentosVigentes(),
+  retry: (_, _) => null,
+);

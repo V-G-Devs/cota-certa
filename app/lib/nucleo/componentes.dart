@@ -1,0 +1,70 @@
+import 'package:material_ui/material_ui.dart';
+
+import 'tema.dart';
+
+enum TipoFaixa { erro, info, alerta }
+
+/// Faixa de aviso do kit (cc-banner). Erros são anunciados ao leitor de tela.
+class FaixaAviso extends StatelessWidget {
+  const FaixaAviso(this.texto, {super.key, this.tipo = TipoFaixa.info, this.acao});
+  final String texto;
+  final TipoFaixa tipo;
+  final Widget? acao;
+
+  @override
+  Widget build(BuildContext context) {
+    final (fundo, cor, icone) = switch (tipo) {
+      TipoFaixa.erro => (const Color(0xFFFBE4E1), const Color(0xFF8E1D13), Icons.error_outline),
+      TipoFaixa.alerta => (const Color(0xFFFCEFC9), const Color(0xFF6B4A00), Icons.warning_amber_rounded),
+      TipoFaixa.info => (const Color(0xFFE3EDF9), const Color(0xFF174C8A), Icons.shield_outlined),
+    };
+    return Semantics(
+      liveRegion: tipo == TipoFaixa.erro,
+      child: Container(
+        width: double.infinity,
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+        decoration: BoxDecoration(color: fundo, borderRadius: BorderRadius.circular(16)),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Icon(icone, size: 20, color: cor),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(texto, style: TextStyle(fontSize: 14, color: cor, fontWeight: FontWeight.w500)),
+                  ?acao,
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Título grande das telas de entrada (cc-display, 36 px).
+class TituloTela extends StatelessWidget {
+  const TituloTela(this.texto, {super.key});
+  final String texto;
+  @override
+  Widget build(BuildContext context) => Semantics(
+        header: true,
+        child: Text(
+          texto,
+          style: const TextStyle(
+            fontFamily: 'ClashDisplay',
+            fontWeight: FontWeight.w600,
+            fontSize: 36,
+            height: 1.05,
+            letterSpacing: -.5,
+            color: CoresCotaCerta.tinta,
+          ),
+        ),
+      );
+}
+
+/// `0:42` a partir de segundos.
+String minutosSegundos(int segundos) => '${segundos ~/ 60}:${(segundos % 60).toString().padLeft(2, '0')}';

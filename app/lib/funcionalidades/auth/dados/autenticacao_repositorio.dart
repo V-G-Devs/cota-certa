@@ -15,8 +15,15 @@ class AutenticacaoRepositorio {
   }) =>
       _traduzir(() => _auth.signInWithOtp(phone: telefoneE164, captchaToken: captchaToken, channel: canal));
 
-  Future<void> confirmarCodigo({required String telefoneE164, required String codigo}) =>
-      _traduzir(() => _auth.verifyOTP(phone: telefoneE164, token: codigo, type: OtpType.sms));
+  /// Devolve a sessão nova para a tela publicar na hora (sem esperar o `onAuthStateChange`).
+  Future<Session?> confirmarCodigo({required String telefoneE164, required String codigo}) async {
+    Session? sessao;
+    await _traduzir(() async {
+      sessao = (await _auth.verifyOTP(phone: telefoneE164, token: codigo, type: OtpType.sms)).session;
+      return null;
+    });
+    return sessao;
+  }
 
   /// Sai só deste aparelho. A sessão local some antes da chamada de rede; se a rede falhar,
   /// a pessoa sai do mesmo jeito (Review Focus 3).

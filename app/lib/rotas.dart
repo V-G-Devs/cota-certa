@@ -4,6 +4,8 @@ import 'package:go_router/go_router.dart';
 
 import 'funcionalidades/auth/estado/redirecionamento.dart';
 import 'funcionalidades/auth/estado/sessao.dart';
+import 'funcionalidades/auth/telas/codigo_tela.dart';
+import 'funcionalidades/auth/telas/entrar_tela.dart';
 import 'funcionalidades/auth/telas/onboarding_tela.dart';
 import 'funcionalidades/auth/telas/splash_tela.dart';
 import 'funcionalidades/conta/estado/minha_conta.dart';
@@ -34,6 +36,9 @@ final rotasProvider = Provider<GoRouter>((ref) {
     redirect: (context, state) {
       // Rota que não existe vai direto para a página não encontrada, com ou sem login.
       if (state.fullPath == null || state.fullPath!.isEmpty) return null;
+      // A04 decide o destino depois do login (termos pendentes ou redirectTo); o router não
+      // tira a pessoa dali enquanto o fluxo de login está aberto.
+      if (state.uri.path == '/entrar/codigo' && ref.read(fluxoLoginProvider) != null) return null;
       final logado = ref.read(sessaoProvider) != null;
       final conta = ref.read(minhaContaProvider).value;
       return decidirRedirecionamento(
@@ -45,8 +50,14 @@ final rotasProvider = Provider<GoRouter>((ref) {
     routes: [
       GoRoute(path: '/', builder: (context, state) => const SplashTela()),
       GoRoute(path: '/onboarding', builder: (context, state) => const OnboardingTela()),
-      GoRoute(path: '/entrar', builder: (context, state) => const _Provisoria('Entrar')),
-      GoRoute(path: '/entrar/codigo', builder: (context, state) => const _Provisoria('Código')),
+      GoRoute(
+        path: '/entrar',
+        builder: (context, state) => EntrarTela(
+          redirectTo: state.uri.queryParameters['redirectTo'],
+          reautenticar: state.uri.queryParameters['reautenticar'] == '1',
+        ),
+      ),
+      GoRoute(path: '/entrar/codigo', builder: (context, state) => const CodigoTela()),
       GoRoute(path: '/inicio', builder: (context, state) => const _Provisoria('Início')),
       GoRoute(path: '/perfil', builder: (context, state) => const _Provisoria('Minha conta')),
       GoRoute(path: '/conta/termos', builder: (context, state) => const _Provisoria('Termos e privacidade')),
