@@ -1,0 +1,28 @@
+{
+  "versao": "evento-v1",
+  "formula": "sha256(hash_anterior || utf8(canonico))",
+  "casos": [
+    {
+      "bolao_id": "00000000-0000-0000-0000-000000000001",
+      "seq": 1,
+      "tipo": "bolao_criado",
+      "ator_ref": "00000000-0000-0000-0000-0000000000a1",
+      "ocorrido_em": "2026-12-26T13:00:00Z",
+      "dados": { "concurso": 3100 },
+      "anterior_hex": "0000000000000000000000000000000000000000000000000000000000000000",
+      "canonico": "{\"ator_ref\":\"00000000-0000-0000-0000-0000000000a1\",\"bolao_id\":\"00000000-0000-0000-0000-000000000001\",\"dados\":{\"concurso\":3100},\"ocorrido_em\":\"2026-12-26T13:00:00Z\",\"seq\":1,\"tipo\":\"bolao_criado\",\"v\":\"evento-v1\"}",
+      "hash_hex": "bbe082cea39cd2a29b5820839b0c4445222ae5fc2b3987658bff17be9263a8fd"
+    },
+    {
+      "bolao_id": "00000000-0000-0000-0000-000000000001",
+      "seq": 2,
+      "tipo": "bolao_publicado",
+      "ator_ref": null,
+      "ocorrido_em": "2026-12-26T13:05:00Z",
+      "dados": { "total_cotas": 40, "config_versao": 1 },
+      "anterior_hex": "bbe082cea39cd2a29b5820839b0c4445222ae5fc2b3987658bff17be9263a8fd",
+      "canonico": "{\"ator_ref\":null,\"bolao_id\":\"00000000-0000-0000-0000-000000000001\",\"dados\":{\"config_versao\":1,\"total_cotas\":40},\"ocorrido_em\":\"2026-12-26T13:05:00Z\",\"seq\":2,\"tipo\":\"bolao_publicado\",\"v\":\"evento-v1\"}",
+      "hash_hex": "d0a4f9d87974a739ddbf9600450ed4eaa9ff6935a9c56846f06d0ac4b5d474a1"
+    }
+  ]
+}

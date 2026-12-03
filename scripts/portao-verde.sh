@@ -10,6 +10,8 @@ if [[ "${1:-}" != "--sem-banco" ]]; then
   echo "== banco"
   supabase db reset >/dev/null
   supabase test db 2>&1 | grep -v -E "^(Try the new|To switch|Steps and|Coding agents)" | tail -4
+  bash supabase/tests/sessao/equipe_login.sh | tail -1
+  bash supabase/tests/concorrencia/travar_bolao.sh | tail -1
 else
   echo "== banco: pulado (--sem-banco)"
 fi

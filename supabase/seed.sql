@@ -1,2 +1,2 @@
--- dados de desenvolvimento; F02 acrescenta config_loteria e o concurso da Virada 2026,
--- sorteio em 31/12/2026 20:00, número 0 até a F17 confirmar.
+-- dados de desenvolvimento. A configuração megasena v1 e o concurso da Virada 2026 ficam na migração
+-- 0206_seed_virada_2026.sql (precisam existir também em produção).
