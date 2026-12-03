@@ -111,6 +111,8 @@ class Fechamento {
     this.pendentesConfirmacao,
     this.devolucoesPendentes,
     this.ehOrganizador = false,
+    this.modoNumeros = 'sugestoes',
+    this.jogosManuais,
   });
 
   final String estado;
@@ -130,6 +132,12 @@ class Fechamento {
   final int? pendentesConfirmacao;
   final int? devolucoesPendentes;
   final bool ehOrganizador;
+
+  /// `sugestoes`, `surpresinha` ou `manual` ("Eu escolho os números", D-13.1).
+  final String modoNumeros;
+
+  /// Jogos informados pelo organizador na aba Manual (só para ele).
+  final List<List<int>>? jogosManuais;
 
   factory Fechamento.fromJson(Map<String, dynamic> j) {
     final temChavesOrg =
@@ -158,6 +166,12 @@ class Fechamento {
       pendentesConfirmacao: (j['pendentes_confirmacao'] as num?)?.toInt(),
       devolucoesPendentes: (j['devolucoes_pendentes'] as num?)?.toInt(),
       ehOrganizador: temChavesOrg,
+      modoNumeros: (j['modo_numeros'] as String?) ?? 'sugestoes',
+      jogosManuais: j['jogos_manuais'] is List
+          ? (j['jogos_manuais'] as List)
+                .map((jogo) => (jogo as List).map((d) => (d as num).toInt()).toList())
+                .toList()
+          : null,
     );
   }
 }

@@ -8,6 +8,7 @@ import '../../../nucleo/formatacao.dart';
 import '../../../nucleo/tema.dart';
 import '../dados/modelos.dart';
 import '../estado/fechamento_providers.dart';
+import 'secao_jogos_manuais.dart';
 
 String _horaSp(DateTime instante) {
   final dh = formatarDataHora(instante);
@@ -243,6 +244,16 @@ class _ConteudoFechamento extends StatelessWidget {
           if (f.formato != 'so6') ...[
             const SizedBox(height: 12),
             const FaixaAviso('A chance de sena por real é a mesma em qualquer formato.'),
+          ],
+          if (f.modoNumeros == 'manual' &&
+              f.ehOrganizador &&
+              (f.fase == FaseFechamento.conciliando || f.fase == FaseFechamento.revisao)) ...[
+            const SizedBox(height: 16),
+            SecaoJogosManuais(
+              bolaoId: bolaoId,
+              jogos: f.jogosManuais ?? const [],
+              conectado: conectado,
+            ),
           ],
           if (semJogos) ...[
             const SizedBox(height: 16),

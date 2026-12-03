@@ -134,6 +134,7 @@ const Map<String, String> _mensagens = {
   // F07: números (sugestões e ranking)
   'sugestoes_encerradas': 'O bolão já fechou',
   'modo_sem_sugestoes': 'Neste bolão os números não vêm de sugestões',
+  'modo_sem_jogos_manuais': 'Neste bolão os jogos não são escolhidos pelo organizador.',
   'dezenas_invalidas': 'Escolha de 1 a 6 dezenas diferentes, de 01 a 60',
   // F08: fechamento, montagem e selo
   'item_selado_imutavel': 'A lista já está selada e não pode mudar.',

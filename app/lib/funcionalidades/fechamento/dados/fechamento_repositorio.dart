@@ -39,6 +39,11 @@ class FechamentoRepositorio {
     await _chamar('fechar_bolao', {'p_bolao_id': bolaoId});
   }
 
+  /// Aba Manual da E02 (modo "Eu escolho os números"): substitui os jogos do organizador.
+  Future<void> salvarJogosManuais(String bolaoId, List<List<int>> jogos) async {
+    await _chamar('salvar_jogos_manuais', {'p_bolao_id': bolaoId, 'p_jogos': jogos});
+  }
+
   Future<void> cancelar(String bolaoId, String motivo, String chave) async {
     await _chamar('cancelar_bolao', {
       'p_bolao_id': bolaoId,

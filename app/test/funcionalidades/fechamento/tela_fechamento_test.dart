@@ -24,6 +24,8 @@ Fechamento fechamentoRevisao150({
   int custoCt = 90000,
   int sobraCt = 0,
   List<PreviaJogo>? previa,
+  String modoNumeros = 'sugestoes',
+  List<List<int>>? jogosManuais,
 }) =>
     Fechamento(
       estado: fase == FaseFechamento.selado
@@ -41,6 +43,8 @@ Fechamento fechamentoRevisao150({
       totalPagoCt: totalPagoCt,
       cotasFora: 4,
       ehOrganizador: true,
+      modoNumeros: modoNumeros,
+      jogosManuais: jogosManuais,
       lista: jogos == 0 && fase == FaseFechamento.semJogos
           ? ListaCandidata(
               id: 'lista-0',
@@ -82,6 +86,8 @@ class RepoFechamentoFalso implements FechamentoRepositorio {
 
   int chamadasLer = 0;
   int chamadasSelar = 0;
+  List<List<int>>? jogosManuaisSalvos;
+  Object? erroSalvarJogos;
   String? ultimaListaSelada;
 
   @override
@@ -112,6 +118,12 @@ class RepoFechamentoFalso implements FechamentoRepositorio {
 
   @override
   Future<void> fechar(String bolaoId) async {}
+
+  @override
+  Future<void> salvarJogosManuais(String bolaoId, List<List<int>> jogos) async {
+    jogosManuaisSalvos = jogos;
+    if (erroSalvarJogos != null) throw erroSalvarJogos!;
+  }
 
   @override
   Future<void> cancelar(String bolaoId, String motivo, String chave) async {}
@@ -283,5 +295,60 @@ void main() {
       );
       expect(botao.onPressed, isNull);
     });
-  });
+  
+    testWidgets('modo Eu escolho: organizador informa os jogos na aba Manual (D-13.1)', (t) async {
+      final repo = RepoFechamentoFalso(
+        respostasLer: [
+          fechamentoRevisao150(modoNumeros: 'manual', jogosManuais: const [[1, 2, 3, 4, 5, 60]]),
+        ],
+      );
+      await t.pumpWidget(_appComRouter(repo: repo));
+      await t.pumpAndSettle();
+
+      expect(find.text('Manual'), findsOneWidget);
+      final campo = find.byKey(const Key('campo_jogos_manuais'));
+      expect(t.widget<TextField>(campo).controller!.text, '01 02 03 04 05 60');
+
+      await t.enterText(campo, '1 2 3 4 5 6\n7, 8, 9, 10, 11, 12, 13\n');
+      await t.ensureVisible(find.widgetWithText(FilledButton, 'Salvar jogos'));
+      await t.tap(find.widgetWithText(FilledButton, 'Salvar jogos'));
+      await t.pumpAndSettle();
+
+      expect(repo.jogosManuaisSalvos, [
+        [1, 2, 3, 4, 5, 6],
+        [7, 8, 9, 10, 11, 12, 13],
+      ]);
+      expect(find.text('Jogos salvos. A lista será montada de novo.'), findsOneWidget);
+    });
+
+    testWidgets('aba Manual não aparece fora do modo Eu escolho', (t) async {
+      final repo = RepoFechamentoFalso(respostasLer: [fechamentoRevisao150()]);
+      await t.pumpWidget(_appComRouter(repo: repo));
+      await t.pumpAndSettle();
+
+      expect(find.text('Manual'), findsNothing);
+      expect(find.byKey(const Key('campo_jogos_manuais')), findsNothing);
+    });
+
+    testWidgets('aba Manual explica linha inválida e erro do servidor', (t) async {
+      final repo = RepoFechamentoFalso(
+        respostasLer: [fechamentoRevisao150(modoNumeros: 'manual', jogosManuais: const [])],
+      )..erroSalvarJogos = ErroApp('jogos_repetidos', mensagemDoCodigo('jogos_repetidos'));
+      await t.pumpWidget(_appComRouter(repo: repo));
+      await t.pumpAndSettle();
+
+      final campo = find.byKey(const Key('campo_jogos_manuais'));
+      await t.enterText(campo, '1 2 3 x 5 6');
+      await t.ensureVisible(find.widgetWithText(FilledButton, 'Salvar jogos'));
+      await t.tap(find.widgetWithText(FilledButton, 'Salvar jogos'));
+      await t.pumpAndSettle();
+      expect(find.text('Jogo 1: use só números de 01 a 60.'), findsOneWidget);
+      expect(repo.jogosManuaisSalvos, isNull);
+
+      await t.enterText(campo, '1 2 3 4 5 6\n1 2 3 4 5 6');
+      await t.tap(find.widgetWithText(FilledButton, 'Salvar jogos'));
+      await t.pumpAndSettle();
+      expect(find.text(mensagemDoCodigo('jogos_repetidos')), findsOneWidget);
+    });
+});
 }
