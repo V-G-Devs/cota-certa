@@ -3,7 +3,7 @@
 // cliente); publicar_evidencia confere o papel ANTES de tocar no Storage, recalcula o hash, grava o
 // bilhete com o horário do servidor e a versão borrada em caminho próprio; reenviar a mesma foto
 // devolve o bilhete existente e limpa os objetos da tentativa. Políticas do Storage pela API:
-// participante não assina URL do original, assina a da versão borrada; ninguém envia direto.
+// Só o organizador assina URL do original. Membros leem a versão borrada e usam upload assinado.
 // Rodar com o stack completo (`supabase start`, com storage-api e edge-runtime):
 // `deno test --allow-net --allow-env --allow-read supabase/tests/edge/`.
 import { assert, assertEquals, assertNotEquals } from "jsr:@std/assert@1";
@@ -140,6 +140,7 @@ Deno.test("autorizar_upload e publicar_evidencia com papéis reais e Storage (F1
        where u.phone = any(${fones}::text[]) order by u.phone`;
     const [org, coorg, part, fora] = pessoas;
     const jwt = {
+      org: await jwtDe(org.auth_id),
       coorg: await jwtDe(coorg.auth_id),
       part: await jwtDe(part.auth_id),
       fora: await jwtDe(fora.auth_id),
@@ -314,13 +315,15 @@ Deno.test("autorizar_upload e publicar_evidencia com papéis reais e Storage (F1
     );
 
     await t.step(
-      "Storage pela API: original só para a organização, borrada para membros",
+      "Storage pela API: original só para o organizador, borrada para membros",
       async () => {
         const [{ red_key }] = await sql<{ red_key: string }[]>`
         select ar.storage_key as red_key from public.bilhete b
           join public.arquivo ar on ar.id = b.arquivo_redigido_id where b.bolao_id = ${bolao}::uuid`;
-        assertEquals(await assinarLeitura("bilhetes-originais", pathOriginal, jwt.coorg), 200);
+        assertEquals(await assinarLeitura("bilhetes-originais", pathOriginal, jwt.org), 200);
+        assertNotEquals(await assinarLeitura("bilhetes-originais", pathOriginal, jwt.coorg), 200);
         assertNotEquals(await assinarLeitura("bilhetes-originais", pathOriginal, jwt.part), 200);
+        assertEquals(await assinarLeitura("bilhetes-publicos", red_key, jwt.coorg), 200);
         assertEquals(await assinarLeitura("bilhetes-publicos", red_key, jwt.part), 200);
         assertNotEquals(await assinarLeitura("bilhetes-publicos", red_key, jwt.fora), 200);
 

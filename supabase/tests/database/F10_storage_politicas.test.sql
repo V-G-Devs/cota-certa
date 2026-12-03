@@ -10,7 +10,7 @@ select is((select count(*) from storage.objects where bucket_id = 'bilhetes-orig
 select is((select count(*) from storage.objects where bucket_id = 'bilhetes-publicos'), 1::bigint, 'participante vê a versão borrada');
 
 select testes.entrar_como(:'coorganizador');
-select is((select count(*) from storage.objects where bucket_id = 'bilhetes-originais'), 1::bigint, 'co-organizador vê original');
+select is((select count(*) from storage.objects where bucket_id = 'bilhetes-originais'), 0::bigint, 'co-organizador não vê original');
 
 select testes.entrar_como(:'estranho');
 select is((select count(*) from storage.objects where bucket_id = 'bilhetes-publicos'), 0::bigint, 'quem não é do bolão não vê');
