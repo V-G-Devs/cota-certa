@@ -23,8 +23,10 @@ grant usage on schema interno to cota_equipe, service_role;
 alter default privileges revoke execute on functions from public;
 alter default privileges in schema public revoke execute on functions from public, anon, authenticated;
 alter default privileges in schema interno revoke execute on functions from public, anon, authenticated;
-alter default privileges in schema public revoke insert, update, delete, truncate on tables from anon, authenticated;
-alter default privileges in schema public revoke insert, update, delete, truncate on tables from public;
+-- Tabelas e views novas nascem sem NENHUM privilégio para o cliente (nem SELECT: o padrão do Supabase
+-- daria SELECT a anon/authenticated, e uma view do dono ignora RLS e privilégio de coluna). Cada
+-- migração concede explicitamente o que o cliente pode ler.
+alter default privileges in schema public revoke all on tables from public, anon, authenticated;
 
 -- Única forma de sinalizar erro de negócio: o app traduz `message` em app/lib/nucleo/erros.dart.
 create function interno.falhar(p_codigo text, p_detalhe text default null)

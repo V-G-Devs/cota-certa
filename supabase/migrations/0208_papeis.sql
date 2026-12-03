@@ -25,6 +25,8 @@ create unique index equipe_papel_vigente_idx on public.equipe_papel (perfil_id, 
 -- RLS sem nenhuma política: fechada ao cliente (Review Focus 6). Fora do Realtime.
 alter table public.equipe_papel enable row level security;
 revoke all on public.equipe_papel from public, anon, authenticated;
+-- Nem a Edge concede papel de equipe por DML: concessão pelo dono agora, RPC auditada na F15.
+revoke insert, update, delete, truncate on public.equipe_papel from service_role;
 
 -- Verdadeiro quando o login da sessão (session_user, não current_user — que é o dono dentro de
 -- security definer) herda cota_equipe e tem papel vigente em equipe_papel.

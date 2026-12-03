@@ -93,6 +93,8 @@ begin
   if interno.tem_dado_pessoal(v_dados) then
     perform interno.falhar('dados_pessoais_no_evento');   -- Review Focus 3 (LGPD)
   end if;
+  -- grava a forma canônica (1.0 → 1), para o que se lê pela API ser exatamente o que entrou no hash
+  v_dados := interno.jcs(v_dados)::jsonb;                  -- jcs_valor_invalido
 
   select e.seq, e.hash into v_seq, v_anterior
     from public.evento_auditoria e

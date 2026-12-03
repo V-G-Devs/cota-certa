@@ -1,6 +1,6 @@
 -- F02.8: evento_auditoria encadeado, append-only, com vetor de ouro (unitário). Review Focus 1–3.
 begin;
-select plan(34);
+select plan(36);
 -- vetor de ouro (vetores/evento_auditoria_v1.json)
 select is(interno.evento_canonico('00000000-0000-0000-0000-000000000001', 1, 'bolao_criado', '00000000-0000-0000-0000-0000000000a1', '2026-12-26T13:00:00Z', '{"concurso":3100}'),
   '{"ator_ref":"00000000-0000-0000-0000-0000000000a1","bolao_id":"00000000-0000-0000-0000-000000000001","dados":{"concurso":3100},"ocorrido_em":"2026-12-26T13:00:00Z","seq":1,"tipo":"bolao_criado","v":"evento-v1"}',
@@ -26,6 +26,10 @@ select is((select hash from public.evento_auditoria where bolao_id = :'b' and se
   'hash gravado = sha256(anterior || canônico)');
 select is((select ocorrido_em from public.evento_auditoria where bolao_id = :'b' and seq = 1), date_trunc('second', now()), 'ocorrido_em truncado ao segundo');
 select is(interno.primeira_quebra_cadeia(:'b'), null::bigint, 'cadeia íntegra');
+select public.registrar_evento(:'b', 'valor_inteiro_escrito_com_fracao', null, '{"x":1.0,"y":[10.00]}') as seq_frac \gset
+select is((select dados_publicaveis::text from public.evento_auditoria where bolao_id = :'b' and seq = :seq_frac), '{"x": 1, "y": [10]}',
+  'revisão final: dados_publicaveis gravado na forma canônica (1.0 vira 1), igual ao que entra no hash');
+select is(interno.primeira_quebra_cadeia(:'b'), null::bigint, 'cadeia íntegra com número escrito com fração');
 select testes.criar_bolao(:'bruno', 'aberto', 'Outro bolão') as b2 \gset
 select is(public.registrar_evento(:'b2', 'bolao_criado', :'bruno', '{}'), 1::bigint, 'seq é por bolão');
 select is(interno.primeira_quebra_cadeia(:'b2'), null::bigint, 'cadeia de um evento íntegra');
@@ -40,7 +44,7 @@ select throws_ok(format($$ select public.registrar_evento(%L, 'x', null, '{"nome
 select lives_ok(format($$ select public.registrar_evento(%L, 'ok', null, '{"nome_do_bolao_alterado":true,"cotas":3}') $$, :'b'), 'chave que só contém "nome" não é recusada');
 select throws_ok(format($$ select public.registrar_evento(%L, 'x', null, '{"valor":1.5}') $$, :'b'), 'P0001', 'jcs_valor_invalido', 'Review Focus 2: decimal');
 select throws_ok(format($$ select public.registrar_evento(%L, 'Tipo Ruim', null, '{}') $$, :'b'), '23514', null, 'tipo em snake_case');
-select is((select max(seq) from public.evento_auditoria where bolao_id = :'b'), 4::bigint, 'erros não consomem seq');
+select is((select max(seq) from public.evento_auditoria where bolao_id = :'b'), 5::bigint, 'erros não consomem seq');
 -- imutável mesmo para o dono
 select throws_ok(format($$ update public.evento_auditoria set tipo = 'adulterado' where bolao_id = %L $$, :'b'), 'P0001', 'auditoria_imutavel');
 select throws_ok(format($$ delete from public.evento_auditoria where bolao_id = %L $$, :'b'), 'P0001', 'auditoria_imutavel');

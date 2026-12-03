@@ -1,6 +1,6 @@
 -- F02.7 (integração): travas, papéis e equipe chamados pelos papéis reais.
 begin;
-select plan(14);
+select plan(17);
 \ir _apoio/F02_cenarios.psql
 select testes.dar_papel(:'b', :'ana', 'coorganizador');
 select testes.dar_papel(:'b', :'bruno', 'participante');
@@ -28,6 +28,9 @@ select testes.entrar_servico();
 select lives_ok(format($$ select interno.exigir_papel_equipe(%L::uuid, 'suporte') $$, :'estranho'), 'Edge confere o papel do operador');
 select throws_ok(format($$ select interno.exigir_papel_equipe(%L::uuid, 'configuracao') $$, :'estranho'), 'P0001', 'sem_permissao', 'Edge: papel que o operador não tem');
 select throws_ok($$ select interno.exigir_papel_equipe('suporte') $$, '42501', null, 'service_role não usa o caminho SQL');
+select throws_ok(format($$ insert into public.equipe_papel (perfil_id, papel) values (%L, 'configuracao') $$, :'carlos'), '42501', null, 'revisão final: service_role não concede papel de equipe');
+select throws_ok(format($$ update public.equipe_papel set db_role = 'outro' where perfil_id = %L $$, :'estranho'), '42501', null, 'revisão final: service_role não altera equipe_papel');
+select throws_ok($$ delete from public.equipe_papel $$, '42501', null, 'revisão final: service_role não apaga equipe_papel');
 select testes.sair();
 -- cota_equipe sem login próprio (SET ROLE na sessão postgres) não ganha nada
 grant cota_equipe to postgres with inherit false, set true;

@@ -1,6 +1,6 @@
 -- F02.1: base do banco, esquema interno, papel cota_equipe e convenção de erros (unitário).
 begin;
-select plan(14);
+select plan(16);
 select has_extension('extensions', 'pgcrypto', 'pgcrypto no esquema extensions');
 select has_schema('interno');
 select has_function('interno', 'falhar', array['text','text']);
@@ -32,5 +32,10 @@ select ok(not has_function_privilege('anon', 'interno.f02_tmp_fn()', 'EXECUTE')
   and not has_function_privilege('authenticated', 'interno.f02_tmp_fn()', 'EXECUTE'), 'função nova de interno sem EXECUTE para o cliente');
 select ok(not has_table_privilege('anon', 'public.f02_tmp_tab', 'INSERT,UPDATE,DELETE')
   and not has_table_privilege('authenticated', 'public.f02_tmp_tab', 'INSERT,UPDATE,DELETE'), 'tabela nova de public sem escrita para o cliente');
+select ok(not has_table_privilege('anon', 'public.f02_tmp_tab', 'SELECT')
+  and not has_table_privilege('authenticated', 'public.f02_tmp_tab', 'SELECT'), 'revisão final: tabela nova de public sem SELECT para o cliente');
+create view public.f02_tmp_view as select 1 as x;
+select ok(not has_table_privilege('anon', 'public.f02_tmp_view', 'SELECT')
+  and not has_table_privilege('authenticated', 'public.f02_tmp_view', 'SELECT'), 'revisão final: view nova de public sem SELECT para o cliente');
 select * from finish();
 rollback;
