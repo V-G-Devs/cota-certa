@@ -291,3 +291,101 @@ grant execute on function
   testes.membros(uuid),
   testes.cenario_bolao(text, jsonb, int[])
   to anon, authenticated, service_role;
+
+-- Casos do §8.3 / vetores/conferencia.json contra sorteadas {4,10,17,29,44,55}:
+-- jogo 1: 6 dezenas com 4 acertos (1 quadra)
+-- jogo 2: 8 dezenas com 5 acertos (3 quinas, 15 quadras)
+-- jogo 3: 8 dezenas com 6 acertos (1 sena, 12 quinas, 15 quadras)
+-- jogo 4: 6 dezenas {4,10,17,22,44,55} (não registrado -> teria acertado 1 quina)
+-- jogo 5: corrigido para dezenas reais {4,10,17,22,44,55} (registrado -> 1 quina)
+create or replace function testes.jogos_casos_8_3()
+returns jsonb
+language sql
+immutable
+as $$
+  select '[
+    {"ordem": 1, "dezenas": [1, 2, 4, 10, 17, 29]},
+    {"ordem": 2, "dezenas": [1, 2, 3, 4, 10, 17, 29, 44]},
+    {"ordem": 3, "dezenas": [1, 2, 4, 10, 17, 29, 44, 55]},
+    {"ordem": 4, "dezenas": [4, 10, 17, 22, 44, 55]},
+    {"ordem": 5, "dezenas": [4, 10, 17, 23, 44, 55], "dezenas_reais": [4, 10, 17, 22, 44, 55]}
+  ]'::jsonb;
+$$;
+
+create or replace function testes.conferencia_esperada_8_3(
+  p_bolao_id uuid,
+  p_sorteadas smallint[] default '{4,10,17,29,44,55}'
+)
+returns jsonb
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  with dados as (
+    select j.id as jogo_id,
+           j.ordem,
+           rv.versao as rv_versao,
+           coalesce(rv.status in ('registrado', 'corrigido'), false) as registrado,
+           case
+             when coalesce(rv.status in ('registrado', 'corrigido'), false) then coalesce(rj.dezenas_reais, j.dezenas)
+             else j.dezenas
+           end as dez
+      from public.lista_jogos l
+      join public.jogo j on j.lista_id = l.id
+      left join interno.registro_vigente rv on rv.jogo_id = j.id
+      left join public.registro_jogo rj on rj.jogo_id = j.id and rj.versao = rv.versao
+     where l.bolao_id = p_bolao_id
+       and l.selada_em is not null
+  ), calc as (
+    select d.jogo_id,
+           d.ordem,
+           case when d.registrado then d.rv_versao else null end as registro_versao,
+           d.registrado,
+           pg_catalog.cardinality(d.dez) as n,
+           pg_catalog.cardinality(
+             array(select pg_catalog.unnest(d.dez) intersect select pg_catalog.unnest(p_sorteadas))
+           ) as k
+      from dados d
+  )
+  select coalesce(
+    pg_catalog.jsonb_agg(
+      pg_catalog.jsonb_build_object(
+        'jogo_id', c.jogo_id,
+        'registro_versao', c.registro_versao,
+        'acertos', c.k,
+        'contagens', pg_catalog.jsonb_build_object(
+          'sena', interno.combinacoes(c.k, 6) * interno.combinacoes(c.n - c.k, 0),
+          'quina', interno.combinacoes(c.k, 5) * interno.combinacoes(c.n - c.k, 1),
+          'quadra', interno.combinacoes(c.k, 4) * interno.combinacoes(c.n - c.k, 2)
+        ),
+        'vale_para_premio', c.registrado
+      )
+      order by c.ordem
+    ),
+    '[]'::jsonb
+  )
+    from calc c;
+$$;
+
+create or replace function testes.resultado_provisorio(p_numero int)
+returns uuid
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  v_concurso uuid := testes.concurso(p_numero);
+  v_res public.resultado;
+begin
+  perform pg_catalog.set_config('request.jwt.claims', '{"role":"service_role"}', true);
+  v_res := interno.propor_resultado(v_concurso, 'api_caixa', '{4,10,17,29,44,55}', '{}');
+  return v_res.id;
+end;
+$$;
+
+grant execute on function
+  testes.jogos_casos_8_3(),
+  testes.conferencia_esperada_8_3(uuid, smallint[]),
+  testes.resultado_provisorio(int)
+  to anon, authenticated, service_role;
