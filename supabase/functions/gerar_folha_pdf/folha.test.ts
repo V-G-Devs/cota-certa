@@ -1,9 +1,11 @@
-import { assertEquals } from "jsr:@std/assert@1";
-import { PDFDocument } from "npm:pdf-lib@1.17.1";
+import { assert, assertEquals } from "jsr:@std/assert@1";
+import { PDFDocument, StandardFonts } from "npm:pdf-lib@1.17.1";
 import {
   type FolhaRegistro,
   gerarPdf,
+  LARGURA_DEZENAS,
   montarFolha,
+  tamanhoDezenas,
   textoTotalEsperado,
   tratarGerarFolhaPdf,
 } from "./folha.ts";
@@ -81,4 +83,22 @@ Deno.test("handler encaminha o JWT, recusa acesso e entrega o PDF quando autoriz
     'attachment; filename="folha-A1B2-C3D4.pdf"',
   );
   assertEquals((await PDFDocument.load(await permitido.arrayBuffer())).getPageCount(), 7);
+});
+
+Deno.test("jogo de 15 dezenas cabe na coluna sem invadir o volante", async () => {
+  const pdf = await PDFDocument.create();
+  const negrito = await pdf.embedFont(StandardFonts.HelveticaBold);
+  const seis = "04 10 17 29 44 55";
+  const quinze = "01 02 03 04 05 06 07 08 09 10 11 12 13 14 15";
+  assertEquals(tamanhoDezenas(seis, negrito), 13, "jogo simples mantém a fonte grande");
+  const tamanho = tamanhoDezenas(quinze, negrito);
+  assert(
+    negrito.widthOfTextAtSize(quinze, tamanho) <= LARGURA_DEZENAS,
+    `largura ${negrito.widthOfTextAtSize(quinze, tamanho)} passa de ${LARGURA_DEZENAS}`,
+  );
+  assert(tamanho >= 9, "continua legível");
+
+  const folha = folha150();
+  folha.jogos[0].dezenas = Array.from({ length: 15 }, (_, i) => i + 1);
+  assertEquals(new TextDecoder().decode((await gerarPdf(folha, checklist)).slice(0, 5)), "%PDF-");
 });

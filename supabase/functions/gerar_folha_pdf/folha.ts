@@ -35,6 +35,19 @@ export function montarFolha(dados: FolhaRegistro, linhasPorPagina = 22): PaginaF
   }));
 }
 
+/** Largura da coluna Dezenas (x = 91 até antes da coluna Volante, x = 341). */
+export const LARGURA_DEZENAS = 240;
+
+/**
+ * Tamanho da fonte das dezenas: 13 pt no jogo simples; jogos de até 15 dezenas encolhem até caber
+ * na coluna, sem invadir Volante (nunca abaixo de 8 pt).
+ */
+export function tamanhoDezenas(texto: string, fonte: PDFFont, base = 13): number {
+  const largura = fonte.widthOfTextAtSize(texto, base);
+  if (largura <= LARGURA_DEZENAS) return base;
+  return Math.max(8, Math.floor((base * LARGURA_DEZENAS / largura) * 10) / 10);
+}
+
 function dinheiro(ct: number): string {
   const reais = Math.trunc(ct / 100).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".");
   return `R$ ${reais},${(ct % 100).toString().padStart(2, "0")}`;
@@ -98,7 +111,7 @@ export async function gerarPdf(dados: FolhaRegistro, urlChecklist: string): Prom
     for (const [indice, jogo] of dadosPagina.linhas.entries()) {
       const y = 613 - 22 * indice;
       escrever(String(jogo.ordem), 52, y, 11, negrito);
-      escrever(jogo.dezenas, 91, y, 13, negrito);
+      escrever(jogo.dezenas, 91, y, tamanhoDezenas(jogo.dezenas, negrito), negrito);
       escrever(String(jogo.volante), 349, y);
       pagina.drawRectangle({
         x: 407,
