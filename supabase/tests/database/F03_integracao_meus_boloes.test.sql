@@ -30,7 +30,7 @@ select is((select count(*) from jsonb_array_elements(public.listar_meus_boloes()
 select is((select array_agg(k order by k) from jsonb_object_keys(public.listar_meus_boloes()->'itens'->0) k),
   array['atualizado_em','bolao_id','concurso_nome','contagens','cor','estado','fecha_em','nome','papel','passo_rascunho','sorteio_previsto_em','total_cotas'],
   'chaves do item');
-select is(public.listar_meus_boloes()->'itens'->0->'contagens', 'null'::jsonb, 'contagens nulas até a F04.7');
+select ok(public.listar_meus_boloes()->'itens'->0->'contagens' ?& array['livres','reservadas','pagas','total_pago_ct'], 'contagens preenchidas desde a F04.7');
 select is((public.listar_meus_boloes()->'itens'->0->>'sorteio_previsto_em')::timestamptz, '2026-12-31 20:00-03'::timestamptz, 'data do sorteio do concurso');
 select testes.entrar_como(:'estranho');
 select is(public.listar_meus_boloes()->'itens', '[]'::jsonb, 'sem bolões → lista vazia');
