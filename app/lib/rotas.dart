@@ -14,6 +14,9 @@ import 'funcionalidades/conta/telas/minha_conta_tela.dart';
 import 'funcionalidades/conta/telas/termos_tela.dart';
 import 'funcionalidades/criar_bolao/telas/b01_nome_tela.dart';
 import 'funcionalidades/criar_bolao/telas/b02_cotas_tela.dart';
+import 'funcionalidades/criar_bolao/telas/b03_pagamento_tela.dart';
+import 'funcionalidades/criar_bolao/telas/b05_combinados_tela.dart';
+import 'funcionalidades/criar_bolao/telas/b06_publicado_tela.dart';
 import 'funcionalidades/inicio/telas/inicio_tela.dart';
 import 'nucleo/tela_nao_encontrada.dart';
 
@@ -79,6 +82,20 @@ final rotasProvider = Provider<GoRouter>((ref) {
         path: '/bolao/novo/cotas',
         redirect: (context, state) => _exigeRascunho(state),
         builder: (context, state) => B02CotasTela(rascunhoId: state.uri.queryParameters['rascunho']!),
+      ),
+      GoRoute(
+        path: '/bolao/novo/pagamento',
+        redirect: (context, state) => _exigeRascunho(state),
+        builder: (context, state) => B03PagamentoTela(rascunhoId: state.uri.queryParameters['rascunho']!),
+      ),
+      GoRoute(
+        path: '/bolao/novo/combinados',
+        redirect: (context, state) => _exigeRascunho(state),
+        builder: (context, state) => B05CombinadosTela(rascunhoId: state.uri.queryParameters['rascunho']!),
+      ),
+      GoRoute(
+        path: '/bolao/:id/publicado',
+        builder: (context, state) => B06PublicadoTela(bolaoId: state.pathParameters['id']!),
       ),
     ],
     errorBuilder: (context, state) => const TelaNaoEncontrada(),
