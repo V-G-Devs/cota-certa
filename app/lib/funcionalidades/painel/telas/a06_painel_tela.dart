@@ -10,12 +10,16 @@ import '../../../nucleo/formatacao.dart';
 import '../../../nucleo/tema.dart';
 import '../../conta/estado/minha_conta.dart';
 import '../../convite/textos_convite.dart';
+import '../../fechamento/estado/fechamento_providers.dart';
 import '../../gestao_bolao/telas/novo_codigo.dart';
 import '../dados/painel_repositorio.dart';
 import '../estado/painel_providers.dart';
 import 'menu_bolao.dart';
 
 const _mutedEscuro = Color(0xFFA9BDB5);
+
+/// Relógio injetável para testes do painel (exibe "Fechar e montar jogos" a partir de `fecha_em`).
+final painelAgoraProvider = Provider<DateTime>((ref) => DateTime.now().toUtc());
 
 /// A06 Painel do organizador. Só a aba Resumo por enquanto (Pessoas, Jogos e Transparência entram
 /// nas fases D, E e F). Recarrega ao voltar ao foco e a cada 30 s enquanto aberto.
@@ -191,6 +195,69 @@ class _Resumo extends ConsumerWidget {
           ],
           const SizedBox(height: 12),
           const FaixaAviso('O pagamento vai direto para o organizador. O Cota Certa não recebe nem guarda dinheiro.'),
+          if (p.organizador &&
+              p.estado == 'aberto' &&
+              !ref.watch(painelAgoraProvider).isBefore(p.fechaEm)) ...[
+            const SizedBox(height: 14),
+            FilledButton(
+              key: const Key('a06-fechar-bolao'),
+              onPressed: () async {
+                try {
+                  await ref.read(fechamentoRepositorioProvider).fechar(p.id);
+                  ref.invalidate(painelProvider(p.id));
+                  if (context.mounted) {
+                    context.go('/bolao/${p.id}/fechamento');
+                  }
+                } on ErroApp catch (e) {
+                  if (context.mounted) {
+                    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(e.mensagem)));
+                  }
+                }
+              },
+              style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(52)),
+              child: const Text('Fechar e montar jogos'),
+            ),
+          ],
+          if (p.estado == 'fechado') ...[
+            const SizedBox(height: 14),
+            Card(
+              child: Padding(
+                padding: const EdgeInsets.all(14),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    const Text(
+                      'Bolão fechado — confirmação e selo',
+                      style: TextStyle(fontWeight: FontWeight.w700, fontSize: 16),
+                    ),
+                    const SizedBox(height: 8),
+                    if (p.organizador) ...[
+                      FilledButton(
+                        onPressed: () => context.go('/bolao/${p.id}/conciliacao'),
+                        child: const Text('Confirmar pagos'),
+                      ),
+                      const SizedBox(height: 8),
+                    ],
+                    OutlinedButton(
+                      onPressed: () => context.go('/bolao/${p.id}/fechamento'),
+                      child: const Text('Revisar e selar jogos'),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ],
+          if (p.estado == 'montado') ...[
+            const SizedBox(height: 14),
+            Card(
+              child: ListTile(
+                title: const Text('Lista de jogos selada'),
+                subtitle: const Text('Veja o código público e avise o grupo'),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => context.go('/bolao/${p.id}/selado'),
+              ),
+            ),
+          ],
           const SizedBox(height: 16),
           Semantics(
             header: true,

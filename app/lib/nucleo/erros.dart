@@ -154,6 +154,9 @@ const Map<String, String> _mensagens = {
   'cancelamento_com_aposta_registrada': 'Já existem apostas registradas. Não dá mais para cancelar o bolão.',
   'lista_nao_selada': 'A lista de jogos ainda não foi selada.',
   'valor_acima_do_devido': 'O valor informado passa do saldo devido.',
+  'hash_invalido': _generica,
+  'data_invalida': _generica,
+  'lista_inexistente': _generica,
 };
 
 String mensagemDoCodigo(String codigo) => _mensagens[codigo] ?? _generica;
