@@ -44,12 +44,9 @@ select throws_ok(
          :'bolao', :'a1', :'a2', :'h1', :'organizador'),
   '23505', null, 'mesmo hash_original no mesmo bolão é recusado');
 
--- FK registro_jogo.prova_arquivo_id -> arquivo.id
-select throws_ok(
-  format($$ insert into public.registro_jogo (jogo_id, versao, status, declarado_em, prova_arquivo_id, ator_id)
-            values (%L, 1, 'registrado', now(), %L, %L) $$,
-         :'jogo2', gen_random_uuid(), :'organizador'),
-  '23503', null, 'registro_jogo.prova_arquivo_id referencia arquivo.id');
+-- FK registro_jogo.prova_arquivo_id -> arquivo.id (a prova inexistente vira campo_invalido: F10_prova_registro)
+select fk_ok('public', 'registro_jogo', 'prova_arquivo_id', 'public', 'arquivo', 'id',
+  'registro_jogo.prova_arquivo_id referencia arquivo.id');
 
 -- RLS e sem escrita direta pelo cliente
 select testes.entrar_como(:'participante');
