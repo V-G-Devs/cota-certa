@@ -126,6 +126,8 @@ $$;
 -- Abertura pelo sistema: sem autor; idempotente por (bolão, tipo) enquanto houver ocorrência do
 -- sistema não encerrada (devolve a existente). Nunca reaproveita denúncia de membro (o membro veria o
 -- protocolo). Registra a abertura na trilha da equipe só com o id opaco.
+-- Chamada direta por um login da equipe (cota_equipe): exige papel vigente e ausência de conflito de
+-- interesse, e a trilha grava o operador de verdade (ninguém se passa pelo sistema).
 create function interno.abrir_ocorrencia_sistema(p_bolao_id uuid, p_tipo text, p_prioridade text, p_dados jsonb)
 returns uuid
 language plpgsql
@@ -134,6 +136,8 @@ set search_path = ''
 as $$
 declare
   v_dados jsonb := coalesce(p_dados, '{}'::jsonb);
+  v_operador uuid;
+  v_papel text := 'sistema';
   v_id uuid;
 begin
   if p_tipo is null or p_tipo <> all (array['denuncia_troca_pix', 'denuncia_organizador', 'denuncia_pagamento',
@@ -152,6 +156,20 @@ begin
     perform interno.falhar('bolao_inexistente');
   end if;
 
+  if pg_catalog.pg_has_role(session_user, 'cota_equipe', 'USAGE') then
+    if not interno.eh_equipe() then
+      perform interno.falhar('sem_permissao', 'equipe');
+    end if;
+    select e.perfil_id into v_operador
+      from public.equipe_papel e
+     where e.db_role = session_user::text and e.ativo and e.revogado_em is null
+     limit 1;
+    v_papel := 'equipe';
+    if p_bolao_id is not null then
+      perform interno.exigir_sem_conflito(v_operador, p_bolao_id);
+    end if;
+  end if;
+
   perform pg_catalog.pg_advisory_xact_lock(pg_catalog.hashtext('ocorrencia:' || coalesce(p_bolao_id::text, '-') || ':' || p_tipo));
   select o.id into v_id
     from public.ocorrencia o
@@ -167,7 +185,7 @@ begin
   values (public.gerar_protocolo(), p_bolao_id, 'sistema', p_tipo, p_prioridade)
   returning id into v_id;
   insert into public.ocorrencia_privado (ocorrencia_id, relato, dados) values (v_id, null, v_dados);
-  perform interno.registrar_auditoria_equipe(null, 'sistema', 'ocorrencia_aberta', 'ocorrencia:' || p_tipo, v_id, null, 'ok');
+  perform interno.registrar_auditoria_equipe(v_operador, v_papel, 'ocorrencia_aberta', 'ocorrencia:' || p_tipo, v_id, null, 'ok');
   return v_id;
 end;
 $$;

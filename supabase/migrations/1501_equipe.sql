@@ -196,9 +196,12 @@ security definer
 set search_path = ''
 as $$
 declare
-  v_operador uuid := interno.operador_de_papeis();
+  v_operador uuid;
   v_papel text;
 begin
+  -- trava antes de resolver o operador: uma revogação concorrente do auditor é vista
+  perform pg_catalog.pg_advisory_xact_lock(pg_catalog.hashtext('equipe_papel'));
+  v_operador := interno.operador_de_papeis();
   if p_papeis is null or pg_catalog.cardinality(p_papeis) = 0 then
     perform interno.falhar('papel_invalido', 'vazio');
   end if;
@@ -221,7 +224,6 @@ begin
     perform interno.falhar('login_equipe_invalido');
   end if;
 
-  perform pg_catalog.pg_advisory_xact_lock(pg_catalog.hashtext('equipe_papel'));
   foreach v_papel in array p_papeis loop
     if not exists (select 1 from public.equipe_papel e
                     where e.perfil_id = p_perfil_id and e.papel = v_papel and e.ativo) then
@@ -240,13 +242,14 @@ language plpgsql
 security definer
 set search_path = ''
 as $$
-declare v_operador uuid := interno.operador_de_papeis();
+declare v_operador uuid;
 begin
+  perform pg_catalog.pg_advisory_xact_lock(pg_catalog.hashtext('equipe_papel'));
+  v_operador := interno.operador_de_papeis();
   perform interno.validar_papel_equipe(p_papel);
   if p_motivo is null or pg_catalog.btrim(p_motivo) = '' then
     perform interno.falhar('motivo_obrigatorio');
   end if;
-  perform pg_catalog.pg_advisory_xact_lock(pg_catalog.hashtext('equipe_papel'));
   update public.equipe_papel e
      set ativo = false, revogado_em = pg_catalog.now(), motivo = p_motivo
    where e.perfil_id = p_perfil_id and e.papel = p_papel and e.ativo;

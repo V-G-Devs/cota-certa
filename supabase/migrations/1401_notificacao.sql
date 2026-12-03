@@ -98,6 +98,10 @@ begin
     end if;
     return interno.formatar_centavos(v_texto::bigint);
   elsif p_chave like '%\_em' or p_chave like '%\_ate' then
+    -- instante ISO 8601 com fuso explícito (Z ou ±hh:mm), para não depender do fuso da sessão
+    if v_texto !~ '^\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}(:\d{2}(\.\d+)?)?(Z|[+-]\d{2}(:?\d{2})?)$' then
+      perform interno.falhar('parametro_aviso_invalido', p_chave);
+    end if;
     begin
       return pg_catalog.to_char(v_texto::timestamptz at time zone p_fuso, 'DD/MM "às" HH24:MI');
     exception when others then
@@ -156,6 +160,7 @@ declare
   v_auto jsonb := '{}'::jsonb;
   v_fuso text := 'America/Sao_Paulo';
   v_codigo text;
+  v_link text;
   v_id uuid;
 begin
   if p_destinatario is null then
@@ -176,6 +181,7 @@ begin
     perform interno.falhar('dados_pessoais_no_aviso');
   end if;
 
+  v_link := v_modelo.link;
   if p_bolao_id is not null then
     select pg_catalog.jsonb_build_object(
              'bolao', b.nome,
@@ -205,14 +211,24 @@ begin
         v_auto := v_auto || pg_catalog.jsonb_build_object('codigo', v_codigo);
       end if;
     end if;
+    -- sem convite ativo (antes da F04, link revogado ou vencido): o aviso não derruba o fato;
+    -- o link cai para a página do bolão
+    if not v_params ? 'codigo' and not v_auto ? 'codigo' and v_link like '%{codigo}%' then
+      v_link := '/bolao/{bolao_id}';
+    end if;
   end if;
   v_params := v_auto || v_params;
+  -- valores que entram no link: só [A-Za-z0-9_-] (nada de / ? # nem ..)
+  if exists (select 1 from pg_catalog.regexp_matches(v_link, '\{([a-z][a-z0-9_]*)\}', 'g') m
+              where v_params ->> m[1] !~ '^[A-Za-z0-9_-]+$') then
+    perform interno.falhar('parametro_aviso_invalido', 'link');
+  end if;
 
   insert into public.notificacao (destinatario_id, bolao_id, tipo, referencia, titulo, corpo, link, data_alvo)
   values (p_destinatario, p_bolao_id, p_tipo, p_referencia,
           interno.renderizar_aviso(v_modelo.titulo, v_params, v_fuso),
           interno.renderizar_aviso(v_modelo.corpo, v_params, v_fuso),
-          interno.renderizar_aviso(v_modelo.link, v_params, v_fuso),
+          interno.renderizar_aviso(v_link, v_params, v_fuso),
           coalesce(p_data_alvo, pg_catalog.now()))
   on conflict (destinatario_id, tipo, referencia) do nothing
   returning id into v_id;

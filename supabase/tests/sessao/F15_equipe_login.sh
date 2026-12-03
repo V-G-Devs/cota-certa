@@ -18,6 +18,9 @@ psql_como() { docker exec -i "$CONTAINER" psql -X -q -At -v ON_ERROR_STOP=1 -h 1
 
 limpar() {
   docker exec -i "$CONTAINER" psql -X -q -U postgres -d postgres >/dev/null 2>&1 <<SQL || true
+delete from public.ocorrencia_privado where ocorrencia_id in (select o.id from public.ocorrencia o where o.tipo = 'denuncia_outro' and o.origem = 'sistema' and o.bolao_id is null);
+delete from public.ocorrencia where tipo = 'denuncia_outro' and origem = 'sistema' and bolao_id is null;
+delete from public.bolao where nome = 'Bolão F15 Login Teste';
 delete from public.equipe_papel where perfil_id in (select p.id from public.perfil p join auth.users u on u.id = p.auth_id where u.phone in ('$FONE_G', '$FONE_B'));
 delete from public.perfil where auth_id in (select id from auth.users where phone in ('$FONE_G', '$FONE_B'));
 delete from auth.users where phone in ('$FONE_G', '$FONE_B');
@@ -73,9 +76,20 @@ confere "login não grava a trilha direto" "1" "$(echo "select interno.registrar
 confere "login não altera equipe_papel direto" "1" "$(echo "update public.equipe_papel set ativo = true;" | psql_como $GAVA 2>&1 | grep -c 'permission denied')"
 confere "login não usa o caminho do painel" "1" "$(echo "select interno.exigir_papel_equipe('$PG'::uuid, 'auditoria');" | psql_como $GAVA 2>&1 | grep -c 'permission denied')"
 
+# revisão: login da equipe abre ocorrência pelo caminho do sistema só com papel vigente, sem conflito,
+# e a trilha grava o operador de verdade (não 'sistema')
+echo "insert into public.bolao (organizador_id, concurso_id, nome) values ('$PB', (select id from public.concurso where modalidade = 'megasena' and numero = 0), 'Bolão F15 Login Teste');" | psql_como postgres >/dev/null
+BOLAO=$(echo "select id from public.bolao where nome = 'Bolão F15 Login Teste';" | psql_como postgres)
+OC=$(echo "select interno.abrir_ocorrencia_sistema(null, 'denuncia_outro', 'normal', '{}');" | psql_como $BIA)
+confere "operador com papel abre ocorrência" "1" "$(echo "select count(*) from public.ocorrencia where id = '$OC';" | psql_como postgres)"
+confere "abertura pela equipe grava o operador na trilha" "$PB|equipe|ocorrencia_aberta"   "$(echo "select operador_id || '|' || papel || '|' || acao from public.auditoria_equipe where alvo_ref = '$OC';" | psql_como postgres)"
+confere "operador não abre ocorrência em bolão em que tem papel" "ERROR:  conflito_interesse"   "$(erro $BIA "select interno.abrir_ocorrencia_sistema('$BOLAO', 'alerta_montado', 'alta', '{}');")"
+confere "operador sem auditoria não revoga" "ERROR:  sem_permissao" "$(erro $BIA "select interno.revogar_papel_equipe('$PG', 'moderacao', 'x');")"
+
 # revogação pelo auditor
 echo "select interno.revogar_papel_equipe('$PB', 'triagem', 'saiu da triagem');" | psql_como $GAVA >/dev/null
 confere "papel revogado → sem_permissao" "ERROR:  sem_permissao" "$(erro $BIA "select public.operador_sql('triagem');")"
+confere "login sem papel vigente não abre ocorrência" "ERROR:  sem_permissao" "$(erro $BIA "select interno.abrir_ocorrencia_sistema(null, 'alerta_montado', 'alta', '{}');")"
 confere "revogação auditada" "$PG|papel_equipe_revogado" "$(echo "select operador_id || '|' || acao from public.auditoria_equipe order by seq desc limit 1;" | psql_como postgres)"
 confere "cadeia da equipe íntegra" "" "$(echo "select interno.primeira_quebra_auditoria_equipe();" | psql_como postgres)"
 

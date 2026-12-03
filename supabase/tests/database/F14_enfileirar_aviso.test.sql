@@ -2,7 +2,7 @@
 -- enfileirar_aviso e enfileirar_aviso_membros. Review Focus 1 (deduplicação).
 begin;
 \ir _apoio/F14_cenarios.psql
-select plan(62);
+select plan(65);
 
 -- ===== estrutura =====
 select has_table('public', 'notificacao', 'notificacao existe');
@@ -61,6 +61,8 @@ select throws_ok($$ select interno.renderizar_aviso('oi {nome}', '{}', 'America/
 select throws_ok($$ select interno.renderizar_aviso('oi {nome}', '{"nome":null}', 'America/Sao_Paulo') $$, 'P0001', 'parametro_aviso_ausente', 'marcador com null');
 select throws_ok($$ select interno.renderizar_aviso('{valor_ct}', '{"valor_ct":"abc"}', 'America/Sao_Paulo') $$, 'P0001', 'parametro_aviso_invalido', 'dinheiro não numérico');
 select throws_ok($$ select interno.renderizar_aviso('{fecha_em}', '{"fecha_em":"ontem"}', 'America/Sao_Paulo') $$, 'P0001', 'parametro_aviso_invalido', 'data inválida');
+select throws_ok($$ select interno.renderizar_aviso('{fecha_em}', '{"fecha_em":"2026-12-31"}', 'America/Sao_Paulo') $$, 'P0001', 'parametro_aviso_invalido',
+  'revisão: data sem fuso explícito é recusada (não depende do fuso da sessão)');
 
 -- ===== enfileirar_aviso =====
 select isnt(interno.enfileirar_aviso(:'perfil_a', 'cota_confirmada', :'bolao', 'pagamento:p1:confirmado'), null, 'grava');
@@ -96,15 +98,24 @@ select interno.enfileirar_aviso(:'perfil_a', 'sugerir_dezenas', :'bolao', 'bolao
   '2026-12-29 12:00-03') as n_ag \gset
 select is((select data_alvo from public.notificacao where id = :'n_ag'), '2026-12-29 12:00-03'::timestamptz, 'data_alvo agendada gravada');
 select is((select corpo from public.notificacao where id = :'n_ag'), 'Sugira até 6 números no Bolão da Firma antes de 30/12 às 18:00.', 'data no fuso do concurso do bolão');
--- {codigo}: lido do convite ativo quando a tabela existir (F04); sem convite, falta o marcador
-select throws_ok(format('select interno.enfileirar_aviso(%L, %L, %L, %L)', :'perfil_a', 'reserva_expirada', :'bolao', 'reserva:r1:expirada'),
-  'P0001', 'parametro_aviso_ausente', 'sem convite (antes da F04) {codigo} falta');
+-- {codigo}: lido do convite ativo quando a tabela existir (F04). Sem convite ativo (antes da F04, link
+-- revogado ou vencido) o aviso não pode derrubar a transação do fato: o link cai para a página do bolão.
+select interno.enfileirar_aviso(:'perfil_a', 'reserva_expirada', :'bolao', 'reserva:r0:expirada') as n_sem_convite \gset
+select is((select link from public.notificacao where id = :'n_sem_convite'), '/bolao/' || :'bolao',
+  'revisão: sem tabela de convite, link cai para /bolao/<id>');
 create table public.convite (id uuid primary key default gen_random_uuid(), bolao_id uuid, codigo text,
   finalidade text default 'participacao', criado_em timestamptz default now(), revogado_em timestamptz, expira_em timestamptz);
 alter table public.convite enable row level security;
 insert into public.convite (bolao_id, codigo, revogado_em) values (:'bolao', 'FIRMAVELHO', now());
 insert into public.convite (bolao_id, codigo, finalidade) values (:'bolao', 'FIRMACOORG', 'coorganizacao');
+insert into public.convite (bolao_id, codigo, expira_em) values (:'bolao', 'FIRMAVENC', now() - interval '1 minute');
+select interno.enfileirar_aviso(:'perfil_a', 'vaga_lista_espera', :'bolao', 'fila:f0:oferta:1') as n_revogado \gset
+select is((select link from public.notificacao where id = :'n_revogado'), '/bolao/' || :'bolao',
+  'revisão: só convite revogado, vencido ou de co-organização → link cai para /bolao/<id>');
 insert into public.convite (bolao_id, codigo) values (:'bolao', 'FIRMA2345');
+-- valores que entram no link: só [A-Za-z0-9_-] (nada de / ? # ..)
+select throws_ok(format($$ select interno.enfileirar_aviso(%L, 'reserva_vencendo', %L, 'reserva:r7:vencendo', '{"reserva_id":"../../conta"}') $$,
+  :'perfil_a', :'bolao'), 'P0001', 'parametro_aviso_invalido', 'revisão: valor com / no link é recusado');
 select interno.enfileirar_aviso(:'perfil_a', 'reserva_expirada', :'bolao', 'reserva:r1:expirada') as n_cod \gset
 select is((select link from public.notificacao where id = :'n_cod'), '/b/FIRMA2345', '{codigo} = convite de participação ativo');
 -- dado pessoal nos parâmetros é recusado
