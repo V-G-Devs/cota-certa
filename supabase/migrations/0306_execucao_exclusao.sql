@@ -46,6 +46,8 @@ begin
   delete from public.notificacao n where n.destinatario_id = p_perfil_id;
 
   if v_auth is not null then
+    -- o log de auditoria do GoTrue guarda telefone e IP e não tem FK para auth.users
+    delete from auth.audit_log_entries a where a.payload ->> 'actor_id' = v_auth::text;
     delete from auth.users u where u.id = v_auth;     -- perfil.auth_id vira null pela FK
   end if;
 end;
@@ -114,7 +116,8 @@ begin
   for v_id in
     select pp.id from public.pedido_privacidade pp
      where pp.estado in ('solicitado', 'agendado')
-     order by pp.confirmado_em
+     -- pedidos novos primeiro (prazo de 30 dias): agendados ficam meses na fila e não podem tomar o lote
+     order by (pp.estado = 'agendado'), pp.confirmado_em
      limit greatest(coalesce(p_limite, 50), 0)
      for update skip locked
   loop
