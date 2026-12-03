@@ -1,0 +1,27 @@
+-- Cenários da F12 (incluído com \ir _apoio/F12_cenarios.psql dentro de begin ... rollback).
+\ir F11_cenarios.psql
+
+create or replace function testes.cotas_peso1(p_n int)
+returns jsonb
+language sql
+immutable
+as $$
+  select coalesce(
+    pg_catalog.jsonb_agg(
+      pg_catalog.jsonb_build_object(
+        'cota_id', (pg_catalog.substr(pg_catalog.md5('f12_cota:' || g::text), 1, 8) || '-'
+          || pg_catalog.substr(pg_catalog.md5('f12_cota:' || g::text), 9, 4) || '-'
+          || pg_catalog.substr(pg_catalog.md5('f12_cota:' || g::text), 13, 4) || '-'
+          || pg_catalog.substr(pg_catalog.md5('f12_cota:' || g::text), 17, 4) || '-'
+          || pg_catalog.substr(pg_catalog.md5('f12_cota:' || g::text), 21, 12))::uuid,
+        'numero', g,
+        'peso', 1
+      )
+      order by g
+    ),
+    '[]'::jsonb
+  )
+    from pg_catalog.generate_series(1, p_n) g;
+$$;
+
+grant execute on function testes.cotas_peso1(int) to anon, authenticated, service_role;
