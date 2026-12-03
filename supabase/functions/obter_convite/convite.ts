@@ -13,6 +13,8 @@ export type MinhaSituacao = {
     quantidade: number;
     oferta_ate: string | null;
   } | null;
+  /** Num bolão com aprovação, já pode reservar (PGX-399). */
+  entrada_liberada: boolean;
   aceite_versao: number | null;
   reaceite_pendente: boolean;
 };
