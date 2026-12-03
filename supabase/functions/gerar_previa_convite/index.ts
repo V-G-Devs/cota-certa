@@ -13,6 +13,7 @@ Deno.serve((req) =>
     urlFuncao: Deno.env.get("URL_FUNCAO_PREVIA") ??
       `${SUPABASE_URL}/functions/v1/gerar_previa_convite`,
     urlPublica: Deno.env.get("URL_PUBLICA") ?? "https://cotacerta.app",
+    chaveBorda: Deno.env.get("CHAVE_BORDA_PREVIA") ?? undefined,
     servicoObterConvite: async (codigo, authId, ipHash) => {
       const { data, error } = await servico.rpc("servico_obter_convite", {
         p_codigo: codigo,

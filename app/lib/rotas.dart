@@ -24,6 +24,11 @@ import 'funcionalidades/gestao_bolao/telas/cadastro_manual_tela.dart';
 import 'funcionalidades/gestao_bolao/telas/coorganizador_tela.dart';
 import 'funcionalidades/gestao_bolao/telas/pedidos_tela.dart';
 import 'funcionalidades/inicio/telas/inicio_tela.dart';
+import 'funcionalidades/pagamentos/telas/tela_alerta_chave.dart';
+import 'funcionalidades/pagamentos/telas/tela_cobrar_grupo.dart';
+import 'funcionalidades/pagamentos/telas/tela_pessoas.dart';
+import 'funcionalidades/pagamentos/telas/tela_pix_simples.dart';
+import 'funcionalidades/pagamentos/telas/tela_trocar_chave_pix.dart';
 import 'funcionalidades/painel/telas/a06_painel_tela.dart';
 import 'nucleo/tela_nao_encontrada.dart';
 
@@ -120,6 +125,37 @@ final rotasProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/bolao/:id/co-organizador',
         builder: (context, state) => CoorganizadorTela(bolaoId: state.pathParameters['id']!),
+      ),
+      // F06: pagamentos (modo simples).
+      GoRoute(
+        path: '/bolao/:id/pix/:reservaId',
+        builder: (context, state) => TelaPixSimples(
+          bolaoId: state.pathParameters['id']!,
+          reservaId: state.pathParameters['reservaId']!,
+        ),
+      ),
+      GoRoute(
+        path: '/bolao/:id/pessoas',
+        builder: (context, state) => TelaPessoas(bolaoId: state.pathParameters['id']!),
+      ),
+      GoRoute(
+        path: '/bolao/:id/cobrar',
+        builder: (context, state) => TelaCobrarGrupo(bolaoId: state.pathParameters['id']!),
+      ),
+      GoRoute(
+        path: '/bolao/:id/alerta-chave',
+        // Só o id da reserva vem do link; chave, recebedor e data vêm do servidor (anti-golpe).
+        builder: (context, state) => TelaAlertaChave(
+          bolaoId: state.pathParameters['id']!,
+          reservaId: state.uri.queryParameters['reservaId'],
+        ),
+      ),
+      GoRoute(
+        path: '/bolao/:id/chave-pix',
+        builder: (context, state) => TelaTrocarChavePix(
+          bolaoId: state.pathParameters['id']!,
+          bloqueada: state.uri.queryParameters['bloqueada'] == '1',
+        ),
       ),
       GoRoute(
         path: '/co-organizador/:token',

@@ -2,7 +2,6 @@ import { assertEquals, assertMatch } from "jsr:@std/assert@1";
 import {
   type Dependencias,
   hashIp,
-  ipDaRequisicao,
   normalizarCodigo,
   respostaConvite,
   type ResumoConvite,
@@ -21,10 +20,21 @@ Deno.test("limite vira 429 muitas_tentativas", () =>
     corpo: { erro: "muitas_tentativas" },
   }));
 
-Deno.test("IP é o primeiro item do x-forwarded-for", () => {
-  const r = new Request("http://x/", { headers: { "x-forwarded-for": "203.0.113.7, 10.0.0.1" } });
-  assertEquals(ipDaRequisicao(r), "203.0.113.7");
-  assertEquals(ipDaRequisicao(new Request("http://x/")), "");
+Deno.test("x-forwarded-for forjado pelo cliente não muda a chave do limite", async () => {
+  const d = deps();
+  const plataforma = { "cf-connecting-ip": "198.51.100.4" };
+  await tratarObterConvite(req("?codigo=ERRADO1X", plataforma), d);
+  await tratarObterConvite(
+    req("?codigo=ERRADO1X", { ...plataforma, "x-forwarded-for": "1.2.3.4, 198.51.100.4" }),
+    d,
+  );
+  await tratarObterConvite(
+    req("?codigo=ERRADO1X", { ...plataforma, "x-forwarded-for": "5.6.7.8" }),
+    d,
+  );
+  const ips = d.vistos.map((v) => (v as { ip: string }).ip);
+  const esperado = await hashIp("198.51.100.4");
+  assertEquals(ips, [esperado, esperado, esperado]);
 });
 
 Deno.test("hash do IP: hex de 64, nunca o IP", async () => {

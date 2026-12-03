@@ -1,8 +1,8 @@
 // Edge `gerar_previa_convite` (F05.3), sem I/O: dados Open Graph do convite /b/CODIGO (prévia do
 // WhatsApp, C01) e metatags para a Pages Function. Nunca leva nome de participante nem telefone.
+import { ipDoCliente } from "../_shared/ip_cliente.ts";
 import {
   hashIp,
-  ipDaRequisicao,
   normalizarCodigo,
   type ResultadoRpc,
   type ResumoConvite,
@@ -104,6 +104,8 @@ export function injetarMetatags(html: string, p: Previa, url: string): string {
 export type DependenciasPrevia = {
   urlFuncao: string;
   urlPublica: string;
+  /** Segredo `CHAVE_BORDA_PREVIA`: só com ele vale o IP do visitante repassado pela borda. */
+  chaveBorda?: string;
   /** `public.servico_obter_convite` (mesmo limite por IP de obter_convite), sempre sem usuário. */
   servicoObterConvite: (codigo: string, authId: null, ipHash: string) => Promise<ResultadoRpc>;
   /** PNG 1200×630 da capa (og_edge). Pode falhar (wasm, fonte): cai na capa padrão. */
@@ -128,7 +130,7 @@ export async function tratarPrevia(req: Request, d: DependenciasPrevia): Promise
   const { data, error } = await d.servicoObterConvite(
     codigo,
     null,
-    await hashIp(ipDaRequisicao(req)),
+    await hashIp(ipDoCliente(req, { chaveBorda: d.chaveBorda })),
   );
   if (error) return json(500, { erro: "erro_inesperado" });
   const resumo = data as ResumoConvite;
