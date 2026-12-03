@@ -1,7 +1,10 @@
 import 'package:cota_certa/funcionalidades/registro/dados/folha_cache_local.dart';
 import 'package:cota_certa/funcionalidades/registro/dados/modelos.dart';
 import 'package:cota_certa/funcionalidades/registro/dados/registro_repositorio.dart';
+import 'package:cota_certa/funcionalidades/registro/estado/registro_providers.dart';
 import 'package:cota_certa/nucleo/erros.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 
 class MemoriaRegistro implements ArmazenamentoLocal {
   final _dados = <String, String>{};
@@ -55,7 +58,42 @@ class RegistroFalso extends RegistroRepositorio {
   bool online = true;
   ErroApp? erroAoLer;
   ErroApp? erroAoMarcar;
+  ErroApp? erroAoConcluir;
   final marcadas = <(String, int, String)>[];
+  final correcoes = <(String, List<int>?)>[];
+  final conclusoes = <(String, int, List<String>, String?)>[];
+
+  @override
+  Future<void> corrigir(
+    String jogoId,
+    List<int>? dezenasReais,
+    String motivo,
+    String? provaArquivoId,
+    String chave,
+  ) async {
+    correcoes.add((jogoId, dezenasReais));
+  }
+
+  @override
+  Future<ResultadoConclusao> concluir(
+    String bolaoId,
+    int valorPagoCt,
+    List<String> naoRegistrados,
+    String? motivo,
+    String chave,
+  ) async {
+    if (erroAoConcluir case final erro?) throw erro;
+    conclusoes.add((bolaoId, valorPagoCt, naoRegistrados, motivo));
+    return ResultadoConclusao(
+      estado: 'registrado',
+      registrados: 149,
+      naoRegistrados: naoRegistrados.length,
+      esperadoCt: 89400,
+      valorPagoCt: valorPagoCt,
+      diferencaCt: valorPagoCt - 89400,
+      devolucaoTotalCt: 600,
+    );
+  }
 
   @override
   Future<FolhaRegistro> lerFolha(String bolaoId) async {
@@ -76,3 +114,18 @@ class RegistroFalso extends RegistroRepositorio {
     folha = folha.comProgresso(jogos);
   }
 }
+
+Widget appRegistroTeste(
+  Widget tela,
+  RegistroFalso repositorio, {
+  MemoriaRegistro? memoria,
+}) => ProviderScope(
+  overrides: [
+    registroRepositorioProvider.overrideWithValue(repositorio),
+    armazenamentoRegistroProvider.overrideWithValue(
+      memoria ?? MemoriaRegistro(),
+    ),
+    registroConexaoProvider.overrideWithValue(const Stream.empty()),
+  ],
+  child: MaterialApp(home: tela),
+);
