@@ -123,12 +123,18 @@ O sorteio da Mega da Virada acontece na noite de 31/12, e as apostas fecham ante
 - fotos valem como "antes do sorteio" até o horário do sorteio (padrão 20:00).
 Onde os documentos dizem "22h de 31/12", leia "no limite configurado". Ajusta a D-05 e a D-13.4. Confirmar número do concurso e horários antes de 10/12.
 
-## D-16 · Login com Google e Apple: depois da Virada (2026-12-02)
-Em 2026 o login continua só por código no telefone (D-13.19). Entrar com Google e entrar com Apple ficam para depois da Virada, junto com os apps das lojas (D-12).
-Quando entrarem:
+## D-16 · Login com Google e Apple e biometria: depois da Virada (2026-12-02)
+Em 2026 o login continua só por código no telefone (D-13.19). Entrar com Google, entrar com Apple e a biometria do aparelho ficam para depois da Virada, junto com os apps das lojas (D-12).
+Login com Google e Apple, quando entrarem:
 - os dois entram juntos. A App Store exige "Entrar com Apple" quando o app oferece login social;
 - a conta continua presa ao telefone. Quem entra pelo Google ou pela Apple pela primeira vez confirma o número por código uma vez, e o login social vira um atalho para entrar em outro aparelho;
 - é uma conta só por pessoa. O login social é vinculado à conta que já tem aquele telefone e nunca cria uma segunda conta para a mesma pessoa;
 - o e-mail que vem do Google ou da Apple não é guardado no perfil nem mostrado a ninguém. Ele fica só no Supabase Auth, onde o provedor o grava. Também não entra em avisos nem na auditoria (D-14.3, D-14.7). Isso vale também para o e-mail oculto da Apple;
 - a exclusão de conta (X04) também desfaz os vínculos com o Google e a Apple.
 Por quê: o telefone é a identidade do bolão. O organizador precisa dele para cobrar, devolver e pagar o prêmio (D-14.3). O login social não dispensa o código de confirmação, então em 2026 só acrescentaria configuração (OAuth no Google Cloud e na Apple), o risco de contas duplicadas e mais um dado pessoal, sem economizar SMS. Depois da Virada ele ajuda a entrar num aparelho novo sem esperar o código.
+Biometria, quando entrar (Face ID e Touch ID no iPhone; reconhecimento facial e impressão digital no Android):
+- serve para destravar o app e para confirmar ações sensíveis: confirmar pagamento, selar, trocar a chave Pix e excluir a conta. Não substitui o login nem a confirmação do telefone;
+- é opcional e fica desligada até a pessoa ligar em "Minha conta" (X01). Se a biometria falhar ou não existir no aparelho, vale o PIN ou a senha do próprio aparelho;
+- o app nunca recebe nem guarda dado biométrico. Quem confere o rosto ou o dedo é o sistema do aparelho, e o app só recebe "confirmado" ou "não confirmado". Nada disso vai para o servidor, para avisos ou para a auditoria;
+- na Web, o equivalente são as chaves de acesso (passkeys, WebAuthn), que usam a mesma biometria do aparelho. Elas entram junto, como atalho de login vinculado à conta do telefone.
+Por que a biometria também fica para depois: no navegador, o app não consegue pedir o Face ID ou o dedo só para travar uma tela; isso só existe nos apps das lojas, que saem depois da Virada. A sessão longa de 2026 já evita pedir o código toda vez.
