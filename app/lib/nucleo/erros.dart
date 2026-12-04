@@ -212,6 +212,10 @@ const Map<String, String> _mensagens = {
   'relato_longo': 'O relato pode ter até 2000 letras.',
   'limite_denuncias': 'Você já enviou muitas denúncias agora. Tente mais tarde.',
   'tipo_invalido': 'Escolha o motivo da denúncia.',
+  'bolao_suspenso': 'Este bolão está pausado pela equipe do Cota Certa.',
+  'organizador_suspenso':
+      'Sua conta de organizador está pausada pela equipe do Cota Certa. '
+      'Responda pelo protocolo para pedir revisão.',
 };
 
 String mensagemDoCodigo(String codigo) => _mensagens[codigo] ?? _generica;
