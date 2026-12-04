@@ -67,15 +67,23 @@
     * https://docs.flutter.dev/platform-integration/web/initialization
   -->
   <script>
-    // F05.10: guarda o pedido de instalação do Chrome/Android para o convite "Adicionar à tela
-    // inicial" (InstalacaoWeb lê window.cotaCertaPromptInstalacao).
+    // F05.10 / F14.9: guarda o pedido de instalação do Chrome/Android para o convite
+    // "Adicionar à tela inicial" (InstalacaoWeb lê window.__ccPedidoInstalacao).
     window.addEventListener('beforeinstallprompt', function (e) {
       e.preventDefault();
+      window.__ccPedidoInstalacao = e;
       window.cotaCertaPromptInstalacao = e;
     });
     window.addEventListener('appinstalled', function () {
+      window.__ccPedidoInstalacao = null;
       window.cotaCertaPromptInstalacao = null;
     });
+    // F14.8: registra o service worker de Web Push no escopo '/'.
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', function () {
+        navigator.serviceWorker.register('/push_sw.js', { scope: '/' }).catch(function () {});
+      });
+    }
   </script>
   <script src="flutter_bootstrap.js" async></script>
 </body>

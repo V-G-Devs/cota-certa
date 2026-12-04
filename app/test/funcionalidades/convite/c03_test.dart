@@ -1,16 +1,16 @@
 // C03 reservar: aceites, limite, retorno do login com a mesma chave, erros e sucesso.
+import 'package:cota_certa/funcionalidades/avisos/navegador/instalacao_web.dart';
 import 'package:cota_certa/funcionalidades/convite/dados/convite_repositorio.dart';
 import 'package:cota_certa/funcionalidades/convite/estado/reserva_pendente_provider.dart';
 import 'package:cota_certa/nucleo/erros.dart';
 import 'package:cota_certa/nucleo/relogio.dart';
-import 'package:cota_certa/nucleo/web/instalacao_web.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../apoio/app_teste.dart';
-import '../../nucleo/web/instalacao_falsa.dart';
+import '../avisos/convite_tela_inicial_test.dart';
 import 'apoio_convite.dart';
 
 const _rota = '/b/FIRMA7KQ2/reservar';
@@ -211,7 +211,7 @@ void main() {
   });
 
   testWidgets('C03: sucesso mostra o convite para a tela inicial no iPhone', (t) async {
-    final c = await abrirReserva(t, ConviteFalso(resumo: resumoAberto()), instalacao: InstalacaoFalsa(ehIosSafari: true));
+    final c = await abrirReserva(t, ConviteFalso(resumo: resumoAberto()), instalacao: InstalacaoFalsa(ehIos: true));
     await preencher(t);
     await reservar(t);
     expect(find.text('Cotas reservadas'), findsOneWidget);
