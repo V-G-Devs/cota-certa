@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../nucleo/supabase.dart';
+import '../../auth/estado/sessao.dart';
 import '../../pagamentos/estado/pagamentos_providers.dart';
 import '../dados/devolucoes_repositorio.dart';
 import '../dados/fechamento_repositorio.dart';
@@ -58,5 +59,7 @@ final devolucoesRepositorioProvider = Provider<DevolucoesRepositorio>((ref) {
 });
 
 final devolucoesProvider = FutureProvider.autoDispose.family<List<Devolucao>, String>((ref, bolaoId) {
+  final usuario = ref.watch(sessaoProvider.select((sessao) => sessao?.user.id));
+  if (usuario == null) return const [];
   return ref.read(devolucoesRepositorioProvider).ler(bolaoId);
-});
+}, retry: (_, _) => null);
