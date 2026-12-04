@@ -40,12 +40,14 @@ declare
   v_foto_em timestamptz;
   v_fotos_contagens jsonb;
   v_linha jsonb;
+  v_perfil uuid;
 begin
   if not interno.tem_papel(p_bolao_id, array['organizador', 'coorganizador', 'participante']) then
     perform interno.falhar('sem_permissao');
   end if;
   perform public.exigir_papel(p_bolao_id, array['organizador', 'coorganizador', 'participante']);
   v_original := interno.tem_papel(p_bolao_id, array['organizador']);
+  v_perfil := interno.perfil_atual();
   select * into b from public.bolao where id = p_bolao_id;
   select * into f from public.fechamento where bolao_id = b.id;
   select * into l from public.lista_jogos where bolao_id = b.id and selada_em is not null;
@@ -114,7 +116,7 @@ begin
       and coalesce(v_agora >= interno.cfg_instante(public.config_vigente(b.id), 'aviso_registro_desde'), false)
       and (interno.tem_papel(b.id, array['coorganizador']) or exists (
         select 1 from public.cota_elegivel ce join public.participante p on p.id = ce.titular_id
-        where ce.fechamento_id = f.id and p.perfil_id = interno.perfil_atual())),
+        where ce.fechamento_id = f.id and p.perfil_id = v_perfil)),
     'alertas', pg_catalog.jsonb_build_object('registro_nao_declarado', b.registro_nao_declarado_em is not null,
       'rateio_atrasado', coalesce(b.estado = 'sorteado' and r.id is null and v_resultado.estado = 'oficial'
         and v_agora >= v_resultado.aplicado_em + v_prazo
