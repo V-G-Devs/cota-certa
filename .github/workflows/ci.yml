@@ -68,7 +68,7 @@ jobs:
           deno-version: ${{ env.DENO_VERSION }}
       - run: deno fmt --check
       - run: deno lint
-      - run: deno test --allow-read --allow-net=deno.land supabase/functions/_shared/dominio supabase/functions/simular_jogos supabase/functions/gerar_pix_teste supabase/functions/obter_convite supabase/functions/gerar_previa_convite supabase/functions/gerar_pix_cota supabase/functions/processar_lista supabase/functions/gerar_folha_pdf supabase/functions/autorizar_upload supabase/functions/publicar_evidencia supabase/functions/carimbar_historico supabase/functions/limpar_orfaos supabase/functions/buscar_resultado supabase/functions/processar_resultado supabase/functions/processar_rateio supabase/functions/painel_resultado supabase/functions/verificar_cota supabase/functions/_shared/infra supabase/functions/_shared/ip_cliente_test.ts
+      - run: deno test --allow-read --allow-net=deno.land supabase/functions/_shared/dominio supabase/functions/simular_jogos supabase/functions/gerar_pix_teste supabase/functions/obter_convite supabase/functions/gerar_previa_convite supabase/functions/gerar_pix_cota supabase/functions/processar_lista supabase/functions/gerar_folha_pdf supabase/functions/autorizar_upload supabase/functions/publicar_evidencia supabase/functions/carimbar_historico supabase/functions/limpar_orfaos supabase/functions/buscar_resultado supabase/functions/processar_resultado supabase/functions/processar_rateio supabase/functions/painel_resultado supabase/functions/verificar_cota supabase/functions/enviar_push_pendente supabase/functions/_shared/infra supabase/functions/_shared/ip_cliente_test.ts
 
   app:
     runs-on: ubuntu-latest
@@ -86,10 +86,13 @@ jobs:
       - run: flutter analyze
       - run: flutter test
       # Build de CI aponta para o Supabase local do job `fumaca`; a chave real entra pelo --dart-define só no deploy.
-      - run: >-
+      - env:
+          VAPID_PUBLIC_KEY: ${{ secrets.VAPID_PUBLIC_KEY }}
+        run: >-
           flutter build web --release
           --dart-define=SUPABASE_URL=http://127.0.0.1:54321
           --dart-define=SUPABASE_ANON_KEY=chave-publica-local
+          --dart-define=VAPID_PUBLIC_KEY="$VAPID_PUBLIC_KEY"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: web

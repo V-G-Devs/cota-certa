@@ -38,6 +38,7 @@ class PainelBolao {
   final int totalCotas;
   final int maxPorPessoa;
   final DateTime fechaEm;
+  final DateTime? conciliacaoAte;
   final String concursoNome;
   final DateTime sorteioPrevistoEm;
   final String? compromissoHex;
@@ -62,6 +63,7 @@ class PainelBolao {
     required this.totalCotas,
     required this.maxPorPessoa,
     required this.fechaEm,
+    this.conciliacaoAte,
     required this.concursoNome,
     required this.sorteioPrevistoEm,
     this.compromissoHex,
@@ -91,6 +93,7 @@ class PainelBolao {
       totalCotas: _int(b['total_cotas']),
       maxPorPessoa: _int(b['max_por_pessoa']),
       fechaEm: _data(b['fecha_em'])!,
+      conciliacaoAte: _data(b['conciliacao_ate']),
       concursoNome: b['concurso_nome'] as String,
       sorteioPrevistoEm: _data(b['sorteio_previsto_em'])!,
       compromissoHex: b['compromisso_hex'] as String?,

@@ -202,6 +202,11 @@ const Map<String, String> _mensagens = {
   'resultado_retificado': 'O resultado oficial foi retificado. Os repasses foram pausados.',
   'premio_inexistente': 'Repasse de prêmio não encontrado.',
   'total_invalido': 'Confira o valor informado.',
+  // F14: avisos e dispositivos push
+  'aviso_inexistente': 'Aviso não encontrado.',
+  'assinatura_invalida': 'Não foi possível ativar as notificações neste navegador.',
+  'tipo_aviso_inexistente': _generica,
+  'parametro_aviso_ausente': _generica,
 };
 
 String mensagemDoCodigo(String codigo) => _mensagens[codigo] ?? _generica;

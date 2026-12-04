@@ -2,22 +2,26 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../funcionalidades/avisos/estado/avisos_providers.dart';
 import 'tema.dart';
 
 class DestinoBarra {
   final String rotulo;
   final IconData icone;
   final String rota;
-  const DestinoBarra({required this.rotulo, required this.icone, required this.rota});
+  final int contador;
+  const DestinoBarra({required this.rotulo, required this.icone, required this.rota, this.contador = 0});
 }
 
 /// Abas do app logado. F13 e F14 acrescentam Bilhetes e Avisos.
-final destinosBarraProvider = Provider<List<DestinoBarra>>(
-  (ref) => const [
-    DestinoBarra(rotulo: 'Bolões', icone: Icons.confirmation_number_outlined, rota: '/inicio'),
-    DestinoBarra(rotulo: 'Perfil', icone: Icons.person_outline, rota: '/perfil'),
-  ],
-);
+final destinosBarraProvider = Provider<List<DestinoBarra>>((ref) {
+  final naoLidas = ref.watch(naoLidasProvider);
+  return [
+    const DestinoBarra(rotulo: 'Bolões', icone: Icons.confirmation_number_outlined, rota: '/inicio'),
+    DestinoBarra(rotulo: 'Avisos', icone: Icons.notifications_outlined, rota: '/avisos', contador: naoLidas),
+    const DestinoBarra(rotulo: 'Perfil', icone: Icons.person_outline, rota: '/perfil'),
+  ];
+});
 
 /// Barra inferior do kit (cc-tabbar).
 class BarraInferior extends StatelessWidget {
@@ -37,7 +41,10 @@ class BarraInferior extends StatelessWidget {
       },
       destinations: [
         for (final d in destinos)
-          NavigationDestination(icon: Icon(d.icone), label: d.rotulo),
+          NavigationDestination(
+            icon: d.contador > 0 ? Badge.count(count: d.contador, child: Icon(d.icone)) : Icon(d.icone),
+            label: d.rotulo,
+          ),
       ],
     );
   }
