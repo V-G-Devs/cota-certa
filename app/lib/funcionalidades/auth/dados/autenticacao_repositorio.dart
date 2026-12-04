@@ -5,8 +5,9 @@ import 'erros_auth.dart';
 
 /// Login por código (D-13.19). Erros saem como [ErroApp] já traduzido.
 class AutenticacaoRepositorio {
-  AutenticacaoRepositorio(this._auth);
+  AutenticacaoRepositorio(this._auth, {this._antesDeSair});
   final GoTrueClient _auth;
+  final Future<void> Function()? _antesDeSair;
 
   Future<void> enviarCodigo({
     required String telefoneE164,
@@ -28,6 +29,11 @@ class AutenticacaoRepositorio {
   /// Sai só deste aparelho. A sessão local some antes da chamada de rede; se a rede falhar,
   /// a pessoa sai do mesmo jeito (Review Focus 3).
   Future<void> sair() async {
+    try {
+      await _antesDeSair?.call();
+    } catch (_) {
+      // falha ao remover dispositivo push nunca impede sair da conta
+    }
     try {
       await _auth.signOut(scope: SignOutScope.local);
     } catch (_) {

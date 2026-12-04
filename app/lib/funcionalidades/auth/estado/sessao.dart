@@ -2,6 +2,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../nucleo/supabase.dart';
+import '../../avisos/estado/avisos_providers.dart';
+import '../../avisos/navegador/notificacao_navegador.dart';
 import '../dados/autenticacao_repositorio.dart';
 
 final authProvider = Provider<GoTrueClient>((ref) => ref.watch(supabaseProvider).auth);
@@ -23,8 +25,17 @@ class SessaoNotifier extends Notifier<Session?> {
 
 final sessaoProvider = NotifierProvider<SessaoNotifier, Session?>(SessaoNotifier.new);
 
-final autenticacaoRepositorioProvider =
-    Provider<AutenticacaoRepositorio>((ref) => AutenticacaoRepositorio(ref.watch(authProvider)));
+final autenticacaoRepositorioProvider = Provider<AutenticacaoRepositorio>((ref) {
+  return AutenticacaoRepositorio(
+    ref.watch(authProvider),
+    antesDeSair: () async {
+      final endpoint = await ref.read(notificacaoNavegadorProvider).endpointAtual();
+      if (endpoint != null && endpoint.isNotEmpty) {
+        await ref.read(avisosRepositorioProvider).removerDispositivo(endpoint);
+      }
+    },
+  );
+});
 
 /// Login em andamento entre A03 e A04.
 class FluxoLogin {

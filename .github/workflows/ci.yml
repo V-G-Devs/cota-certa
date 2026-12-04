@@ -86,10 +86,13 @@ jobs:
       - run: flutter analyze
       - run: flutter test
       # Build de CI aponta para o Supabase local do job `fumaca`; a chave real entra pelo --dart-define só no deploy.
-      - run: >-
+      - env:
+          VAPID_PUBLIC_KEY: ${{ secrets.VAPID_PUBLIC_KEY }}
+        run: >-
           flutter build web --release
           --dart-define=SUPABASE_URL=http://127.0.0.1:54321
           --dart-define=SUPABASE_ANON_KEY=chave-publica-local
+          --dart-define=VAPID_PUBLIC_KEY="$VAPID_PUBLIC_KEY"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: web

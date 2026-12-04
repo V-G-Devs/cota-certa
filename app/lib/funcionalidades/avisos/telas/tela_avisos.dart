@@ -9,6 +9,7 @@ import '../../../nucleo/formatacao.dart';
 import '../../../nucleo/tema.dart';
 import '../dados/avisos_repositorio.dart';
 import '../estado/avisos_providers.dart';
+import 'ativar_notificacoes.dart';
 
 /// Tela Avisos (`/avisos`, versão mínima — D-13.7).
 class TelaAvisos extends ConsumerWidget {
@@ -43,11 +44,10 @@ class TelaAvisos extends ConsumerWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            if (cabecalhoNotificacoes != null)
-              Padding(
-                padding: const EdgeInsets.fromLTRB(20, 8, 20, 4),
-                child: cabecalhoNotificacoes,
-              ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 8, 20, 4),
+              child: cabecalhoNotificacoes ?? const AtivarNotificacoes(ocultarSeAtivado: true),
+            ),
             if (semConexao)
               Padding(
                 padding: const EdgeInsets.fromLTRB(20, 8, 20, 4),

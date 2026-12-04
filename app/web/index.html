@@ -76,6 +76,12 @@
     window.addEventListener('appinstalled', function () {
       window.cotaCertaPromptInstalacao = null;
     });
+    // F14.8: registra o service worker de Web Push no escopo '/'.
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', function () {
+        navigator.serviceWorker.register('/push_sw.js', { scope: '/' }).catch(function () {});
+      });
+    }
   </script>
   <script src="flutter_bootstrap.js" async></script>
 </body>
