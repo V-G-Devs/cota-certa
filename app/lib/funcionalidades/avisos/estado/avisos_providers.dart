@@ -7,10 +7,29 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../../nucleo/erros.dart';
 import '../../auth/estado/sessao.dart';
 import '../dados/avisos_repositorio.dart';
+import '../navegador/notificacao_navegador.dart';
 
 const _prefixoCache = 'avisos_cache_v1_';
 
 final avisosRepositorioProvider = Provider<AvisosRepositorio>(AvisosRepositorio.new);
+
+/// Com a permissão já concedida, registra de novo a assinatura deste navegador na conta logada.
+/// Sair da conta desativa o dispositivo (F03); sem isto, quem entra de novo (ou outra conta no
+/// mesmo navegador) vê "Notificações ativadas" e não recebe nada. O upsert é idempotente.
+final sincronizarDispositivoProvider = FutureProvider<void>((ref) async {
+  final sessao = ref.watch(sessaoProvider);
+  if (sessao == null) return;
+  final nav = ref.watch(notificacaoNavegadorProvider);
+  if (!nav.suportado || (nav.ehIos && !nav.naTelaInicial)) return;
+  try {
+    if (await nav.permissao() != 'granted') return;
+    final assinatura = await nav.pedirEAssinar(ref.read(vapidChavePublicaProvider));
+    if (assinatura == null) return;
+    await ref.read(avisosRepositorioProvider).registrarDispositivo(assinatura);
+  } catch (_) {
+    // Melhor esforço: a caixa Avisos continua sendo o canal garantido (D-04).
+  }
+});
 
 class _MetaAvisos {
   final int naoLidas;
@@ -93,6 +112,7 @@ class AvisosNotifier extends AsyncNotifier<List<Aviso>> {
 
     final perfilId = sessao.user.id;
     _perfilAtual = perfilId;
+    ref.listen(sincronizarDispositivoProvider, (_, _) {});
     final repo = ref.watch(avisosRepositorioProvider);
 
     _sub = repo.mudancas(perfilId).listen((_) {

@@ -12,6 +12,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../../apoio/app_teste.dart';
 import 'tela_avisos_test.dart';
 
 class NavegadorFalso implements NotificacaoNavegador {
@@ -167,6 +168,46 @@ void main() {
       await t.tap(find.text('Ativar notificações'));
       await t.pumpAndSettle();
       expect(repo.dispositivos.single['endpoint'], 'https://apple.push/1');
+    });
+  });
+
+  group('revisão: permissão já concedida', () {
+    Future<void> abrir(WidgetTester t, NavegadorFalso nav, RepoAvisosFalso repo, {bool logado = true}) async {
+      await montarApp(
+        t,
+        overrides: [
+          ...overridesDeConta(sessao: logado ? sessaoDeTeste() : null, conta: logado ? contaDeTeste() : null),
+          avisosRepositorioProvider.overrideWithValue(repo),
+          notificacaoNavegadorProvider.overrideWithValue(nav),
+        ],
+        local: '/inicio',
+        preferencias: const {'onboarding_visto': true},
+      );
+      await t.pumpAndSettle();
+    }
+
+    final assinatura = {
+      'endpoint': 'https://fcm.googleapis.com/fcm/send/x',
+      'keys': {'p256dh': 'k', 'auth': 'a'},
+    };
+
+    testWidgets('ao entrar de novo, registra a assinatura atual na conta logada', (t) async {
+      final nav = NavegadorFalso(permissaoAtual: 'granted', assinatura: assinatura);
+      final repo = RepoAvisosFalso();
+      await abrir(t, nav, repo);
+      expect(repo.dispositivos.single['endpoint'], 'https://fcm.googleapis.com/fcm/send/x');
+    });
+
+    testWidgets('sem sessão ou sem permissão não toca no navegador', (t) async {
+      final semSessao = NavegadorFalso(permissaoAtual: 'granted', assinatura: assinatura);
+      await abrir(t, semSessao, RepoAvisosFalso(), logado: false);
+      expect(semSessao.pedidos, 0);
+
+      final semPermissao = NavegadorFalso(permissaoAtual: 'default', assinatura: assinatura);
+      final repo = RepoAvisosFalso();
+      await abrir(t, semPermissao, repo);
+      expect(semPermissao.pedidos, 0);
+      expect(repo.dispositivos, isEmpty);
     });
   });
 
