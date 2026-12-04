@@ -81,3 +81,30 @@ commit;
 
 Se a pessoa sai de vez, o dono também desliga o login: `alter role eq_bia nologin;` (não apague o papel de
 banco enquanto houver objetos ou linhas que o citem; `equipe_papel.db_role` fica como histórico).
+
+## 8. Mudar a configuração
+
+Conecte-se com seu login e o papel `configuracao`. Consulte a versão mais recente da modalidade
+antes de propor. Use um instante com fuso explícito para agendar a vigência.
+
+```sql
+begin;
+select public.propor_configuracao(
+  'megasena', 1, '{"politicas_prazo":{"prazo_repasse_dias":7}}',
+  now() + interval '1 hour', 'Revisão do prazo de repasse'
+);
+commit;
+```
+
+Um segundo operador com `configuracao` revisa preço, IR, faixas, prazos e interruptores antes de publicar.
+Use o identificador devolvido pela proposta.
+
+```sql
+begin;
+select public.publicar_configuracao('<proposta_id>'::uuid, 'Conferi o prazo de repasse');
+commit;
+```
+
+A nova versão vale para rascunhos a partir da vigência. Bolões publicados mantêm a versão congelada.
+Se a base mudou, prepare outra proposta sobre a versão mais recente. Para reverter, proponha os valores
+anteriores e publique uma nova versão.
