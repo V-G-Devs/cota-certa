@@ -108,6 +108,9 @@ final rotasProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(path: '/inicio', builder: (context, state) => const InicioTela()),
       GoRoute(path: '/avisos', builder: (context, state) => const TelaAvisos()),
+      // Modelos de aviso (F14.1) apontam para a carteira de bilhetes (T20), que nenhuma fase
+      // de 2026 entrega; até ela existir, os bilhetes ficam nos bolões de /inicio.
+      GoRoute(path: '/bilhetes', redirect: (context, state) => '/inicio'),
       GoRoute(path: '/perfil', builder: (context, state) => const MinhaContaTela()),
       GoRoute(
         path: '/conta/termos',

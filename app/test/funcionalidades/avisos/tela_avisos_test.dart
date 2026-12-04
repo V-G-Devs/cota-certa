@@ -6,6 +6,7 @@ import 'package:cota_certa/funcionalidades/avisos/estado/avisos_providers.dart';
 import 'package:cota_certa/funcionalidades/avisos/telas/tela_avisos.dart';
 import 'package:cota_certa/nucleo/barra_inferior.dart';
 import 'package:cota_certa/nucleo/erros.dart';
+import 'package:cota_certa/nucleo/tela_nao_encontrada.dart';
 import 'package:cota_certa/rotas.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -206,6 +207,18 @@ void main() {
       expect(repo.marcadas, ['a1']);
       expect(rotaAtual(c), '/perfil');
       expect(c.read(naoLidasProvider), 0);
+    });
+
+    testWidgets('revisão: link /bilhetes dos modelos de aviso não cai em página não encontrada', (t) async {
+      final repo = RepoAvisosFalso(
+        itens: [avisoDeTeste(id: 'a1', titulo: 'Cota confirmada no Bolão da Firma', link: '/bilhetes')],
+      );
+      final c = await _abrirAvisos(t, repo: repo);
+      await t.tap(find.text('Cota confirmada no Bolão da Firma'));
+      await t.pumpAndSettle();
+      expect(repo.marcadas, ['a1']);
+      expect(find.byType(TelaNaoEncontrada), findsNothing);
+      expect(rotaAtual(c), '/inicio');
     });
 
     testWidgets('contador de não lidas aparece no Badge da aba Avisos', (t) async {
