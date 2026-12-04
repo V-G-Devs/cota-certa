@@ -58,8 +58,11 @@ String? _cotasPagas(BolaoResumo b) =>
         ? null
         : '${b.cotasPagas} de ${b.totalCotas} cotas pagas';
 
-String _rotaDoBolao(BolaoResumo b) =>
-    b.estado == 'rascunho' ? '/bolao/novo/${b.passoRascunho ?? 'nome'}?rascunho=${b.bolaoId}' : '/bolao/${b.bolaoId}';
+String _rotaDoBolao(BolaoResumo b) {
+  if (b.estado == 'rascunho') return '/bolao/novo/${b.passoRascunho ?? 'nome'}?rascunho=${b.bolaoId}';
+  if (b.papel == 'participante') return '/bolao/${b.bolaoId}/transparencia';
+  return '/bolao/${b.bolaoId}';
+}
 
 /// A05 Início (canvas A05-Inicio).
 class InicioTela extends ConsumerWidget {

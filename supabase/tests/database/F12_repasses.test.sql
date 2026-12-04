@@ -44,9 +44,11 @@ select is((select estado from public.contestar_repasse(:'premio', 'Não entrou n
   'contestado', 'participante contesta');
 select is((select estado from public.contestar_repasse(:'premio', 'Não entrou na minha conta')),
   'contestado', 'repetir a mesma contestação devolve o mesmo repasse');
+select testes.entrar_servico();
 select is((select count(*) from public.evento_auditoria where bolao_id = :'bolao'
   and tipo = 'repasse_contestado' and dados_publicaveis->>'premio_participante_id' = :'premio'),
   1::bigint, 'repetição não gera outro evento');
+select testes.entrar_como(:'bia');
 select throws_ok(format('select public.contestar_repasse(%L,%L)', :'premio', 'Outro motivo qualquer'),
   'P0001', 'estado_invalido', 'nova contestação só depois de novo envio');
 select testes.sair();

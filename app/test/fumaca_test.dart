@@ -1,6 +1,7 @@
 // Fumaça do app. Cada fase acrescenta o seu grupo; rápido, pega quebra grosseira.
 import 'package:cota_certa/dominio/verificacao/hash.dart';
 import 'package:cota_certa/dominio/verificacao/jcs.dart';
+import 'package:cota_certa/dominio/verificacao/refazer_sorteio.dart';
 import 'package:cota_certa/dominio/verificacao/selo.dart';
 import 'package:cota_certa/dominio/verificacao/semente.dart';
 import 'package:cota_certa/funcionalidades/auth/dados/telefone.dart';
@@ -39,6 +40,62 @@ void main() {
       expect(selo.codigoPublico, matches(RegExp(r'^[0-9A-F]{4}-[0-9A-F]{4}$')));
       expect(compromissoSemente('id', semente), hasLength(64));
       expect(canonicalizar({'b': 1, 'a': 2}), '{"a":2,"b":1}');
+    });
+  });
+
+  group('transparência e verificação (F13)', () {
+    test('refazer o sorteio confere semente, surpresinha, selo, conferência e rateio', () async {
+      const bolaoId = '00000000-0000-0000-0000-000000000001';
+      final semente = '${'0' * 63}1';
+      final jogos = [
+        for (var ordem = 1; ordem <= 2; ordem++) gerarSurpresinha(semente, 'jogo-$ordem-0', 1).single,
+      ];
+      final selo = calcularSelo(
+        ListaParaSelo(
+          bolaoId: bolaoId,
+          concurso: 3100,
+          configVersao: 1,
+          formato: 'so6',
+          seladaEm: '2026-12-30T23:04:00Z',
+          jogos: [
+            for (var i = 0; i < jogos.length; i++) JogoParaSelo(ordem: i + 1, dezenas: jogos[i], custoCt: 600),
+          ],
+        ),
+      );
+      final r = await refazerSorteio(
+        DadosVerificacao.fromJson({
+          'lista': {'canonica': selo.canonico, 'hash_hex': selo.hashHex, 'codigo_publico': selo.codigoPublico},
+          'semente': {'compromisso_hex': compromissoSemente(bolaoId, semente), 'revelada_hex': semente},
+          'reproducao': {
+            'algoritmo_versao': 'montagem-v1',
+            'bolao_id': bolaoId,
+            'surpresinha': [
+              for (var ordem = 1; ordem <= 2; ordem++)
+                {'contexto': 'jogo-$ordem-0', 'quantidade': 1, 'ordens': [ordem]},
+            ],
+          },
+          'conferencia': {
+            'sorteadas': jogos.first,
+            'jogos': [
+              {'ordem': 1, 'vale_para_premio': true},
+              {'ordem': 2, 'vale_para_premio': false},
+            ],
+            'totais': {'sena': 1, 'quina': 0, 'quadra': 0},
+          },
+          'rateio': {
+            'resto': 1,
+            'parcelas': [
+              {'peso': 1, 'parcela_normalizada': 1, 'ordem_resto': 1},
+              {'peso': 1, 'parcela_normalizada': 0, 'ordem_resto': 2},
+            ],
+          },
+        }),
+      );
+      expect(r.compromissoConfere, isTrue);
+      expect(r.seloConfere, isTrue);
+      expect(r.jogos.map((j) => j.igual), [true, true]);
+      expect(r.conferenciaConfere, isTrue);
+      expect(r.rateioConfere, isTrue);
     });
   });
 

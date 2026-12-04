@@ -59,7 +59,9 @@ select ok(:'proj'::text !~ '52998224725', 'RF5: projeção não traz a chave em 
 select public.editar_rascunho(:'b', '{"chave_pix_tipo":"celular","chave_pix":"(11) 98765-4321","nome_recebedor":"Carlos A. Silva"}') as proj2 \gset
 select is(:'proj2'::jsonb->'chave_pix'->>'mascara', '(11) *****-4321', 'troca a chave do rascunho');
 select is((select count(*)::int from evento_auditoria where bolao_id = :'b' and tipo = 'chave_pix_definida'), 2, 'evento a cada definição');
+select testes.entrar_servico();
 select ok((select bool_and(dados_publicaveis::text !~ '52998224725|987654321') from evento_auditoria where bolao_id = :'b'), 'RF5: evento sem a chave em claro');
+select testes.entrar_como(:'org');
 select throws_ok(format('select public.editar_rascunho(%L, %L)', :'b', '{"modo_pix":"automatico"}'), 'P0001', 'modo_pix_indisponivel');
 select testes.entrar_como(:'outro');
 select throws_ok(format('select public.editar_rascunho(%L, %L)', :'b', '{"nome":"Outro nome"}'), 'P0001', 'sem_permissao');

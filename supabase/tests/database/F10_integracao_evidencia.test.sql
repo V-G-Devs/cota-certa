@@ -1,5 +1,5 @@
 -- F10 integração: fluxo completo de evidência como papéis reais (service_role + authenticated),
--- cobertura de fotos, visibilidade do caminho original (só organizador/co-organizador) e cadeia de auditoria íntegra.
+-- cobertura de fotos, visibilidade do caminho original (só organizador) e cadeia de auditoria íntegra.
 begin;
 set local cota.ambiente = 'teste';
 \ir _apoio/F10_cenarios.psql
@@ -28,11 +28,11 @@ select is((:'cob_part'::jsonb->>'pode_cobrar')::boolean, true, 'participante pag
 select is(:'cob_part'::jsonb->'fotos'->0->>'carimbo', 'carimbado', 'carimbo refletido na leitura');
 select is(:'cob_part'::jsonb->'fotos'->0 ? 'caminho_original', false, 'participante não recebe caminho_original');
 
--- 4. Co-organizador lê cobertura: pode_enviar=true e recebe caminho_original.
+-- 4. Co-organizador lê cobertura e pode enviar fotos. A leitura é da versão borrada.
 select testes.entrar_como(:'coorganizador');
 select public.ler_cobertura_fotos(:'bolao') as cob_coorg \gset
 select is((:'cob_coorg'::jsonb->>'pode_enviar')::boolean, true, 'co-organizador pode enviar');
-select is(:'cob_coorg'::jsonb->'fotos'->0 ? 'caminho_original', true, 'co-organizador recebe caminho_original');
+select is(:'cob_coorg'::jsonb->'fotos'->0 ? 'caminho_original', false, 'co-organizador não recebe caminho_original');
 
 -- 5. Estranho é barrado na cobertura.
 select testes.entrar_como(:'estranho');

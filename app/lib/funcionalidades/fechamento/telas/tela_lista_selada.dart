@@ -148,7 +148,9 @@ class TelaListaSelada extends ConsumerWidget {
                     ),
                     const SizedBox(height: 8),
                     TextButton(
-                      onPressed: () => context.go('/bolao/$bolaoId/transparencia'),
+                      onPressed: () => context.push(
+                        Uri(path: '/verificar', queryParameters: {'selo': selada.hash}).toString(),
+                      ),
                       child: const Text('Verificar'),
                     ),
                   ],

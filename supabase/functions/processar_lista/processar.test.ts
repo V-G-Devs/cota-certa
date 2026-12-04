@@ -6,6 +6,7 @@ import {
   type DepsProcessar,
   type EntradaBanco,
   ErroServico,
+  listaParaBanco,
   processar,
 } from "./processar.ts";
 
@@ -103,6 +104,9 @@ Deno.test("manual com dois jogos de 7 e orcamento 9.000 completa a sobra com sur
   assertEquals(gravado[0].jogos[2].dezenas, [9, 20, 22, 31, 44, 57]);
   assertEquals(gravado[0].jogos[2].origem, "surpresinha");
   assertEquals(gravado[0].sobraCt, 0);
+  assertEquals((listaParaBanco(gravado[0]).resumo as Record<string, unknown>).surpresinha, [
+    { contexto: "jogo-3-0", quantidade: 1, ordens: [3] },
+  ]);
 });
 
 Deno.test("semente que nao confere com o compromisso nao grava", async () => {
