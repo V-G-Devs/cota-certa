@@ -5,6 +5,9 @@ import 'package:cota_certa/dominio/verificacao/selo.dart';
 import 'package:cota_certa/dominio/verificacao/semente.dart';
 import 'package:cota_certa/funcionalidades/auth/dados/telefone.dart';
 import 'package:cota_certa/funcionalidades/auth/estado/redirecionamento.dart';
+import 'package:cota_certa/funcionalidades/avisos/navegador/notificacao_navegador.dart';
+import 'package:cota_certa/funcionalidades/avisos/telas/convite_tela_inicial.dart';
+import 'package:cota_certa/funcionalidades/avisos/textos_whatsapp.dart';
 import 'package:cota_certa/funcionalidades/convite/textos_convite.dart';
 import 'package:cota_certa/funcionalidades/criar_bolao/dados/modelos.dart';
 import 'package:cota_certa/funcionalidades/criar_bolao/estado/simulacao_local.dart';
@@ -115,6 +118,28 @@ void main() {
       });
       expect(mensagemResultado(r, 'Bolão da Firma'), contains('O bolão foi premiado! 1 quina · 3 quadras'));
       expect(mensagemDoCodigo('conteudo_diferente'), 'As dezenas não batem com a proposta. Confira a fonte.');
+    });
+  });
+
+  group('avisos (F14)', () {
+    test('textos dos marcos, chave VAPID base64url, dispensa 7 dias e erros F14', () {
+      expect(
+        textoListaSelada(
+          nomeBolao: 'Bolão da Firma',
+          jogos: 12,
+          cotas: 36,
+          totalCt: 90000,
+          codigoPublico: 'C028-3EBE',
+          link: 'https://cotacerta.app/b/FIRMA26',
+        ),
+        contains('C028-3EBE'),
+      );
+      expect(textoDoMarco(const DadosMarco(estado: 'aberto', nomeBolao: 'X', link: 'L')), isNull);
+      expect(decodificarChaveVapidBase64Url('SGVsbG8'), hasLength(5));
+      final base = DateTime.utc(2026, 12, 10, 12);
+      expect(estaDispensadoConviteTelaInicial(base, base.add(const Duration(days: 6))), isTrue);
+      expect(estaDispensadoConviteTelaInicial(base, base.add(const Duration(days: 8))), isFalse);
+      expect(mensagemDoCodigo('aviso_inexistente'), 'Aviso não encontrado.');
     });
   });
 }

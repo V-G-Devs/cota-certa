@@ -8,10 +8,14 @@ import '../../../nucleo/componentes.dart';
 import '../../../nucleo/erros.dart';
 import '../../../nucleo/formatacao.dart';
 import '../../../nucleo/tema.dart';
+import '../../avisos/telas/card_mensagem_pronta.dart';
+import '../../avisos/textos_whatsapp.dart';
 import '../../conta/estado/minha_conta.dart';
 import '../../convite/textos_convite.dart';
 import '../../fechamento/estado/fechamento_providers.dart';
 import '../../gestao_bolao/telas/novo_codigo.dart';
+import '../../resultado/estado/resultado_providers.dart';
+import '../../resultado/telas/mensagem_resultado.dart';
 import '../dados/painel_repositorio.dart';
 import '../estado/painel_providers.dart';
 import 'menu_bolao.dart';
@@ -224,6 +228,7 @@ class _Resumo extends ConsumerWidget {
               child: const Text('Fechar e montar jogos'),
             ),
           ],
+          if (p.organizador) _SecaoMensagemMarco(painel: p),
           if (p.estado == 'fechado') ...[
             const SizedBox(height: 14),
             Card(
@@ -320,6 +325,69 @@ class _Resumo extends ConsumerWidget {
           ],
         ],
       ),
+    );
+  }
+}
+
+class _SecaoMensagemMarco extends ConsumerWidget {
+  const _SecaoMensagemMarco({required this.painel});
+  final PainelBolao painel;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final p = painel;
+    if (!p.organizador) return const SizedBox.shrink();
+
+    final linkPadrao = p.codigo != null ? linkConvite(p.codigo!) : '$urlPublica/bolao/${p.id}/transparencia';
+    DadosMarco? dados;
+
+    if (p.estado == 'fechado') {
+      final ate =
+          p.conciliacaoAte ??
+          p.etapas.where((e) => e.chave == 'conciliacao').firstOrNull?.quando;
+      dados = DadosMarco(
+        estado: p.estado,
+        nomeBolao: p.nome,
+        link: linkPadrao,
+        conciliacaoAte: ate,
+      );
+    } else if (p.estado == 'montado' || p.estado == 'registrado') {
+      final selada = ref.watch(listaSeladaProvider(p.id)).value;
+      if (selada != null) {
+        dados = DadosMarco(
+          estado: p.estado,
+          nomeBolao: p.nome,
+          link: linkPadrao,
+          jogos: selada.jogos.length,
+          cotasPagas: p.pagas,
+          totalPagoCt: p.totalPagoCt,
+          codigoPublico: selada.codigoPublico,
+        );
+      }
+    } else if (p.estado == 'sorteado' || p.estado == 'rateado' || p.estado == 'encerrado') {
+      final resultado = ref.watch(resultadoBolaoProvider(p.id)).value;
+      final res = resultado?.resultado;
+      if (resultado != null && res != null && res.oficial && res.dezenas.isNotEmpty) {
+        final faixas = resultado.premiado && resultado.resumo.totalPremios > 0
+            ? formatarContagensFaixas(resultado.resumo)
+            : 'nenhum jogo premiado';
+        dados = DadosMarco(
+          estado: p.estado,
+          nomeBolao: p.nome,
+          link: '$urlPublica/bolao/${p.id}/resultado',
+          jogos: resultado.contagem.jogosRegistrados,
+          dezenasSorteadas: res.dezenas,
+          resumoFaixas: faixas,
+        );
+      }
+    }
+
+    final texto = dados == null ? null : textoDoMarco(dados);
+    if (texto == null) return const SizedBox.shrink();
+
+    return Padding(
+      padding: const EdgeInsets.only(top: 14),
+      child: CardMensagemPronta(texto: texto),
     );
   }
 }
