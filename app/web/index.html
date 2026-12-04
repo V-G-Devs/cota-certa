@@ -67,16 +67,14 @@
     * https://docs.flutter.dev/platform-integration/web/initialization
   -->
   <script>
-    // F05.10 / F14.9: guarda o pedido de instalação do Chrome/Android para o convite
+    // F14.9: guarda o pedido de instalação do Chrome/Android para o convite
     // "Adicionar à tela inicial" (InstalacaoWeb lê window.__ccPedidoInstalacao).
     window.addEventListener('beforeinstallprompt', function (e) {
       e.preventDefault();
       window.__ccPedidoInstalacao = e;
-      window.cotaCertaPromptInstalacao = e;
     });
     window.addEventListener('appinstalled', function () {
       window.__ccPedidoInstalacao = null;
-      window.cotaCertaPromptInstalacao = null;
     });
     // F14.8: registra o service worker de Web Push no escopo '/'.
     if ('serviceWorker' in navigator) {

@@ -190,5 +190,7 @@ void main() {
     final html = File('web/index.html').readAsStringSync();
     expect(html, contains('beforeinstallprompt'));
     expect(html, contains('__ccPedidoInstalacao'));
+    expect(html, isNot(contains('cotaCertaPromptInstalacao')), reason: 'revisão: uma implementação só (F14.9)');
+    expect(Directory('lib/nucleo/web').existsSync(), isFalse, reason: 'revisão: convite preliminar da F05 removido');
   });
 }

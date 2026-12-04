@@ -6,7 +6,6 @@ import 'package:web/web.dart' as web;
 import 'instalacao_web.dart';
 
 const _propPedido = '__ccPedidoInstalacao';
-const _propLegado = 'cotaCertaPromptInstalacao';
 
 extension type _PedidoInstalacaoJs._(JSObject _) implements JSObject {
   external JSPromise<JSAny?> prompt();
@@ -22,10 +21,6 @@ class _InstalacaoWebNavegador implements InstalacaoWeb {
     final principal = web.window.getProperty<JSAny?>(_propPedido.toJS);
     if (principal != null && principal.isA<JSObject>()) {
       return principal as JSObject;
-    }
-    final legado = web.window.getProperty<JSAny?>(_propLegado.toJS);
-    if (legado != null && legado.isA<JSObject>()) {
-      return legado as JSObject;
     }
     return null;
   }
@@ -67,7 +62,6 @@ class _InstalacaoWebNavegador implements InstalacaoWeb {
       await prompt.prompt().toDart;
       final escolha = await prompt.userChoice.toDart;
       web.window.setProperty(_propPedido.toJS, null);
-      web.window.setProperty(_propLegado.toJS, null);
       return escolha.outcome == 'accepted';
     } catch (_) {
       return false;
