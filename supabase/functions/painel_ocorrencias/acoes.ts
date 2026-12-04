@@ -71,8 +71,8 @@ export function criarHandler(deps: DepsPainel): (req: Request) => Promise<Respon
         ) {
           return resposta(400, campoInvalido);
         }
-        const ocorrencias = await deps.listar({ operadorId, estado: estado ?? null, antesDe });
-        return resposta(200, { ocorrencias });
+        const itens = await deps.listar({ operadorId, estado: estado ?? null, antesDe });
+        return resposta(200, { itens });
       }
 
       if (acao !== "ler" && acao !== "triar") return resposta(400, { codigo: "acao_invalida" });
