@@ -20,8 +20,8 @@ select bag_eq(format($$select e->>'tipo' from jsonb_array_elements(public.ler_de
   'organizador vê as cinco origens e as parcelas dos dois titulares');
 select throws_ok(format($$select public.registrar_devolucao(%L,999999,null,'devolucao-acima')$$, :'ajuste_cancelamento'),
   'P0001','valor_excede_devido');
-select is((select count(distinct e->>'titular_id') from jsonb_array_elements(public.ler_devolucoes(:'b')) e),
-  2::bigint, 'organizador consegue distinguir titulares na carteira');
+select is((select count(*) from jsonb_array_elements(public.ler_devolucoes(:'b')) e where e ? 'titular_id' and e->>'titular_id' is not null),
+  0::bigint, 'organizador não recebe o perfil de outros titulares');
 select testes.sair();
 select testes.entrar_como(:'bruno');
 select is(jsonb_array_length(public.ler_devolucoes(:'b')), 5, 'titular vê as próprias cinco parcelas');

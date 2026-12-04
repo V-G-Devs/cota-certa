@@ -1,4 +1,5 @@
 -- X15 e carteira usam o perfil do titular para distinguir as próprias parcelas.
+-- O ID só sai nas parcelas de quem chama: o perfil de terceiros não vai para o cliente.
 create or replace function public.ler_devolucoes(p_bolao_id uuid)
 returns jsonb
 language plpgsql
@@ -36,7 +37,8 @@ begin
           c.numero,
           (select min(c2.numero) from public.cota c2 where c2.reserva_id = a.reserva_id)
         ),
-        'titular_id', a.titular_origem_perfil_id,
+        -- Só o próprio perfil: o organizador distingue os demais pelo nome curto.
+        'titular_id', case when a.titular_origem_perfil_id = v_perfil then v_perfil end,
         'titular_nome_curto', coalesce(pa.nome_curto, 'Participante'),
         'tipo', a.tipo,
         'valor_devido_ct', a.valor_ct,
