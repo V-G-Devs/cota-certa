@@ -29,6 +29,7 @@ final autenticacaoRepositorioProvider = Provider<AutenticacaoRepositorio>((ref) 
   return AutenticacaoRepositorio(
     ref.watch(authProvider),
     antesDeSair: () async {
+      await limparCacheAvisos();
       final endpoint = await ref.read(notificacaoNavegadorProvider).endpointAtual();
       if (endpoint != null && endpoint.isNotEmpty) {
         await ref.read(avisosRepositorioProvider).removerDispositivo(endpoint);

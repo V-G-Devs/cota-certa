@@ -4,6 +4,7 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:cota_certa/funcionalidades/auth/dados/autenticacao_repositorio.dart';
+import 'package:cota_certa/funcionalidades/auth/estado/sessao.dart';
 import 'package:cota_certa/funcionalidades/avisos/estado/avisos_providers.dart';
 import 'package:cota_certa/funcionalidades/avisos/navegador/notificacao_navegador.dart';
 import 'package:cota_certa/funcionalidades/avisos/telas/ativar_notificacoes.dart';
@@ -11,6 +12,7 @@ import 'package:cota_certa/nucleo/tema.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../apoio/app_teste.dart';
@@ -235,6 +237,28 @@ void main() {
       unawaited(auth.sair().then((_) => terminou = true));
       await t.pump(const Duration(seconds: 10));
       expect(terminou, isTrue);
+      expect(ordem, ['signOut:local']);
+    });
+
+    test('revisão: sair da conta apaga o cache de avisos e remove o dispositivo', () async {
+      SharedPreferences.setMockInitialValues({
+        'avisos_cache_v1_u1': '[{"titulo":"Beto avisou que pagou"}]',
+        'onboarding_visto': true,
+      });
+      final ordem = <String>[];
+      final repo = RepoAvisosFalso();
+      final c = ProviderContainer(
+        overrides: [
+          authProvider.overrideWithValue(_GoTrueFake(ordem)),
+          avisosRepositorioProvider.overrideWithValue(repo),
+          notificacaoNavegadorProvider.overrideWithValue(NavegadorFalso(endpoint: 'https://e')),
+        ],
+      );
+      addTearDown(c.dispose);
+      await c.read(autenticacaoRepositorioProvider).sair();
+      final prefs = await SharedPreferences.getInstance();
+      expect(prefs.getKeys(), {'onboarding_visto'});
+      expect(repo.removidos, ['https://e']);
       expect(ordem, ['signOut:local']);
     });
 

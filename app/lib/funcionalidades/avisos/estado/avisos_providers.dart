@@ -13,6 +13,19 @@ const _prefixoCache = 'avisos_cache_v1_';
 
 final avisosRepositorioProvider = Provider<AvisosRepositorio>(AvisosRepositorio.new);
 
+/// Apaga o cache offline dos avisos de todas as contas deste navegador (ao sair da conta).
+/// Os avisos trazem nome curto e valores de outros participantes (D-14.3).
+Future<void> limparCacheAvisos() async {
+  try {
+    final prefs = await SharedPreferences.getInstance();
+    for (final chave in prefs.getKeys().where((k) => k.startsWith(_prefixoCache)).toList()) {
+      await prefs.remove(chave);
+    }
+  } catch (_) {
+    // Melhor esforço: nunca impede sair da conta.
+  }
+}
+
 /// Com a permissão já concedida, registra de novo a assinatura deste navegador na conta logada.
 /// Sair da conta desativa o dispositivo (F03); sem isto, quem entra de novo (ou outra conta no
 /// mesmo navegador) vê "Notificações ativadas" e não recebe nada. O upsert é idempotente.
