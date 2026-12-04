@@ -30,7 +30,7 @@ select throws_ok($$ insert into public.notificacao (destinatario_id, tipo, refer
   values (gen_random_uuid(), 'cota_confirmada', 'x', 't', 'c', '/l') $$, '23503', null, 'destinatário precisa ser um perfil');
 
 -- ===== seed de modelo_aviso =====
-select is((select count(*) from public.modelo_aviso)::int, 44, 'catálogo inclui os modelos da F12');
+select is((select count(*) from public.modelo_aviso where tipo in ('repasse_contestado', 'chave_premio_pendente', 'rateio_pendente', 'prazo_resgate', 'bolao_encerrado'))::int, 5, 'catálogo inclui os modelos da F12');
 select is((select titulo || ' | ' || corpo || ' | ' || link from public.modelo_aviso where tipo = 'pagamento_informado'),
   '{nome} avisou que pagou | Confira {valor_ct} ({txid}) no seu extrato. | /bolao/{bolao_id}/pessoas', 'modelo pagamento_informado');
 select is(array(select tipo from public.modelo_aviso
