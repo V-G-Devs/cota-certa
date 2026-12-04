@@ -160,4 +160,96 @@ void main() {
       isFalse,
     );
   });
+
+  group('conferência refeita no navegador', () {
+    // Vetor do selo: jogo 01 [6,10,17,23,41,58] e jogo 02 [3,10,17,29,44,51].
+    Map<String, dynamic> comConferencia({
+      List<Map<String, dynamic>>? jogos,
+      Map<String, int> totais = const {'sena': 0, 'quina': 1, 'quadra': 0},
+    }) => {
+      ...dadosVetorSelo(),
+      'conferencia': {
+        'estado_resultado': 'oficial',
+        'sorteadas': [10, 17, 29, 44, 51, 60],
+        'jogos':
+            jogos ??
+            [
+              {'ordem': 1, 'vale_para_premio': true},
+              {'ordem': 2, 'vale_para_premio': true},
+            ],
+        'totais': totais,
+      },
+    };
+
+    test('totais publicados conferem com a lista selada', () async {
+      final r = await refazerSorteio(
+        DadosVerificacao.fromJson(comConferencia()),
+      );
+      expect(r.conferenciaConfere, isTrue);
+      expect(r.totaisCalculados?.quina, 1);
+    });
+
+    test('totais inflados pelo servidor não conferem', () async {
+      final r = await refazerSorteio(
+        DadosVerificacao.fromJson(
+          comConferencia(totais: {'sena': 1, 'quina': 1, 'quadra': 0}),
+        ),
+      );
+      expect(r.conferenciaConfere, isFalse);
+    });
+
+    test('jogo não registrado não vale para o prêmio', () async {
+      final r = await refazerSorteio(
+        DadosVerificacao.fromJson(
+          comConferencia(
+            jogos: [
+              {'ordem': 1, 'vale_para_premio': true},
+              {'ordem': 2, 'vale_para_premio': false},
+            ],
+            totais: {'sena': 0, 'quina': 0, 'quadra': 0},
+          ),
+        ),
+      );
+      expect(r.conferenciaConfere, isTrue);
+    });
+
+    test('correção do registro usa as dezenas reais', () async {
+      final r = await refazerSorteio(
+        DadosVerificacao.fromJson(
+          comConferencia(
+            jogos: [
+              {
+                'ordem': 1,
+                'vale_para_premio': true,
+                'dezenas_reais': [10, 17, 29, 44, 51, 59],
+              },
+              {'ordem': 2, 'vale_para_premio': true},
+            ],
+            totais: {'sena': 0, 'quina': 2, 'quadra': 0},
+          ),
+        ),
+      );
+      expect(r.conferenciaConfere, isTrue);
+    });
+
+    test('jogo selado ausente da conferência não confere', () async {
+      final r = await refazerSorteio(
+        DadosVerificacao.fromJson(
+          comConferencia(
+            jogos: [
+              {'ordem': 2, 'vale_para_premio': true},
+            ],
+          ),
+        ),
+      );
+      expect(r.conferenciaConfere, isFalse);
+    });
+
+    test('sem resultado aplicado não há conferência', () async {
+      final r = await refazerSorteio(
+        DadosVerificacao.fromJson(dadosVetorSelo()),
+      );
+      expect(r.conferenciaConfere, isNull);
+    });
+  });
 }

@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../dominio/verificacao/conferencia.dart';
 import '../../../dominio/verificacao/refazer_sorteio.dart';
 import '../../../nucleo/componentes.dart';
 import '../../../nucleo/formatacao.dart';
@@ -85,6 +86,12 @@ class _BlocoRefacaSorteioState extends State<BlocoRefacaSorteio> {
                 'O selo confere: ${resultado.codigoCalculado}',
                 'Não confere: selo da lista',
               ),
+              if (resultado.conferenciaConfere case final bool confere)
+                _Resultado(
+                  confere,
+                  'A conferência confere: ${_totais(resultado.totaisCalculados)}',
+                  'Não confere: conferência do resultado',
+                ),
               if (resultado.rateioConfere case final bool confere)
                 _Resultado(
                   confere,
@@ -108,4 +115,11 @@ class _Resultado extends StatelessWidget {
   @override
   Widget build(BuildContext context) =>
       confere ? Text(valido) : FaixaAviso(invalido, tipo: TipoFaixa.erro);
+}
+
+String _totais(Contagens? c) {
+  if (c == null) return '';
+  String n(int v, String um, String varios) => '$v ${v == 1 ? um : varios}';
+  return '${n(c.sena, 'sena', 'senas')}, ${n(c.quina, 'quina', 'quinas')} '
+      'e ${n(c.quadra, 'quadra', 'quadras')}';
 }

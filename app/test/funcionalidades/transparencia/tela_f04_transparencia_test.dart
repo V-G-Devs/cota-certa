@@ -6,8 +6,9 @@ import 'package:flutter_test/flutter_test.dart';
 import '../../apoio/app_teste.dart';
 
 class _Repositorio implements TransparenciaRepositorio {
-  _Repositorio({this.comFoto = false});
+  _Repositorio({this.comFoto = false, this.eloQuebrado = false});
   final bool comFoto;
+  final bool eloQuebrado;
   final cursores = <int?>[];
 
   @override
@@ -39,11 +40,20 @@ class _Repositorio implements TransparenciaRepositorio {
     cursores.add(antesSeq);
     return Historico.fromJson({
       'eventos': [
-        {
-          'seq': antesSeq == null ? 2 : 1,
-          'tipo': 'lista_selada',
-          'hash_hex': 'abcdef123456',
-        },
+        if (antesSeq == null)
+          {
+            'seq': 2,
+            'tipo': 'lista_selada',
+            'hash_hex': 'b' * 64,
+            'hash_anterior_hex': (eloQuebrado ? 'f' : 'a') * 64,
+          }
+        else
+          {
+            'seq': 1,
+            'tipo': 'bolao_publicado',
+            'hash_hex': 'a' * 64,
+            'hash_anterior_hex': '0' * 64,
+          },
       ],
       'proximo_antes_seq': antesSeq == null ? 2 : null,
     });
@@ -104,5 +114,29 @@ void main() {
     await _abrir(t, _Repositorio(comFoto: true), 'transparencia');
     expect(find.text('Recarregar foto'), findsOneWidget);
     expect(find.text('Foto atrasada'), findsOneWidget);
+  });
+
+  Future<void> carregarTudo(WidgetTester t, _Repositorio repo) async {
+    await _abrir(t, repo, 'historico');
+    final botao = find.text('Carregar mais');
+    await t.ensureVisible(botao);
+    await t.tap(botao);
+    await t.pumpAndSettle();
+  }
+
+  testWidgets('histórico confere o encadeamento dos eventos carregados', (
+    t,
+  ) async {
+    await carregarTudo(t, _Repositorio());
+    expect(
+      find.text('O encadeamento confere nos 2 eventos carregados'),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('elo quebrado no histórico aparece como não confere', (t) async {
+    await carregarTudo(t, _Repositorio(eloQuebrado: true));
+    expect(find.text('Não confere: elo quebrado no evento 2'), findsOneWidget);
+    expect(find.textContaining('O encadeamento confere'), findsNothing);
   });
 }

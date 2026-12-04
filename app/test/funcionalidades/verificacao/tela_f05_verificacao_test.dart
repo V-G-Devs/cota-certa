@@ -126,4 +126,69 @@ void main() {
     await t.pumpAndSettle();
     expect(repo.chamadas, [('C028-3EBE', null), ('C028-3EBE', _hash)]);
   });
+
+  Future<void> refazerNaTela(WidgetTester t, Map<String, dynamic> json) async {
+    await _abrir(
+      t,
+      _Repositorio(
+        dados: DadosVerificacao.fromJson({
+          ...json,
+          'cota': {'numero': 1, 'total_cotas': 2, 'situacao': 'paga_incluida'},
+        }),
+      ),
+    );
+    final refazer = find.text('Refazer sorteio');
+    await t.ensureVisible(refazer);
+    await t.tap(refazer);
+    await t.pumpAndSettle();
+  }
+
+  testWidgets(
+    'foco de revisão: semente revelada que não bate com o compromisso diz que não confere',
+    (t) async {
+      await refazerNaTela(t, {
+        ...dadosVetorSelo(),
+        'semente': {'compromisso_hex': '00' * 32, 'revelada_hex': 'ab' * 32},
+      });
+      expect(find.text('Não confere: compromisso da semente'), findsOneWidget);
+    },
+  );
+
+  testWidgets('canônica adulterada mostra que o selo não confere', (t) async {
+    final dados = dadosVetorSelo();
+    final lista = dados['lista'] as Map<String, dynamic>;
+    lista['canonica'] = (lista['canonica'] as String).replaceFirst(
+      '41,58',
+      '41,59',
+    );
+    await refazerNaTela(t, dados);
+    expect(find.text('Não confere: selo da lista'), findsOneWidget);
+    expect(find.textContaining('O selo confere'), findsNothing);
+  });
+
+  Map<String, dynamic> conferencia(Map<String, int> totais) => {
+    ...dadosVetorSelo(),
+    'conferencia': {
+      'estado_resultado': 'oficial',
+      'sorteadas': [10, 17, 29, 44, 51, 60],
+      'jogos': [
+        {'ordem': 1, 'vale_para_premio': true},
+        {'ordem': 2, 'vale_para_premio': true},
+      ],
+      'totais': totais,
+    },
+  };
+
+  testWidgets('conferência refeita no navegador mostra os totais', (t) async {
+    await refazerNaTela(t, conferencia({'sena': 0, 'quina': 1, 'quadra': 0}));
+    expect(
+      find.text('A conferência confere: 0 senas, 1 quina e 0 quadras'),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('conferência divergente aparece como não confere', (t) async {
+    await refazerNaTela(t, conferencia({'sena': 1, 'quina': 1, 'quadra': 0}));
+    expect(find.text('Não confere: conferência do resultado'), findsOneWidget);
+  });
 }
