@@ -4,10 +4,17 @@ import { autorizar, criarHandler, type DepsPainel, ErroPainel, type VersaoBanco 
 function criarDepsBase(overrides: Partial<DepsPainel> = {}): DepsPainel {
   return {
     resolverUsuario: (jwt) => {
-      if (jwt === "jwt-ana") return Promise.resolve({ authId: "auth-ana", perfilId: "perfil-ana" });
-      if (jwt === "jwt-bia") return Promise.resolve({ authId: "auth-bia", perfilId: "perfil-bia" });
+      if (jwt === "jwt-ana") {
+        return Promise.resolve({ authId: "auth-ana", perfilId: "perfil-ana", aal: "aal2" });
+      }
+      if (jwt === "jwt-bia") {
+        return Promise.resolve({ authId: "auth-bia", perfilId: "perfil-bia", aal: "aal2" });
+      }
+      if (jwt === "jwt-ana-aal1") {
+        return Promise.resolve({ authId: "auth-ana", perfilId: "perfil-ana", aal: "aal1" });
+      }
       if (jwt === "jwt-comum") {
-        return Promise.resolve({ authId: "auth-comum", perfilId: "perfil-comum" });
+        return Promise.resolve({ authId: "auth-comum", perfilId: "perfil-comum", aal: "aal2" });
       }
       return Promise.resolve(null);
     },
@@ -62,6 +69,28 @@ Deno.test("JWT sem papel resultado recebe 403 sem_permissao", async () => {
 
   assertEquals(resp.status, 403);
   assertEquals(await resp.json(), { codigo: "sem_permissao" });
+});
+
+Deno.test("JWT aal1 de operador com papel resultado recebe 403 mfa_exigido", async () => {
+  let chamou = false;
+  const handler = criarHandler(criarDepsBase({
+    listarVersoes: () => {
+      chamou = true;
+      return Promise.resolve([]);
+    },
+  }));
+
+  const resp = await handler(
+    new Request("http://localhost/painel_resultado", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: "Bearer jwt-ana-aal1" },
+      body: JSON.stringify({ acao: "listar", concurso_id: "c1" }),
+    }),
+  );
+
+  assertEquals(resp.status, 403);
+  assertEquals(await resp.json(), { codigo: "mfa_exigido" });
+  assertEquals(chamou, false);
 });
 
 Deno.test("autorizar resolve operadorId do JWT para papel resultado", async () => {
