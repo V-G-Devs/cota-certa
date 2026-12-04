@@ -218,7 +218,8 @@ void main() {
       await t.pumpAndSettle();
       expect(repo.marcadas, ['a1']);
       expect(find.byType(TelaNaoEncontrada), findsNothing);
-      expect(rotaAtual(c), '/inicio');
+      expect(rotaAtual(c), '/bilhetes');
+      expect(find.text('Carteira de bilhetes'), findsOneWidget);
     });
 
     testWidgets('contador de não lidas aparece no Badge da aba Avisos', (t) async {

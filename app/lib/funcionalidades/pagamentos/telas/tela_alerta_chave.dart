@@ -145,7 +145,9 @@ class _TelaAlertaChaveState extends ConsumerState<TelaAlertaChave> {
           ),
           const SizedBox(height: 12),
           TextButton(
-            onPressed: () => context.push('/bolao/${widget.bolaoId}/denuncia'),
+            onPressed: () => context.push(
+              '/bolao/${widget.bolaoId}/denuncia?tipo=denuncia_troca_pix',
+            ),
             child: const Text('Algo estranho? Denunciar'),
           ),
         ],

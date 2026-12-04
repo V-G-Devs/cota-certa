@@ -13,11 +13,12 @@ class DestinoBarra {
   const DestinoBarra({required this.rotulo, required this.icone, required this.rota, this.contador = 0});
 }
 
-/// Abas do app logado. F13 e F14 acrescentam Bilhetes e Avisos.
+/// Abas do app logado.
 final destinosBarraProvider = Provider<List<DestinoBarra>>((ref) {
   final naoLidas = ref.watch(naoLidasProvider);
   return [
     const DestinoBarra(rotulo: 'Bolões', icone: Icons.confirmation_number_outlined, rota: '/inicio'),
+    const DestinoBarra(rotulo: 'Bilhetes', icone: Icons.receipt_long_outlined, rota: '/bilhetes'),
     DestinoBarra(rotulo: 'Avisos', icone: Icons.notifications_outlined, rota: '/avisos', contador: naoLidas),
     const DestinoBarra(rotulo: 'Perfil', icone: Icons.person_outline, rota: '/perfil'),
   ];

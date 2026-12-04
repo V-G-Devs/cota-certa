@@ -21,7 +21,8 @@ const _espera = 60;
 
 /// A04 Código (canvas A04-Codigo): 6 dígitos, confirma sozinho no 6º; reenvio depois de 60 s.
 class CodigoTela extends ConsumerStatefulWidget {
-  const CodigoTela({super.key});
+  const CodigoTela({super.key, this.verificarAceites = true});
+  final bool verificarAceites;
   @override
   ConsumerState<CodigoTela> createState() => _CodigoTelaState();
 }
@@ -75,10 +76,12 @@ class _CodigoTelaState extends ConsumerState<CodigoTela> {
           .confirmarCodigo(telefoneE164: fluxo.telefoneE164, codigo: _codigo.text);
       if (sessao != null) ref.read(sessaoProvider.notifier).definir(sessao);
       MinhaConta? conta;
-      try {
-        conta = await ref.read(minhaContaProvider.future);
-      } catch (_) {
-        // conta indisponível agora: o redirecionamento cuida dos termos quando ela carregar
+      if (widget.verificarAceites) {
+        try {
+          conta = await ref.read(minhaContaProvider.future);
+        } catch (_) {
+          // conta indisponível agora: o redirecionamento cuida dos termos quando ela carregar
+        }
       }
       final destino = destinoSeguro(fluxo.redirectTo);
       // L-63: pedir a exclusão não exige aceitar termos nem declarar 18+
