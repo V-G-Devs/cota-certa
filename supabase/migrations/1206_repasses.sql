@@ -96,11 +96,13 @@ returns public.bolao
 language plpgsql security definer
 set search_path = ''
 as $$
-declare v_bolao uuid;
+declare v_bolao uuid; v_perfil uuid;
 begin
+  -- perfil fora da consulta: o plpgsql_check (db lint) avalia funcoes estaveis no WHERE
+  v_perfil := interno.perfil_atual();
   select p.bolao_id into v_bolao from public.premio_participante pp
   join public.participante p on p.id = pp.participante_id
-  where pp.id = p_premio_id and p.perfil_id = interno.perfil_atual();
+  where pp.id = p_premio_id and p.perfil_id = v_perfil;
   if not found then perform interno.falhar('sem_permissao'); end if;
   return public.travar_bolao(v_bolao);
 end;
