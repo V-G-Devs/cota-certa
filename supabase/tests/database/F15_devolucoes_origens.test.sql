@@ -1,6 +1,6 @@
 begin;
 \ir _apoio/F15_cenarios.psql
-select plan(4);
+select plan(5);
 select testes.dar_papel(:'b', :'bia', 'participante');
 insert into public.participante (bolao_id, perfil_id, nome_curto, status, origem)
 values (:'b', :'bruno', 'Bruno', 'ativo', 'app') returning id as bruno_part \gset
@@ -20,10 +20,12 @@ select bag_eq(format($$select e->>'tipo' from jsonb_array_elements(public.ler_de
   'organizador vê as cinco origens e as parcelas dos dois titulares');
 select throws_ok(format($$select public.registrar_devolucao(%L,999999,null,'devolucao-acima')$$, :'ajuste_cancelamento'),
   'P0001','valor_excede_devido');
+select is((select count(distinct e->>'titular_id') from jsonb_array_elements(public.ler_devolucoes(:'b')) e),
+  2::bigint, 'organizador consegue distinguir titulares na carteira');
 select testes.sair();
 select testes.entrar_como(:'bruno');
 select is(jsonb_array_length(public.ler_devolucoes(:'b')), 5, 'titular vê as próprias cinco parcelas');
-select ok((select bool_and(e->>'titular_nome_curto' = 'Bruno') from jsonb_array_elements(public.ler_devolucoes(:'b')) e),
-  'parcela da Bia não é exposta');
+select ok((select bool_and(e->>'titular_id' is not distinct from :'bruno') from jsonb_array_elements(public.ler_devolucoes(:'b')) e),
+  'o titular_id é o perfil do próprio titular');
 select * from finish();
 rollback;
