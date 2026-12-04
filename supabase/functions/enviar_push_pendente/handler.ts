@@ -4,6 +4,20 @@ type DestinoPush = { endpoint: string; p256dh: string; auth: string };
 type StatusPush = "ok" | "expirado" | "erro";
 export type EnviadorPush = (dest: DestinoPush, payload: string) => Promise<StatusPush>;
 
+/** Só serviços de push conhecidos, por https e sem porta nem credencial (evita SSRF pela assinatura). */
+export function endpointAceito(url: URL): boolean {
+  const host = url.hostname;
+  return url.protocol === "https:" && !url.port && !url.username && !url.password &&
+    (host === "fcm.googleapis.com" || host.endsWith(".push.services.mozilla.com") ||
+      host.endsWith(".push.apple.com") || host.endsWith(".notify.windows.com"));
+}
+
+/** 404/410: assinatura expirada no navegador (desativa o dispositivo); demais falhas: nova tentativa. */
+export function statusDaResposta(status: number): StatusPush {
+  if (status === 404 || status === 410) return "expirado";
+  return status >= 200 && status < 300 ? "ok" : "erro";
+}
+
 type AvisoPendente = {
   notificacao_id: string;
   lote_id?: string;

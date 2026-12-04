@@ -1,14 +1,7 @@
 // @ts-types="npm:@types/web-push@3.6.4"
 import webPush from "npm:web-push@3.6.7";
 import { comBanco, type Sql } from "../_shared/infra/banco.ts";
-import { criarHandler, type EnviadorPush } from "./handler.ts";
-
-function endpointAceito(url: URL): boolean {
-  const host = url.hostname;
-  return url.protocol === "https:" && !url.port && !url.username && !url.password &&
-    (host === "fcm.googleapis.com" || host.endsWith(".push.services.mozilla.com") ||
-      host.endsWith(".push.apple.com") || host.endsWith(".notify.windows.com"));
-}
+import { criarHandler, endpointAceito, type EnviadorPush, statusDaResposta } from "./handler.ts";
 
 const vapid = {
   publicKey: Deno.env.get("VAPID_PUBLIC_KEY") ?? "",
@@ -36,8 +29,7 @@ const enviar: EnviadorPush = async (dest, payload) => {
     signal: AbortSignal.timeout(5000),
   });
   await res.body?.cancel();
-  if (res.status === 404 || res.status === 410) return "expirado";
-  return res.ok ? "ok" : "erro";
+  return statusDaResposta(res.status);
 };
 
 Deno.serve(criarHandler({

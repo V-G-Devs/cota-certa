@@ -1,5 +1,5 @@
 import { assertEquals } from "jsr:@std/assert@1";
-import { criarHandler } from "./handler.ts";
+import { criarHandler, endpointAceito, statusDaResposta } from "./handler.ts";
 
 function falhar(): never {
   throw new Error("chamada inesperada");
@@ -73,4 +73,33 @@ Deno.test("envia o payload e devolve o resultado por dispositivo, inclusive falh
       })),
     }],
   ]);
+});
+
+Deno.test("Review Focus 3: 404 e 410 do serviço de push desativam a assinatura; outras falhas tentam de novo", () => {
+  assertEquals([201, 404, 410, 429, 500].map(statusDaResposta), [
+    "ok",
+    "expirado",
+    "expirado",
+    "erro",
+    "erro",
+  ]);
+});
+
+Deno.test("só envia para serviços de push conhecidos, por https e sem porta (sem SSRF)", () => {
+  const aceitos = [
+    "https://fcm.googleapis.com/fcm/send/x",
+    "https://updates.push.services.mozilla.com/wpush/v2/x",
+    "https://web.push.apple.com/x",
+    "https://wns2-par02p.notify.windows.com/w/?token=x",
+  ];
+  const recusados = [
+    "http://fcm.googleapis.com/fcm/send/x",
+    "https://fcm.googleapis.com:8443/x",
+    "https://u:s@fcm.googleapis.com/x",
+    "https://127.0.0.1/x",
+    "https://kong:8000/x",
+    "https://push.apple.com.exemplo.com/x",
+  ];
+  assertEquals(aceitos.map((u) => endpointAceito(new URL(u))), aceitos.map(() => true));
+  assertEquals(recusados.map((u) => endpointAceito(new URL(u))), recusados.map(() => false));
 });
