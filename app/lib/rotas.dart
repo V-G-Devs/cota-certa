@@ -8,6 +8,7 @@ import 'funcionalidades/auth/telas/codigo_tela.dart';
 import 'funcionalidades/auth/telas/entrar_tela.dart';
 import 'funcionalidades/auth/telas/onboarding_tela.dart';
 import 'funcionalidades/auth/telas/splash_tela.dart';
+import 'funcionalidades/avisos/telas/tela_avisos.dart';
 import 'funcionalidades/conta/estado/minha_conta.dart';
 import 'funcionalidades/conta/telas/excluir_conta_tela.dart';
 import 'funcionalidades/conta/telas/minha_conta_tela.dart';
@@ -106,6 +107,7 @@ final rotasProvider = Provider<GoRouter>((ref) {
         ),
       ),
       GoRoute(path: '/inicio', builder: (context, state) => const InicioTela()),
+      GoRoute(path: '/avisos', builder: (context, state) => const TelaAvisos()),
       GoRoute(path: '/perfil', builder: (context, state) => const MinhaContaTela()),
       GoRoute(
         path: '/conta/termos',
