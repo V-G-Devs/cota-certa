@@ -1,5 +1,6 @@
 // F14.8: Web Push — AtivarNotificacoes, Review Focus #4 (iPhone fora da tela inicial),
 // decodificação VAPID base64url, remoção de dispositivo ao sair e presença de push_sw.js.
+import 'dart:async';
 import 'dart:io';
 
 import 'package:cota_certa/funcionalidades/auth/dados/autenticacao_repositorio.dart';
@@ -222,6 +223,19 @@ void main() {
       );
       await auth.sair();
       expect(ordem, ['remover_dispositivo', 'signOut:local']);
+    });
+
+    testWidgets('revisão: remover o dispositivo travado não impede sair da conta', (t) async {
+      final ordem = <String>[];
+      final auth = AutenticacaoRepositorio(
+        _GoTrueFake(ordem),
+        antesDeSair: () => Completer<void>().future,
+      );
+      var terminou = false;
+      unawaited(auth.sair().then((_) => terminou = true));
+      await t.pump(const Duration(seconds: 10));
+      expect(terminou, isTrue);
+      expect(ordem, ['signOut:local']);
     });
 
     test('push_sw.js trata push e notificationclick e index.html registra push_sw.js no escopo /', () {

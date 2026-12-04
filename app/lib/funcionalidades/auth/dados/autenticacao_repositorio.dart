@@ -30,9 +30,9 @@ class AutenticacaoRepositorio {
   /// a pessoa sai do mesmo jeito (Review Focus 3).
   Future<void> sair() async {
     try {
-      await _antesDeSair?.call();
+      await _antesDeSair?.call().timeout(const Duration(seconds: 5));
     } catch (_) {
-      // falha ao remover dispositivo push nunca impede sair da conta
+      // falha ou demora ao remover o dispositivo push nunca impede sair da conta
     }
     try {
       await _auth.signOut(scope: SignOutScope.local);
