@@ -6,6 +6,7 @@ import '../../../nucleo/erros.dart';
 import '../../../nucleo/tema.dart';
 import '../estado/avisos_providers.dart';
 import '../navegador/notificacao_navegador.dart';
+import 'convite_tela_inicial.dart';
 
 class _EstadoAtivacao {
   final String permissao;
@@ -96,14 +97,14 @@ class AtivarNotificacoes extends ConsumerWidget {
       backgroundColor: CoresCotaCerta.papel,
       shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
       builder: (_) => const Padding(
-        padding: EdgeInsets.fromLTRB(24, 24, 24, 32),
+        padding: EdgeInsets.fromLTRB(20, 20, 20, 32),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Text('Adicionar à tela inicial', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 18)),
             SizedBox(height: 10),
-            Text('No Safari, toque em Compartilhar e depois em Adicionar à Tela de Início.'),
+            ConviteTelaInicial(ignorarDispensa: true),
           ],
         ),
       ),

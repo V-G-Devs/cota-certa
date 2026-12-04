@@ -8,6 +8,7 @@ import '../../../nucleo/erros.dart';
 import '../../../nucleo/tema.dart';
 import '../../auth/dados/telefone.dart';
 import '../../auth/estado/sessao.dart';
+import '../../avisos/telas/convite_tela_inicial.dart';
 import '../../inicio/estado/meus_boloes.dart';
 import '../dados/modelos.dart';
 import '../estado/minha_conta.dart';
@@ -127,6 +128,8 @@ class MinhaContaTela extends ConsumerWidget {
               ),
             ],
           ),
+          const SizedBox(height: 12),
+          const ConviteTelaInicial(),
           const SizedBox(height: 12),
           _Cartao(
             children: [
