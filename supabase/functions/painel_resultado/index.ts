@@ -28,13 +28,15 @@ if (import.meta.main) {
       resolverUsuario: async (jwt) => {
         const { data, error } = await servico.auth.getUser(jwt);
         if (error || !data.user) return null;
+        const { data: claims, error: erroClaims } = await servico.auth.getClaims(jwt);
+        if (erroClaims || claims?.claims.sub !== data.user.id) return null;
         const { data: perfil, error: erroPerfil } = await servico
           .from("perfil")
           .select("id")
           .eq("auth_id", data.user.id)
           .maybeSingle();
         if (erroPerfil || !perfil?.id) return null;
-        return { authId: data.user.id, perfilId: String(perfil.id) };
+        return { authId: data.user.id, perfilId: String(perfil.id), aal: claims.claims.aal };
       },
       temPapelResultado: async (perfilId) => {
         return await comBanco(async (sql) => {

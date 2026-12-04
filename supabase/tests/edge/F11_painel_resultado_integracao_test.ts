@@ -24,8 +24,8 @@ function b64url(dados: Uint8Array | string): string {
   );
 }
 
-/** JWT HS256 do usuário local, como o Auth emitiria depois do código por SMS. */
-async function jwtDe(authId: string): Promise<string> {
+/** JWT HS256 do usuário local, como o Auth emitiria depois do SMS (aal1) e do TOTP (aal2). */
+async function jwtDe(authId: string, aal: "aal1" | "aal2" = "aal2"): Promise<string> {
   const agora = Math.floor(Date.now() / 1000);
   const corpo = b64url(JSON.stringify({ alg: "HS256", typ: "JWT" })) + "." + b64url(JSON.stringify({
     sub: authId,
@@ -33,7 +33,10 @@ async function jwtDe(authId: string): Promise<string> {
     aud: "authenticated",
     iat: agora,
     exp: agora + 600,
-    amr: [{ method: "otp", timestamp: agora }],
+    aal,
+    amr: aal === "aal2"
+      ? [{ method: "totp", timestamp: agora }, { method: "otp", timestamp: agora }]
+      : [{ method: "otp", timestamp: agora }],
   }));
   const chave = await crypto.subtle.importKey(
     "raw",
@@ -108,6 +111,12 @@ Deno.test("painel_resultado com JWT real: duas pessoas diferentes sobre o mesmo 
     const jwtBia = await jwtDe(bia.auth_id);
     const jwtCarlos = await jwtDe(carlos.auth_id);
     const dezenas = [4, 10, 17, 29, 44, 55];
+
+    await t.step("operador sem MFA (aal1) recebe 403 mfa_exigido", async () => {
+      const r = await painel(await jwtDe(ana.auth_id, "aal1"), { acao: "listar", concurso_id: concurso });
+      assertEquals(r.status, 403);
+      assertEquals(r.json.codigo, "mfa_exigido");
+    });
 
     await t.step("pessoa sem papel resultado recebe 403", async () => {
       const r = await painel(jwtCarlos, { acao: "listar", concurso_id: concurso });

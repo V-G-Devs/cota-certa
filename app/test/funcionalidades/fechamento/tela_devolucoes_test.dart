@@ -1,12 +1,15 @@
+import 'package:cota_certa/funcionalidades/devolucoes/telas/tela_devolucoes.dart';
 import 'package:cota_certa/funcionalidades/fechamento/dados/devolucoes_repositorio.dart';
 import 'package:cota_certa/funcionalidades/fechamento/dados/modelos.dart';
 import 'package:cota_certa/funcionalidades/fechamento/estado/fechamento_providers.dart';
-import 'package:cota_certa/funcionalidades/fechamento/telas/tela_devolucoes.dart';
+import 'package:cota_certa/funcionalidades/inicio/estado/meus_boloes.dart';
 import 'package:cota_certa/nucleo/erros.dart';
 import 'package:cota_certa/nucleo/tema.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+
+import '../../apoio/app_teste.dart';
 
 class _RepoDevolucoesFalso implements DevolucoesRepositorio {
   _RepoDevolucoesFalso({required this.lista, this.erroRegistrar});
@@ -37,6 +40,17 @@ class _RepoDevolucoesFalso implements DevolucoesRepositorio {
 Widget _appX15(_RepoDevolucoesFalso repo) {
   return ProviderScope(
     overrides: [
+      ...overridesDeConta(sessao: sessaoDeTeste(), conta: contaDeTeste()),
+      meusBoloesProvider.overrideWith((_) async => [
+        BolaoResumo(
+          bolaoId: 'b1',
+          nome: 'Bolão da Firma',
+          estado: 'fechado',
+          papel: 'organizador',
+          concursoNome: 'Mega da Virada 2026',
+          sorteioPrevistoEm: DateTime.utc(2026, 12, 31),
+        ),
+      ]),
       devolucoesRepositorioProvider.overrideWithValue(repo),
       fechamentoConectadoProvider.overrideWithValue(true),
     ],

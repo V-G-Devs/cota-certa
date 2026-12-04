@@ -14,14 +14,20 @@ class TelaX09Resultado extends ConsumerWidget {
     super.key,
     required this.concursoId,
     this.tituloConcurso = 'Mega da Virada 2026',
+    this.abrirOcorrencias,
   });
 
   final String concursoId;
   final String tituloConcurso;
+  final VoidCallback? abrirOcorrencias;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    return _X09Corpo(concursoId: concursoId, tituloConcurso: tituloConcurso);
+    return _X09Corpo(
+      concursoId: concursoId,
+      tituloConcurso: tituloConcurso,
+      abrirOcorrencias: abrirOcorrencias,
+    );
   }
 }
 
@@ -31,10 +37,12 @@ class _X09Corpo extends ConsumerStatefulWidget {
   const _X09Corpo({
     required this.concursoId,
     required this.tituloConcurso,
+    this.abrirOcorrencias,
   });
 
   final String concursoId;
   final String tituloConcurso;
+  final VoidCallback? abrirOcorrencias;
 
   @override
   ConsumerState<_X09Corpo> createState() => _X09CorpoState();
@@ -275,6 +283,13 @@ class _X09CorpoState extends ConsumerState<_X09Corpo> {
     return Scaffold(
       appBar: AppBar(
         title: Text('X09 · ${widget.tituloConcurso}'),
+        actions: [
+          if (widget.abrirOcorrencias != null)
+            TextButton(
+              onPressed: widget.abrirOcorrencias,
+              child: const Text('Ocorrências'),
+            ),
+        ],
         leading: _modo == _ModoX09.lista
             ? null
             : IconButton(

@@ -207,6 +207,15 @@ const Map<String, String> _mensagens = {
   'assinatura_invalida': 'Não foi possível ativar as notificações neste navegador.',
   'tipo_aviso_inexistente': _generica,
   'parametro_aviso_ausente': _generica,
+  // F15: apoio e equipe (denúncia X20)
+  'relato_curto': 'Conte em pelo menos 10 letras.',
+  'relato_longo': 'O relato pode ter até 2000 letras.',
+  'limite_denuncias': 'Você já enviou muitas denúncias agora. Tente mais tarde.',
+  'tipo_invalido': 'Escolha o motivo da denúncia.',
+  'bolao_suspenso': 'Este bolão está pausado pela equipe do Cota Certa.',
+  'organizador_suspenso':
+      'Sua conta de organizador está pausada pela equipe do Cota Certa. '
+      'Responda pelo protocolo para pedir revisão.',
 };
 
 String mensagemDoCodigo(String codigo) => _mensagens[codigo] ?? _generica;

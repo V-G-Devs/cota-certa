@@ -3,12 +3,13 @@
 # Uso: scripts/portao-verde.sh [--sem-banco]
 set -euo pipefail
 cd "$(dirname "$0")/.."
-export PATH="$HOME/.local/bin/supabase-dl:$HOME/AppData/Local/Microsoft/WinGet/Links:/d/flutter/bin:$PATH"
+export PATH="$HOME/.local/bin:$HOME/.local/bin/supabase-dl:$HOME/AppData/Local/Microsoft/WinGet/Links:${FLUTTER_BIN:-/c/flutter/bin:/d/flutter/bin}:$PATH"
 export NO_COLOR=1
 
 if [[ "${1:-}" != "--sem-banco" ]]; then
   echo "== banco"
   supabase db reset >/dev/null
+  supabase db lint --level error --fail-on error
   supabase test db 2>&1 | grep -v -E "^(Try the new|To switch|Steps and|Coding agents)" | tail -4
   bash supabase/tests/sessao/equipe_login.sh | tail -1
   bash supabase/tests/sessao/F15_equipe_login.sh | tail -1
@@ -28,7 +29,7 @@ fi
 echo "== dominio"
 deno fmt --check
 deno lint
-deno test --allow-read --allow-net=deno.land supabase/functions/_shared/dominio supabase/functions/simular_jogos supabase/functions/gerar_pix_teste supabase/functions/obter_convite supabase/functions/gerar_previa_convite supabase/functions/gerar_pix_cota supabase/functions/processar_lista supabase/functions/gerar_folha_pdf supabase/functions/autorizar_upload supabase/functions/publicar_evidencia supabase/functions/carimbar_historico supabase/functions/limpar_orfaos supabase/functions/buscar_resultado supabase/functions/processar_resultado supabase/functions/processar_rateio supabase/functions/painel_resultado supabase/functions/verificar_cota supabase/functions/enviar_push_pendente supabase/functions/_shared/infra supabase/functions/_shared/ip_cliente_test.ts 2>&1 | grep -E "passed|failed"
+deno test --allow-read --allow-net=deno.land supabase/functions/_shared/dominio supabase/functions/simular_jogos supabase/functions/gerar_pix_teste supabase/functions/obter_convite supabase/functions/gerar_previa_convite supabase/functions/gerar_pix_cota supabase/functions/processar_lista supabase/functions/gerar_folha_pdf supabase/functions/autorizar_upload supabase/functions/publicar_evidencia supabase/functions/carimbar_historico supabase/functions/limpar_orfaos supabase/functions/buscar_resultado supabase/functions/processar_resultado supabase/functions/processar_rateio supabase/functions/painel_resultado supabase/functions/painel_ocorrencias supabase/functions/verificar_cota supabase/functions/enviar_push_pendente supabase/functions/_shared/infra supabase/functions/_shared/ip_cliente_test.ts 2>&1 | grep -E "passed|failed"
 
 echo "== app"
 (cd app && flutter analyze | tail -1 && flutter test | tail -1)

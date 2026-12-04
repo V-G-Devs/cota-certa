@@ -55,7 +55,8 @@ export type VersaoListagem = {
 };
 
 export type DepsPainel = {
-  resolverUsuario(jwt: string): Promise<{ authId: string; perfilId: string } | null>;
+  /** `aal` vem das claims do JWT verificado; o painel só aceita `aal2` (MFA, F15.6). */
+  resolverUsuario(jwt: string): Promise<{ authId: string; perfilId: string; aal: unknown } | null>;
   temPapelResultado(perfilId: string): Promise<boolean>;
   listarVersoes(concursoId: string, operadorId: string): Promise<VersaoBanco[]>;
   proporResultado(args: {
@@ -96,6 +97,9 @@ export async function autorizar(
   const usuario = await deps.resolverUsuario(jwt);
   if (!usuario) {
     throw new ErroPainel("nao_autenticado", 401);
+  }
+  if (usuario.aal !== "aal2") {
+    throw new ErroPainel("mfa_exigido", 403);
   }
   const autorizado = await deps.temPapelResultado(usuario.perfilId);
   if (!autorizado) {

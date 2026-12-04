@@ -266,6 +266,7 @@ class Devolucao {
   const Devolucao({
     required this.ajusteId,
     this.cotaNumero,
+    this.titularId,
     required this.titularNomeCurto,
     required this.tipo,
     required this.valorDevidoCt,
@@ -275,6 +276,7 @@ class Devolucao {
 
   final String ajusteId;
   final int? cotaNumero;
+  final String? titularId;
   final String titularNomeCurto;
   final String tipo;
   final int valorDevidoCt;
@@ -286,6 +288,7 @@ class Devolucao {
   factory Devolucao.fromJson(Map<String, dynamic> j) => Devolucao(
     ajusteId: j['ajuste_id'] as String,
     cotaNumero: (j['cota_numero'] as num?)?.toInt(),
+    titularId: j['titular_id'] as String?,
     titularNomeCurto: (j['titular_nome_curto'] as String?) ?? 'Participante',
     tipo: j['tipo'] as String,
     valorDevidoCt: (j['valor_devido_ct'] as num).toInt(),
@@ -293,3 +296,55 @@ class Devolucao {
     estado: j['estado'] as String,
   );
 }
+
+enum OrigemDevolucao {
+  fechamento('Ficou de fora no fechamento'),
+  verificacao('Pix achado na verificação'),
+  cancelamento('Cancelamento'),
+  registro('Jogos não registrados'),
+  desistencia('Desistência'),
+  excesso('Valor pago a maior'),
+  outras('Outras devoluções');
+
+  const OrigemDevolucao(this.rotulo);
+  final String rotulo;
+
+  static OrigemDevolucao doTipo(String tipo) => switch (tipo) {
+    'devolucao_fora_do_jogo' || 'fora_do_jogo' => fechamento,
+    'verificacao' => verificacao,
+    'devolucao_cancelamento' || 'cancelamento' => cancelamento,
+    'devolucao_jogo_nao_registrado' || 'nao_registrado' => registro,
+    'desistencia' => desistencia,
+    'excesso' => excesso,
+    _ => outras,
+  };
+}
+
+class ResumoDevolucoes {
+  ResumoDevolucoes(Iterable<Devolucao> devolucoes) {
+    for (final devolucao in devolucoes) {
+      final origem = OrigemDevolucao.doTipo(devolucao.tipo);
+      grupos.putIfAbsent(origem, () => []).add(devolucao);
+      if (devolucao.estado != 'cancelado') {
+        _devidoCt += devolucao.valorDevidoCt;
+        _devolvidoCt += devolucao.valorDevolvidoCt;
+      }
+    }
+  }
+
+  final grupos = <OrigemDevolucao, List<Devolucao>>{};
+  int _devidoCt = 0;
+  int _devolvidoCt = 0;
+  int get devidoCt => _devidoCt;
+  int get devolvidoCt => _devolvidoCt;
+}
+
+/// A RPC da F08 omite o ID. Só um participante recebe uma lista já limitada
+/// ao titular. Para uma lista de organizador, o ID é indispensável.
+Iterable<Devolucao> parcelasDoTitular(
+  Iterable<Devolucao> devolucoes,
+  String perfilId, {
+  bool somenteTitularNaRpc = false,
+}) => devolucoes.where(
+  (d) => d.titularId == perfilId || (d.titularId == null && somenteTitularNaRpc),
+);

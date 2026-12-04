@@ -81,3 +81,47 @@ commit;
 
 Se a pessoa sai de vez, o dono também desliga o login: `alter role eq_bia nologin;` (não apague o papel de
 banco enquanto houver objetos ou linhas que o citem; `equipe_papel.db_role` fica como histórico).
+
+## 8. Mudar a configuração
+
+Conecte-se com seu login e o papel `configuracao`. Consulte a versão mais recente da modalidade
+antes de propor. Use um instante com fuso explícito para agendar a vigência.
+
+```sql
+begin;
+select public.propor_configuracao(
+  'megasena', 1, '{"politicas_prazo":{"prazo_repasse_dias":7}}',
+  now() + interval '1 hour', 'Revisão do prazo de repasse'
+);
+commit;
+```
+
+Um segundo operador com `configuracao` revisa preço, IR, faixas, prazos e interruptores antes de publicar.
+Use o identificador devolvido pela proposta.
+
+```sql
+begin;
+select public.publicar_configuracao('<proposta_id>'::uuid, 'Conferi o prazo de repasse');
+commit;
+```
+
+A nova versão vale para rascunhos a partir da vigência. Bolões publicados mantêm a versão congelada.
+Se a base mudou, prepare outra proposta sobre a versão mais recente. Para reverter, proponha os valores
+anteriores e publique uma nova versão.
+
+## 9. Exportar dados do titular
+
+Verifique a identidade do titular no canal de suporte. Com seu login e o papel `privacidade`, registre
+o pedido e guarde apenas o protocolo no atendimento.
+
+```sql
+select interno.autorizar_exportacao_titular('<perfil_id>'::uuid);
+```
+
+Configure `PGSERVICE` com um serviço privado fora do repositório para seu login de equipe. Com `psql`,
+`openssl` e `7z` disponíveis, defina `COTA_EXPORT_DIR` para um diretório privado fora do repositório e rode
+`supabase/equipe/exportar_titular.sh <protocolo> <perfil_id>`. Em Windows, `SEVEN_ZIP` pode ser o caminho
+do executável dentro do Git Bash. Anote o prazo de até 15 dias corridos no atendimento.
+
+Entregue o ZIP por um canal verificado. Passe a senha por outro canal verificado e remova o pacote
+ao completar sete dias. Encerre a ocorrência após registrar a entrega.

@@ -15,8 +15,12 @@ select testes.dar_papel(:'b', :'bruno', 'participante');
 select testes.dar_papel(:'z', :'bruno', 'participante');
 select testes.dar_papel(:'c', :'bruno', 'participante');
 select testes.dar_papel(:'e', :'bruno', 'coorganizador');
+insert into public.participante (bolao_id, perfil_id, nome_curto, origem)
+values (:'b', :'bruno', 'Bruno', 'app') returning id as participante_pago \gset
+insert into public.cota (bolao_id, numero, titular_id, estado, valor_ct)
+values (:'b', 1, :'participante_pago', 'paga', 2500);
 select testes.aceitar_documentos(:'bruno');
--- impedimentos (versão conservadora): só participação/organização em bolão em andamento
+-- A cota paga no bolão em andamento impede apenas a etapa ligada à obrigação.
 select testes.entrar_como(:'bruno');
 select is((select array_agg(i->>'bolao_nome') from jsonb_array_elements(public.consultar_impedimentos_exclusao()->'impedimentos') i),
   array['Bolão da Firma 2026'], 'rascunho, encerrado, cancelado e co-organização não impedem');

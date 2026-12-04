@@ -9,6 +9,7 @@ import 'funcionalidades/auth/telas/entrar_tela.dart';
 import 'funcionalidades/auth/telas/onboarding_tela.dart';
 import 'funcionalidades/auth/telas/splash_tela.dart';
 import 'funcionalidades/avisos/telas/tela_avisos.dart';
+import 'funcionalidades/carteira/telas/tela_carteira.dart';
 import 'funcionalidades/conta/estado/minha_conta.dart';
 import 'funcionalidades/conta/telas/excluir_conta_tela.dart';
 import 'funcionalidades/conta/telas/minha_conta_tela.dart';
@@ -20,9 +21,10 @@ import 'funcionalidades/criar_bolao/telas/b02_cotas_tela.dart';
 import 'funcionalidades/criar_bolao/telas/b03_pagamento_tela.dart';
 import 'funcionalidades/criar_bolao/telas/b05_combinados_tela.dart';
 import 'funcionalidades/criar_bolao/telas/b06_publicado_tela.dart';
+import 'funcionalidades/denuncia/telas/tela_denuncia.dart';
+import 'funcionalidades/devolucoes/telas/tela_devolucoes.dart';
 import 'funcionalidades/fechamento/telas/tela_cancelar_bolao.dart';
 import 'funcionalidades/fechamento/telas/tela_conciliacao.dart';
-import 'funcionalidades/fechamento/telas/tela_devolucoes.dart';
 import 'funcionalidades/fotos/telas/tela_captura_foto.dart';
 import 'funcionalidades/rateio/telas/tela_g03_rateio.dart';
 import 'funcionalidades/rateio/telas/tela_g04_pagar_premios.dart';
@@ -108,9 +110,7 @@ final rotasProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(path: '/inicio', builder: (context, state) => const InicioTela()),
       GoRoute(path: '/avisos', builder: (context, state) => const TelaAvisos()),
-      // Modelos de aviso (F14.1) apontam para a carteira de bilhetes (T20), que nenhuma fase
-      // de 2026 entrega; até ela existir, os bilhetes ficam nos bolões de /inicio.
-      GoRoute(path: '/bilhetes', redirect: (context, state) => '/inicio'),
+      GoRoute(path: '/bilhetes', builder: (context, state) => const TelaCarteira()),
       GoRoute(path: '/perfil', builder: (context, state) => const MinhaContaTela()),
       GoRoute(
         path: '/conta/termos',
@@ -284,6 +284,14 @@ final rotasProvider = Provider<GoRouter>((ref) {
         path: '/bolao/:id/encerrado',
         builder: (context, state) =>
             TelaG06Encerrado(bolaoId: state.pathParameters['id']!),
+      ),
+      // F15: apoio e equipe (X20 denúncia).
+      GoRoute(
+        path: '/bolao/:id/denuncia',
+        builder: (context, state) => TelaDenuncia(
+          bolaoId: state.pathParameters['id']!,
+          tipoInicial: state.uri.queryParameters['tipo'],
+        ),
       ),
       GoRoute(
         path: '/co-organizador/:token',
