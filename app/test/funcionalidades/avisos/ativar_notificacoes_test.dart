@@ -262,6 +262,13 @@ void main() {
       expect(ordem, ['signOut:local']);
     });
 
+    test('revisão: bootstrap do Flutter não registra o service worker padrão no escopo do push', () {
+      final bootstrap = File('web/flutter_bootstrap.js').readAsStringSync();
+      expect(bootstrap, contains('{{flutter_js}}'));
+      expect(bootstrap, contains('_flutter.loader.load()'));
+      expect(bootstrap, isNot(contains('serviceWorkerSettings')));
+    });
+
     test('push_sw.js trata push e notificationclick e index.html registra push_sw.js no escopo /', () {
       final sw = File('web/push_sw.js').readAsStringSync();
       expect(sw, contains("addEventListener('push'"));
