@@ -20,6 +20,7 @@ import 'funcionalidades/criar_bolao/telas/b02_cotas_tela.dart';
 import 'funcionalidades/criar_bolao/telas/b03_pagamento_tela.dart';
 import 'funcionalidades/criar_bolao/telas/b05_combinados_tela.dart';
 import 'funcionalidades/criar_bolao/telas/b06_publicado_tela.dart';
+import 'funcionalidades/denuncia/telas/tela_denuncia.dart';
 import 'funcionalidades/fechamento/telas/tela_cancelar_bolao.dart';
 import 'funcionalidades/fechamento/telas/tela_conciliacao.dart';
 import 'funcionalidades/fechamento/telas/tela_devolucoes.dart';
@@ -284,6 +285,14 @@ final rotasProvider = Provider<GoRouter>((ref) {
         path: '/bolao/:id/encerrado',
         builder: (context, state) =>
             TelaG06Encerrado(bolaoId: state.pathParameters['id']!),
+      ),
+      // F15: apoio e equipe (X20 denúncia).
+      GoRoute(
+        path: '/bolao/:id/denuncia',
+        builder: (context, state) => TelaDenuncia(
+          bolaoId: state.pathParameters['id']!,
+          tipoInicial: state.uri.queryParameters['tipo'],
+        ),
       ),
       GoRoute(
         path: '/co-organizador/:token',
