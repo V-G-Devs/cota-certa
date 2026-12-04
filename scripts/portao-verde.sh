@@ -3,12 +3,13 @@
 # Uso: scripts/portao-verde.sh [--sem-banco]
 set -euo pipefail
 cd "$(dirname "$0")/.."
-export PATH="$HOME/.local/bin/supabase-dl:$HOME/AppData/Local/Microsoft/WinGet/Links:/d/flutter/bin:$PATH"
+export PATH="$HOME/.local/bin:$HOME/.local/bin/supabase-dl:$HOME/AppData/Local/Microsoft/WinGet/Links:${FLUTTER_BIN:-/c/flutter/bin:/d/flutter/bin}:$PATH"
 export NO_COLOR=1
 
 if [[ "${1:-}" != "--sem-banco" ]]; then
   echo "== banco"
   supabase db reset >/dev/null
+  supabase db lint --level error --fail-on error
   supabase test db 2>&1 | grep -v -E "^(Try the new|To switch|Steps and|Coding agents)" | tail -4
   bash supabase/tests/sessao/equipe_login.sh | tail -1
   bash supabase/tests/sessao/F15_equipe_login.sh | tail -1
