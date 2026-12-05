@@ -97,4 +97,8 @@ psql_local -q -c 'select interno.fechar_vencidos()' >/dev/null
 carga -v confirmo_ensaio=sim -v ref_ensaio=local -v modo=verificar -v exigir_fechados=sim 2>&1 | tee "$tmp/verif2"
 grep -q '5 de 5 fechados ate ' "$tmp/verif2"
 grep -q '^VERIFICACAO CARGA OK$' "$tmp/verif2"
+# Local não tem url_funcoes/token_servico no Vault: o fechamento não pede a montagem e não há
+# candidata. No ensaio, exigir_candidata=sim é o que prova "fechado com candidata até F+5".
+grep -q '0 de 5 com candidata ate ' "$tmp/verif2"
+falha 'carga_candidata_ausente: 0 de 5' carga -v confirmo_ensaio=sim -v ref_ensaio=local -v modo=verificar -v exigir_candidata=sim
 echo 'CARGA INTEGRACAO OK'

@@ -8,7 +8,9 @@
 --     Tudo pelas RPCs reais (criar_bolao, editar_rascunho, publicar_bolao, reservar_cotas,
 --     informar_pagamento, conciliar_pagamentos_manuais), com o JWT simulado de cada usuário.
 --   verificar: imprime "X de N fechados ate <fecha_em+5min>", "Y de N com candidata ate ..." e
---     confere venda dupla. -v exigir_fechados=sim falha se algum bolão não fechou no prazo.
+--     confere venda dupla. -v exigir_fechados=sim falha se algum bolão não fechou no prazo;
+--     -v exigir_candidata=sim falha se algum bolão não tem lista candidata no prazo (no ensaio,
+--     use os dois: o plano pede "fechado com candidata até F+5").
 --
 -- Guarda (sempre, nos dois modos; ver docs/lancamento/resultado-carga.md):
 --   1. -v confirmo_ensaio=sim é obrigatório.
@@ -71,6 +73,10 @@
 \else
   \set exigir_fechados nao
 \endif
+\if :{?exigir_candidata}
+\else
+  \set exigir_candidata nao
+\endif
 \if :{?senha_carga}
 \else
   \getenv senha_carga CARGA_SENHA
@@ -90,6 +96,7 @@ select set_config('carga.modo', :'modo', false) as _m,
        set_config('carga.reservas_previas', :'reservas_previas', false) as _s,
        set_config('carga.cota_ct', :'cota_ct', false) as _v,
        set_config('carga.exigir_fechados', :'exigir_fechados', false) as _e,
+       set_config('carga.exigir_candidata', :'exigir_candidata', false) as _d,
        set_config('carga.senha', :'senha_carga', false) as _h \gset
 \unset senha_carga
 
@@ -182,6 +189,9 @@ begin
   end if;
   if current_setting('carga.exigir_fechados') = 'sim' and v_fechados < v_n then
     raise exception 'carga_fechamento_atrasado: % de % fechados ate o limite', v_fechados, v_n;
+  end if;
+  if current_setting('carga.exigir_candidata') = 'sim' and v_candidata < v_n then
+    raise exception 'carga_candidata_ausente: % de % com candidata ate o limite', v_candidata, v_n;
   end if;
 end
 $verificar$;
