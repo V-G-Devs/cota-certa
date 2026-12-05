@@ -1,0 +1,3 @@
+# As demais rotas usam o fallback SPA nativo do Pages (nao criar 404.html).
+# Um proxy /* tambem interceptaria JS, imagens e service workers existentes.
+/bolao/* /index.html 200
