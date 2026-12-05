@@ -19,7 +19,7 @@ select is(array(select p.oid::regprocedure::text from pg_proc p join pg_namespac
 select is(array(select p.oid::regprocedure::text from pg_proc p join pg_namespace n on n.oid = p.pronamespace
   where n.nspname = 'interno' and has_function_privilege('anon', p.oid, 'EXECUTE')), '{}'::text[], 'anon não executa nada de interno');
 select is(array(select p.oid::regprocedure::text from pg_proc p join pg_namespace n on n.oid = p.pronamespace
-  where n.nspname = 'interno' and has_function_privilege('authenticated', p.oid, 'EXECUTE') order by 1), array['interno.tem_papel(uuid,text[])'], 'authenticated só executa interno.tem_papel (RLS)');
+  where n.nspname = 'interno' and has_function_privilege('authenticated', p.oid, 'EXECUTE') order by 1), '{}'::text[], 'F17: authenticated nao executa helpers internos');
 select ok(not has_schema_privilege('anon', 'interno', 'USAGE') and not has_schema_privilege('authenticated', 'interno', 'USAGE'), 'interno fechado');
 select is(array(select t from unnest(array['public.equipe_papel','public.comando_idempotente']) t
   where has_table_privilege('anon', t, 'SELECT') or has_table_privilege('authenticated', t, 'SELECT')

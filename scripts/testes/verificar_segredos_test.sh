@@ -1,0 +1,61 @@
+#!/usr/bin/env bash
+# Contrato, integracao CLI/psql e fumaca sem rede; apenas nomes ficticios/reais, sem valores.
+set -euo pipefail
+cd "$(dirname "$0")/../.."
+export EDGE_NOMES='URL_WEBHOOK_COTA ABACATEPAY_CHAVE_PUBLICA_HMAC CHAVE_CIFRA_CAMPOS CARIMBO_TEMPO_URL CARIMBO_TEMPO_NOME CARIMBO_TEMPO_CREDENCIAL CARIMBO_TEMPO_RAIZ_PEM RESULTADO_URL_CAIXA RESULTADO_URL_COMUNITARIA TOKEN_SERVICO TOKEN_TAREFAS TAREFAS_TOKEN VAPID_PUBLIC_KEY VAPID_PRIVATE_KEY VAPID_SUBJECT CHAVE_BORDA_PREVIA URL_PUBLICA URL_FUNCAO_PREVIA'
+export VAULT_NOMES='cron_token_servico token_servico token_tarefas url_funcoes cifra_dispositivo cifra_chave_pix chave_dados_v1'
+supabase_fake() {
+  [[ "$*" == 'secrets list --remote=projeto-teste -o json' ]] || return 90
+  case "$CENARIO" in
+    cli) echo 'DETALHE_PRIVADO' >&2; return 1;;
+    json) echo '{}'; return;;
+    vazio) echo '[]'; return;;
+  esac
+  printf '['
+  local sep='' nome
+  for nome in $EDGE_NOMES; do
+    [[ "$CENARIO" == "sem_$nome" ]] && continue
+    printf '%s{"name":"%s"}' "$sep" "$nome"; sep=,
+  done
+  printf ']'
+}
+psql_fake() {
+  [[ "$PGSERVICE" == projeto-teste && "$*" == *'-X -w -A -t -v ON_ERROR_STOP=1'* ]] || return 91
+  [[ -z ${PGOPTIONS:-} ]] || return 92
+  [[ "$CENARIO" != banco ]] || { echo DETALHE_PRIVADO >&2; return 1; }
+  if [[ "$*" == *'select name from vault.secrets'* ]]; then
+    local nome
+    for nome in $VAULT_NOMES; do
+      [[ "$CENARIO" == "sem_$nome" ]] || echo "$nome"
+    done
+  elif [[ "$*" == *'from cron.job'* ]]; then
+    case "$CENARIO" in cron) echo 1;; contagem) echo inesperado;; *) echo 0;; esac
+  else return 93; fi
+}
+export -f supabase_fake psql_fake
+export SUPABASE_BIN=supabase_fake PSQL_BIN=psql_fake CENARIO=ok
+falhas=0
+verificar() {
+  local status=0 saida esperado=$1 mensagem=$2
+  shift 2
+  saida=$(bash scripts/lancamento/verificar_segredos.sh "$@" 2>&1) || status=$?
+  if [[ "$status" != "$esperado" || "$saida" != *"$mensagem"* || "$saida" == *DETALHE_PRIVADO* ]] ||
+     [[ "$esperado" == 0 && "$saida" != 'SEGREDOS OK' ]]; then
+    printf 'FALHA %s: status=%s %s\n' "$CENARIO" "$status" "$saida"; falhas=$((falhas+1))
+  else printf 'OK %s\n' "$CENARIO"; fi
+}
+CENARIO=vazio verificar 1 'FALTA URL_WEBHOOK_COTA' projeto-teste
+for nome in $EDGE_NOMES $VAULT_NOMES; do
+  CENARIO="sem_$nome" verificar 1 "FALTA $nome" projeto-teste
+done
+CENARIO=cli verificar 1 'FALHA consulta Edge' projeto-teste
+CENARIO=json verificar 1 'FALHA resposta Edge' projeto-teste
+CENARIO=banco verificar 1 'FALHA consulta Vault' projeto-teste
+CENARIO=cron verificar 1 'FALHA cron.job' projeto-teste
+CENARIO=contagem verificar 1 'FALHA resposta cron.job' projeto-teste
+CENARIO=ok verificar 0 'SEGREDOS OK' projeto-teste
+PGSERVICE=outro PGOPTIONS='-c search_path=public' CENARIO=ok verificar 0 'SEGREDOS OK' projeto-teste
+CENARIO=uso verificar 1 'Uso:'
+CENARIO=invalido verificar 1 'FALHA referencia' 'ref service=outro'
+[[ $falhas == 0 ]]
+echo 'VERIFICAR SEGREDOS: OK'

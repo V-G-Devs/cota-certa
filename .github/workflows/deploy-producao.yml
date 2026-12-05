@@ -126,6 +126,9 @@ jobs:
       deployments: write
     outputs:
       anterior: ${{ steps.anterior.outputs.id }}
+      anterior_painel: ${{ steps.anterior.outputs.painel }}
+      publicado_app: ${{ steps.upload_app.outputs.publicado }}
+      publicado_painel: ${{ steps.upload_painel.outputs.publicado }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: guarda o deploy de produção atual (para o rollback)
@@ -134,32 +137,60 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           PROJETO: ${{ vars.PAGES_PROJECT }}
+          PAINEL: ${{ vars.PAGES_PAINEL_PROJECT }}
         run: |
           id=$(curl -fsS "https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/pages/projects/$PROJETO/deployments?env=production&per_page=1" \
                  -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" | jq -r '.result[0].id // empty')
           echo "deploy atual: ${id:-nenhum}"
           echo "id=$id" >> "$GITHUB_OUTPUT"
+          painel=$(curl -fsS "https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/pages/projects/$PAINEL/deployments?env=production&per_page=1" \
+                     -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" | jq -r '.result[0].id // empty')
+          echo "painel=$painel" >> "$GITHUB_OUTPUT"
       - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
         with:
           flutter-version: ${{ env.FLUTTER_VERSION }}
           channel: stable
           cache: true
-      - name: build web de produção
-        working-directory: app
+      - name: build app e painel e verificar segredos
         env:
-          SUPABASE_URL: ${{ vars.SUPABASE_URL }}
-          SUPABASE_ANON_KEY: ${{ vars.SUPABASE_ANON_KEY }}
-        run: >-
-          flutter pub get &&
-          flutter build web --release
-          --dart-define=SUPABASE_URL="$SUPABASE_URL"
-          --dart-define=SUPABASE_ANON_KEY="$SUPABASE_ANON_KEY"
-      - uses: cloudflare/wrangler-action@953926a2e2182532811c01a25e53647d93bf07c0 # v4.1.3
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+          CAPTCHA_SITE_KEY: ${{ secrets.CAPTCHA_SITE_KEY }}
+          VAPID_PUBLIC_KEY: ${{ secrets.VAPID_PUBLIC_KEY }}
+        run: bash scripts/lancamento/build_web.sh
+      - name: preparar hospedagem da borda
+        run: bash scripts/lancamento/preparar_hospedagem.sh
+      - name: compilar Pages Functions no artefato Web
+        uses: cloudflare/wrangler-action@953926a2e2182532811c01a25e53647d93bf07c0 # v4.1.3
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          command: pages deploy app/build/web --project-name=${{ vars.PAGES_PROJECT }} --branch=main --commit-hash=${{ github.sha }}
+          command: pages functions build app/build/borda/functions --outfile=app/build/web/_worker.js
+      - uses: cloudflare/wrangler-action@953926a2e2182532811c01a25e53647d93bf07c0 # v4.1.3
+        id: deploy_app
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          workingDirectory: app/build/web
+          command: pages deploy . --project-name=${{ vars.PAGES_PROJECT }} --branch=main --commit-hash=${{ github.sha }}
           gitHubToken: ${{ secrets.GITHUB_TOKEN }}
+      - name: registra upload de app concluido
+        id: upload_app
+        if: ${{ always() && steps.deploy_app.outcome == 'success' }}
+        run: echo 'publicado=true' >> "$GITHUB_OUTPUT"
+      - uses: cloudflare/wrangler-action@953926a2e2182532811c01a25e53647d93bf07c0 # v4.1.3
+        id: deploy_painel
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          workingDirectory: app/build/painel
+          command: pages deploy . --project-name=${{ vars.PAGES_PAINEL_PROJECT }} --branch=main --commit-hash=${{ github.sha }}
+          gitHubToken: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: registra upload de painel concluido
+        id: upload_painel
+        if: ${{ always() && steps.deploy_painel.outcome == 'success' }}
+        run: echo 'publicado=true' >> "$GITHUB_OUTPUT"
 
   fumaca:
     needs: web
@@ -170,15 +201,15 @@ jobs:
       - name: fumaça pós-deploy
         env:
           SITE_URL: ${{ vars.SITE_URL }}
-          SUPABASE_URL: ${{ vars.SUPABASE_URL }}
-          SUPABASE_ANON_KEY: ${{ vars.SUPABASE_ANON_KEY }}
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
           BOLAO_SMOKE: ${{ vars.BOLAO_SMOKE }}
           CHECAR_ROTAS_SPA: '1'
         run: bash scripts/smoke.sh
 
   rollback-web:
     needs: [web, fumaca]
-    if: failure() && needs.web.result == 'success'
+    if: failure() && (needs.web.outputs.publicado_app == 'true' || needs.web.outputs.publicado_painel == 'true')
     runs-on: ubuntu-latest
     environment: producao
     steps:
@@ -188,13 +219,22 @@ jobs:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           PROJETO: ${{ vars.PAGES_PROJECT }}
           ANTERIOR: ${{ needs.web.outputs.anterior }}
+          PAINEL: ${{ vars.PAGES_PAINEL_PROJECT }}
+          ANTERIOR_PAINEL: ${{ needs.web.outputs.anterior_painel }}
+          PUBLICADO_APP: ${{ needs.web.outputs.publicado_app }}
+          PUBLICADO_PAINEL: ${{ needs.web.outputs.publicado_painel }}
         run: |
-          if [[ -z "$ANTERIOR" ]]; then
-            echo "::error::Fumaça falhou e não há deploy anterior para voltar. Intervenção manual."
-            exit 1
-          fi
-          curl -fsS -X POST \
-            "https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/pages/projects/$PROJETO/deployments/$ANTERIOR/rollback" \
-            -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" >/dev/null
-          echo "::error::Fumaça falhou; Web voltou para $ANTERIOR. Banco NÃO revertido: corrigir para frente."
+          for alvo in app painel; do
+            projeto="$PROJETO"; anterior="$ANTERIOR"; publicado="$PUBLICADO_APP"
+            if [[ "$alvo" == painel ]]; then projeto="$PAINEL"; anterior="$ANTERIOR_PAINEL"; publicado="$PUBLICADO_PAINEL"; fi
+            [[ "$publicado" == true ]] || continue
+            if [[ -z "$anterior" ]]; then
+              echo "::error::$alvo sem deploy anterior. Intervencao manual necessaria."
+              continue
+            fi
+            curl -fsS -X POST \
+              "https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/pages/projects/$projeto/deployments/$anterior/rollback" \
+              -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" >/dev/null || echo "::error::Rollback de $alvo falhou; intervencao manual."
+          done
+          echo "::error::Deploy/fumaca falhou. Banco NAO revertido: corrigir para frente."
           exit 1

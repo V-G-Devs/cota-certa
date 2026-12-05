@@ -226,6 +226,8 @@
     //   "rp_origins": ["http://127.0.0.1:3000"]
     // },
 
+    // F17.4: espelho local dos limites iniciais. Aplicar manualmente no Auth hospedado;
+    // este arquivo nao configura producao. Runbook: docs/lancamento/sms-e-login.md.
     "rate_limit": {
       // Number of emails that can be sent per hour. Requires auth.email.smtp to be enabled.
       "email_sent": 2,
@@ -316,7 +318,7 @@
 
       // Use pre-defined map of phone number to OTP for testing.
       // Keys are the phone number with country code and without the + prefix.
-      // Só no Supabase local; não são segredos. Usados pela F03.
+      // So local/CI (F03); no hospedado, test_otp SOMENTE no ensaio, nunca producao.
       "test_otp": {
         "5569900000001": "123456",
         "5569900000002": "123456",

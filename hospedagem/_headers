@@ -1,0 +1,27 @@
+/*
+  Content-Security-Policy: default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'none'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://www.gstatic.com https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.supabase.co; font-src 'self' data: https://fonts.gstatic.com; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://www.gstatic.com https://fonts.gstatic.com; frame-src https://challenges.cloudflare.com; worker-src 'self' blob:; manifest-src 'self'
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: no-referrer
+  X-Frame-Options: DENY
+
+# HTML e rotas SPA revalidam; nao aplicar cache longo a nomes sem hash do Flutter.
+/
+  Cache-Control: no-store
+/index.html
+  Cache-Control: no-store
+/bolao/*
+  Cache-Control: no-store
+/flutter_service_worker.js
+  Cache-Control: no-store
+/push_sw.js
+  Cache-Control: no-store
+/flutter_bootstrap.js
+  Cache-Control: no-cache
+/flutter.js
+  Cache-Control: no-cache
+/main.dart.js
+  Cache-Control: no-cache
+/assets/*
+  Cache-Control: public, max-age=0, must-revalidate
+/canvaskit/*
+  Cache-Control: public, max-age=0, must-revalidate
