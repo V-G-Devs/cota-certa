@@ -30,7 +30,7 @@ else
 fi
 
 echo "== scripts F17 (sem rede)"
-for teste in scripts/testes/teste_otp_test.sh scripts/testes/verificar_*_test.sh scripts/testes/f17_pre_requisitos_test.sh; do
+for teste in scripts/testes/teste_otp_test.sh scripts/testes/verificar_*_test.sh scripts/testes/f17_pre_requisitos_test.sh scripts/testes/saude_test.sh; do
   bash "$teste"
 done
 

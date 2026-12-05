@@ -69,6 +69,7 @@ mutacao fumaca_interno 'grant execute on function interno.recurso_ligado(uuid,te
 mutacao fumaca_interno 'grant execute on function interno.recurso_ligado(uuid,text) to public;'
 mutacao fumaca_jobs "select cron.alter_job(jobid, active := false) from cron.job where jobname = 'fechar_boloes';"
 mutacao fumaca_jobs "select cron.unschedule('selar_no_limite');"
+mutacao fumaca_jobs "select cron.unschedule('alerta_saude');"
 # Alterações inválidas só no fixture, com trigger restaurado antes da fumaça.
 config_mutacao() {
   mutacao "$1" "alter table public.config_loteria disable trigger user; $2; alter table public.config_loteria enable trigger user;"

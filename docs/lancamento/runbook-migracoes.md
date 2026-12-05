@@ -27,10 +27,23 @@ passos externos: Gava. Nenhuma evidência de execução remota é presumida.
   flag explícita. A fumaça detecta `plano` via `to_regclass` e bloqueia se aparecer,
   exigindo integrar o contrato real da F16. `entrada_webhook` não é consultada
   por esta tarefa; contadores de saúde pertencem à F17.7.
-- Jobs exigidos são os 19 agendamentos presentes nas migrações F03–F14,
-  incluindo estado ativo, frequência e banco atual. Jobs futuros da F16/F17.7
-  devem ser acrescentados quando suas migrações entrarem. Isso não prova execução
+- Jobs exigidos são os 19 agendamentos presentes nas migrações F03–F14 mais o
+  `alerta_saude` (F17.7, a cada 5 min), incluindo estado ativo, frequência e
+  banco atual. Jobs futuros da F16 devem ser acrescentados quando suas migrações
+  entrarem. Isso não prova execução
   bem-sucedida dos jobs, secrets do Vault ou saúde das Edge Functions.
+- Painel de saúde (F17.7, `1701_saude_operacao.sql`): `scripts/lancamento/saude.sh
+  [service]` imprime `interno.saude_operacao()` e sai com 1 se `ok = false`. Enquanto
+  a F16.6 não criar `entrada_webhook`, `webhooks_erro` e `webhooks_quarentena`
+  contam 0 (detecção por `to_regclass`, sem nova migração quando a tabela vier).
+  Jobs de minuto (5 min de tolerância) e `*/N` (max(5, 2N) min, inclusive o próprio
+  `alerta_saude`) acusam atraso mesmo desativados ou sem histórico, quando há
+  evidência de agendador vivo; `cron_inativos` lista todo job desativado. Job
+  recém-agendado tem carência a partir de quando foi visto (`interno.cron_job_visto`,
+  gravada na migração e a cada rodada do `alerta_saude`), então o deploy não gera
+  falso alarme; execução em andamento recente não acusa o próprio job.
+  `avisos_atrasados` também acusa, por desenho, aviso com push em retentativa longa
+  (backoff 1/5/15/60 min) cuja data-alvo passou de 1 h.
 - Corrigida a contradição do passo 1 do plano: seed de desenvolvimento **deve
   falhar**, pois concurso 0 não serve para lançamento.
 - Os limites iniciais são 100 cotas, 50 participantes, cota mínima 100 centavos e
@@ -55,6 +68,11 @@ passos externos: Gava. Nenhuma evidência de execução remota é presumida.
    antes de rodar. O seed não altera a configuração publicada para contornar isso.
 5. Validar backup e restauração conforme F17.9. Não liberar produção apenas
    porque `FUMACA OK` apareceu.
+6. Vigia externo do painel de saúde (F17.7): o job `alerta_saude` roda dentro do
+   próprio pg_cron, então não acusa se o agendador ou o banco inteiro pararem.
+   Na noite de 30/12 (e no dia 31/12) rodar `scripts/lancamento/saude.sh cota-certa`
+   de fora do Supabase a cada 5 min (cron da máquina pessoal ou CI com service
+   libpq e pgpass fora do repositório) e tratar código 1 ou 2 como alerta. Pendente.
 
 ## Aplicar — primeiro ensaio, depois produção
 

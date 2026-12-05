@@ -1,0 +1,69 @@
+-- Cenário da F17.7 (saúde da operação). Uso: \ir _apoio/F17_cenarios.psql (dentro de begin … rollback, depois de plan()).
+-- :carlos organizador do bolão :b (aberto, fechamento no futuro: não atrasado); :gava com papel de equipe
+-- vigente (recebe o alerta); :ex_equipe com papel revogado (não recebe). Dados fictícios.
+-- Banco limpo isolado do estado real do Supabase local, só dentro da transação (o rollback devolve tudo):
+-- histórico do pg_cron apagado, todo job dado como visto agora (sem histórico e dentro da carência) e
+-- ocorrências críticas abertas encerradas.
+select testes.criar_usuario('+5569999991701', 'Carlos Organizador') as carlos \gset
+select testes.criar_usuario('+5569999991702', 'Gava Equipe') as gava \gset
+select testes.criar_usuario('+5569999991703', 'Ex Equipe') as ex_equipe \gset
+select testes.criar_bolao(:'carlos', 'aberto', 'Bolão da Firma') as b \gset
+insert into public.equipe_papel (perfil_id, papel) values (:'gava', 'suporte');
+insert into public.equipe_papel (perfil_id, papel, ativo, revogado_em, motivo)
+  values (:'ex_equipe', 'suporte', false, now() - interval '1 day', 'teste F17');
+delete from cron.job_run_details;
+insert into interno.cron_job_visto (jobid, visto_em) select j.jobid, now() from cron.job j
+  on conflict (jobid) do update set visto_em = excluded.visto_em;
+update public.ocorrencia set estado = 'encerrada'
+ where prioridade = 'critica' and estado not in ('encerrada', 'arquivada');
+
+-- Arrange: bolão aberto com fecha_em vencido há 10 min (o job fechar_boloes não rodou).
+create function pg_temp.f17_atrasar_fechamento(p_bolao uuid)
+returns void language sql as $$
+  update public.bolao set fecha_em = now() - interval '10 min' where id = p_bolao;
+$$;
+
+-- Arrange: execução falhada do job na última hora, como o pg_cron registra. runid negativo: o postgres
+-- não usa cron.runid_seq e o valor nunca colide com execuções reais.
+create function pg_temp.f17_falhar_job(p_job text)
+returns void language sql as $$
+  insert into cron.job_run_details (jobid, runid, database, username, command, status, return_message, start_time,
+    end_time)
+  select j.jobid, -17001, j.database, j.username, j.command, 'failed', 'ERROR: teste F17', now() - interval '3 min',
+         now() - interval '3 min'
+    from cron.job j
+   where j.jobname = p_job;
+$$;
+
+-- Arrange do cron_atrasados/cron_inativos. Job falso criado na transação (o agendador real só enxerga
+-- cron.job depois do commit, então nenhuma execução real interfere): agenda, ativo e último sucesso.
+-- Usar fechar_boloes de verdade seria instável: o worker grava um sucesso novo a cada minuto.
+create function pg_temp.f17_job(p_nome text, p_agenda text, p_ativo boolean, p_sucesso_ha interval)
+returns void language plpgsql as $$
+declare v_id bigint;
+begin
+  v_id := cron.schedule(p_nome, p_agenda, 'select 1');
+  if not p_ativo then
+    perform cron.alter_job(v_id, active := false);
+  end if;
+  -- Visto pelo alerta há 30 min: a carência do job novo já passou.
+  insert into interno.cron_job_visto (jobid, visto_em) values (v_id, now() - interval '30 min')
+    on conflict (jobid) do update set visto_em = excluded.visto_em;
+  if p_sucesso_ha is not null then
+    insert into cron.job_run_details (jobid, runid, database, username, command, status, return_message, start_time,
+      end_time)
+    values (v_id, -17100 - v_id, current_database(), current_user, 'select 1', 'succeeded', '1 row',
+            now() - p_sucesso_ha, now() - p_sucesso_ha);
+  end if;
+end $$;
+
+-- Evidência de agendador vivo há mais de 5 min: uma execução real antiga (30 min) de outro job.
+create function pg_temp.f17_agendador_vivo()
+returns void language sql as $$
+  insert into cron.job_run_details (jobid, runid, database, username, command, status, return_message, start_time,
+    end_time)
+  select j.jobid, -17002, j.database, j.username, j.command, 'succeeded', '1 row', now() - interval '30 min',
+         now() - interval '30 min'
+    from cron.job j
+   where j.jobname = 'limpar_orfaos';
+$$;
