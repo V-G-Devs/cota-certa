@@ -91,10 +91,10 @@ git commit -m "chore(f17): projetos Supabase Pro em sa-east-1 e verificacao"
   - `fumaca.sql` (roda com `psql -v ON_ERROR_STOP=1`): confere `count(*)` de `config_loteria` = 1, `interno.recurso_ligado(null, 'abacatepay_beta') = false`, `interno.recurso_ligado(null, 'passe_ligado') = false`, concurso da Virada com `sorteio_previsto_em` em 31/12/2026 no fuso `America/Sao_Paulo` (nunca 01/01) e número diferente de 0 (o 0 é só do seed de desenvolvimento), valores padrão de prazo (fechamento 30/12 18:00, máximo 20:00, conciliação 2 h, selo + 4 h, abertura das lotéricas 31/12 08:00, `encerra_apostas_em` e `limite_registro` iguais (padrão 31/12 17:00), `aviso_registro_desde` 31/12 12:00, `alerta_equipe_registro` 31/12 15:00, todos antes de `sorteio_previsto_em` (D-15), `politicas_prazo.encerrar_sem_recebi_dias` = 15, `prazo_repasse_dias` = 5), limites iniciais da reconciliação (`total_cotas_max` 100, `cota_min_ct` 100, `dezenas_max` 15, `participantes_max` 50) ou o valor decidido na F17.8 (L-53), RLS ligado em todas as tabelas de `public` (`select relname from pg_class where relnamespace = 'public'::regnamespace and relkind = 'r' and not relrowsecurity` vazio), nenhuma função `security definer` de `interno` com `EXECUTE` para `anon`/`authenticated`, jobs do pg_cron esperados presentes. Imprime `FUMACA OK`.
   - Runbook: `supabase link --project-ref`, dump (F17.9), `supabase db push`, `psql -f supabase/seed_producao.sql` só na primeira vez, `psql -f scripts/lancamento/fumaca.sql`.
 
-- [ ] **Step 1: Escrever `fumaca.sql` e ver passar no local**
+- [ ] **Step 1: Escrever `fumaca.sql`, ver falhar com seed de desenvolvimento e passar após seed de produção local**
 
-Run: `supabase db reset && psql "$(supabase status -o env | grep DB_URL | cut -d= -f2-)" -v ON_ERROR_STOP=1 -f scripts/lancamento/fumaca.sql`
-Expected: `FUMACA OK` (com o seed de desenvolvimento, que também tem os recursos desligados).
+Run: `COTA_F17_LOCAL=1 bash scripts/testes/lancamento_fumaca_test.sh` (Supabase local descartável e pgpass fora do repositório; ver runbook).
+Expected: rejeição `fumaca_concurso` com o concurso 0 do seed de desenvolvimento; `FUMACA OK` depois de `seed_producao.sql` com o fixture exclusivamente local 9999; `TESTES F17 OK` somente após as regressões e o reset final. O fixture não confirma o calendário da CAIXA.
 
 - [ ] **Step 2: Rodar contra o ensaio e ver falhar**
 
@@ -160,9 +160,14 @@ git commit -m "chore(f17): inventario de segredos e verificacao sem valores"
 
 ### Tarefa F17.4: Provedor de SMS, captcha, limites e alerta de gasto
 
+Desvios registrados (PGX-245): Supabase CLI 3.x usa `supabase/config.jsonc`;
+o aceite exige HTTP 4xx com `over_sms_send_rate_limit`, pois 429 isolado pode
+ser limite de IP/projeto/proxy. Configuração hospedada e provas reais seguem
+pendentes do Gava conforme `docs/lancamento/sms-e-login.md`.
+
 **Files:**
 - Create: `docs/lancamento/sms-e-login.md` (decisão SMS × WhatsApp, configuração, alerta)
-- Modify: `supabase/config.toml` (`[auth.sms]`, `[auth.captcha]`, limites, para o ambiente local espelhar a produção)
+- Modify: `supabase/config.jsonc` (`auth.sms`, `auth.captcha`, limites, para o ambiente local espelhar a produção)
 - Create: `scripts/lancamento/teste_otp.sh`
 
 **Interfaces:**
@@ -171,7 +176,7 @@ git commit -m "chore(f17): inventario de segredos e verificacao sem valores"
   - Comparação de preço registrada até 10/12 (D-13.19): custo por código no Brasil do SMS (Twilio Verify ou Messaging) e do WhatsApp (Twilio Verify canal WhatsApp ou Meta Cloud API), e se o Supabase Auth suporta o canal WhatsApp com o provedor. Regra: WhatsApp vira padrão com SMS de reserva só se for mais barato **e** suportado; senão SMS.
   - Supabase Auth: provedor configurado (credenciais só no painel do Supabase), captcha ligado (Cloudflare Turnstile ou hCaptcha, chave secreta só no painel; chave pública por `--dart-define=CAPTCHA_SITE_KEY`), limite de envio por hora do projeto, limite por número (60 s entre envios) e por IP; números de teste para carga e ensaio (`auth.sms.test_otp`) **só** no projeto de ensaio.
   - Alerta de gasto no provedor: orçamento mensal e alerta em 50%, 80% e 100% para o e-mail do Gava; limite de países só Brasil (geo-permissions).
-  - `teste_otp.sh <ref>`: envia 2 pedidos de código para o mesmo número de teste em menos de 60 s e espera o segundo recusado (`429` ou `over_sms_send_rate_limit`).
+  - `teste_otp.sh <ref>`: envia 2 pedidos de código para o mesmo número de teste em menos de 60 s e espera o segundo recusado (HTTP 4xx com `over_sms_send_rate_limit`).
 
 - [ ] **Step 1: Escrever `teste_otp.sh`**
 
@@ -192,7 +197,7 @@ Expected: `OK primeiro enviado` e `OK segundo recusado pelo limite`. Conferir ma
 - [ ] **Step 5: Commit**
 
 ```bash
-git add docs/lancamento/sms-e-login.md supabase/config.toml scripts/lancamento/teste_otp.sh
+git add docs/lancamento/sms-e-login.md supabase/config.jsonc scripts/lancamento/teste_otp.sh scripts/testes/teste_otp_test.sh
 git commit -m "chore(f17): login por codigo com captcha, limites e alerta de gasto"
 ```
 
@@ -200,15 +205,27 @@ git commit -m "chore(f17): login por codigo com captcha, limites e alerta de gas
 
 ### Tarefa F17.5: Deploy da Web pelo GitHub Actions
 
+Implementacao PGX-263: o deploy fica em `deploy-ensaio.yml` e
+`deploy-producao.yml`, sem workflow `deploy.yml` adicional. Contratos atualizados,
+fonte unica dos defines/fumaca (secrets via D-17) e pendencias externas:
+[runbook de deploy Web](../../../lancamento/deploy-web.md). Esta nota substitui
+as referencias abaixo a `deploy.yml` e ao cadastro manual de secrets. O scanner
+aceita literais do SDK; rejeita `sb_secret_` com corpo de 20+ caracteres, claim
+JSON `role: service_role` e JWT privilegiado decodificado.
+Rodada 3: noturno alinhado aos secrets de `producao-leitura`, com regressao
+vermelha/verde para todos os workflows. Build app/painel com fixtures e
+`BUILD LIMPO` registrado no runbook; portao local bloqueado por permissao
+do Deno. Commit pendente por `.git` somente leitura neste ambiente.
+
 **Files:**
-- Create: `.github/workflows/deploy.yml`
+- Modify: `.github/workflows/deploy-ensaio.yml` e `.github/workflows/deploy-producao.yml`
 - Create: `scripts/lancamento/verificar_build.sh`
 - Modify: `app/lib/nucleo/supabase.dart` (ler `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `CAPTCHA_SITE_KEY` por `String.fromEnvironment`; falhar na inicialização se vazias) — só se a F00 não fez assim
 
 **Interfaces:**
 - Consumes: `ci.yml` (F00) no repositório existente `https://github.com/V-G-Devs/cota-certa` (privado; reconciliação, item 26); `main.dart` (F00) e `lib/painel/main_painel.dart` (F11.10, F15.6).
 - Produces:
-  - `deploy.yml`: dispara em push na `main` depois do `ci.yml` verde (`workflow_run`) e manualmente (`workflow_dispatch` com entrada `ambiente: ensaio | producao`). Job `web`: `flutter build web --release --dart-define=SUPABASE_URL=${{ secrets.SUPABASE_URL }} --dart-define=SUPABASE_ANON_KEY=${{ secrets.SUPABASE_ANON_KEY }} --dart-define=CAPTCHA_SITE_KEY=${{ secrets.CAPTCHA_SITE_KEY }} --dart-define=VAPID_PUBLIC_KEY=${{ secrets.VAPID_PUBLIC_KEY }}` (a chave pública VAPID da F14.8 não é segredo); mesmo para o painel com `-t lib/painel/main_painel.dart --output build/painel`; `scripts/lancamento/verificar_build.sh build/web build/painel`; `wrangler pages deploy build/web --project-name cota-certa` (e `cota-certa-equipe`) com `CLOUDFLARE_API_TOKEN` dos secrets. Ambientes do GitHub `ensaio` e `producao` com secrets separados; `producao` exige aprovação manual.
+  - `deploy-ensaio.yml`: depois do `ci.yml` verde em push na `main`, ou `workflow_dispatch` na main. `deploy-producao.yml`: tag `v*` da main com `ci-ok` verde, ou dispatch dessa tag; aprovacao pelo Environment `producao`. Job `web`: `flutter build web --release --dart-define=SUPABASE_URL=${{ secrets.SUPABASE_URL }} --dart-define=SUPABASE_ANON_KEY=${{ secrets.SUPABASE_ANON_KEY }} --dart-define=CAPTCHA_SITE_KEY=${{ secrets.CAPTCHA_SITE_KEY }} --dart-define=VAPID_PUBLIC_KEY=${{ secrets.VAPID_PUBLIC_KEY }}` (a chave pública VAPID da F14.8 não é segredo); mesmo para o painel com `-t lib/painel/main_painel.dart --output build/painel`; `scripts/lancamento/verificar_build.sh build/web build/painel`; `wrangler pages deploy build/web --project-name cota-certa` (e `cota-certa-equipe`) com `CLOUDFLARE_API_TOKEN` dos secrets. Ambientes do GitHub `ensaio` e `producao` com secrets separados; `producao` exige aprovação manual.
   - `verificar_build.sh`: falha se algum arquivo do build contém `service_role`, `sb_secret_`, um JWT cujo payload decodificado tenha `"role":"service_role"`, ou os nomes `CHAVE_CIFRA_CAMPOS`/`VAPID_PRIVATE_KEY`/`TAREFAS_TOKEN`; imprime `BUILD LIMPO`.
 
 - [ ] **Step 1: Escrever `verificar_build.sh` e um caso que falha**
@@ -221,25 +238,28 @@ Expected: `FALHA segredo no build: /tmp/b/main.dart.js` e código 1.
 Run: `cd app && flutter build web --release --dart-define=SUPABASE_URL=http://127.0.0.1:54321 --dart-define=SUPABASE_ANON_KEY=<anon local> && cd .. && scripts/lancamento/verificar_build.sh app/build/web`
 Expected: `BUILD LIMPO`.
 
-- [ ] **Step 3: Escrever `deploy.yml` e cadastrar os secrets do GitHub**
+- [ ] **Step 3: Estender os workflows de ensaio/producao e sincronizar secrets pelo Infisical**
 
-Secrets no repositório `V-G-Devs/cota-certa` (ambientes `ensaio` e `producao`): `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `CAPTCHA_SITE_KEY`, `VAPID_PUBLIC_KEY`, `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`, por ambiente (`gh secret set --env <ambiente> NOME`, valor pelo stdin).
+Secrets no repositório `V-G-Devs/cota-certa` (ambientes `ensaio` e `producao`): `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `CAPTCHA_SITE_KEY`, `VAPID_PUBLIC_KEY`, `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`, por ambiente, via Secret Sync do Infisical Cloud proprio (D-17), sem `gh secret set` nem cadastro manual no GitHub.
 
 - [ ] **Step 4: Rodar o workflow e ver passar**
 
-Run: `gh workflow run deploy.yml -f ambiente=ensaio && gh run watch`
+Run: `gh workflow run deploy-ensaio.yml --ref main && gh run watch`
 Expected: jobs `web` concluídos com `BUILD LIMPO` no log e URL `*.pages.dev` publicada.
 
 - [ ] **Step 5: Commit**
 
 ```bash
-git add .github/workflows/deploy.yml scripts/lancamento/verificar_build.sh app/lib/nucleo/supabase.dart
+git add .github/workflows/deploy-ensaio.yml .github/workflows/deploy-producao.yml scripts/lancamento/build_web.sh scripts/lancamento/verificar_build.sh scripts/lancamento/verificar_build.py
 git commit -m "ci(f17): deploy da Web e do painel com dart-define e verificacao de segredos"
 ```
 
 ---
 
 ### Tarefa F17.6: Domínio `cotacerta.app` e rotas `/b` e `/v` pela borda
+
+Integracao PGX-263: estender `deploy-ensaio.yml` e `deploy-producao.yml`
+para os artefatos da borda; ver [runbook de deploy Web](../../../lancamento/deploy-web.md).
 
 **Files:**
 - Create: `hospedagem/functions/b/[codigo].ts`
@@ -502,6 +522,16 @@ Expected (com `abacatepay_beta` ligado no ensaio): `ERROR: abacatepay_beta ligad
 
 - [ ] **Step 3: Preencher o checklist com as evidências**
 
+- [ ] Gava: ao publicar uma nova configuração (inclusive F17.8/L-53), atualizar
+  `scripts/lancamento/fumaca.sql` junto: retirar o contrato de bootstrap
+  `count(config_loteria) = 1`/`versao = 1`, validar a configuração vigente e os
+  limites aprovados, e testar versões históricas e a referência do concurso.
+  Antes de abrir o portão, executar
+  `COTA_F17_LOCAL=1 bash scripts/testes/lancamento_fumaca_test.sh`,
+  `supabase db lint` e `supabase test db`; depois, no ambiente autorizado,
+  `psql service=cota-certa -v ON_ERROR_STOP=1 -f scripts/lancamento/fumaca.sql`.
+  Pendência da F17.11: a fumaça atual só cobre o bootstrap v1 (PGX-222, rodada 2).
+
 - [ ] **Step 4: Rodar na produção e ver passar**
 
 Run: `psql service=cota-certa -v ON_ERROR_STOP=1 -f scripts/lancamento/portao.sql`
@@ -519,7 +549,7 @@ git commit -m "chore(f17): checklist de confirmacoes externas e portao de lancam
 ## Critério de pronto da fase
 
 - `scripts/lancamento/verificar_projeto.sh`, `verificar_segredos.sh` e `fumaca.sql` → `OK`, `SEGREDOS OK` e `FUMACA OK` na produção.
-- `gh run list --workflow deploy.yml` mostra o último deploy de produção verde com `BUILD LIMPO` no log.
+- `gh run list --workflow deploy-producao.yml` mostra o último deploy de produção verde com `BUILD LIMPO` no log.
 - `curl -s -A "WhatsApp/2.23" https://cotacerta.app/b/<codigo-canario>` contém `og:title` com o nome do bolão; `https://cotacerta.app/bolao/x/pessoas` responde `200`.
 - `docs/lancamento/resultado-carga.md` registra todos os `thresholds` aprovados e a decisão do teto (50 ou 100).
 - `restaurar_local.sh` → `RESTAURACAO OK` com dump de produção de até 24 h.

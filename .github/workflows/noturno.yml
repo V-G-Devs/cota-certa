@@ -24,8 +24,8 @@ jobs:
       - name: fumaça em produção
         env:
           SITE_URL: ${{ vars.SITE_URL }}
-          SUPABASE_URL: ${{ vars.SUPABASE_URL }}
-          SUPABASE_ANON_KEY: ${{ vars.SUPABASE_ANON_KEY }}
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
           BOLAO_SMOKE: ${{ vars.BOLAO_SMOKE }}
           CHECAR_ROTAS_SPA: '1'
         run: bash scripts/smoke.sh

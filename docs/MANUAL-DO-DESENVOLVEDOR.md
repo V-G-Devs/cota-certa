@@ -91,7 +91,11 @@ Regras:
 - Banco não tem rollback automático: migrações **expand–contract** (primeiro acrescenta, depois de o código novo estar no ar remove), correção para frente, backup antes de produção.
 - Versão nova em produção: `git tag v0.1.0 <commit da main> && git push origin v0.1.0`, depois aprovar no Actions.
 
-Ligar o deploy (F17, quando os projetos existirem): em cada Environment (`ensaio`, `producao`, `producao-leitura`) ter os secrets (escritos pelo Secret Sync do Infisical, D-17; nunca editados à mão no GitHub) `SUPABASE_ACCESS_TOKEN`, `SUPABASE_DB_PASSWORD`, `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID` e as vars `SUPABASE_PROJECT_REF`, `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `PAGES_PROJECT`, `SITE_URL`, `BOLAO_SMOKE` (opcional), `BACKUP_AGE_RECIPIENT` (só `producao`); por fim a var de repositório `DEPLOY_ATIVO=true`.
+Ligar o deploy (F17, quando os projetos existirem): em cada Environment (`ensaio`, `producao`) ter os secrets (escritos pelo Secret Sync do Infisical, D-17; nunca editados à mão no GitHub) `SUPABASE_ACCESS_TOKEN`, `SUPABASE_DB_PASSWORD`, `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`, `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `CAPTCHA_SITE_KEY`, `VAPID_PUBLIC_KEY` e as vars `SUPABASE_PROJECT_REF`, `PAGES_PROJECT`, `PAGES_PAINEL_PROJECT`, `SITE_URL`, `BOLAO_SMOKE` (opcional), `BACKUP_AGE_RECIPIENT` (só `producao`); por fim a var de repositório `DEPLOY_ATIVO=true`.
+
+No Environment `producao-leitura`, sincronizar os secrets `SUPABASE_URL` e `SUPABASE_ANON_KEY` para a fumaca noturna, e `SUPABASE_ACCESS_TOKEN` e `SUPABASE_DB_PASSWORD` para o drift. Vars: `SITE_URL`, `SUPABASE_PROJECT_REF` e `BOLAO_SMOKE` (opcional).
+
+Build e fumaca dos deploys usam os mesmos secrets `SUPABASE_URL` e `SUPABASE_ANON_KEY`. Detalhes e pendencias: [deploy Web](lancamento/deploy-web.md).
 
 ## 7. Regras de código (resumo das Global Constraints)
 

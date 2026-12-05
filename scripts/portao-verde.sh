@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 # Portão verde do Cota Certa: banco, domínio e app. Para no primeiro vermelho.
 # Uso: scripts/portao-verde.sh [--sem-banco]
+# F17 bootstrap roda a parte (reseta o banco e usa calendario ficticio):
+# COTA_F17_LOCAL=1 bash scripts/testes/lancamento_fumaca_test.sh
 set -euo pipefail
 cd "$(dirname "$0")/.."
 export PATH="$HOME/.local/bin:$HOME/.local/bin/supabase-dl:$HOME/AppData/Local/Microsoft/WinGet/Links:${FLUTTER_BIN:-/c/flutter/bin:/d/flutter/bin}:$PATH"
@@ -8,6 +10,7 @@ export NO_COLOR=1
 
 if [[ "${1:-}" != "--sem-banco" ]]; then
   echo "== banco"
+  command -v supabase >/dev/null || { echo 'FALHA: supabase indisponivel' >&2; exit 2; }
   supabase db reset >/dev/null
   supabase db lint --level error --fail-on error
   supabase test db 2>&1 | grep -v -E "^(Try the new|To switch|Steps and|Coding agents)" | tail -4
@@ -26,9 +29,16 @@ else
   echo "== banco: pulado (--sem-banco)"
 fi
 
+echo "== scripts F17 (sem rede)"
+for teste in scripts/testes/teste_otp_test.sh scripts/testes/verificar_*_test.sh scripts/testes/f17_pre_requisitos_test.sh; do
+  bash "$teste"
+done
+
 echo "== dominio"
 deno fmt --check
 deno lint
+deno test hospedagem/functions
+bash scripts/testes/hospedagem_test.sh
 deno test --allow-read --allow-net=deno.land supabase/functions/_shared/dominio supabase/functions/simular_jogos supabase/functions/gerar_pix_teste supabase/functions/obter_convite supabase/functions/gerar_previa_convite supabase/functions/gerar_pix_cota supabase/functions/processar_lista supabase/functions/gerar_folha_pdf supabase/functions/autorizar_upload supabase/functions/publicar_evidencia supabase/functions/carimbar_historico supabase/functions/limpar_orfaos supabase/functions/buscar_resultado supabase/functions/processar_resultado supabase/functions/processar_rateio supabase/functions/painel_resultado supabase/functions/painel_ocorrencias supabase/functions/verificar_cota supabase/functions/enviar_push_pendente supabase/functions/_shared/infra supabase/functions/_shared/ip_cliente_test.ts 2>&1 | grep -E "passed|failed"
 
 echo "== app"

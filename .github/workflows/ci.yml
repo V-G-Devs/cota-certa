@@ -34,6 +34,11 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: regressao do deploy Web
+        run: |
+          python3 -m pip install PyYAML==6.0.3
+          python3 scripts/testes/deploy_web_test.py
+          bash scripts/testes/verificar_build_python_test.sh
       - name: actionlint
         uses: docker://rhysd/actionlint:1.7.12
         with:
@@ -68,6 +73,8 @@ jobs:
           deno-version: ${{ env.DENO_VERSION }}
       - run: deno fmt --check
       - run: deno lint
+      - run: deno test hospedagem/functions
+      - run: bash scripts/testes/hospedagem_test.sh
       - run: deno test --allow-read --allow-net=deno.land supabase/functions/_shared/dominio supabase/functions/simular_jogos supabase/functions/gerar_pix_teste supabase/functions/obter_convite supabase/functions/gerar_previa_convite supabase/functions/gerar_pix_cota supabase/functions/processar_lista supabase/functions/gerar_folha_pdf supabase/functions/autorizar_upload supabase/functions/publicar_evidencia supabase/functions/carimbar_historico supabase/functions/limpar_orfaos supabase/functions/buscar_resultado supabase/functions/processar_resultado supabase/functions/processar_rateio supabase/functions/painel_resultado supabase/functions/painel_ocorrencias supabase/functions/verificar_cota supabase/functions/enviar_push_pendente supabase/functions/_shared/infra supabase/functions/_shared/ip_cliente_test.ts
 
   app:
@@ -85,14 +92,16 @@ jobs:
       - run: flutter pub get
       - run: flutter analyze
       - run: flutter test
-      # Build de CI aponta para o Supabase local do job `fumaca`; a chave real entra pelo --dart-define só no deploy.
-      - env:
-          VAPID_PUBLIC_KEY: ${{ secrets.VAPID_PUBLIC_KEY }}
-        run: >-
-          flutter build web --release
-          --dart-define=SUPABASE_URL=http://127.0.0.1:54321
-          --dart-define=SUPABASE_ANON_KEY=chave-publica-local
-          --dart-define=VAPID_PUBLIC_KEY="$VAPID_PUBLIC_KEY"
+      # Fixtures publicos: o CI (inclusive forks) nao recebe secrets para build.
+      - name: testes do verificador
+        run: bash ../scripts/testes/verificar_build_test.sh
+      - name: build app e painel sem segredos
+        env:
+          SUPABASE_URL: http://127.0.0.1:54321
+          SUPABASE_ANON_KEY: chave-publica-local
+          CAPTCHA_SITE_KEY: 1x00000000000000000000AA
+          VAPID_PUBLIC_KEY: chave-publica-vapid-fixture
+        run: bash ../scripts/lancamento/build_web.sh
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: web
