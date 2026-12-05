@@ -24,7 +24,10 @@ O teste cobre:
 - calendário sem conferência: fecha;
 - bootstrap: abre;
 - Passe ligado: fecha, com ou sem aceite;
-- beta ligado: fecha sem aceite e abre com ele;
+- beta ligado: fecha sem aceite e abre com ele. **Atenção:** o teste liga a flag na v1 com o
+  gatilho de imutabilidade desligado, o que só é possível no fixture local. Na produção,
+  ligar o beta exige publicar uma v2, e o portão fecha em `fumaca_config` até a
+  atualização da fumaça descrita abaixo;
 - falha da fumaça: fecha, mesmo com aceite;
 - a `fumaca.sql` sozinha continua exigindo as duas flags desligadas.
 
@@ -57,7 +60,8 @@ Ainda não rodou no ensaio nem na produção.
 
 ## Antes de abrir o portão na produção
 
-- [ ] Ao publicar uma nova configuração (inclusive a decisão do teto da F17.8), atualizar
+- [ ] **Bloqueante:** ao publicar uma nova configuração (inclusive a decisão do teto da F17.8
+  ou a ativação do beta), atualizar
   `scripts/lancamento/fumaca.sql` junto:
   - retirar o contrato de bootstrap `count(config_loteria) = 1` / `versao = 1`;
   - validar a configuração vigente e os limites aprovados;

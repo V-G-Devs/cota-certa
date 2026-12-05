@@ -179,6 +179,16 @@ function entrarEmLote(fones) {
 }
 
 export function setup() {
+  // Os tokens vêm todos daqui e não são renovados (renovar o mesmo usuário em vários VUs dispara a
+  // detecção de reuso do refresh token). Se expirarem antes do fim (F+120*ESCALA), aborta já.
+  const sonda = entrarEmLote([fone(manifesto.prefixo_organizador, BOLOES[0].i)])[0];
+  const exp = Number(JSON.parse(atob64(sonda.split('.')[1]) || '{}').exp || 0) * 1000;
+  const fim = F + min(120) * 1000 + 5 * 60000;
+  if (exp < fim) {
+    throw new Error(`tokens expiram em ${new Date(exp).toISOString()}, antes do fim do teste ` +
+      `(${new Date(fim).toISOString()}): suba o JWT expiry do Auth do ensaio durante a janela ` +
+      '(docs/lancamento/resultado-carga.md) ou reduza ESCALA');
+  }
   const limite = F - min(60) * 1000;
   if (Date.now() > limite + 60000) {
     throw new Error(`inicie o k6 ate ${new Date(limite).toISOString()} (F-60*ESCALA)`);

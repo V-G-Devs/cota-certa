@@ -61,6 +61,16 @@ mutacao() {
 }
 mutacao 'concurso de numero real' "update public.concurso set numero = 2950 where nome = 'Mega da Virada 2026';"
 mutacao 'nao e local' "select vault.create_secret('https://abcdefghijklmnopqrst.supabase.co/functions/v1', 'url_funcoes');"
+# Ref digitado bate com o Vault, mas o banco não declara ser o ensaio (ex.: ref da produção colado
+# por engano): sem o marcador ambiente=ensaio, recusa.
+mutacao_ref() {
+  local esperado=$1 sql=$2
+  printf "begin;\n%s\n\\\\set confirmo_ensaio sim\n\\\\set ref_ensaio abcdefghijklmnopqrst\n\\\\ir '%s/carga/preparar_carga.sql'\nrollback;\n" \
+    "$sql" "$raiz_sql" >"$tmp/caso.sql"
+  falha "$esperado" psql_local -f "$tmp/caso.sql"
+}
+mutacao_ref 'sem o marcador ambiente=ensaio' "select vault.create_secret('https://abcdefghijklmnopqrst.supabase.co/functions/v1', 'url_funcoes');"
+mutacao_ref 'sem o marcador ambiente=ensaio' "select vault.create_secret('https://abcdefghijklmnopqrst.supabase.co/functions/v1', 'url_funcoes'); select vault.create_secret('producao', 'ambiente');"
 [[ $(contar "select count(*) from auth.users where phone like '55009%'") == 0 ]] \
   || { echo 'FALHA: guarda deixou usuarios de carga'; exit 1; }
 

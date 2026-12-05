@@ -25,6 +25,12 @@ begin
     if v_url is null or pg_catalog.strpos(v_url, 'https://' || v_ref || '.supabase.co') <> 1 then
       raise exception 'carga_guarda: url_funcoes do Vault deste banco nao pertence ao ensaio %', v_ref;
     end if;
+    -- O ref digitado pode ser o da produção (colado por engano): exige o marcador positivo que só
+    -- o projeto de ensaio tem (runbook-projeto-supabase.md). A produção nunca recebe esse segredo.
+    if not exists (select 1 from vault.decrypted_secrets s
+                    where s.name = 'ambiente' and s.decrypted_secret = 'ensaio') then
+      raise exception 'carga_guarda: banco % sem o marcador ambiente=ensaio no Vault', v_ref;
+    end if;
   else
     raise exception 'carga_guarda: informe -v ref_ensaio=<ref de 20 caracteres do ensaio> (ou local)';
   end if;

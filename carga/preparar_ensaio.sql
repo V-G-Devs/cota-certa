@@ -108,6 +108,18 @@ select c.versao as versao_base,
 \qecho '-- Gerado por carga/preparar_ensaio.sql (F17.10). SOMENTE no cota-certa-ensaio.'
 \qecho '-- Operador A (papel configuracao) roda este arquivo; o operador B, com OUTRO login, publica.'
 \qecho '\\set ON_ERROR_STOP on'
+-- Guarda do próprio arquivo: com ref de ensaio, só roda numa conexão cujo host ou usuário contém o
+-- ref (direta db.<ref>.supabase.co; pooler <login>.<ref>). Operadores não leem o Vault.
+select current_setting('carga.ref') ~ '^[a-z0-9]{20}$' as ref_remoto \gset
+\if :ref_remoto
+select format($q$select (:'HOST' || ' ' || :'USER') like %L as conexao_do_ensaio \gset$q$,
+              '%' || current_setting('carga.ref') || '%');
+\qecho '\\if :conexao_do_ensaio'
+\qecho '\\else'
+select format($q$do $g$ begin raise exception 'arquivo do ensaio %s rodando fora dele (host/usuario sem o ref)'; end $g$;$q$,
+              current_setting('carga.ref'));
+\qecho '\\endif'
+\endif
 select format($q$select public.propor_configuracao('megasena', %s, %L::jsonb, now(), %L) as proposta \gset$q$,
               :versao_base, :'alteracoes',
               'ENSAIO GERAL F17.10: prazos comprimidos e agenda em ' || current_setting('carga.dia')

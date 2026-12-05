@@ -66,6 +66,13 @@ Pré-requisitos, só no projeto de ensaio e só durante a janela da carga:
    IP. Um k6 numa máquina só esbarra nisso. O 429 conta como resposta esperada e aparece
    na métrica `limitados_429`; ele não reprova o teste, mas o número vai para a rodada.
 4. Computação do ensaio igual à da produção (Small; Medium se a rodada pedir).
+5. **Validade do JWT:** os tokens saem todos do `setup()` e não são renovados. Com
+   `ESCALA=1` o teste dura cerca de 3 h, além da validade padrão de 1 h. Durante a
+   janela, suba o "JWT expiry" do Auth do ensaio para 4 h (14400 s) e devolva ao valor
+   anterior no fim. Sem isso, o `setup()` aborta com `tokens expiram em ...`.
+6. **Marcador do ensaio:** o Vault do ensaio precisa ter o segredo `ambiente` com o valor
+   `ensaio` (ver `runbook-projeto-supabase.md`). A guarda recusa qualquer banco sem ele,
+   mesmo que o ref digitado bata com o `url_funcoes`.
 
 ```bash
 read -r -p 'Referencia de ensaio: ' REF_ENSAIO
@@ -124,5 +131,5 @@ Fumaça local de 05/12/2026 (prova que o script funciona, não mede capacidade):
 
 - [ ] Rodada de 500 x 40 no ensaio, com os números de p95/p99, erros e `limitados_429`.
 - [ ] Rodada de 500 x 100 no ensaio e a decisão do teto registrada acima.
-- [ ] Captcha e limites do Auth do ensaio devolvidos aos valores de antes.
+- [ ] Captcha, limites do Auth e validade do JWT do ensaio devolvidos aos valores de antes.
 - [ ] Remover a massa de carga do ensaio antes do ensaio geral (F17.10), ou resetar o projeto.

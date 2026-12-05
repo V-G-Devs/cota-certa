@@ -47,6 +47,24 @@ falha 'carga_parametro: dia' psql_local -v confirmo_ensaio=sim -v ref_ensaio=loc
 [[ $(contar "select count(*) from public.concurso where numero = 9999") == 0 ]] \
   || { echo 'FALHA: guarda deixou concurso de ensaio'; exit 1; }
 
+# Modo ref: marcador ambiente=ensaio no Vault é obrigatório; o arquivo gerado só roda numa
+# conexão cujo host ou usuário contém o ref (direta db.<ref>.supabase.co ou pooler usuario.<ref>).
+saida_ref=$tmp/operadores_ref.sql
+if command -v cygpath >/dev/null; then saida_ref=$(cygpath -m "$saida_ref"); fi
+raiz_sql=$PWD
+if command -v cygpath >/dev/null; then raiz_sql=$(cygpath -m "$PWD"); fi
+caso_ref() {
+  printf "begin;\n%s\n\\\\set confirmo_ensaio sim\n\\\\set ref_ensaio abcdefghijklmnopqrst\n\\\\set dia %s\n\\\\set saida '%s'\n\\\\ir '%s/carga/preparar_ensaio.sql'\nrollback;\n" \
+    "$1" "$dia" "$saida_ref" "$raiz_sql" >"$tmp/caso.sql"
+  echo "$tmp/caso.sql"
+}
+url_ref="select vault.create_secret('https://abcdefghijklmnopqrst.supabase.co/functions/v1', 'url_funcoes');"
+falha 'sem o marcador ambiente=ensaio' psql_local -f "$(caso_ref "$url_ref")"
+psql_local -f "$(caso_ref "$url_ref select vault.create_secret('ensaio', 'ambiente');")" | grep -q '^ENSAIO PREPARADO' \
+  || { echo 'FALHA: guarda com marcador nao preparou'; exit 1; }
+falha 'arquivo do ensaio abcdefghijklmnopqrst' psql_local -f "$saida_ref"
+[[ $(contar "select count(*) from public.config_proposta") == 0 ]] || { echo 'FALHA: proposta fora do ensaio'; exit 1; }
+
 ensaio -v confirmo_ensaio=sim -v ref_ensaio=local | tee "$tmp/preparo"
 grep -q '^ENSAIO PREPARADO concurso 9999' "$tmp/preparo"
 ensaio -v confirmo_ensaio=sim -v ref_ensaio=local >/dev/null

@@ -46,6 +46,9 @@ Resultado:
 Antes de começar:
 
 - [ ] `bash scripts/lancamento/saude.sh cota-certa-ensaio` sai com `ok: true`.
+- [ ] Vault do ensaio com o marcador `ambiente=ensaio` (`runbook-projeto-supabase.md`).
+  O `preparar_ensaio.sql` recusa banco sem ele. O arquivo dos operadores só roda numa
+  conexão cujo host ou usuário contém o ref do ensaio.
 - [ ] Web do ensaio no ar (`https://<ensaio>.pages.dev`), com prévia em `/b` e `/v`.
 - [ ] Quatro pessoas com celular real. Pelo menos um Android e um iPhone. Os links são
   abertos pelo navegador interno do WhatsApp.
