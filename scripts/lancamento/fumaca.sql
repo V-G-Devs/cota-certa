@@ -17,6 +17,9 @@ begin
     raise exception 'fumaca_config: configuracao inicial indisponivel';
   end if;
   foreach chave in array array['abacatepay_beta', 'passe_ligado'] loop
+    -- Só o portão (F17.11) repassa o aceite escrito do AbacatePay; o Passe nunca tem exceção.
+    continue when chave = 'abacatepay_beta'
+      and current_setting('cota.aceite_abacatepay', true) is not distinct from 'sim';
     if interno.recurso_ligado(null, chave) is distinct from false
        or (cfg.flags -> chave) is distinct from 'false'::jsonb then
       raise exception 'fumaca_flags: % deve estar explicitamente desligada', chave;

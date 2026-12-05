@@ -6,6 +6,7 @@
 # COTA_F17_LOCAL=1 bash scripts/testes/backup_integracao_test.sh
 # COTA_F17_LOCAL=1 bash scripts/testes/carga_integracao_test.sh
 # COTA_F17_LOCAL=1 bash scripts/testes/ensaio_integracao_test.sh
+# COTA_F17_LOCAL=1 bash scripts/testes/portao_integracao_test.sh
 set -euo pipefail
 cd "$(dirname "$0")/.."
 export PATH="$HOME/.local/bin:$HOME/.local/bin/supabase-dl:$HOME/AppData/Local/Microsoft/WinGet/Links:${FLUTTER_BIN:-/c/flutter/bin:/d/flutter/bin}:$PATH"
