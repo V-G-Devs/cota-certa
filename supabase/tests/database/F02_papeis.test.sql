@@ -48,9 +48,10 @@ select ok(not has_function_privilege('authenticated', 'public.travar_bolao(uuid)
   and not has_function_privilege('anon', 'public.travar_bolao(uuid)', 'EXECUTE'), 'travar_bolao fechada ao cliente');
 select ok(not has_function_privilege('authenticated', 'public.exigir_papel(uuid,text[])', 'EXECUTE')
   and not has_function_privilege('anon', 'public.exigir_papel(uuid,text[])', 'EXECUTE'), 'exigir_papel fechada ao cliente');
-select ok(has_function_privilege('authenticated', 'interno.tem_papel(uuid,text[])', 'EXECUTE'), 'Review Focus 7: tem_papel executável por authenticated (RLS)');
+select ok(has_function_privilege('authenticated', 'public.tem_papel(uuid,text[])', 'EXECUTE')
+  and not has_function_privilege('authenticated', 'interno.tem_papel(uuid,text[])', 'EXECUTE'), 'F17: RLS usa RPC publica sem EXECUTE interno');
 select ok(not has_function_privilege('anon', 'interno.tem_papel(uuid,text[])', 'EXECUTE'), 'tem_papel não executável por anon');
-select ok((select bool_and(qual ~ 'tem_papel') from pg_policies where schemaname = 'public' and tablename in ('bolao') ), 'política de bolao usa interno.tem_papel');
+select ok((select bool_and(qual ~ 'tem_papel') from pg_policies where schemaname = 'public' and tablename in ('bolao') ), 'política de bolao preserva tem_papel');
 select is((select count(*) from pg_policies where schemaname = 'public' and tablename = 'bolao_papel' and policyname = 'bolao_papel_organizador')::int, 1, 'política do organizador em bolao_papel');
 select * from finish();
 rollback;
