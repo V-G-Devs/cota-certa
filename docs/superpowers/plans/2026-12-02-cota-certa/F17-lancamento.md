@@ -414,6 +414,17 @@ git commit -m "test(f17): teste de carga do pico de 30/12 e decisao do teto de c
 
 ### Tarefa F17.9: Backup, restauração testada e plano de rollback
 
+Desvios registrados (PGX-376): o dump inclui também o esquema `auth`, com dados só
+de `users`, `identities` e `mfa_factors` (lista branca por `--exclude-table-data` das
+demais tabelas do `auth` da origem; `-t` anularia os `-n`), pois `public.perfil`
+referencia `auth.users`; o arquivo cifrado é
+`AAAA-MM-DD-HHMM.dump.age` (só `age`, sem `gpg`). `restaurar_local.sh` gera o SQL
+dos dados em arquivo antes do reset e restaura só dados (`--data-only`) após
+`db reset --no-seed`, com `TRUNCATE` e
+`session_replication_role = replica` numa transação, e confere a cadeia de
+auditoria. Sem `age` na máquina, a integração usa `COTA_DUMP_SEM_CIFRA_TESTE=1`
+(aceito só no service `local`). Ver `docs/lancamento/rollback.md`.
+
 **Files:**
 - Create: `scripts/lancamento/dump.sh`
 - Create: `scripts/lancamento/restaurar_local.sh`

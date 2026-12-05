@@ -3,6 +3,7 @@
 # Uso: scripts/portao-verde.sh [--sem-banco]
 # F17 bootstrap roda a parte (reseta o banco e usa calendario ficticio):
 # COTA_F17_LOCAL=1 bash scripts/testes/lancamento_fumaca_test.sh
+# COTA_F17_LOCAL=1 bash scripts/testes/backup_integracao_test.sh
 set -euo pipefail
 cd "$(dirname "$0")/.."
 export PATH="$HOME/.local/bin:$HOME/.local/bin/supabase-dl:$HOME/AppData/Local/Microsoft/WinGet/Links:${FLUTTER_BIN:-/c/flutter/bin:/d/flutter/bin}:$PATH"
@@ -30,7 +31,7 @@ else
 fi
 
 echo "== scripts F17 (sem rede)"
-for teste in scripts/testes/teste_otp_test.sh scripts/testes/verificar_*_test.sh scripts/testes/f17_pre_requisitos_test.sh scripts/testes/saude_test.sh; do
+for teste in scripts/testes/teste_otp_test.sh scripts/testes/verificar_*_test.sh scripts/testes/f17_pre_requisitos_test.sh scripts/testes/saude_test.sh scripts/testes/backup_test.sh; do
   bash "$teste"
 done
 

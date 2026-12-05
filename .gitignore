@@ -15,3 +15,10 @@ app/.dart_tool/
 .claude/settings.local.json
 .superpowers/
 .claude/worktrees/
+# Backups e exportações do rollback (F17.9): dados pessoais e de pagamento, nunca no repositório (D-11).
+*.dump
+*.dump.age
+*.dump.parcial
+.*.dump.parcial
+pos_*.csv
+pos_*.csv.age
