@@ -61,6 +61,16 @@ mutacao() {
 }
 mutacao 'concurso de numero real' "update public.concurso set numero = 2950 where nome = 'Mega da Virada 2026';"
 mutacao 'nao e local' "select vault.create_secret('https://abcdefghijklmnopqrst.supabase.co/functions/v1', 'url_funcoes');"
+# Ref digitado bate com o Vault, mas o banco não declara ser o ensaio (ex.: ref da produção colado
+# por engano): sem o marcador ambiente=ensaio, recusa.
+mutacao_ref() {
+  local esperado=$1 sql=$2
+  printf "begin;\n%s\n\\\\set confirmo_ensaio sim\n\\\\set ref_ensaio abcdefghijklmnopqrst\n\\\\ir '%s/carga/preparar_carga.sql'\nrollback;\n" \
+    "$sql" "$raiz_sql" >"$tmp/caso.sql"
+  falha "$esperado" psql_local -f "$tmp/caso.sql"
+}
+mutacao_ref 'sem o marcador ambiente=ensaio' "select vault.create_secret('https://abcdefghijklmnopqrst.supabase.co/functions/v1', 'url_funcoes');"
+mutacao_ref 'sem o marcador ambiente=ensaio' "select vault.create_secret('https://abcdefghijklmnopqrst.supabase.co/functions/v1', 'url_funcoes'); select vault.create_secret('producao', 'ambiente');"
 [[ $(contar "select count(*) from auth.users where phone like '55009%'") == 0 ]] \
   || { echo 'FALHA: guarda deixou usuarios de carga'; exit 1; }
 
@@ -97,4 +107,8 @@ psql_local -q -c 'select interno.fechar_vencidos()' >/dev/null
 carga -v confirmo_ensaio=sim -v ref_ensaio=local -v modo=verificar -v exigir_fechados=sim 2>&1 | tee "$tmp/verif2"
 grep -q '5 de 5 fechados ate ' "$tmp/verif2"
 grep -q '^VERIFICACAO CARGA OK$' "$tmp/verif2"
+# Local não tem url_funcoes/token_servico no Vault: o fechamento não pede a montagem e não há
+# candidata. No ensaio, exigir_candidata=sim é o que prova "fechado com candidata até F+5".
+grep -q '0 de 5 com candidata ate ' "$tmp/verif2"
+falha 'carga_candidata_ausente: 0 de 5' carga -v confirmo_ensaio=sim -v ref_ensaio=local -v modo=verificar -v exigir_candidata=sim
 echo 'CARGA INTEGRACAO OK'

@@ -18,6 +18,18 @@ pagamento, configuração nem validação remota. Todos os itens abaixo estão p
 - [ ] Registrar as referências e evidências sem credenciais em controle privado.
   Pro e Small são conferências manuais: as três linhas do script não os comprovam.
 
+## Marcador do ensaio (somente `cota-certa-ensaio`)
+
+Os scripts de carga e de ensaio (`carga/preparar_carga.sql`, `carga/preparar_ensaio.sql`)
+só escrevem num banco que declara ser o ensaio. Crie o segredo uma vez, **só no ensaio**:
+
+```sql
+select vault.create_secret('ensaio', 'ambiente', 'marcador F17.8/F17.10: este banco e o ensaio');
+```
+
+Nunca crie esse segredo na produção. Para conferir:
+`select name from vault.secrets where name = 'ambiente'` precisa voltar vazio na produção.
+
 ## Acesso local para a verificação
 
 Requisitos: Bash, Supabase CLI 3.x autenticado (`supabase login`, interativo),

@@ -8,7 +8,9 @@
 --     Tudo pelas RPCs reais (criar_bolao, editar_rascunho, publicar_bolao, reservar_cotas,
 --     informar_pagamento, conciliar_pagamentos_manuais), com o JWT simulado de cada usuário.
 --   verificar: imprime "X de N fechados ate <fecha_em+5min>", "Y de N com candidata ate ..." e
---     confere venda dupla. -v exigir_fechados=sim falha se algum bolão não fechou no prazo.
+--     confere venda dupla. -v exigir_fechados=sim falha se algum bolão não fechou no prazo;
+--     -v exigir_candidata=sim falha se algum bolão não tem lista candidata no prazo (no ensaio,
+--     use os dois: o plano pede "fechado com candidata até F+5").
 --
 -- Guarda (sempre, nos dois modos; ver docs/lancamento/resultado-carga.md):
 --   1. -v confirmo_ensaio=sim é obrigatório.
@@ -71,6 +73,10 @@
 \else
   \set exigir_fechados nao
 \endif
+\if :{?exigir_candidata}
+\else
+  \set exigir_candidata nao
+\endif
 \if :{?senha_carga}
 \else
   \getenv senha_carga CARGA_SENHA
@@ -90,43 +96,20 @@ select set_config('carga.modo', :'modo', false) as _m,
        set_config('carga.reservas_previas', :'reservas_previas', false) as _s,
        set_config('carga.cota_ct', :'cota_ct', false) as _v,
        set_config('carga.exigir_fechados', :'exigir_fechados', false) as _e,
+       set_config('carga.exigir_candidata', :'exigir_candidata', false) as _d,
        set_config('carga.senha', :'senha_carga', false) as _h \gset
 \unset senha_carga
 
 -- ---------------------------------------------------------------------------------------------
 -- Guarda: falha antes de qualquer escrita.
-do $guarda$
-declare
-  v_ref text := current_setting('carga.ref');
-  v_url text;
-  v_num int;
+do $modo$
 begin
-  if current_setting('carga.confirmo') is distinct from 'sim' then
-    raise exception 'carga_guarda: informe -v confirmo_ensaio=sim (somente no projeto de ensaio ou local)';
-  end if;
   if current_setting('carga.modo') not in ('preparar', 'verificar') then
     raise exception 'carga_guarda: modo desconhecido %', current_setting('carga.modo');
   end if;
-  select c.numero into v_num from public.concurso c
-   where c.modalidade = 'megasena' and c.nome = 'Mega da Virada 2026';
-  select s.decrypted_secret into v_url from vault.decrypted_secrets s where s.name = 'url_funcoes';
-  if v_ref = 'local' then
-    if v_url is not null
-       and v_url !~ '^https?://(127\.0\.0\.1|localhost|kong|host\.docker\.internal)([:/]|$)' then
-      raise exception 'carga_guarda: ref_ensaio=local, mas url_funcoes do Vault nao e local';
-    end if;
-    if v_num is null or v_num not in (0, 9999) then
-      raise exception 'carga_guarda: ref_ensaio=local com concurso de numero real (%)', v_num;
-    end if;
-  elsif v_ref ~ '^[a-z0-9]{20}$' then
-    if v_url is null or pg_catalog.strpos(v_url, 'https://' || v_ref || '.supabase.co') <> 1 then
-      raise exception 'carga_guarda: url_funcoes do Vault deste banco nao pertence ao ensaio %', v_ref;
-    end if;
-  else
-    raise exception 'carga_guarda: informe -v ref_ensaio=<ref de 20 caracteres do ensaio> (ou local)';
-  end if;
 end
-$guarda$;
+$modo$;
+\ir _guarda_ensaio.sql
 
 select current_setting('carga.modo') = 'verificar' as modo_verificar \gset
 \if :modo_verificar
@@ -182,6 +165,9 @@ begin
   end if;
   if current_setting('carga.exigir_fechados') = 'sim' and v_fechados < v_n then
     raise exception 'carga_fechamento_atrasado: % de % fechados ate o limite', v_fechados, v_n;
+  end if;
+  if current_setting('carga.exigir_candidata') = 'sim' and v_candidata < v_n then
+    raise exception 'carga_candidata_ausente: % de % com candidata ate o limite', v_candidata, v_n;
   end if;
 end
 $verificar$;
