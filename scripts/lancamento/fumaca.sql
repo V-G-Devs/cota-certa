@@ -1,6 +1,12 @@
 \set ON_ERROR_STOP on
 -- Somente leitura; também pode ser incluído dentro da transação do seed.
 -- Execute como operador de migração, com acesso aos catálogos e ao pg_cron.
+-- -v teto_participantes=50|100: teto aprovado na F17.8 (L-53); padrão 50, o da largada.
+\if :{?teto_participantes}
+\else
+  \set teto_participantes 50
+\endif
+select set_config('cota.teto_participantes', :'teto_participantes', false) as _teto \gset
 do $fumaca$
 declare
   cfg public.config_loteria;
@@ -9,12 +15,28 @@ declare
   esperado text;
   problema text;
 begin
-  if (select count(*) from public.config_loteria) <> 1 then
-    raise exception 'fumaca_config: esperado bootstrap com uma configuracao';
-  end if;
   cfg := interno.config_atual('megasena');
-  if cfg.id is null or cfg.versao <> 1 then
-    raise exception 'fumaca_config: configuracao inicial indisponivel';
+  if cfg.id is null then
+    raise exception 'fumaca_config: configuracao vigente indisponivel';
+  end if;
+  -- O portão confere o que vai valer: nenhuma versão publicada depois da vigente (agendada).
+  select string_agg('v' || c.versao, ', ' order by c.versao) into problema
+    from public.config_loteria c
+   where c.modalidade = 'megasena' and c.estado = 'publicada' and c.versao > cfg.versao;
+  if problema is not null then
+    raise exception 'fumaca_config: versao agendada ainda nao vigente: %', problema;
+  end if;
+  -- Histórico: v1 é o bootstrap do seed; v2..vN vêm de propostas publicadas pela F15, sem lacunas.
+  select string_agg('v' || c.versao, ', ' order by c.versao) into problema
+    from (select c.*, row_number() over (order by c.versao) as ordem
+            from public.config_loteria c where c.modalidade = 'megasena') c
+    left join public.config_proposta p on p.id = c.origem_proposta_id
+   where c.versao <> c.ordem or c.estado <> 'publicada'
+      or (c.versao = 1) is distinct from (c.origem_proposta_id is null)
+      or (c.origem_proposta_id is not null and p.estado is distinct from 'publicada');
+  if problema is not null or exists (select 1 from public.config_loteria c where c.modalidade <> 'megasena') then
+    raise exception 'fumaca_historico: versoes fora do contrato (bootstrap v1 e propostas publicadas): %',
+      coalesce(problema, 'modalidade inesperada');
   end if;
   foreach chave in array array['abacatepay_beta', 'passe_ligado'] loop
     -- Só o portão (F17.11) repassa o aceite escrito do AbacatePay; o Passe nunca tem exceção.
@@ -31,7 +53,9 @@ begin
   end if;
   select * into concurso from public.concurso
     where modalidade = 'megasena' and nome = 'Mega da Virada 2026';
-  if concurso.numero <= 0 or concurso.config_id is distinct from cfg.id
+  if concurso.numero <= 0
+     or not exists (select 1 from public.config_loteria c where c.id = concurso.config_id
+                     and c.modalidade = 'megasena' and c.estado = 'publicada' and c.versao <= cfg.versao)
      or concurso.fuso is distinct from 'America/Sao_Paulo'
      or (concurso.sorteio_previsto_em at time zone 'America/Sao_Paulo')::date
         is distinct from date '2026-12-31' then
@@ -58,8 +82,12 @@ begin
      or (cfg.politicas_prazo -> 'prazo_repasse_dias') is distinct from '5'::jsonb then
     raise exception 'fumaca_prazos: duracoes, dias ou encerramento invalidos';
   end if;
+  if current_setting('cota.teto_participantes') not in ('50', '100') then
+    raise exception 'fumaca_limites: teto_participantes deve ser 50 ou 100 (L-53), recebido %',
+      current_setting('cota.teto_participantes');
+  end if;
   for chave, esperado in select * from (values
-    ('total_cotas_max', '100'), ('participantes_max', '50'),
+    ('total_cotas_max', '100'), ('participantes_max', current_setting('cota.teto_participantes')),
     ('cota_min_ct', '100'), ('dezenas_max', '15')
   ) as limites(chave, esperado) loop
     if (cfg.limites_canal -> 'amigos' -> chave) is distinct from esperado::jsonb then

@@ -81,6 +81,50 @@ config_mutacao fumaca_prazos "update public.config_loteria set politicas_prazo =
 config_mutacao fumaca_limites "update public.config_loteria set limites_canal = jsonb_set(limites_canal, '{amigos,total_cotas_max}', '50')"
 config_mutacao fumaca_limites "update public.config_loteria set limites_canal = jsonb_set(limites_canal, '{amigos,participantes_max}', '100')"
 psql_local -f scripts/lancamento/fumaca.sql
+falha 'fumaca_limites: teto_participantes' psql_local -v teto_participantes=70 -f scripts/lancamento/fumaca.sql
+
+# Configuração v2+ publicada pela F15 (dois operadores): teto de 100 participantes (L-53).
+# postgres faz o papel de A e depois de B (troca de db_role, como no teste da F15).
+psql_local -q <<'SQL'
+grant cota_equipe to postgres with inherit true;
+insert into auth.users (id, instance_id, aud, role, phone, phone_confirmed_at, raw_app_meta_data, raw_user_meta_data, created_at, updated_at)
+values ('00000000-0000-4000-8000-0000000f1701', '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated', '5500931700001', now(), '{}', '{}', now(), now()),
+       ('00000000-0000-4000-8000-0000000f1702', '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated', '5500931700002', now(), '{}', '{}', now(), now());
+insert into public.equipe_papel (perfil_id, papel, db_role, motivo)
+select p.id, 'configuracao', case u.phone when '5500931700001' then session_user::text else 'eq_fumaca_b' end, 'teste fumaca v2'
+  from public.perfil p join auth.users u on u.id = p.auth_id where u.phone in ('5500931700001', '5500931700002');
+SQL
+# limites_canal é substituído inteiro pela proposta (merge raso): parte da última versão.
+publicar_v() {
+  local base=$1 participantes=$2 desde=${3:-now()} proposta
+  proposta=$(psql_local -At -c "select public.propor_configuracao('megasena', $base,
+      jsonb_build_object('limites_canal', jsonb_set(c.limites_canal, '{amigos,participantes_max}', '$participantes')),
+      $desde, 'teste fumaca v2')
+    from public.config_loteria c where c.modalidade = 'megasena' and c.versao = $base" | tr -d '\r')
+  psql_local -q -c "update public.equipe_papel set db_role = 'eq_fumaca_a' where db_role = session_user::text;
+    update public.equipe_papel set db_role = session_user::text where db_role = 'eq_fumaca_b';"
+  psql_local -q -c "select public.publicar_configuracao('$proposta', 'Conferido: teste fumaca v2')" >/dev/null
+  psql_local -q -c "update public.equipe_papel set db_role = 'eq_fumaca_b' where db_role = session_user::text;
+    update public.equipe_papel set db_role = session_user::text where db_role = 'eq_fumaca_a';"
+}
+publicar_v 1 100
+[[ $(psql_local -Atc "select max(versao) from public.config_loteria") == 2 ]]
+falha 'fumaca_limites: participantes_max' psql_local -f scripts/lancamento/fumaca.sql
+psql_local -v teto_participantes=100 -f scripts/lancamento/fumaca.sql | tee "$tmp/saida"
+grep -q '^FUMACA OK$' "$tmp/saida"
+psql_local -v aceite_abacatepay=nao -v teto_participantes=100 -f scripts/lancamento/portao.sql | grep -q '^PORTAO ABERTO$' \
+  || { echo 'FALHA: portao nao abriu com a v2'; exit 1; }
+mutacao_v2() {
+  mutacao "$1" "\\set teto_participantes 100
+alter table public.config_loteria disable trigger user; $2; alter table public.config_loteria enable trigger user;"
+}
+mutacao_v2 fumaca_historico "alter table public.config_proposta disable trigger user; update public.config_proposta set estado = 'descartada' where estado = 'publicada'; alter table public.config_proposta enable trigger user"
+mutacao_v2 fumaca_historico "update public.config_loteria set versao = 3 where versao = 2"
+mutacao_v2 fumaca_prazos "update public.config_loteria set politicas_prazo = jsonb_set(politicas_prazo, '{limite_registro}', '\"2026-12-31T19:00:00Z\"') where versao = 2"
+mutacao_v2 fumaca_flags "update public.config_loteria set flags = jsonb_set(flags, '{passe_ligado}', 'true') where versao = 2"
+# Versão agendada (vigência futura) não passa sem ser a vigente: o portão confere o que vai valer.
+publicar_v 2 50 "now() + interval '1 day'"
+falha 'fumaca_config: versao agendada' psql_local -v teto_participantes=100 -f scripts/lancamento/fumaca.sql
 supabase db reset --yes
 trap 'rm -rf "$tmp"' EXIT
 echo 'TESTES F17 OK'
