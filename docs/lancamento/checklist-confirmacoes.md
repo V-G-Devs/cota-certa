@@ -6,6 +6,8 @@
 psql service=cota-certa -v ON_ERROR_STOP=1 -f scripts/lancamento/portao.sql
 # com o aceite escrito do AbacatePay registrado abaixo e o beta ligado:
 psql service=cota-certa -v ON_ERROR_STOP=1 -v aceite_abacatepay=sim -f scripts/lancamento/portao.sql
+# se a decisão do teto (linha 8) for 100 participantes e a v2 já estiver publicada:
+psql service=cota-certa -v ON_ERROR_STOP=1 -v teto_participantes=100 -f scripts/lancamento/portao.sql
 ```
 
 O portão falha nestes casos:
@@ -24,10 +26,11 @@ O teste cobre:
 - calendário sem conferência: fecha;
 - bootstrap: abre;
 - Passe ligado: fecha, com ou sem aceite;
-- beta ligado: fecha sem aceite e abre com ele. **Atenção:** o teste liga a flag na v1 com o
-  gatilho de imutabilidade desligado, o que só é possível no fixture local. Na produção,
-  ligar o beta exige publicar uma v2, e o portão fecha em `fumaca_config` até a
-  atualização da fumaça descrita abaixo;
+- beta ligado: fecha sem aceite e abre com ele. O teste liga a flag na v1 com o gatilho
+  de imutabilidade desligado, o que só é possível no fixture local. Na produção, ligar o
+  beta exige publicar uma v2, que a fumaça aceita;
+- v2 publicada pela F15 com teto de 100: abre com `-v teto_participantes=100`
+  (`lancamento_fumaca_test.sh`);
 - falha da fumaça: fecha, mesmo com aceite;
 - a `fumaca.sql` sozinha continua exigindo as duas flags desligadas.
 
@@ -60,15 +63,9 @@ Ainda não rodou no ensaio nem na produção.
 
 ## Antes de abrir o portão na produção
 
-- [ ] **Bloqueante:** ao publicar uma nova configuração (inclusive a decisão do teto da F17.8
-  ou a ativação do beta), atualizar
-  `scripts/lancamento/fumaca.sql` junto:
-  - retirar o contrato de bootstrap `count(config_loteria) = 1` / `versao = 1`;
-  - validar a configuração vigente e os limites aprovados;
-  - testar as versões históricas e a referência do concurso.
-
-  A fumaça atual só cobre o bootstrap v1 (PGX-222, rodada 2). Com mais de uma versão
-  publicada, o portão fecha em `fumaca_config` até essa atualização.
+- [x] Fumaça para configuração v2+ (06/12/2026): confere a configuração vigente, o teto
+  aprovado (`-v teto_participantes=50|100`), o histórico de versões e a referência do
+  concurso. Recusa versão agendada ainda não vigente. Ver `runbook-migracoes.md`.
 - [ ] Rodar `COTA_F17_LOCAL=1 bash scripts/testes/lancamento_fumaca_test.sh`.
 - [ ] Rodar `COTA_F17_LOCAL=1 bash scripts/testes/portao_integracao_test.sh`.
 - [ ] Rodar `supabase db lint` e `supabase test db`.

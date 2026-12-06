@@ -96,8 +96,11 @@ select set_config('carga.modo', :'modo', false) as _m,
        set_config('carga.reservas_previas', :'reservas_previas', false) as _s,
        set_config('carga.cota_ct', :'cota_ct', false) as _v,
        set_config('carga.exigir_fechados', :'exigir_fechados', false) as _e,
-       set_config('carga.exigir_candidata', :'exigir_candidata', false) as _d,
-       set_config('carga.senha', :'senha_carga', false) as _h \gset
+       set_config('carga.exigir_candidata', :'exigir_candidata', false) as _d \gset
+-- A senha vai como parâmetro (\bind, psql 16+): fora do texto da consulta, do eco de -e e de
+-- pg_stat_activity.
+-- O prefixo x garante um argumento mesmo com a senha vazia (usuários sem login).
+select set_config('carga.senha', pg_catalog.substr($1, 2), false) as _h \bind x:senha_carga \gset
 \unset senha_carga
 
 -- ---------------------------------------------------------------------------------------------

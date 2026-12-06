@@ -137,9 +137,9 @@ Ordem e motivos:
 5. **Conferência.**
    - `interno.primeira_quebra_cadeia(b.id)` precisa ser nula para todo bolão.
    - Em seguida roda `scripts/lancamento/fumaca.sql`, que precisa dar `FUMACA OK`.
-   - Atenção: a fumaça ainda é a **de bootstrap** e exige uma única configuração
-     v1. Um dump de produção com versões novas de configuração vai reprovar a
-     fumaça até o contrato dela evoluir (ver `runbook-migracoes.md`).
+   - A fumaça aceita versões novas de configuração publicadas pela F15. Se a
+     produção já usa o teto de 100 participantes (L-53), rode com
+     `TETO_PARTICIPANTES=100 bash scripts/lancamento/restaurar_local.sh ...`.
    - **Pendência:** separar a parte estrutural da fumaça (RLS, EXECUTE de
      `interno`, jobs) da parte de bootstrap (config v1, calendário). Depois disso,
      `restaurar_local.sh` passa a usar só a estrutural. A fumaça não foi alterada

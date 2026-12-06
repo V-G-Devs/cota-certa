@@ -43,6 +43,7 @@ ensaio() { psql_local -v dia="$dia" -v saida="$saida" "$@" -f carga/preparar_ens
 
 falha 'carga_guarda: informe -v confirmo_ensaio=sim' ensaio -v ref_ensaio=local
 falha 'carga_guarda: informe -v ref_ensaio' ensaio -v confirmo_ensaio=sim
+falha 'informe -v saida' psql_local -v confirmo_ensaio=sim -v ref_ensaio=local -v dia="$dia" -f carga/preparar_ensaio.sql
 falha 'carga_parametro: dia' psql_local -v confirmo_ensaio=sim -v ref_ensaio=local -v dia=ontem -v saida="$saida" -f carga/preparar_ensaio.sql
 [[ $(contar "select count(*) from public.concurso where numero = 9999") == 0 ]] \
   || { echo 'FALHA: guarda deixou concurso de ensaio'; exit 1; }

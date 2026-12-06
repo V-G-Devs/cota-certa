@@ -83,6 +83,6 @@ quebras=$(psql_local -A -t -c "select count(*) from public.bolao b where interno
   || falhar 'FALHA conferência da cadeia de auditoria' 1
 [[ ${quebras//[$'\r\n ']/} == 0 ]] || falhar "FALHA cadeia de auditoria quebrada em $quebras bolão(ões)" 1
 
-psql_local -f "$raiz/scripts/lancamento/fumaca.sql" >"$tmp/fumaca" 2>&1 || { cat "$tmp/fumaca" >&2; falhar 'FALHA fumaca.sql' 1; }
+psql_local -v teto_participantes="${TETO_PARTICIPANTES:-50}" -f "$raiz/scripts/lancamento/fumaca.sql" >"$tmp/fumaca" 2>&1 || { cat "$tmp/fumaca" >&2; falhar 'FALHA fumaca.sql' 1; }
 grep -q 'FUMACA OK' "$tmp/fumaca" || { cat "$tmp/fumaca" >&2; falhar 'FALHA fumaca.sql sem FUMACA OK' 1; }
 echo 'RESTAURACAO OK'

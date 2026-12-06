@@ -49,9 +49,14 @@ passos externos: Gava. Nenhuma evidência de execução remota é presumida.
 - Os limites iniciais são 100 cotas, 50 participantes, cota mínima 100 centavos e
   15 dezenas. Redução para 50 cotas depende da F17.8/L-53 e de nova configuração
   auditada; não existe bypass silencioso na fumaça.
-- Esta fumaça é de **bootstrap**: exige exatamente uma configuração publicada
-  v1 vigente. Depois de publicar novas versões, evoluir o contrato do teste
-  antes de reutilizá-lo como monitor de produção.
+- A fumaça vale para a v1 do seed e para versões novas publicadas pela F15. Ela
+  confere a configuração **vigente** e recusa:
+  - uma versão publicada depois da vigente (agendada): `fumaca_config: versao agendada`;
+  - um histórico fora do contrato, isto é, v1 que não é o bootstrap, lacuna de
+    versão ou v2+ sem proposta publicada: `fumaca_historico`;
+  - um concurso que aponta para uma versão inexistente ou posterior à vigente.
+- O teto de participantes (L-53) entra por `-v teto_participantes=50|100`. O padrão
+  é 50, e qualquer outro valor falha em `fumaca_limites`.
 
 ## Preparação externa — pendências do Gava
 
@@ -201,10 +206,8 @@ bash scripts/portao-verde.sh
 Esperados, ainda não comprovados nesta sessão: `TESTES F17 OK`, lint limpo,
 pgTAP PASS e `PORTAO VERDE`.
 
-A evolução para novas configurações foi registrada como item obrigatório do
-checklist F17.11 no plano da fase: atualizar a fumaça junto da publicação
-(inclusive limites aprovados em F17.8/L-53) e cobrir versões históricas.
-Até lá permanece explícito o contrato de bootstrap v1.
+A fumaça já aceita novas configurações. O teste publica uma v2 real pelo fluxo
+de dois operadores da F15 com o teto de 100 e cobre os casos de recusa.
 
 O staging foi tentado, mas `.git/index.lock` recebeu `Permission denied`;
 nenhum commit novo foi criado. Após a validação, Gava deve executar na mesma
