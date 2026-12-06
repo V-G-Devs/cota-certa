@@ -74,7 +74,10 @@ mutacao_ref 'sem o marcador ambiente=ensaio' "select vault.create_secret('https:
 [[ $(contar "select count(*) from auth.users where phone like '55009%'") == 0 ]] \
   || { echo 'FALHA: guarda deixou usuarios de carga'; exit 1; }
 
-carga -v confirmo_ensaio=sim -v ref_ensaio=local -v manifesto="$tmp/manifesto.json" | tee "$tmp/preparo"
+# Com -e (eco das consultas), a senha não pode sair na tela nem no texto da consulta (pg_stat_activity).
+carga -e -v confirmo_ensaio=sim -v ref_ensaio=local -v senha_carga=SenhaK6Fixture91 -v manifesto="$tmp/manifesto.json" | tee "$tmp/preparo"
+if grep -q 'SenhaK6Fixture91' "$tmp/preparo"; then echo 'FALHA: senha da carga ecoada na consulta'; exit 1; fi
+[[ $(contar "select count(*) from auth.users where phone like '55009%' and encrypted_password = extensions.crypt('SenhaK6Fixture91', encrypted_password)") -gt 0 ]]   || { echo 'FALHA: senha da carga nao gravada'; exit 1; }
 grep -q "^CARGA PREPARADA 5 boloes x 10 cotas, fecha_em " "$tmp/preparo"
 
 linha=$(contar "select count(*), count(distinct b.fecha_em), min(b.total_cotas), max(b.total_cotas),

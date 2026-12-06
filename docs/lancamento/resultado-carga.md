@@ -27,7 +27,7 @@ Responsável pelas pendências externas: Gava.
 
 | Arquivo | Papel |
 |---|---|
-| `carga/preparar_carga.sql` | Gera a massa (`modo=preparar`) e confere o fechamento e a venda dupla (`modo=verificar`). Grava o manifesto para o k6. |
+| `carga/preparar_carga.sql` | Exige psql 16+ (`\bind` para a senha não aparecer no texto da consulta). Gera a massa (`modo=preparar`) e confere o fechamento e a venda dupla (`modo=verificar`). Grava o manifesto para o k6. |
 | `carga/pico_30_12.js` | Script do k6 com os 4 cenários e os limites (`thresholds`). |
 | `scripts/testes/carga_test.mjs` | Contrato sem rede entre o script k6 e as RPCs. |
 | `scripts/testes/carga_integracao_test.sh` | Integração da massa no Supabase local. Fica fora do portão verde porque reseta o banco, como `backup_integracao_test.sh`. |
@@ -38,12 +38,12 @@ Cenários do k6, com F = `fecha_em` (minutos x `ESCALA`):
 |---|---|---|
 | `convite_e_reserva` | F-60 a F-5 | Abre o convite pela Edge `obter_convite` (e `/b/:codigo` se `BASE` estiver definida), reserva 1 ou 2 cotas e informa o pagamento. Até 2.000 VUs. |
 | `conciliacao` | F-30 a F+120 | Cada organizador, a cada 30 s, lista os informados (`listar_pessoas`) e confirma até 20 (`conciliar_pagamentos_manuais`). |
-| `fechamento` | F+5 | Confere por `ler_painel` que nenhum bolão de carga ficou `aberto`. |
+| `fechamento` | F+5 | Confere por `ler_painel` que todo bolão de carga está `fechado` ou `montado`. Qualquer outro estado reprova. |
 | `leitura` | F a F+30 | `ler_painel`, `ler_transparencia` e `/v/:codigo` (com `BASE`). Até 3.000 VUs. |
 
 Limites: RPC p95 < 800 ms e p99 < 2 s; `http_req_failed` < 0,5%; zero 5xx em
-`reservar_cotas`; erros inesperados < 0,5%; todos os bolões conferidos e nenhum aberto
-depois de F+5; checks > 99%. O "fechado com candidata até F+5" e a venda dupla são
+`reservar_cotas`; erros inesperados < 0,5% (inclui 404 em `obter_convite` e `/b`); todos os
+bolões conferidos e fechados ou montados depois de F+5; checks > 99%. O "fechado com candidata até F+5" e a venda dupla são
 medidos pelo `preparar_carga.sql` em modo verificar, com `exigir_fechados=sim` e
 `exigir_candidata=sim`. Essa verificação é a que vale.
 
@@ -112,6 +112,7 @@ Decisão: **pendente da rodada no ensaio.**
 | Data | Onde | Bolões x cotas | ESCALA | Resultado |
 |---|---|---|---|---|
 | 05/12/2026 | Supabase local (Docker), k6 em `grafana/k6` | 3 x 10 | 0,03 | Todos os limites ✓ |
+| 06/12/2026 | Supabase local (Docker), k6 em `grafana/k6` | 3 x 10 | 0,03 | Todos os limites ✓ (regras mais estritas: 404 é erro, fechamento exige `fechado`/`montado`) |
 
 Fumaça local de 05/12/2026 (prova que o script funciona, não mede capacidade):
 

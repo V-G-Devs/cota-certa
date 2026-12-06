@@ -71,4 +71,10 @@ printf "begin;\nalter table public.config_loteria disable trigger user;\n%s;\nal
 if psql_local -f "$tmp/fumaca.sql" >"$tmp/saida" 2>&1; then cat "$tmp/saida"; echo 'FALHA: fumaca aceitou beta ligado'; exit 1; fi
 grep -q 'fumaca_flags' "$tmp/saida" || { cat "$tmp/saida"; exit 1; }
 echo 'OK: fumaca sozinha rejeita beta ligado'
+# O aceite só vale vindo do portão (-v): uma configuração do ambiente (PGOPTIONS, ALTER ROLE) não conta.
+if PGOPTIONS='-c cota.aceite_abacatepay=sim' psql_local -f "$tmp/fumaca.sql" >"$tmp/saida" 2>&1; then
+  cat "$tmp/saida"; echo 'FALHA: fumaca aceitou aceite do ambiente'; exit 1
+fi
+grep -q 'fumaca_flags' "$tmp/saida" || { cat "$tmp/saida"; exit 1; }
+echo 'OK: fumaca ignora aceite do ambiente'
 echo 'PORTAO INTEGRACAO OK'

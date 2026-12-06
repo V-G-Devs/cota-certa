@@ -5,7 +5,7 @@
 //   convite_e_reserva  F-60 .. F-5    abre o convite (Edge obter_convite e, com BASE, /b/:codigo),
 //                                     reserva 1 ou 2 cotas e informa o pagamento
 //   conciliacao        F-30 .. F+120  cada organizador, a cada 30 s, confirma os pagamentos informados
-//   fechamento         F+5            confere por ler_painel que nenhum bolão de carga ficou "aberto"
+//   fechamento         F+5            confere por ler_painel que todo bolão de carga está fechado ou montado
 //   leitura            F    .. F+30   ler_painel (organizador), ler_transparencia (participante) e,
 //                                     com BASE, /v/:codigo
 // O k6 precisa ser iniciado antes de F-60*ESCALA; os cenários esperam o próprio horário.
@@ -45,7 +45,9 @@ const BOLOES = manifesto.boloes.slice(0, Number(env('BOLOES', manifesto.boloes.l
 const N = BOLOES.length;
 const P = Math.min(Number(env('PARTICIPANTES_K6', manifesto.participantes)), manifesto.participantes);
 if (!(ESCALA > 0) || N === 0 || P === 0) throw new Error('ESCALA > 0, manifesto com bolões e participantes');
-if (/service_role/.test(atob64(ANON.split('.')[1] || ''))) throw new Error('ANON_KEY e a service_role: recusado');
+if (/^sb_secret_/.test(ANON) || /service_role/.test(atob64(ANON.split('.')[1] || ''))) {
+  throw new Error('ANON_KEY e uma chave secreta (service_role/sb_secret_): recusado');
+}
 
 const F = Date.parse(manifesto.fecha_em);
 // Capacidade de reservas de 2 cotas que ainda cabem (a pré-venda já ocupou 2 * reservas_previas).
@@ -148,7 +150,10 @@ const NEGOCIO_ESPERADO = new Set([
 ]);
 const ok2xx = http.expectedStatuses({ min: 200, max: 299 });
 const rpcComRecusa = http.expectedStatuses({ min: 200, max: 299 }, 400);
-const publico = http.expectedStatuses({ min: 200, max: 299 }, 404, 429);
+// Os códigos do manifesto existem: 404 em /b ou obter_convite é erro (rota ou código errado).
+const publico = http.expectedStatuses({ min: 200, max: 299 }, 429);
+// /v de bolão ainda sem selo pode responder 404 (sem lista para verificar).
+const publicoV = http.expectedStatuses({ min: 200, max: 299 }, 404, 429);
 
 const fone = (prefixo, i) => `${prefixo}${String(i).padStart(7, '0')}`;
 
@@ -241,6 +246,18 @@ function registrar(r, nome) {
   return bom;
 }
 
+// Rota pública: 429 é limite por IP (contado à parte); fora 2xx, qualquer outro status é inesperado.
+function publicoOk(r, rota) {
+  if (r.status === 429) {
+    limitados.add(1, { rota });
+    return false;
+  }
+  const bom = r.status >= 200 && r.status < 300;
+  if (!bom) avisar(r, rota);
+  errosInesperados.add(!bom);
+  return bom;
+}
+
 const sorteio = (n) => Math.floor(Math.random() * n);
 const uuid = () =>
   'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, (c) => {
@@ -256,14 +273,15 @@ export function conviteEReserva(dados) {
   if (BASE) {
     const pg = http.get(`${BASE}/b/${b.codigo}`, { tags: { tipo: 'web', name: 'web/b' }, responseCallback: publico });
     check(pg, { '/b responde': (r) => r.status === 200 || r.status === 429 });
+    publicoOk(pg, 'web/b');
   }
   const conv = http.get(`${URL_SB}/functions/v1/obter_convite?codigo=${b.codigo}`, {
     headers: { apikey: ANON, Authorization: `Bearer ${token}` },
     tags: { tipo: 'edge', name: 'edge/obter_convite' },
     responseCallback: publico,
   });
-  if (conv.status === 429) limitados.add(1, { rota: 'obter_convite' });
-  check(conv, { 'obter_convite sem 5xx': (r) => r.status < 500 });
+  check(conv, { 'obter_convite 200': (r) => r.status === 200 || r.status === 429 });
+  publicoOk(conv, 'obter_convite');
 
   const res = rpc('reservar_cotas', {
     p_codigo: b.codigo, p_quantidade: 1 + sorteio(2), p_nome: `Participante Carga ${k + 1}`,
@@ -303,7 +321,9 @@ export function fechamento(dados) {
   check(r, { 'ler_painel 2xx': (x) => x.status === 200 });
   registrar(r, 'ler_painel');
   conferidos.add(1);
-  if (r.status !== 200 || r.json('bolao.estado') === 'aberto') abertosApos.add(1, { bolao: BOLOES[i].codigo });
+  // Depois do fechamento o bolão está fechado ou já montado; aberto, rascunho ou cancelado é falha.
+  const estado = r.status === 200 ? r.json('bolao.estado') : null;
+  if (!['fechado', 'montado'].includes(estado)) abertosApos.add(1, { bolao: BOLOES[i].codigo, estado: String(estado) });
 }
 
 export function leitura(dados) {
@@ -323,7 +343,7 @@ export function leitura(dados) {
     check(r, { 'ler_transparencia 2xx': (x) => x.status === 200 });
     registrar(r, 'ler_transparencia');
   } else {
-    const r = http.get(`${BASE}/v/${b.codigo}`, { tags: { tipo: 'web', name: 'web/v' }, responseCallback: publico });
+    const r = http.get(`${BASE}/v/${b.codigo}`, { tags: { tipo: 'web', name: 'web/v' }, responseCallback: publicoV });
     if (r.status === 429) limitados.add(1, { rota: 'v' });
     check(r, { '/v sem 5xx': (x) => x.status < 500 });
   }

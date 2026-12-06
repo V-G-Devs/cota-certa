@@ -17,8 +17,8 @@
 -- Uso típico (ensaio):
 --   psql service=cota-certa-ensaio -v confirmo_ensaio=sim -v ref_ensaio=<ref> -v dia=2026-12-17 \
 --     -v saida=$HOME/ensaio/operadores.sql -f carga/preparar_ensaio.sql
---   psql service=cota-certa-ensaio-operador-a -f $HOME/ensaio/operadores.sql
---   psql service=cota-certa-ensaio-operador-b -c "select public.publicar_configuracao('<id>', 'Conferido: ensaio geral')"
+--   psql service=cota-certa-ensaio-eq-a -f $HOME/ensaio/operadores.sql
+--   psql service=cota-certa-ensaio-eq-b -c "select public.publicar_configuracao('<id>', 'Conferido: ensaio geral')"
 \set ON_ERROR_STOP on
 \set QUIET on
 
@@ -36,8 +36,7 @@
 \endif
 \if :{?saida}
 \else
-  \echo 'informe -v saida=<arquivo fora do repositorio>'
-  \quit
+  do $saida$ begin raise exception 'carga_parametro: informe -v saida=<arquivo fora do repositorio>'; end $saida$;
 \endif
 
 select set_config('carga.confirmo', :'confirmo_ensaio', false) as _c,

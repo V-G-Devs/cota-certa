@@ -7,6 +7,13 @@
   \set teto_participantes 50
 \endif
 select set_config('cota.teto_participantes', :'teto_participantes', false) as _teto \gset
+-- Aceite escrito do AbacatePay só por -v aceite_abacatepay=sim (o portão repassa). Sempre regravado
+-- aqui: uma configuração do ambiente (PGOPTIONS, ALTER ROLE/DATABASE SET) não vale como aceite.
+\if :{?aceite_abacatepay}
+\else
+  \set aceite_abacatepay nao
+\endif
+select set_config('cota.aceite_abacatepay', :'aceite_abacatepay', false) as _aceite \gset
 do $fumaca$
 declare
   cfg public.config_loteria;
