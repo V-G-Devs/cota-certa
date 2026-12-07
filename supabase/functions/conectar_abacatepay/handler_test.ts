@@ -65,6 +65,7 @@ function deps(ap: ClienteAbacatePayFalso, porta: PortaConexao): DepsConectar {
     clienteAbacatePay: () => ap,
     urlWebhook: "https://exemplo.supabase.co/functions/v1/webhook_cota",
     gerarSegredo: () => "s".repeat(43),
+    permiteDev: true,
   };
 }
 
@@ -87,6 +88,24 @@ Deno.test("sem declaração de saque responde 400", async () => {
     deps(new ClienteAbacatePayFalso(), porta),
   );
   assertEquals([r.status, r.corpo], [400, { codigo: "declaracao_saque_obrigatoria" }]);
+});
+
+Deno.test("sem ABACATEPAY_PERMITE_DEV (produção), chave abc_dev_ é recusada antes de guardar", async () => {
+  const { porta, estado } = bancoFalso();
+  const ap = new ClienteAbacatePayFalso();
+  const r = await conectar("perfil-1", entrada, { ...deps(ap, porta), permiteDev: false });
+  assertEquals([r.status, r.corpo], [400, { codigo: "chave_de_teste_recusada" }]);
+  assertEquals(estado.conexoes.length, 0, "nada guardado no Vault");
+});
+
+Deno.test("sem ABACATEPAY_PERMITE_DEV, chave abc_prod_ segue normalmente", async () => {
+  const { porta, estado } = bancoFalso();
+  const r = await conectar("perfil-1", { ...entrada, chave: "abc_prod_chave_do_organizador_123" }, {
+    ...deps(new ClienteAbacatePayFalso(), porta),
+    permiteDev: false,
+  });
+  assertEquals(r.status, 200);
+  assertEquals(estado.conexoes[0].ambiente, "producao");
 });
 
 Deno.test("chave fora do formato abc_dev_/abc_prod_ responde chave_invalida", async () => {

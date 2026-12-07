@@ -18,6 +18,7 @@ Deno.serve((req) =>
       clienteAbacatePay: (chave) => criarClienteAbacatePay(chave),
       urlWebhook: Deno.env.get("URL_WEBHOOK_COTA")!,
       gerarSegredo: gerarSegredoWebhook,
+      permiteDev: Deno.env.get("ABACATEPAY_PERMITE_DEV") === "1",
       verificarJwt: async (jwt) => {
         const { data, error } = await servico.auth.getUser(jwt);
         return error || !data.user ? null : data.user.id;

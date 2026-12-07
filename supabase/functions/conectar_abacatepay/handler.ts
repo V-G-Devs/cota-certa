@@ -23,6 +23,9 @@ export type DepsConectar = {
   /** URL pública da Edge webhook_cota (secret URL_WEBHOOK_COTA). */
   urlWebhook: string;
   gerarSegredo(): string;
+  /** Só o local e o ensaio aceitam chave de sandbox (secret ABACATEPAY_PERMITE_DEV=1). Na produção
+   * o secret não existe: uma conexão `dev` confirmaria cotas com Pix simulado (revisão F16, E1). */
+  permiteDev: boolean;
 };
 
 const ok = (corpo: unknown): Resposta => ({ status: 200, corpo });
@@ -63,6 +66,7 @@ export async function conectar(
   }
   const ambiente = typeof chave === "string" ? ambienteDaChave(chave) : null;
   if (!ambiente || typeof chave !== "string") return erro(400, "chave_invalida");
+  if (ambiente !== "producao" && !deps.permiteDev) return erro(400, "chave_de_teste_recusada");
 
   const segredo = deps.gerarSegredo();
   let conexaoId: string;
