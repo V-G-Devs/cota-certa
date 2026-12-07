@@ -1,0 +1,45 @@
+-- Cenário comum da F16. Uso: \ir _apoio/F16_cenarios.psql (dentro de begin … rollback, depois de plan()).
+-- Inclui a F04 (concurso :concurso_teste em 2099 e segredos do Vault de teste).
+-- Perfis: :carlos organizador (termos aceitos), :bruno participante, :gava e :bia operadoras de
+-- configuração (gava = login da sessão; bia = eq_bia, membro de cota_equipe, criado na transação).
+-- testes.f16_publicar(alteracoes): proposta da gava + publicação da bia (D-13.17, mudança sensível).
+-- Dados fictícios.
+\ir F04_cenarios.psql
+select testes.criar_usuario('+5569999991601', 'Carlos Organizador') as carlos \gset
+select testes.criar_usuario('+5569999991602', 'Bruno Participante') as bruno \gset
+select testes.criar_usuario('+5569999991603', 'Gava Equipe') as gava \gset
+select testes.criar_usuario('+5569999991604', 'Bia Equipe') as bia \gset
+select testes.aceitar_documentos(:'carlos');
+select testes.aceitar_documentos(:'bruno');
+create role eq_bia login in role cota_equipe;
+grant cota_equipe to postgres with inherit true;
+insert into public.equipe_papel (perfil_id, papel, db_role, motivo)
+values (:'gava', 'configuracao', session_user::text, 'teste F16'),
+       (:'bia', 'configuracao', 'eq_bia', 'teste F16');
+
+-- Propõe como gava e publica como bia (troca de db_role, como no teste da F15) e desfaz a troca.
+create function testes.f16_publicar(p_alteracoes jsonb)
+returns uuid language plpgsql as $$
+declare
+  v_base int;
+  v_proposta uuid;
+  v_publicada uuid;
+  v_gava uuid := (select perfil_id from public.equipe_papel where db_role = session_user::text and papel = 'configuracao');
+  v_bia uuid := (select perfil_id from public.equipe_papel where db_role = 'eq_bia' and papel = 'configuracao');
+begin
+  select max(versao) into v_base from public.config_loteria where modalidade = 'megasena';
+  v_proposta := public.propor_configuracao('megasena', v_base, p_alteracoes, now(), 'teste F16');
+  update public.equipe_papel set db_role = 'eq_gava_f16' where perfil_id = v_gava and papel = 'configuracao';
+  update public.equipe_papel set db_role = session_user::text where perfil_id = v_bia and papel = 'configuracao';
+  v_publicada := public.publicar_configuracao(v_proposta, 'Conferido: teste F16');
+  update public.equipe_papel set db_role = 'eq_bia' where perfil_id = v_bia and papel = 'configuracao';
+  update public.equipe_papel set db_role = session_user::text where perfil_id = v_gava and papel = 'configuracao';
+  return v_publicada;
+end $$;
+
+-- Liga (ou desliga) o interruptor global do beta, mantendo as outras flags.
+create function testes.f16_beta(p_ligado boolean)
+returns uuid language sql as $$
+  select testes.f16_publicar(jsonb_build_object('flags',
+    jsonb_set((interno.config_atual('megasena')).flags, '{abacatepay_beta}', to_jsonb(p_ligado))));
+$$;

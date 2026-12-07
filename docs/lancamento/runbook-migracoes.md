@@ -22,11 +22,11 @@ passos externos: Gava. Nenhuma evidência de execução remota é presumida.
   privilégios da F02 sem quebrar RLS. **Novas policies devem usar
   `public.tem_papel`**, nunca o wrapper interno. Os testes F02 foram atualizados
   para o contrato mais restritivo da F17; há integração pgTAP própria na F17.
-- `public.plano` e a F16 ainda não existem nesta base. Não se cria tabela fictícia:
-  o Passe fica desligado por `interno.recurso_ligado(null, 'passe_ligado')` e pela
-  flag explícita. A fumaça detecta `plano` via `to_regclass` e bloqueia se aparecer,
-  exigindo integrar o contrato real da F16. `entrada_webhook` não é consultada
-  por esta tarefa; contadores de saúde pertencem à F17.7.
+- `public.plano` e `public.compra` existem desde a F16.1 (`1801_beta_e_passe.sql`), mas o
+  Passe fica desligado por `interno.recurso_ligado(null, 'passe_ligado')` e pela flag
+  explícita. A fumaça falha (`fumaca_plano`) se `compra` não existir ou tiver qualquer
+  linha. As migrações da F16 usam a numeração 18xx porque entram depois das 17xx já
+  aplicadas.
 - Jobs exigidos são os 19 agendamentos presentes nas migrações F03–F14 mais o
   `alerta_saude` (F17.7, a cada 5 min), incluindo estado ativo, frequência e
   banco atual. Jobs futuros da F16 devem ser acrescentados quando suas migrações

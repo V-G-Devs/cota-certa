@@ -120,8 +120,12 @@ begin
       raise exception 'fumaca_limites: % deve ser %', chave, esperado;
     end if;
   end loop;
-  if to_regclass('public.plano') is not null then
-    raise exception 'fumaca_plano: integrar contrato da F16 antes de liberar o bootstrap';
+  -- F16.1: o modelo do Passe existe, mas desligado (D-08): nenhuma compra pode existir.
+  if to_regclass('public.compra') is null then
+    raise exception 'fumaca_plano: modelo do Passe ausente (F16.1)';
+  end if;
+  if exists (select 1 from public.compra) then
+    raise exception 'fumaca_plano: compra registrada com o Passe desligado (D-08)';
   end if;
 end
 $bootstrap$;
