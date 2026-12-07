@@ -1,4 +1,5 @@
 // B03 com o beta do AbacatePay (F16.10): opção Automático só para quem está no beta.
+import 'package:cota_certa/funcionalidades/abacatepay/telas/tela_conectar_abacatepay.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -29,8 +30,9 @@ void main() {
     expect(find.byKey(const Key('b03-conectar-abacatepay')), findsOneWidget);
     await _tocar(t, 'b03-continuar');
     expect(rotaAtual(c), _rota);
+    // push: o Voltar da B04 retorna ao assistente.
     await _tocar(t, 'b03-conectar-abacatepay');
-    expect(rotaAtual(c), '/config/abacatepay');
+    expect(find.byType(TelaConectarAbacatePay), findsOneWidget);
   });
 
   testWidgets('no beta com conexão ativa: salva modo automático e mostra a taxa', (t) async {

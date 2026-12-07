@@ -2,12 +2,8 @@
 import 'package:cota_certa/funcionalidades/abacatepay/dados/abacatepay_repositorio.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 
-ConexaoAbacatePay conexao(String status, {String taxa = 'organizador'}) => ConexaoAbacatePay(
-      status: status,
-      saqueDeclaradoAusente: true,
-      taxaPolitica: taxa,
-      ambiente: 'dev',
-    );
+ConexaoAbacatePay conexao(String status, {String taxa = 'organizador'}) =>
+    ConexaoAbacatePay(status: status, saqueDeclaradoAusente: true, taxaPolitica: taxa, ambiente: 'dev');
 
 class AbacatePayFalso implements AbacatePayRepositorio {
   AbacatePayFalso({this.beta = true, this.conexaoAtual, this.statusVerificar = 'testando'});
@@ -45,6 +41,4 @@ class AbacatePayFalso implements AbacatePayRepositorio {
   }
 }
 
-List<Override> overridesAbacatePay(AbacatePayFalso repo) => [
-      abacatepayRepositorioProvider.overrideWithValue(repo),
-    ];
+List<Override> overridesAbacatePay(AbacatePayFalso repo) => [abacatepayRepositorioProvider.overrideWithValue(repo)];

@@ -148,42 +148,46 @@ class _TelaConectarAbacatePayState extends ConsumerState<TelaConectarAbacatePay>
   }
 
   List<Widget> _ativa(ConexaoAbacatePay c) => [
-        const Text('Conexão ok', key: Key('b04-ok'), style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700)),
-        const SizedBox(height: 4),
-        Text(
-          c.taxaPolitica == 'orcamento'
-              ? 'Taxa do AbacatePay: desconta do orçamento dos jogos'
-              : 'Taxa do AbacatePay: pago eu',
-        ),
-        const SizedBox(height: 16),
-        OutlinedButton(
-          key: const Key('b04-desconectar'),
-          onPressed: _enviando ? null : _desconectar,
-          child: const Text('Desconectar'),
-        ),
-      ];
+    const Text(
+      'Conexão ok',
+      key: Key('b04-ok'),
+      style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700),
+    ),
+    const SizedBox(height: 4),
+    Text(
+      c.taxaPolitica == 'orcamento'
+          ? 'Taxa do AbacatePay: desconta do orçamento dos jogos'
+          : 'Taxa do AbacatePay: pago eu',
+    ),
+    const SizedBox(height: 16),
+    OutlinedButton(
+      key: const Key('b04-desconectar'),
+      onPressed: _enviando ? null : _desconectar,
+      child: const Text('Desconectar'),
+    ),
+  ];
 
   List<Widget> _testando() => [
-        Text(
-          'Testando conexão… Pague o Pix de teste de ${formatarCentavos(_pix?.valorCt ?? valorPixTesteCt)} para você mesmo.',
-          style: const TextStyle(fontWeight: FontWeight.w600),
-        ),
-        const SizedBox(height: 8),
-        const Text(
-          'Assim que o Pix de teste cair na sua conta AbacatePay, a conexão fica ativa.',
-          style: TextStyle(fontSize: 13, color: CoresCotaCerta.textoSecundario),
-        ),
-        if (_pix != null) ...[
-          const SizedBox(height: 12),
-          SelectableText(_pix!.brCode, key: const Key('b04-pix-teste')),
-          const SizedBox(height: 8),
-          OutlinedButton.icon(
-            onPressed: () => Clipboard.setData(ClipboardData(text: _pix!.brCode)),
-            icon: const Icon(Icons.copy, size: 18),
-            label: const Text('Copiar Pix copia e cola'),
-          ),
-        ],
-      ];
+    Text(
+      'Testando conexão… Pague o Pix de teste de ${formatarCentavos(_pix?.valorCt ?? valorPixTesteCt)} para você mesmo.',
+      style: const TextStyle(fontWeight: FontWeight.w600),
+    ),
+    const SizedBox(height: 8),
+    const Text(
+      'Assim que o Pix de teste cair na sua conta AbacatePay, a conexão fica ativa.',
+      style: TextStyle(fontSize: 13, color: CoresCotaCerta.textoSecundario),
+    ),
+    if (_pix != null) ...[
+      const SizedBox(height: 12),
+      SelectableText(_pix!.brCode, key: const Key('b04-pix-teste')),
+      const SizedBox(height: 8),
+      OutlinedButton.icon(
+        onPressed: () => Clipboard.setData(ClipboardData(text: _pix!.brCode)),
+        icon: const Icon(Icons.copy, size: 18),
+        label: const Text('Copiar Pix copia e cola'),
+      ),
+    ],
+  ];
 
   List<Widget> _formulario() {
     final pode = _declarou && _chave.text.trim().isNotEmpty && !_enviando;
@@ -244,8 +248,11 @@ class _SeloBeta extends StatelessWidget {
   const _SeloBeta();
   @override
   Widget build(BuildContext context) => Container(
-        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-        decoration: BoxDecoration(color: CoresCotaCerta.esmeralda, borderRadius: BorderRadius.circular(8)),
-        child: const Text('Beta', style: TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w700)),
-      );
+    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+    decoration: BoxDecoration(color: CoresCotaCerta.esmeralda, borderRadius: BorderRadius.circular(8)),
+    child: const Text(
+      'Beta',
+      style: TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w700),
+    ),
+  );
 }

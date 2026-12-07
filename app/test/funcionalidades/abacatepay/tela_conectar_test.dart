@@ -61,8 +61,12 @@ void main() {
   });
 
   testWidgets('sem o beta a rota volta para o início', (t) async {
-    final c = await abrirAssistente(t, rota: _rota, repo: RepoFalso(),
-        overrides: overridesAbacatePay(AbacatePayFalso(beta: false)));
+    final c = await abrirAssistente(
+      t,
+      rota: _rota,
+      repo: RepoFalso(),
+      overrides: overridesAbacatePay(AbacatePayFalso(beta: false)),
+    );
     expect(rotaAtual(c), isNot(_rota));
   });
 }

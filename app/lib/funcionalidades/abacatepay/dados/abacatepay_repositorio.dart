@@ -27,11 +27,11 @@ class ConexaoAbacatePay {
   bool get testando => status == 'testando';
 
   factory ConexaoAbacatePay.deJson(Map<String, dynamic> j) => ConexaoAbacatePay(
-        status: j['status'] as String,
-        saqueDeclaradoAusente: j['saque_declarado_ausente'] == true,
-        taxaPolitica: j['taxa_politica'] as String,
-        ambiente: j['ambiente'] as String,
-      );
+    status: j['status'] as String,
+    saqueDeclaradoAusente: j['saque_declarado_ausente'] == true,
+    taxaPolitica: j['taxa_politica'] as String,
+    ambiente: j['ambiente'] as String,
+  );
 }
 
 /// Pix de teste que o organizador paga para a própria conta (D-14.1).
@@ -64,11 +64,13 @@ class AbacatePayRepositorio {
       return r is Map ? Map<String, dynamic>.from(r) : const {};
     } on FunctionException catch (e) {
       final d = e.details;
-      final codigo = d is Map && d['codigo'] is String
+      final bruto = d is Map && d['codigo'] is String
           ? d['codigo'] as String
           : d is Map && d['erro'] is String
-              ? d['erro'] as String
-              : 'erro_inesperado';
+          ? d['erro'] as String
+          : 'erro_inesperado';
+      // Nas Edges, chave_invalida é a chave da API recusada; nas RPCs é a chave Pix.
+      final codigo = bruto == 'chave_invalida' ? 'abacatepay_chave_recusada' : bruto;
       throw ErroApp(codigo, mensagemDoCodigo(codigo));
     } on ErroApp {
       rethrow;
