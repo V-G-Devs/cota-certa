@@ -7,6 +7,7 @@ import '../../../nucleo/componentes.dart';
 import '../../../nucleo/erros.dart';
 import '../../../nucleo/formatacao.dart';
 import '../../../nucleo/tema.dart';
+import '../../abacatepay/estado/abacatepay_providers.dart';
 import '../dados/modelos.dart';
 import '../estado/criar_bolao_provider.dart';
 import 'estrutura_passo.dart';
@@ -35,7 +36,7 @@ DateTime? instanteDeBrasilia(String data, String hora) {
   return local.add(const Duration(hours: 3));
 }
 
-/// B03: modo Simples, chave Pix e nome do recebedor, fechamento, Pix de teste.
+/// B03: modo (Simples; Automático só no beta do AbacatePay), chave Pix e nome do recebedor, fechamento, Pix de teste.
 class B03PagamentoTela extends ConsumerStatefulWidget {
   const B03PagamentoTela({super.key, required this.rascunhoId});
   final String rascunhoId;
@@ -50,6 +51,7 @@ class _B03PagamentoTelaState extends ConsumerState<B03PagamentoTela> {
   final _data = TextEditingController();
   final _hora = TextEditingController();
   String _tipo = 'cpf';
+  String _modo = 'simples';
   bool _preenchido = false;
   bool _salvando = false;
   String? _erro;
@@ -66,6 +68,7 @@ class _B03PagamentoTelaState extends ConsumerState<B03PagamentoTela> {
     if (_preenchido) return;
     _preenchido = true;
     _tipo = r.chavePix?.tipo ?? 'cpf';
+    _modo = r.modoPix;
     _nome.text = r.chavePix?.nomeRecebedor ?? '';
     final sp = r.fechaEm.subtract(const Duration(hours: 3));
     _data.text = '${_dois(sp.day)}/${_dois(sp.month)}/${sp.year}';
@@ -78,15 +81,15 @@ class _B03PagamentoTelaState extends ConsumerState<B03PagamentoTela> {
       _chave.text.trim().isNotEmpty ? _nome.text.trim().length >= 2 : r.chavePix != null;
 
   Map<String, Object?> _campos(RascunhoBolao r) => {
-        'modo_pix': 'simples',
-        'fecha_em': _fecha!.toIso8601String(),
-        if (_chave.text.trim().isNotEmpty) ...{
-          'chave_pix_tipo': _tipo,
-          'chave_pix': _chave.text.trim(),
-          'nome_recebedor': _nome.text.trim(),
-        } else if (r.chavePix != null && _nome.text.trim() != r.chavePix!.nomeRecebedor)
-          'nome_recebedor': _nome.text.trim(),
-      };
+    'modo_pix': _modo,
+    'fecha_em': _fecha!.toIso8601String(),
+    if (_chave.text.trim().isNotEmpty) ...{
+      'chave_pix_tipo': _tipo,
+      'chave_pix': _chave.text.trim(),
+      'nome_recebedor': _nome.text.trim(),
+    } else if (r.chavePix != null && _nome.text.trim() != r.chavePix!.nomeRecebedor)
+      'nome_recebedor': _nome.text.trim(),
+  };
 
   Future<bool> _salvar(RascunhoBolao r) async {
     setState(() {
@@ -128,16 +131,25 @@ class _B03PagamentoTelaState extends ConsumerState<B03PagamentoTela> {
 
   @override
   Widget build(BuildContext context) => ComRascunho(
-        bolaoId: widget.rascunhoId,
-        construir: (r) {
-          _preencher(r);
-          return _formulario(r);
-        },
-      );
+    bolaoId: widget.rascunhoId,
+    construir: (r) {
+      _preencher(r);
+      return _formulario(r);
+    },
+  );
+
+  Future<void> _conectarAbacatePay() async {
+    await context.push('/config/abacatepay');
+    if (mounted) ref.invalidate(minhaConexaoProvider);
+  }
 
   Widget _formulario(RascunhoBolao r) {
+    final beta = ref.watch(abacatepayBetaProvider).value ?? false;
+    final conexao = beta ? ref.watch(minhaConexaoProvider).value : null;
+    final automatico = _modo == 'automatico';
+    final conexaoAtiva = conexao?.ativa ?? false;
     final fecha = _fecha;
-    final pode = fecha != null && _chaveCompleta(r);
+    final pode = fecha != null && _chaveCompleta(r) && (!automatico || conexaoAtiva);
     final horasConciliacao = r.regras.conciliacao.inMinutes % 60 == 0
         ? '${r.regras.conciliacao.inHours}h'
         : '${r.regras.conciliacao.inMinutes} min';
@@ -154,38 +166,46 @@ class _B03PagamentoTelaState extends ConsumerState<B03PagamentoTela> {
         aoTocar: pode ? () => _continuar(r) : null,
       ),
       filhos: [
-        const FaixaAviso(
-          'O dinheiro vai direto para você por Pix. O Cota Certa não toca no dinheiro.',
-        ),
+        const FaixaAviso('O dinheiro vai direto para você por Pix. O Cota Certa não toca no dinheiro.'),
         const SizedBox(height: 12),
         if (_erro != null) ...[FaixaAviso(_erro!, tipo: TipoFaixa.erro), const SizedBox(height: 12)],
-        Container(
-          padding: const EdgeInsets.all(14),
-          decoration: BoxDecoration(
-            color: CoresCotaCerta.papel,
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: CoresCotaCerta.esmeralda, width: 1.5),
-          ),
-          child: const Row(
-            children: [
-              Icon(Icons.radio_button_checked, color: CoresCotaCerta.esmeralda),
-              SizedBox(width: 10),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text('Simples', style: TextStyle(fontWeight: FontWeight.w700)),
-                    Text('Padrão para a Virada, sem taxa'),
-                    Text(
-                      'Pix na sua chave. Você confirma cada pagamento com um toque.',
-                      style: TextStyle(fontSize: 13, color: CoresCotaCerta.textoSecundario),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
+        _OpcaoModo(
+          chave: const Key('b03-modo-simples'),
+          titulo: 'Simples',
+          subtitulo: 'Padrão para a Virada, sem taxa',
+          detalhe: 'Pix na sua chave. Você confirma cada pagamento com um toque.',
+          selecionada: !automatico,
+          aoTocar: beta ? () => setState(() => _modo = 'simples') : null,
         ),
+        if (beta || automatico) ...[
+          const SizedBox(height: 8),
+          _OpcaoModo(
+            chave: const Key('b03-modo-automatico'),
+            titulo: 'Automático · Beta',
+            subtitulo: 'Pix na sua conta AbacatePay, confirmado sozinho',
+            detalhe: 'O AbacatePay cobra uma taxa por Pix recebido.',
+            selecionada: automatico,
+            aoTocar: () => setState(() => _modo = 'automatico'),
+          ),
+        ],
+        if (automatico) ...[
+          const SizedBox(height: 8),
+          if (conexaoAtiva)
+            Text(
+              conexao!.taxaPolitica == 'orcamento'
+                  ? 'Taxa do AbacatePay: desconta do orçamento dos jogos'
+                  : 'Taxa do AbacatePay: pago eu',
+              style: const TextStyle(fontWeight: FontWeight.w600),
+            )
+          else ...[
+            const FaixaAviso('Conecte sua conta AbacatePay para usar o modo automático.', tipo: TipoFaixa.alerta),
+            TextButton(
+              key: const Key('b03-conectar-abacatepay'),
+              onPressed: _conectarAbacatePay,
+              child: const Text('Conectar AbacatePay'),
+            ),
+          ],
+        ],
         const RotuloSecao('Sua chave Pix'),
         if (r.chavePix != null) ...[
           Text('Chave atual: ${r.chavePix!.mascara}', style: const TextStyle(fontWeight: FontWeight.w600)),
@@ -221,12 +241,13 @@ class _B03PagamentoTelaState extends ConsumerState<B03PagamentoTela> {
         ),
         const FaixaAviso('A chave fica travada no bolão. Se ela mudar, todos são avisados.', tipo: TipoFaixa.alerta),
         const SizedBox(height: 8),
-        OutlinedButton.icon(
-          key: const Key('b03-pix-teste'),
-          onPressed: _salvando || !_chaveCompleta(r) ? null : () => _pixTeste(r),
-          icon: const Icon(Icons.qr_code_2, size: 18),
-          label: const Text('Fazer Pix de teste de R\$ 0,01'),
-        ),
+        if (!automatico)
+          OutlinedButton.icon(
+            key: const Key('b03-pix-teste'),
+            onPressed: _salvando || !_chaveCompleta(r) ? null : () => _pixTeste(r),
+            icon: const Icon(Icons.qr_code_2, size: 18),
+            label: const Text('Fazer Pix de teste de R\$ 0,01'),
+          ),
         const RotuloSecao('Fechamento das reservas'),
         Row(
           children: [
@@ -276,4 +297,58 @@ class _B03PagamentoTelaState extends ConsumerState<B03PagamentoTela> {
       ],
     );
   }
+}
+
+class _OpcaoModo extends StatelessWidget {
+  const _OpcaoModo({
+    required this.chave,
+    required this.titulo,
+    required this.subtitulo,
+    required this.detalhe,
+    required this.selecionada,
+    required this.aoTocar,
+  });
+  final Key chave;
+  final String titulo;
+  final String subtitulo;
+  final String detalhe;
+  final bool selecionada;
+  final VoidCallback? aoTocar;
+
+  @override
+  Widget build(BuildContext context) => InkWell(
+    key: chave,
+    onTap: aoTocar,
+    borderRadius: BorderRadius.circular(16),
+    child: Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: CoresCotaCerta.papel,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(
+          color: selecionada ? CoresCotaCerta.esmeralda : CoresCotaCerta.textoSecundario.withValues(alpha: 0.3),
+          width: selecionada ? 1.5 : 1,
+        ),
+      ),
+      child: Row(
+        children: [
+          Icon(
+            selecionada ? Icons.radio_button_checked : Icons.radio_button_unchecked,
+            color: selecionada ? CoresCotaCerta.esmeralda : CoresCotaCerta.textoSecundario,
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(titulo, style: const TextStyle(fontWeight: FontWeight.w700)),
+                Text(subtitulo),
+                Text(detalhe, style: const TextStyle(fontSize: 13, color: CoresCotaCerta.textoSecundario)),
+              ],
+            ),
+          ),
+        ],
+      ),
+    ),
+  );
 }

@@ -1,0 +1,75 @@
+-- Cenário comum da F16. Uso: \ir _apoio/F16_cenarios.psql (dentro de begin … rollback, depois de plan()).
+-- Inclui a F06 (e por ela F05 e F04: concurso :concurso_teste em 2099, segredos do Vault de teste).
+-- :b bolão aberto FIRMA26 (testes.bolao_aberto, 10 cotas de R$ 25); :carlos o organizador dele;
+-- :bruno participante (termos aceitos); :gava e :bia operadoras de
+-- configuração (gava = login da sessão; bia = eq_bia, membro de cota_equipe, criado na transação).
+-- testes.f16_publicar(alteracoes): proposta da gava + publicação da bia (D-13.17, mudança sensível).
+-- Dados fictícios.
+\ir F06_cenarios.psql
+select testes.bolao_aberto() as b \gset
+select testes.organizador(:'b') as carlos \gset
+select testes.criar_usuario('+5569999991602', 'Bruno Participante') as bruno \gset
+select testes.criar_usuario('+5569999991603', 'Gava Equipe') as gava \gset
+select testes.criar_usuario('+5569999991604', 'Bia Equipe') as bia \gset
+select testes.aceitar_documentos(:'bruno');
+create role eq_bia login in role cota_equipe;
+grant cota_equipe to postgres with inherit true;
+insert into public.equipe_papel (perfil_id, papel, db_role, motivo)
+values (:'gava', 'configuracao', session_user::text, 'teste F16'),
+       (:'bia', 'configuracao', 'eq_bia', 'teste F16');
+
+-- Propõe como gava e publica como bia (troca de db_role, como no teste da F15) e desfaz a troca.
+create function testes.f16_publicar(p_alteracoes jsonb)
+returns uuid language plpgsql as $$
+declare
+  v_base int;
+  v_proposta uuid;
+  v_publicada uuid;
+  v_gava uuid := (select perfil_id from public.equipe_papel where db_role = session_user::text and papel = 'configuracao');
+  v_bia uuid := (select perfil_id from public.equipe_papel where db_role = 'eq_bia' and papel = 'configuracao');
+begin
+  select max(versao) into v_base from public.config_loteria where modalidade = 'megasena';
+  v_proposta := public.propor_configuracao('megasena', v_base, p_alteracoes, now(), 'teste F16');
+  update public.equipe_papel set db_role = 'eq_gava_f16' where perfil_id = v_gava and papel = 'configuracao';
+  update public.equipe_papel set db_role = session_user::text where perfil_id = v_bia and papel = 'configuracao';
+  v_publicada := public.publicar_configuracao(v_proposta, 'Conferido: teste F16');
+  update public.equipe_papel set db_role = 'eq_bia' where perfil_id = v_bia and papel = 'configuracao';
+  update public.equipe_papel set db_role = session_user::text where perfil_id = v_gava and papel = 'configuracao';
+  return v_publicada;
+end $$;
+
+-- Liga (ou desliga) o interruptor global do beta, mantendo as outras flags.
+create function testes.f16_beta(p_ligado boolean)
+returns uuid language sql as $$
+  select testes.f16_publicar(jsonb_build_object('flags',
+    jsonb_set((interno.config_atual('megasena')).flags, '{abacatepay_beta}', to_jsonb(p_ligado))));
+$$;
+
+-- Liga o automático no bolão :b com uma conexão ativa de :carlos e devolve o id da conexão.
+create function testes.f16_automatico(p_bolao uuid)
+returns uuid language plpgsql as $$
+declare v_org uuid := (select organizador_id from public.bolao where id = p_bolao); v_con uuid;
+begin
+  perform testes.f16_beta(true);
+  perform interno.habilitar_beta_abacatepay(v_org, true, 'convite beta');
+  v_con := interno.guardar_conexao_abacatepay(v_org, 'dev', 'abc_dev_chave_falsa',
+    'seg_falso_32_caracteres_no_minimo', true, 'organizador');
+  perform interno.ativar_conexao_abacatepay(v_con, 'webh_1');
+  update public.bolao set modo_pix = 'automatico' where id = p_bolao;
+  update public.chave_pix_historico set conexao_id = v_con
+   where bolao_id = p_bolao and vigente_desde is not null and vigente_ate is null;
+  return v_con;
+end $$;
+
+-- Reserva p_qtd cotas para p_perfil, prepara o pagamento e registra a cobrança p_ref. Devolve o pagamento.
+create function testes.f16_pagamento_auto(p_bolao uuid, p_perfil uuid, p_qtd int, p_ref text)
+returns uuid language plpgsql as $$
+declare v_res uuid; v_pag uuid; v_con uuid;
+begin
+  v_res := testes.reservar(p_bolao, p_perfil, p_qtd);
+  v_pag := (interno.preparar_pagamento(v_res, p_perfil, 'f16-' || p_ref) ->> 'pagamento_id')::uuid;
+  select k.conexao_id into v_con from public.chave_pix_historico k
+   where k.bolao_id = p_bolao and k.vigente_desde is not null and k.vigente_ate is null;
+  perform interno.registrar_cobranca_externa(v_pag, p_ref, v_con::text, now() + interval '30 minutes', 80);
+  return v_pag;
+end $$;

@@ -15,11 +15,7 @@ import '../estado/pagamentos_providers.dart';
 /// Chave, recebedor e data vêm do servidor pela reserva (Edge `gerar_pix_cota`), nunca do link:
 /// um link montado por terceiros não consegue mostrar uma chave falsa como se fosse o alerta oficial.
 class TelaAlertaChave extends ConsumerStatefulWidget {
-  const TelaAlertaChave({
-    super.key,
-    required this.bolaoId,
-    this.reservaId,
-  });
+  const TelaAlertaChave({super.key, required this.bolaoId, this.reservaId});
 
   final String bolaoId;
   final String? reservaId;
@@ -35,7 +31,8 @@ class _TelaAlertaChaveState extends ConsumerState<TelaAlertaChave> {
   String? _erro;
 
   Future<void> _confirmarNoWhatsApp(AvisoChavePendente aviso) async {
-    final texto = 'Oi, recebi no Cota Certa o aviso de que a chave Pix do bolão mudou para '
+    final texto =
+        'Oi, recebi no Cota Certa o aviso de que a chave Pix do bolão mudou para '
         '${aviso.mascaraNova}. Foi você mesmo quem trocou?';
     try {
       await launchUrl(linkWhatsApp(texto), mode: LaunchMode.externalApplication);
@@ -73,13 +70,15 @@ class _TelaAlertaChaveState extends ConsumerState<TelaAlertaChave> {
       body: SafeArea(
         child: reservaId == null || reservaId.isEmpty
             ? _semAlerta('Abra o alerta pela sua reserva, no bolão.')
-            : ref.watch(pixCotaProvider(reservaId)).when(
-                  loading: () => const Center(child: CircularProgressIndicator()),
-                  error: (e, _) => _semAlerta(e is ErroApp ? e.mensagem : mensagemDoCodigo('erro_inesperado')),
-                  data: (pix) => pix.avisoChave == null
-                      ? _semAlerta('Não há troca de chave pendente para a sua reserva.')
-                      : _alerta(pix, pix.avisoChave!),
-                ),
+            : ref
+                  .watch(pixCotaProvider(reservaId))
+                  .when(
+                    loading: () => const Center(child: CircularProgressIndicator()),
+                    error: (e, _) => _semAlerta(e is ErroApp ? e.mensagem : mensagemDoCodigo('erro_inesperado')),
+                    data: (pix) => pix.avisoChave == null
+                        ? _semAlerta('Não há troca de chave pendente para a sua reserva.')
+                        : _alerta(pix, pix.avisoChave!),
+                  ),
       ),
     );
   }
@@ -145,9 +144,7 @@ class _TelaAlertaChaveState extends ConsumerState<TelaAlertaChave> {
           ),
           const SizedBox(height: 12),
           TextButton(
-            onPressed: () => context.push(
-              '/bolao/${widget.bolaoId}/denuncia?tipo=denuncia_troca_pix',
-            ),
+            onPressed: () => context.push('/bolao/${widget.bolaoId}/denuncia?tipo=denuncia_troca_pix'),
             child: const Text('Algo estranho? Denunciar'),
           ),
         ],

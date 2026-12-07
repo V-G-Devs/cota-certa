@@ -75,6 +75,7 @@ mutacao fumaca_interno 'grant execute on function interno.recurso_ligado(uuid,te
 mutacao fumaca_jobs "select cron.alter_job(jobid, active := false) from cron.job where jobname = 'fechar_boloes';"
 mutacao fumaca_jobs "select cron.unschedule('selar_no_limite');"
 mutacao fumaca_jobs "select cron.unschedule('alerta_saude');"
+mutacao fumaca_plano 'drop table public.compra;'
 # A parte estrutural continua valendo na restauração.
 mutacao_restauracao() { mutacao "$1" "\set contexto restauracao
 $2"; }

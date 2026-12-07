@@ -76,11 +76,7 @@ class _DialogoRegistrarDevolucaoState extends ConsumerState<DialogoRegistrarDevo
       _erro = null;
     });
     try {
-      await ref.read(pagamentosRepositorioProvider).registrarDevolucao(
-            widget.ajusteId,
-            centavos,
-            _chave,
-          );
+      await ref.read(pagamentosRepositorioProvider).registrarDevolucao(widget.ajusteId, centavos, _chave);
       if (!mounted) return;
       Navigator.of(context).pop(true);
     } on ErroApp catch (e) {
@@ -115,10 +111,7 @@ class _DialogoRegistrarDevolucaoState extends ConsumerState<DialogoRegistrarDevo
         ],
       ),
       actions: [
-        TextButton(
-          onPressed: _enviando ? null : () => Navigator.of(context).pop(false),
-          child: const Text('Cancelar'),
-        ),
+        TextButton(onPressed: _enviando ? null : () => Navigator.of(context).pop(false), child: const Text('Cancelar')),
         FilledButton(
           onPressed: _enviando ? null : _registrar,
           child: Text(_enviando ? 'Registrando...' : 'Registrar devolução'),

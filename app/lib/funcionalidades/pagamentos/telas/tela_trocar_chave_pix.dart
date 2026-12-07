@@ -9,11 +9,7 @@ import '../estado/pagamentos_providers.dart';
 /// Tela mínima "Trocar chave Pix" (`/bolao/:id/chave-pix`, D-13.7, D-13.24).
 /// Permitida apenas até o fechamento; exige confirmação forte e avisa todos os participantes.
 class TelaTrocarChavePix extends ConsumerStatefulWidget {
-  const TelaTrocarChavePix({
-    super.key,
-    required this.bolaoId,
-    this.bloqueada = false,
-  });
+  const TelaTrocarChavePix({super.key, required this.bolaoId, this.bloqueada = false});
 
   final String bolaoId;
   final bool bloqueada;
@@ -86,7 +82,9 @@ class _TelaTrocarChavePixState extends ConsumerState<TelaTrocarChavePix> {
     });
     final acao = 'alterar_recebedor:$_tipo:$chave:$nome:$motivo';
     try {
-      final res = await ref.read(pagamentosRepositorioProvider).alterarRecebedor(
+      final res = await ref
+          .read(pagamentosRepositorioProvider)
+          .alterarRecebedor(
             bolaoId: widget.bolaoId,
             tipo: _tipo,
             chave: chave,
@@ -147,9 +145,7 @@ class _TelaTrocarChavePixState extends ConsumerState<TelaTrocarChavePix> {
                 DropdownButtonFormField<String>(
                   initialValue: _tipo,
                   decoration: const InputDecoration(labelText: 'Tipo de chave'),
-                  items: [
-                    for (final t in _tipos) DropdownMenuItem(value: t.$1, child: Text(t.$2)),
-                  ],
+                  items: [for (final t in _tipos) DropdownMenuItem(value: t.$1, child: Text(t.$2))],
                   onChanged: (v) {
                     if (v != null) setState(() => _tipo = v);
                   },

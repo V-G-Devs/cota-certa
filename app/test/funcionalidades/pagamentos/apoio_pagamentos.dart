@@ -1,8 +1,11 @@
+import 'dart:async';
+
 import 'package:cota_certa/nucleo/erros.dart';
 import 'package:cota_certa/funcionalidades/pagamentos/dados/modelos.dart';
 import 'package:cota_certa/funcionalidades/pagamentos/dados/pagamentos_repositorio.dart';
 import 'package:cota_certa/funcionalidades/pagamentos/estado/pagamentos_providers.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -11,26 +14,28 @@ import '../../apoio/app_teste.dart';
 PixCota pixDeTeste({
   String pagamentoId = 'p1',
   String txid = 'FIRMA26C07',
-  String brCode =
-      '00020126360014br.gov.bcb.pix0114+5511987654321520400005303986540550.005802BR5914CARLOS A SILVA6009SAO PAULO62140510FIRMA26C07630495A1',
+  String brCode = '00020126360014br.gov.bcb.pix0114+5511987654321520400005303986540550.005802BR5914CARLOS A SILVA6009SAO PAULO62140510FIRMA26C07630495A1',
   String nome = 'Carlos A. Silva',
   String mascara = '(11) *****-4321',
   int valorCt = 5000,
   String estado = 'aguardando',
   DateTime? expiraEm,
   AvisoChavePendente? avisoChave,
-}) =>
-    PixCota(
-      pagamentoId: pagamentoId,
-      txid: txid,
-      brCode: brCode,
-      nomeRecebedor: nome,
-      mascaraChave: mascara,
-      valorCt: valorCt,
-      expiraEm: expiraEm ?? DateTime.utc(2026, 12, 29, 12),
-      estado: estado,
-      avisoChave: avisoChave,
-    );
+  String modo = 'simples',
+  String? avisoRecebedor,
+}) => PixCota(
+  modo: modo,
+  avisoRecebedor: avisoRecebedor,
+  pagamentoId: pagamentoId,
+  txid: txid,
+  brCode: brCode,
+  nomeRecebedor: nome,
+  mascaraChave: mascara,
+  valorCt: valorCt,
+  expiraEm: expiraEm ?? DateTime.utc(2026, 12, 29, 12),
+  estado: estado,
+  avisoChave: avisoChave,
+);
 
 class RepoFalso implements PagamentosRepositorio {
   RepoFalso({
@@ -41,12 +46,19 @@ class RepoFalso implements PagamentosRepositorio {
     this.erroPessoas,
     this.resultadoConciliar,
     this.erroAlterar,
-    this.textoSemPagos =
-        '3 de 10 cotas pagas no Bolão da Firma. Faltam 7 cotas e fecha em 30/12 às 18:00. Reserve ou acompanhe: https://cotacerta.app/b/FIRMA26',
-    this.textoComPagos =
-        '3 de 10 cotas pagas no Bolão da Firma. Faltam 7 cotas e fecha em 30/12 às 18:00. Já pagaram: Ana (2), Bruno (1). Reserve ou acompanhe: https://cotacerta.app/b/FIRMA26',
+    this.textoSemPagos = '3 de 10 cotas pagas no Bolão da Firma. Faltam 7 cotas e fecha em 30/12 às 18:00. Reserve ou acompanhe: https://cotacerta.app/b/FIRMA26',
+    this.textoComPagos = '3 de 10 cotas pagas no Bolão da Firma. Faltam 7 cotas e fecha em 30/12 às 18:00. Já pagaram: Ana (2), Bruno (1). Reserve ou acompanhe: https://cotacerta.app/b/FIRMA26',
     this.erroLembrete,
+    this.estadoPagamento,
+    this.resumoAbacatePay = const ResumoAbacatePay(modoPix: 'simples', recebidoCt: 0, taxasCt: 0),
   });
+
+  /// Estado lido por `estadoPagamentoReserva` (D02); null = o estado do [pix].
+  EstadoPagamento? estadoPagamento;
+  ResumoAbacatePay resumoAbacatePay;
+
+  /// Broadcast `pagamento_atualizado` simulado: o teste chama `mudancas.add(...)`.
+  final mudancas = StreamController<String>.broadcast();
 
   PixCota? pix;
   Object? erroPix;
@@ -60,8 +72,10 @@ class RepoFalso implements PagamentosRepositorio {
   Object? erroLembrete;
 
   final chamadas = <String>[];
+
   /// Chaves de idempotência recebidas em `registrarDevolucao`, na ordem.
   final chavesDevolucao = <String>[];
+
   /// Quantas chamadas de `registrarDevolucao` falham por falta de rede antes de dar certo.
   int falhasDevolucao = 0;
   List<Map<String, dynamic>> ultimoLote = const [];
@@ -95,11 +109,7 @@ class RepoFalso implements PagamentosRepositorio {
   }
 
   @override
-  Future<Map<String, dynamic>> conciliar(
-    String bolaoId,
-    List<Map<String, dynamic>> itens,
-    String chave,
-  ) async {
+  Future<Map<String, dynamic>> conciliar(String bolaoId, List<Map<String, dynamic>> itens, String chave) async {
     chamadas.add('conciliar:$bolaoId:${itens.length}');
     ultimoLote = List<Map<String, dynamic>>.from(itens);
     _registrarChave('conciliar', chave);
@@ -167,12 +177,7 @@ class RepoFalso implements PagamentosRepositorio {
   }
 
   @override
-  Future<void> transferirCota(
-    String cotaId,
-    String novoParticipanteId,
-    String motivo,
-    String chave,
-  ) async {
+  Future<void> transferirCota(String cotaId, String novoParticipanteId, String motivo, String chave) async {
     chamadas.add('transferir:$cotaId:$novoParticipanteId');
     _registrarChave('transferir', chave);
   }
@@ -181,7 +186,13 @@ class RepoFalso implements PagamentosRepositorio {
   Future<Map<String, dynamic>> listarPessoas(String bolaoId, {String filtro = 'todos'}) async {
     chamadas.add('listarPessoas:$bolaoId:$filtro');
     if (erroPessoas != null) throw erroPessoas!;
-    final base = pessoas ?? {'visao': 'membro', 'resumo': {'cotas_pagas': 0, 'total_cotas': 10}, 'pagos': []};
+    final base =
+        pessoas ??
+        {
+          'visao': 'membro',
+          'resumo': {'cotas_pagas': 0, 'total_cotas': 10},
+          'pagos': [],
+        };
     if (base['visao'] == 'organizador' && filtro != 'todos') {
       final todas = List<Map<String, dynamic>>.from(base['pessoas'] as List);
       final filtradas = todas.where((p) {
@@ -201,6 +212,21 @@ class RepoFalso implements PagamentosRepositorio {
   }
 
   @override
+  Future<EstadoPagamento> estadoPagamentoReserva(String reservaId) async {
+    chamadas.add('estadoPagamento:$reservaId');
+    return estadoPagamento ?? EstadoPagamento(estado: (pix ?? pixDeTeste()).estado);
+  }
+
+  @override
+  Stream<String> mudancasPagamento(String bolaoId) => mudancas.stream;
+
+  @override
+  Future<ResumoAbacatePay> lerResumoAbacatePay(String bolaoId) async {
+    chamadas.add('resumoAbacatePay:$bolaoId');
+    return resumoAbacatePay;
+  }
+
+  @override
   Future<String> gerarTextoLembrete(String bolaoId, {bool incluirPagos = false}) async {
     chamadas.add('lembrete:$bolaoId:$incluirPagos');
     if (erroLembrete != null) throw erroLembrete!;
@@ -212,6 +238,7 @@ Future<ProviderContainer> abrirPagamentos(
   WidgetTester t, {
   required String rota,
   required RepoFalso repo,
+  List<Override> extras = const [],
 }) async {
   t.view.physicalSize = const Size(1080, 2600);
   t.view.devicePixelRatio = 2.5;
@@ -222,6 +249,7 @@ Future<ProviderContainer> abrirPagamentos(
     overrides: [
       ...overridesDeConta(sessao: sessaoDeTeste(), conta: contaDeTeste()),
       pagamentosRepositorioProvider.overrideWithValue(repo),
+      ...extras,
     ],
   );
 }

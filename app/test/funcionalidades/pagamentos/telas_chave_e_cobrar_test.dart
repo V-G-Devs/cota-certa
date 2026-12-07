@@ -68,10 +68,7 @@ void main() {
     await abrirPagamentos(t, rota: '/bolao/b1/chave-pix', repo: repo);
     await t.pumpAndSettle();
 
-    expect(
-      find.text('Todos os participantes serão avisados agora com o alerta de troca de chave.'),
-      findsOneWidget,
-    );
+    expect(find.text('Todos os participantes serão avisados agora com o alerta de troca de chave.'), findsOneWidget);
 
     await t.enterText(find.byKey(const Key('campo_chave')), 'carlos@email.com');
     await t.enterText(find.byKey(const Key('campo_confirmar_chave')), 'carlos@email.com');

@@ -11,14 +11,12 @@ import '../../../nucleo/relogio.dart';
 import '../../../nucleo/tema.dart';
 import '../dados/modelos.dart';
 import '../estado/pagamentos_providers.dart';
+import 'tela_pix_automatico.dart';
 
-/// Tela D01 — Pague sua cota no modo simples (`/bolao/:id/pix/:reservaId`).
+/// Tela D01 — Pague sua cota no modo simples (`/bolao/:id/pix/:reservaId`). No automático (F16.11)
+/// a mesma rota abre a D02 ([TelaPixAutomatico]).
 class TelaPixSimples extends ConsumerWidget {
-  const TelaPixSimples({
-    super.key,
-    required this.bolaoId,
-    required this.reservaId,
-  });
+  const TelaPixSimples({super.key, required this.bolaoId, required this.reservaId});
 
   final String bolaoId;
   final String reservaId;
@@ -26,20 +24,16 @@ class TelaPixSimples extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final estadoPix = ref.watch(pixCotaProvider(reservaId));
-    return _CorpoPixSimples(
-      bolaoId: bolaoId,
-      reservaId: reservaId,
-      estadoPix: estadoPix,
-    );
+    final pix = estadoPix.value;
+    if (pix != null && pix.modo == 'automatico') {
+      return TelaPixAutomatico(bolaoId: bolaoId, reservaId: reservaId, pix: pix);
+    }
+    return _CorpoPixSimples(bolaoId: bolaoId, reservaId: reservaId, estadoPix: estadoPix);
   }
 }
 
 class _CorpoPixSimples extends ConsumerStatefulWidget {
-  const _CorpoPixSimples({
-    required this.bolaoId,
-    required this.reservaId,
-    required this.estadoPix,
-  });
+  const _CorpoPixSimples({required this.bolaoId, required this.reservaId, required this.estadoPix});
 
   final String bolaoId;
   final String reservaId;
@@ -158,11 +152,7 @@ class _CorpoPixSimplesState extends ConsumerState<_CorpoPixSimples> {
     final motivo = _motivoDesistencia.text.trim();
     final acao = 'desistir:${widget.reservaId}:$motivo';
     try {
-      await ref.read(pagamentosRepositorioProvider).registrarDesistencia(
-            widget.reservaId,
-            motivo,
-            _chaves.para(acao),
-          );
+      await ref.read(pagamentosRepositorioProvider).registrarDesistencia(widget.reservaId, motivo, _chaves.para(acao));
       _chaves.concluir(acao);
       if (!mounted) return;
       context.go('/inicio');
@@ -187,9 +177,7 @@ class _CorpoPixSimplesState extends ConsumerState<_CorpoPixSimples> {
               onSelected: (v) {
                 if (v == 'desistir') _desistir();
               },
-              itemBuilder: (_) => const [
-                PopupMenuItem(value: 'desistir', child: Text('Desistir da reserva')),
-              ],
+              itemBuilder: (_) => const [PopupMenuItem(value: 'desistir', child: Text('Desistir da reserva'))],
             ),
         ],
       ),
@@ -205,6 +193,15 @@ class _CorpoPixSimplesState extends ConsumerState<_CorpoPixSimples> {
                 mensagem: 'Sua reserva de 48h venceu e a cota voltou para o bolão',
                 acaoRotulo: 'Reservar novamente',
                 aoClicar: () => context.go('/inicio'),
+              );
+            }
+            // Só o modo automático (F16) falha por conexão ou provedor: quem resolve é o organizador.
+            if (codigo == 'conexao_inativa' || codigo == 'abacatepay_indisponivel') {
+              return _blocoErro(
+                titulo: 'Pix indisponível',
+                mensagem: 'Não foi possível gerar o Pix agora. Fale com o organizador.',
+                acaoRotulo: 'Tentar de novo',
+                aoClicar: () => ref.invalidate(pixCotaProvider(widget.reservaId)),
               );
             }
             return _blocoErro(
@@ -280,10 +277,7 @@ class _CorpoPixSimplesState extends ConsumerState<_CorpoPixSimples> {
                                 const SizedBox(height: 2),
                                 Text(pix.mascaraChave, style: const TextStyle(color: CoresCotaCerta.textoSecundario)),
                                 const SizedBox(height: 8),
-                                const Text(
-                                  _avisoRecebedor,
-                                  style: TextStyle(fontWeight: FontWeight.w500),
-                                ),
+                                const Text(_avisoRecebedor, style: TextStyle(fontWeight: FontWeight.w500)),
                               ],
                             ),
                           ),
@@ -319,11 +313,7 @@ class _CorpoPixSimplesState extends ConsumerState<_CorpoPixSimples> {
                                 borderRadius: BorderRadius.circular(16),
                                 border: Border.all(color: CoresCotaCerta.linha),
                               ),
-                              child: QrImageView(
-                                data: pix.brCode,
-                                size: 220,
-                                backgroundColor: CoresCotaCerta.papel,
-                              ),
+                              child: QrImageView(data: pix.brCode, size: 220, backgroundColor: CoresCotaCerta.papel),
                             ),
                           ),
                           const SizedBox(height: 16),

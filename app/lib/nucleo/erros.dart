@@ -68,8 +68,7 @@ const Map<String, String> _mensagens = {
   'arrecadacao_insuficiente': 'Com esses valores não dá para comprar nem um jogo.',
   'fechamento_no_passado': 'Escolha um horário de fechamento no futuro.',
   'fechamento_apos_maximo': 'O fechamento passou do horário máximo.',
-  'selo_apos_abertura_lotericas':
-      'Com esse fechamento, o selo automático cairia depois da abertura das lotéricas.',
+  'selo_apos_abertura_lotericas': 'Com esse fechamento, o selo automático cairia depois da abertura das lotéricas.',
   'chave_pix_invalida': 'Chave Pix inválida para o tipo escolhido.',
   'chave_pix_ausente': 'Informe a chave Pix antes de publicar.',
   'nome_recebedor_invalido': 'Informe o nome de quem recebe, como aparece no banco.',
@@ -216,6 +215,17 @@ const Map<String, String> _mensagens = {
   'organizador_suspenso':
       'Sua conta de organizador está pausada pela equipe do Cota Certa. '
       'Responda pelo protocolo para pedir revisão.',
+  // F16: beta do AbacatePay
+  'conexao_inativa': 'Conecte sua conta AbacatePay e pague o Pix de teste antes de publicar no automático.',
+  'conexao_ausente': 'Você ainda não conectou uma conta AbacatePay.',
+  'conexao_em_andamento': 'A conexão com o AbacatePay ainda está em teste. Pague o Pix de teste ou desconecte.',
+  'declaracao_saque_obrigatoria': 'Confirme que a chave não tem permissão de saque nem de envio de Pix.',
+  'abacatepay_indisponivel': 'O AbacatePay não respondeu. Tente de novo em alguns minutos.',
+  'abacatepay_recusou': 'O AbacatePay recusou o pedido. Confira sua conta e tente de novo.',
+  'abacatepay_chave_recusada': 'O AbacatePay não aceitou essa chave. Confira se copiou a chave inteira.',
+  'recurso_desligado': 'Este recurso está desligado no momento.',
+  'permissao_cobranca_faltando': 'A chave precisa da permissão de criar e ler cobrança Pix.',
+  'permissao_webhook_faltando': 'A chave precisa da permissão de criar webhook.',
 };
 
 String mensagemDoCodigo(String codigo) => _mensagens[codigo] ?? _generica;
@@ -227,6 +237,8 @@ bool codigoConhecido(String codigo) => _mensagens.containsKey(codigo);
 /// Qualquer outro erro do Postgres vira `erro_inesperado`, sem expor o texto cru.
 ErroApp erroDePostgrest(PostgrestException e) {
   final codigo = e.code == 'P0001' ? e.message : 'erro_inesperado';
-  final detalhe = e.code == 'P0001' && e.details is String && (e.details as String).isNotEmpty ? e.details as String : null;
+  final detalhe = e.code == 'P0001' && e.details is String && (e.details as String).isNotEmpty
+      ? e.details as String
+      : null;
   return ErroApp(codigo, mensagemDoCodigo(codigo), detalhe: detalhe);
 }

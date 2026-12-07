@@ -7,14 +7,11 @@ void main() {
   test('informarPagamento chama informar_pagamento com p_reserva_id e devolve estado', () async {
     String? nomeChamado;
     Map<String, dynamic>? paramsChamados;
-    final repo = PagamentosRepositorio(
-      (nome, params) async {
-        nomeChamado = nome;
-        paramsChamados = params;
-        return {'pagamento_id': 'p1', 'estado': 'informado', 'informado_em': '2026-12-28T12:00:00Z'};
-      },
-      (_, _) async => throw UnimplementedError(),
-    );
+    final repo = PagamentosRepositorio((nome, params) async {
+      nomeChamado = nome;
+      paramsChamados = params;
+      return {'pagamento_id': 'p1', 'estado': 'informado', 'informado_em': '2026-12-28T12:00:00Z'};
+    }, (_, _) async => throw UnimplementedError());
 
     final estado = await repo.informarPagamento('r1');
     expect(nomeChamado, 'informar_pagamento');
@@ -30,9 +27,7 @@ void main() {
 
     expect(
       () => repo.informarPagamento('r1'),
-      throwsA(
-        isA<ErroApp>().having((e) => e.codigo, 'codigo', 'prazo_conciliacao_encerrado'),
-      ),
+      throwsA(isA<ErroApp>().having((e) => e.codigo, 'codigo', 'prazo_conciliacao_encerrado')),
     );
   });
 
