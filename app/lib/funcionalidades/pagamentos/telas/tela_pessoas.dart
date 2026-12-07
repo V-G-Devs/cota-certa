@@ -57,6 +57,7 @@ class _CorpoTelaPessoasState extends ConsumerState<_CorpoTelaPessoas> {
     for (final f in _filtros) {
       ref.invalidate(pessoasProvider((bolaoId: widget.bolaoId, filtro: f.$1)));
     }
+    ref.invalidate(resumoAbacatePayProvider(widget.bolaoId));
   }
 
   Future<void> _enviarConciliacao(List<Map<String, dynamic>> itens) async {
@@ -67,11 +68,7 @@ class _CorpoTelaPessoasState extends ConsumerState<_CorpoTelaPessoas> {
     });
     final acao = 'conciliar:${jsonEncode(itens)}';
     try {
-      final res = await ref.read(pagamentosRepositorioProvider).conciliar(
-            widget.bolaoId,
-            itens,
-            _chaves.para(acao),
-          );
+      final res = await ref.read(pagamentosRepositorioProvider).conciliar(widget.bolaoId, itens, _chaves.para(acao));
       _chaves.concluir(acao);
       final resultados = List<Map<String, dynamic>>.from(
         (res['itens'] as List? ?? const []).map((e) => Map<String, dynamic>.from(e as Map)),
@@ -152,10 +149,7 @@ class _CorpoTelaPessoasState extends ConsumerState<_CorpoTelaPessoas> {
     ]);
   }
 
-  Future<void> _abrirTransferencia(
-    Map<String, dynamic> pessoa,
-    List<Map<String, dynamic>> todasPessoas,
-  ) async {
+  Future<void> _abrirTransferencia(Map<String, dynamic> pessoa, List<Map<String, dynamic>> todasPessoas) async {
     final numeros = List<int>.from((pessoa['cotas'] as List? ?? const []).map((e) => (e as num).toInt()));
     final ids = List<String>.from((pessoa['cota_ids'] as List? ?? const []).map((e) => e.toString()));
     final cotas = [
@@ -205,16 +199,16 @@ class _CorpoTelaPessoasState extends ConsumerState<_CorpoTelaPessoas> {
   }
 
   (String, Color) _seloEstado(String estado) => switch (estado) {
-        'pago' => ('Pago', CoresCotaCerta.esmeralda),
-        'dinheiro' => ('Em dinheiro', CoresCotaCerta.esmeralda),
-        'autodeclarada' => ('Autodeclarada', CoresCotaCerta.azul),
-        'informado' => ('Informado', CoresCotaCerta.ouro),
-        'divergente' => ('Divergente', CoresCotaCerta.vermelho),
-        'verificacao_pendente' => ('Verificação pendente', CoresCotaCerta.vermelho),
-        'nao_localizado' => ('Não localizado', CoresCotaCerta.vermelho),
-        'desistente' => ('Desistente', CoresCotaCerta.textoSecundario),
-        _ => ('Reservada', CoresCotaCerta.textoSecundario),
-      };
+    'pago' => ('Pago', CoresCotaCerta.esmeralda),
+    'dinheiro' => ('Em dinheiro', CoresCotaCerta.esmeralda),
+    'autodeclarada' => ('Autodeclarada', CoresCotaCerta.azul),
+    'informado' => ('Informado', CoresCotaCerta.ouro),
+    'divergente' => ('Divergente', CoresCotaCerta.vermelho),
+    'verificacao_pendente' => ('Verificação pendente', CoresCotaCerta.vermelho),
+    'nao_localizado' => ('Não localizado', CoresCotaCerta.vermelho),
+    'desistente' => ('Desistente', CoresCotaCerta.textoSecundario),
+    _ => ('Reservada', CoresCotaCerta.textoSecundario),
+  };
 
   @override
   Widget build(BuildContext context) {
@@ -286,6 +280,51 @@ class _CorpoTelaPessoasState extends ConsumerState<_CorpoTelaPessoas> {
     );
   }
 
+  /// F16.11: no modo automático, faixa, recebido menos taxas (soma dos confirmados, não o saldo real)
+  /// e alerta de webhook sem resposta. No simples, nada.
+  List<Widget> _blocoAbacatePay() {
+    final r = ref.watch(resumoAbacatePayProvider(widget.bolaoId)).value;
+    if (r == null || !r.automatico) return const [];
+    return [
+      Container(
+        padding: const EdgeInsets.all(12),
+        decoration: BoxDecoration(
+          color: CoresCotaCerta.esmeralda.withValues(alpha: 0.12),
+          borderRadius: BorderRadius.circular(12),
+        ),
+        child: const Text(
+          'Pagamentos confirmados automaticamente pelo seu AbacatePay',
+          style: TextStyle(fontWeight: FontWeight.w600),
+        ),
+      ),
+      const SizedBox(height: 8),
+      Card(
+        child: Padding(
+          padding: const EdgeInsets.all(14),
+          child: Text(
+            'Recebido pelo AbacatePay: ${formatarCentavos(r.recebidoCt)} − taxas ${formatarCentavos(r.taxasCt)}',
+            style: const TextStyle(fontWeight: FontWeight.w600),
+          ),
+        ),
+      ),
+      if (r.webhookSemRespostaMin != null) ...[
+        const SizedBox(height: 8),
+        Container(
+          padding: const EdgeInsets.all(12),
+          decoration: BoxDecoration(
+            color: CoresCotaCerta.vermelho.withValues(alpha: 0.1),
+            borderRadius: BorderRadius.circular(12),
+          ),
+          child: Text(
+            'Webhook sem resposta há ${r.webhookSemRespostaMin} min',
+            style: const TextStyle(color: CoresCotaCerta.vermelho, fontWeight: FontWeight.w600),
+          ),
+        ),
+      ],
+      const SizedBox(height: 8),
+    ];
+  }
+
   Widget _visaoOrganizador(BuildContext context, Map<String, dynamic> mapa) {
     final resumo = Map<String, dynamic>.from(mapa['resumo'] as Map);
     final pagas = (resumo['cotas_pagas'] as num).toInt();
@@ -309,6 +348,7 @@ class _CorpoTelaPessoasState extends ConsumerState<_CorpoTelaPessoas> {
                 style: Theme.of(context).textTheme.titleMedium,
               ),
               const SizedBox(height: 8),
+              ..._blocoAbacatePay(),
               if (informados > 0)
                 Container(
                   padding: const EdgeInsets.all(12),
@@ -317,9 +357,7 @@ class _CorpoTelaPessoasState extends ConsumerState<_CorpoTelaPessoas> {
                     borderRadius: BorderRadius.circular(12),
                   ),
                   child: Text(
-                    informados == 1
-                        ? 'Confirme 1 pagamento informado'
-                        : 'Confirme $informados pagamentos informados',
+                    informados == 1 ? 'Confirme 1 pagamento informado' : 'Confirme $informados pagamentos informados',
                     style: const TextStyle(fontWeight: FontWeight.w600),
                   ),
                 ),
@@ -359,8 +397,8 @@ class _CorpoTelaPessoasState extends ConsumerState<_CorpoTelaPessoas> {
                   onPressed: _enviando
                       ? null
                       : () => _enviarConciliacao([
-                            for (final rId in _selecionadas) {'reserva_id': rId, 'decisao': 'confirmar'},
-                          ]),
+                          for (final rId in _selecionadas) {'reserva_id': rId, 'decisao': 'confirmar'},
+                        ]),
                   child: const Text('Confirmar selecionados'),
                 ),
                 const SizedBox(height: 12),
@@ -392,11 +430,7 @@ class _CorpoTelaPessoasState extends ConsumerState<_CorpoTelaPessoas> {
     );
   }
 
-  Widget _cardPessoa(
-    BuildContext context,
-    Map<String, dynamic> p,
-    List<Map<String, dynamic>> todasPessoas,
-  ) {
+  Widget _cardPessoa(BuildContext context, Map<String, dynamic> p, List<Map<String, dynamic>> todasPessoas) {
     final reservaId = p['reserva_id'] as String;
     final nome = (p['nome_curto'] as String?) ?? '';
     final telefone = p['telefone'] as String?;
@@ -449,7 +483,10 @@ class _CorpoTelaPessoasState extends ConsumerState<_CorpoTelaPessoas> {
                     color: corEstado.withValues(alpha: 0.15),
                     borderRadius: BorderRadius.circular(12),
                   ),
-                  child: Text(rotuloEstado, style: TextStyle(color: corEstado, fontWeight: FontWeight.w600)),
+                  child: Text(
+                    rotuloEstado,
+                    style: TextStyle(color: corEstado, fontWeight: FontWeight.w600),
+                  ),
                 ),
               ],
             ),
@@ -472,8 +509,8 @@ class _CorpoTelaPessoasState extends ConsumerState<_CorpoTelaPessoas> {
                     onPressed: _enviando
                         ? null
                         : () => _enviarConciliacao([
-                              {'reserva_id': reservaId, 'decisao': 'confirmar'},
-                            ]),
+                            {'reserva_id': reservaId, 'decisao': 'confirmar'},
+                          ]),
                     child: const Text('Confirmar'),
                   ),
                 if (estado == 'informado' || estado == 'verificacao_pendente')
@@ -481,8 +518,8 @@ class _CorpoTelaPessoasState extends ConsumerState<_CorpoTelaPessoas> {
                     onPressed: _enviando
                         ? null
                         : () => _enviarConciliacao([
-                              {'reserva_id': reservaId, 'decisao': 'nao_encontrei'},
-                            ]),
+                            {'reserva_id': reservaId, 'decisao': 'nao_encontrei'},
+                          ]),
                     child: const Text('Não encontrei'),
                   ),
                 if (estado == 'informado' || estado == 'reservada')
@@ -495,8 +532,8 @@ class _CorpoTelaPessoasState extends ConsumerState<_CorpoTelaPessoas> {
                     onPressed: _enviando
                         ? null
                         : () => _enviarConciliacao([
-                              {'reserva_id': reservaId, 'decisao': 'confirmar', 'meio': 'dinheiro'},
-                            ]),
+                            {'reserva_id': reservaId, 'decisao': 'confirmar', 'meio': 'dinheiro'},
+                          ]),
                     child: const Text('Marcar como pago em dinheiro'),
                   ),
                 if (podeConfirmar && ehOrg)
@@ -504,8 +541,8 @@ class _CorpoTelaPessoasState extends ConsumerState<_CorpoTelaPessoas> {
                     onPressed: _enviando
                         ? null
                         : () => _enviarConciliacao([
-                              {'reserva_id': reservaId, 'decisao': 'confirmar', 'meio': 'autodeclarado'},
-                            ]),
+                            {'reserva_id': reservaId, 'decisao': 'confirmar', 'meio': 'autodeclarado'},
+                          ]),
                     child: const Text('Marcar minhas cotas'),
                   ),
                 if (ehPago) ...[
@@ -513,8 +550,8 @@ class _CorpoTelaPessoasState extends ConsumerState<_CorpoTelaPessoas> {
                     onPressed: _enviando
                         ? null
                         : () => _enviarConciliacao([
-                              {'reserva_id': reservaId, 'decisao': 'desfazer'},
-                            ]),
+                            {'reserva_id': reservaId, 'decisao': 'desfazer'},
+                          ]),
                     child: const Text('Desfazer confirmação'),
                   ),
                   OutlinedButton(

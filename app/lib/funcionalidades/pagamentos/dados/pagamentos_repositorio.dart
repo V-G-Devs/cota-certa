@@ -7,12 +7,29 @@ import 'modelos.dart';
 /// Chamada bruta à Edge `gerar_pix_cota`, injetável em testes.
 typedef EdgePixCota = Future<Map<String, dynamic>> Function(String reservaId, String chaveRepeticao);
 
-/// Repositório de pagamentos do modo simples (F06.2–F06.10).
+/// Assinatura do Broadcast `pagamento_atualizado` do canal privado `bolao:<id>`: emite o pagamento_id.
+typedef OuvirPagamentos = Stream<String> Function(String bolaoId);
+
+/// Repositório de pagamentos (F06.2–F06.10; F16.11 no automático).
 class PagamentosRepositorio {
-  PagamentosRepositorio(this._rpc, this._edgePix);
+  PagamentosRepositorio(this._rpc, this._edgePix, [this._ouvir]);
 
   final RpcBruta _rpc;
   final EdgePixCota _edgePix;
+  final OuvirPagamentos? _ouvir;
+
+  /// Sem Realtime (testes, sem Supabase), não emite: a D02 relê por tempo.
+  Stream<String> mudancasPagamento(String bolaoId) => _ouvir?.call(bolaoId) ?? const Stream.empty();
+
+  Future<EstadoPagamento> estadoPagamentoReserva(String reservaId) async {
+    final r = await _chamar('estado_pagamento_reserva', {'p_reserva_id': reservaId});
+    return EstadoPagamento.fromJson(Map<String, dynamic>.from(r as Map));
+  }
+
+  Future<ResumoAbacatePay> lerResumoAbacatePay(String bolaoId) async {
+    final r = await _chamar('resumo_abacatepay_bolao', {'p_bolao_id': bolaoId});
+    return ResumoAbacatePay.fromJson(Map<String, dynamic>.from(r as Map));
+  }
 
   Future<dynamic> _chamar(String nome, Map<String, dynamic> params) async {
     try {
@@ -32,9 +49,7 @@ class PagamentosRepositorio {
       return PixCota.fromJson(dados);
     } on FunctionException catch (e) {
       final detalhes = e.details;
-      final codigo = detalhes is Map && detalhes['codigo'] is String
-          ? detalhes['codigo'] as String
-          : 'erro_inesperado';
+      final codigo = detalhes is Map && detalhes['codigo'] is String ? detalhes['codigo'] as String : 'erro_inesperado';
       throw ErroApp(codigo, mensagemDoCodigo(codigo));
     } on PostgrestException catch (e) {
       throw erroDePostgrest(e);
@@ -50,11 +65,7 @@ class PagamentosRepositorio {
     return (r as Map)['estado'] as String;
   }
 
-  Future<Map<String, dynamic>> conciliar(
-    String bolaoId,
-    List<Map<String, dynamic>> itens,
-    String chave,
-  ) async {
+  Future<Map<String, dynamic>> conciliar(String bolaoId, List<Map<String, dynamic>> itens, String chave) async {
     final r = await _chamar('conciliar_pagamentos_manuais', {
       'p_bolao_id': bolaoId,
       'p_itens': itens,
@@ -64,10 +75,7 @@ class PagamentosRepositorio {
   }
 
   Future<void> confirmarAvisoPix(String bolaoId, String versaoId) async {
-    await _chamar('confirmar_aviso_pix', {
-      'p_bolao_id': bolaoId,
-      'p_versao_chave_id': versaoId,
-    });
+    await _chamar('confirmar_aviso_pix', {'p_bolao_id': bolaoId, 'p_versao_chave_id': versaoId});
   }
 
   Future<Map<String, dynamic>> alterarRecebedor({
@@ -90,11 +98,7 @@ class PagamentosRepositorio {
   }
 
   Future<void> registrarDesistencia(String reservaId, String motivo, String chave) async {
-    await _chamar('registrar_desistencia', {
-      'p_reserva_id': reservaId,
-      'p_motivo': motivo,
-      'p_chave': chave,
-    });
+    await _chamar('registrar_desistencia', {'p_reserva_id': reservaId, 'p_motivo': motivo, 'p_chave': chave});
   }
 
   Future<Map<String, dynamic>> registrarDevolucao(
@@ -112,12 +116,7 @@ class PagamentosRepositorio {
     return Map<String, dynamic>.from(r as Map);
   }
 
-  Future<void> transferirCota(
-    String cotaId,
-    String novoParticipanteId,
-    String motivo,
-    String chave,
-  ) async {
+  Future<void> transferirCota(String cotaId, String novoParticipanteId, String motivo, String chave) async {
     await _chamar('transferir_cota', {
       'p_cota_id': cotaId,
       'p_novo_participante_id': novoParticipanteId,
@@ -127,18 +126,12 @@ class PagamentosRepositorio {
   }
 
   Future<Map<String, dynamic>> listarPessoas(String bolaoId, {String filtro = 'todos'}) async {
-    final r = await _chamar('listar_pessoas', {
-      'p_bolao_id': bolaoId,
-      'p_filtro': filtro,
-    });
+    final r = await _chamar('listar_pessoas', {'p_bolao_id': bolaoId, 'p_filtro': filtro});
     return Map<String, dynamic>.from(r as Map);
   }
 
   Future<String> gerarTextoLembrete(String bolaoId, {bool incluirPagos = false}) async {
-    final r = await _chamar('gerar_texto_lembrete', {
-      'p_bolao_id': bolaoId,
-      'p_incluir_pagos': incluirPagos,
-    });
+    final r = await _chamar('gerar_texto_lembrete', {'p_bolao_id': bolaoId, 'p_incluir_pagos': incluirPagos});
     return r as String;
   }
 }

@@ -136,15 +136,9 @@ class _TelaCobrarGrupoState extends ConsumerState<TelaCobrarGrupo> {
                         Text(_erro!, style: const TextStyle(color: CoresCotaCerta.vermelho)),
                       ],
                       const SizedBox(height: 16),
-                      FilledButton(
-                        onPressed: _enviarWhatsApp,
-                        child: const Text('Enviar no WhatsApp'),
-                      ),
+                      FilledButton(onPressed: _enviarWhatsApp, child: const Text('Enviar no WhatsApp')),
                       const SizedBox(height: 12),
-                      OutlinedButton(
-                        onPressed: _copiar,
-                        child: Text(_copiado ? 'Texto copiado' : 'Copiar texto'),
-                      ),
+                      OutlinedButton(onPressed: _copiar, child: Text(_copiado ? 'Texto copiado' : 'Copiar texto')),
                     ],
                   ],
                 ),

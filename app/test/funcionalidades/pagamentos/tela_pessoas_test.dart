@@ -6,60 +6,55 @@ import 'package:material_ui/material_ui.dart';
 import 'apoio_pagamentos.dart';
 
 Map<String, dynamic> pessoasOrganizador({List<String> informados = const ['r1', 'r2']}) => {
-      'visao': 'organizador',
-      'resumo': {
-        'cotas_pagas': 2,
-        'total_cotas': 10,
-        'valor_pago_ct': 5000,
-        'informados': informados.length,
+  'visao': 'organizador',
+  'resumo': {'cotas_pagas': 2, 'total_cotas': 10, 'valor_pago_ct': 5000, 'informados': informados.length},
+  'pessoas': [
+    for (var i = 0; i < informados.length; i++)
+      {
+        'participante_id': 'part_$i',
+        'reserva_id': informados[i],
+        'nome_curto': i == 0 ? 'Ana' : 'Bruno',
+        'telefone': '+551198765000$i',
+        'cotas': [i + 1],
+        'cota_ids': ['c_$i'],
+        'eh_organizador': false,
+        'valor_ct': 2500,
+        'txid': 'FIRMA26C0${i + 1}',
+        'estado_exibicao': 'informado',
+        'meio': 'pix_chave',
+        'expira_em': '2026-12-30T21:00:00Z',
+        'possivel_chave_antiga': i == 0,
+        'mascara_chave_antiga': i == 0 ? '(11) *****-4321' : null,
+        'ajuste_pendente_id': null,
       },
-      'pessoas': [
-        for (var i = 0; i < informados.length; i++)
-          {
-            'participante_id': 'part_$i',
-            'reserva_id': informados[i],
-            'nome_curto': i == 0 ? 'Ana' : 'Bruno',
-            'telefone': '+551198765000$i',
-            'cotas': [i + 1],
-            'cota_ids': ['c_$i'],
-            'eh_organizador': false,
-            'valor_ct': 2500,
-            'txid': 'FIRMA26C0${i + 1}',
-            'estado_exibicao': 'informado',
-            'meio': 'pix_chave',
-            'expira_em': '2026-12-30T21:00:00Z',
-            'possivel_chave_antiga': i == 0,
-            'mascara_chave_antiga': i == 0 ? '(11) *****-4321' : null,
-            'ajuste_pendente_id': null,
-          },
-        {
-          'participante_id': 'part_pago',
-          'reserva_id': 'r_pago',
-          'nome_curto': 'Carla',
-          'telefone': '+5511987650099',
-          'cotas': [5, 6],
-          'cota_ids': ['c_5', 'c_6'],
-          'eh_organizador': false,
-          'valor_ct': 5000,
-          'txid': 'FIRMA26C05',
-          'estado_exibicao': 'pago',
-          'meio': 'pix_chave',
-          'expira_em': '2026-12-30T21:00:00Z',
-          'possivel_chave_antiga': false,
-          'mascara_chave_antiga': null,
-          'ajuste_pendente_id': 'aj_1',
-        },
-      ],
-    };
+    {
+      'participante_id': 'part_pago',
+      'reserva_id': 'r_pago',
+      'nome_curto': 'Carla',
+      'telefone': '+5511987650099',
+      'cotas': [5, 6],
+      'cota_ids': ['c_5', 'c_6'],
+      'eh_organizador': false,
+      'valor_ct': 5000,
+      'txid': 'FIRMA26C05',
+      'estado_exibicao': 'pago',
+      'meio': 'pix_chave',
+      'expira_em': '2026-12-30T21:00:00Z',
+      'possivel_chave_antiga': false,
+      'mascara_chave_antiga': null,
+      'ajuste_pendente_id': 'aj_1',
+    },
+  ],
+};
 
 Map<String, dynamic> pessoasMembro() => {
-      'visao': 'membro',
-      'resumo': {'cotas_pagas': 3, 'total_cotas': 10},
-      'pagos': [
-        {'nome_curto': 'Ana', 'cotas_pagas': 2},
-        {'nome_curto': 'Bruno', 'cotas_pagas': 1},
-      ],
-    };
+  'visao': 'membro',
+  'resumo': {'cotas_pagas': 3, 'total_cotas': 10},
+  'pagos': [
+    {'nome_curto': 'Ana', 'cotas_pagas': 2},
+    {'nome_curto': 'Bruno', 'cotas_pagas': 1},
+  ],
+};
 
 void main() {
   testWidgets('organizador confirma em lote dois informados', (t) async {
@@ -83,7 +78,11 @@ void main() {
   });
 
   testWidgets('membro vê só nome curto e quantidade', (t) async {
-    await abrirPagamentos(t, rota: '/bolao/b1/pessoas', repo: RepoFalso(pessoas: pessoasMembro()));
+    await abrirPagamentos(
+      t,
+      rota: '/bolao/b1/pessoas',
+      repo: RepoFalso(pessoas: pessoasMembro()),
+    );
     await t.pumpAndSettle();
 
     expect(find.text('Ana · 2 cotas'), findsOneWidget);

@@ -16,11 +16,8 @@ Future<void> abrirDialogo(WidgetTester t, RepoFalso repo) async {
             body: TextButton(
               onPressed: () => showDialog<bool>(
                 context: context,
-                builder: (_) => const DialogoRegistrarDevolucao(
-                  ajusteId: 'a1',
-                  nomeCurto: 'Ana',
-                  valorSugeridoCt: 5000,
-                ),
+                builder: (_) =>
+                    const DialogoRegistrarDevolucao(ajusteId: 'a1', nomeCurto: 'Ana', valorSugeridoCt: 5000),
               ),
               child: const Text('abrir'),
             ),

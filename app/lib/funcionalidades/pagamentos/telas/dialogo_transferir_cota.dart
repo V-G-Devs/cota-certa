@@ -22,11 +22,7 @@ class CotaOpcao {
 
 /// Diálogo de transferência de cota até o sorteio (D-13.30).
 class DialogoTransferirCota extends ConsumerStatefulWidget {
-  const DialogoTransferirCota({
-    super.key,
-    required this.cotas,
-    required this.participantes,
-  });
+  const DialogoTransferirCota({super.key, required this.cotas, required this.participantes});
 
   final List<CotaOpcao> cotas;
   final List<ParticipanteOpcao> participantes;
@@ -73,12 +69,9 @@ class _DialogoTransferirCotaState extends ConsumerState<DialogoTransferirCota> {
     final motivo = _motivo.text.trim();
     final acao = 'transferir:$_cotaId:$_novoParticipanteId:$motivo';
     try {
-      await ref.read(pagamentosRepositorioProvider).transferirCota(
-            _cotaId!,
-            _novoParticipanteId!,
-            motivo,
-            _chaves.para(acao),
-          );
+      await ref
+          .read(pagamentosRepositorioProvider)
+          .transferirCota(_cotaId!, _novoParticipanteId!, motivo, _chaves.para(acao));
       _chaves.concluir(acao);
       if (!mounted) return;
       Navigator.of(context).pop(true);
@@ -106,8 +99,7 @@ class _DialogoTransferirCotaState extends ConsumerState<DialogoTransferirCota> {
                 initialValue: _cotaId,
                 decoration: const InputDecoration(labelText: 'Cota'),
                 items: [
-                  for (final c in widget.cotas)
-                    DropdownMenuItem(value: c.id, child: Text('Cota nº ${c.numero}')),
+                  for (final c in widget.cotas) DropdownMenuItem(value: c.id, child: Text('Cota nº ${c.numero}')),
                 ],
                 onChanged: (v) => setState(() => _cotaId = v),
               ),
@@ -116,10 +108,7 @@ class _DialogoTransferirCotaState extends ConsumerState<DialogoTransferirCota> {
               DropdownButtonFormField<String>(
                 initialValue: _novoParticipanteId,
                 decoration: const InputDecoration(labelText: 'Novo titular'),
-                items: [
-                  for (final p in widget.participantes)
-                    DropdownMenuItem(value: p.id, child: Text(p.nomeCurto)),
-                ],
+                items: [for (final p in widget.participantes) DropdownMenuItem(value: p.id, child: Text(p.nomeCurto))],
                 onChanged: (v) => setState(() => _novoParticipanteId = v),
               )
             else
@@ -137,10 +126,7 @@ class _DialogoTransferirCotaState extends ConsumerState<DialogoTransferirCota> {
         ),
       ),
       actions: [
-        TextButton(
-          onPressed: _enviando ? null : () => Navigator.of(context).pop(false),
-          child: const Text('Cancelar'),
-        ),
+        TextButton(onPressed: _enviando ? null : () => Navigator.of(context).pop(false), child: const Text('Cancelar')),
         FilledButton(
           onPressed: (_enviando || widget.participantes.isEmpty || widget.cotas.isEmpty) ? null : _confirmar,
           child: Text(_enviando ? 'Transferindo...' : 'Confirmar transferência'),
