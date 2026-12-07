@@ -90,6 +90,8 @@ class _TelaPixAutomaticoState extends ConsumerState<TelaPixAutomatico> {
     final estado = ref.watch(estadoPagamentoProvider(_args)).value;
     final confirmado = (estado?.estado ?? pix.estado) == 'confirmado';
     final divergente = (estado?.estado ?? pix.estado) == 'divergente';
+    // L-06: recebido fora do prazo fica 'confirmado' sem alocação, com devolução pendente.
+    final foraDoPrazo = confirmado && estado != null && !estado.alocado;
     final verificando = Duration(seconds: _segundos) >= _esperaVerificar;
 
     return Scaffold(
@@ -139,7 +141,19 @@ class _TelaPixAutomaticoState extends ConsumerState<TelaPixAutomatico> {
                     ),
                   ),
                   const SizedBox(height: 16),
-                  if (confirmado)
+                  if (foraDoPrazo)
+                    Container(
+                      padding: const EdgeInsets.all(12),
+                      decoration: BoxDecoration(
+                        color: CoresCotaCerta.ouro.withValues(alpha: 0.25),
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: const Text(
+                        'Seu Pix chegou depois do prazo e não entrou no jogo. O organizador vai devolver pelo banco.',
+                        style: TextStyle(fontWeight: FontWeight.w600),
+                      ),
+                    )
+                  else if (confirmado)
                     Card(
                       color: CoresCotaCerta.menta.withValues(alpha: 0.2),
                       child: Padding(

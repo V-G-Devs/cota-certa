@@ -45,5 +45,8 @@ void main() {
     expect((r.automatico, r.recebidoCt, r.taxasCt, r.webhookSemRespostaMin), (true, 77500, 2480, null));
     final e = EstadoPagamento.fromJson({'estado': 'confirmado', 'confirmado_em': '2026-12-29T15:07:00+00:00'});
     expect(e.confirmadoEm, DateTime.utc(2026, 12, 29, 15, 7));
+    expect((e.alocado, e.devolucaoPendente), (true, false), reason: 'sem os campos: resposta antiga, no jogo');
+    final fora = EstadoPagamento.fromJson({'estado': 'confirmado', 'alocado': false, 'devolucao_pendente': true});
+    expect((fora.alocado, fora.devolucaoPendente), (false, true));
   });
 }

@@ -1,7 +1,7 @@
 -- F16.11: D02 acompanha o pagamento automático (estado + Broadcast) e D04 lê recebido menos taxas.
 begin;
 \ir _apoio/F16_cenarios.psql
-select plan(16);
+select plan(17);
 
 select testes.f16_automatico(:'b') as conexao \gset
 select testes.criar_usuario('+5569999991608', 'Estranho F16') as estranho \gset
@@ -13,7 +13,7 @@ select testes.entrar_como(:'bruno');
 select is(public.estado_pagamento_reserva(:'r1') ->> 'estado', 'aguardando', 'titular vê aguardando');
 select is(public.estado_pagamento_reserva(:'r1') ->> 'confirmado_em', null, 'sem confirmação ainda');
 select testes.entrar_como(:'estranho');
-select throws_ok(format($$select public.estado_pagamento_reserva(%L)$$, :'r1'), 'P0001', 'sem_permissao');
+select throws_ok(format($$select public.estado_pagamento_reserva(%L)$$, :'r1'), 'P0001', 'reserva_inexistente');
 select testes.sair();
 
 -- Confirmação automática manda Broadcast pagamento_atualizado no canal privado do bolão.
@@ -30,9 +30,13 @@ select is(public.estado_pagamento_reserva(:'r1') ->> 'estado', 'confirmado');
 select isnt(public.estado_pagamento_reserva(:'r1') ->> 'confirmado_em', null, 'hora da confirmação');
 select testes.sair();
 
--- Pagamento do modo simples não dispara o Broadcast.
+-- Pagamento do modo simples (sem cobrança externa: meio pix_chave) não dispara o Broadcast.
+select testes.reservar(:'b', :'bruno', 1) as r_simples \gset
+select (interno.preparar_pagamento(:'r_simples', :'bruno', 'f16-simples') ->> 'pagamento_id') as pg_simples \gset
 select count(*) as antes from realtime.messages where event = 'pagamento_atualizado' \gset
-update public.pagamento set estado = 'informado' where bolao_id = :'b' and meio <> 'pix_abacatepay' and estado = 'aguardando';
+update public.pagamento set estado = 'informado' where id = :'pg_simples' and meio = 'pix_chave';
+select is((select estado || '/' || meio from public.pagamento where id = :'pg_simples'), 'informado/pix_chave',
+  'o pagamento simples mudou de estado');
 select is((select count(*) from realtime.messages where event = 'pagamento_atualizado')::int, :antes::int, 'simples não emite');
 
 -- D04: recebido pelo AbacatePay menos taxas, só para a organização.
