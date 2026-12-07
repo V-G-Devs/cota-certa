@@ -7,6 +7,8 @@ import { type ClienteAbacatePay, ErroAbacatePay } from "../_shared/infra/abacate
 import {
   ambienteDaChave,
   ErroRegra,
+  limparConexao,
+  logFalhaLimpeza,
   paraResponse,
   type PortaConexao,
   referenciaTeste,
@@ -88,8 +90,22 @@ export async function conectar(
   const ap = deps.clienteAbacatePay(chave);
   let webhookId: string | null = null;
   const desfazer = async () => {
-    if (webhookId) await ap.removerWebhook(webhookId).catch(() => {});
-    await deps.porta.desconectar(conexaoId, "falha_ao_conectar").catch(() => {});
+    try {
+      const abertas = await deps.porta.desconectar(
+        conexaoId,
+        "falha_ao_conectar",
+        webhookId ?? undefined,
+      );
+      if (abertas === 0) {
+        await limparConexao(
+          { id: conexaoId, webhookRef: webhookId },
+          () => Promise.resolve(ap),
+          deps.porta,
+        );
+      }
+    } catch (e) {
+      logFalhaLimpeza("conectar_abacatepay", e);
+    }
   };
   try {
     const url = new URL(deps.urlWebhook);

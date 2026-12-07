@@ -1,6 +1,7 @@
 // Porta de banco das Edges do AbacatePay (F16) e resposta HTTP comum.
 // O adaptador real usa a conexão direta (comBanco) porque as funções ficam no esquema `interno`.
 import type { Sql } from "./banco.ts";
+import { type ClienteAbacatePay, ErroAbacatePay } from "./abacatepay.ts";
 
 export type ConexaoAberta = {
   id: string;
@@ -29,10 +30,39 @@ export interface PortaConexao {
   }): Promise<string>;
   definirWebhook(conexaoId: string, webhookRef: string): Promise<void>;
   ativar(conexaoId: string, webhookRef: string | null): Promise<void>;
-  /** Devolve quantas cobranças continuam abertas. */
-  desconectar(conexaoId: string, motivo: string): Promise<number>;
+  /** Marca a limpeza pendente e devolve quantas cobranças ainda precisam de reconciliação.
+   * O rollback pode guardar a referência do webhook na mesma transação. */
+  desconectar(conexaoId: string, motivo: string, webhookRef?: string): Promise<number>;
+  apagarSegredos(conexaoId: string, webhookRef: string | null): Promise<void>;
   conexaoAberta(perfilId: string): Promise<ConexaoAberta | null>;
   lerSegredos(conexaoId: string): Promise<{ chave: string; webhookSegredo: string } | null>;
+}
+
+/** Conclui a limpeza após o provedor remover o webhook ou confirmar sua ausência. */
+export async function limparConexao(
+  conexao: { id: string; webhookRef: string | null },
+  carregarCliente: () => Promise<ClienteAbacatePay | null>,
+  porta: Pick<PortaConexao, "apagarSegredos">,
+): Promise<void> {
+  if (conexao.webhookRef !== null) {
+    const cliente = await carregarCliente();
+    if (!cliente) throw new ErroRegra("segredos_indisponiveis");
+    try {
+      await cliente.removerWebhook(conexao.webhookRef);
+    } catch (e) {
+      if (!(e instanceof ErroAbacatePay && e.codigo === "nao_encontrada")) throw e;
+    }
+  }
+  await porta.apagarSegredos(conexao.id, conexao.webhookRef);
+}
+
+export function logFalhaLimpeza(fn: string, e: unknown): void {
+  const codigo = e instanceof ErroAbacatePay
+    ? e.codigo
+    : e instanceof ErroRegra && e.codigo === "segredos_indisponiveis"
+    ? "segredos_indisponiveis"
+    : "erro_interno";
+  console.warn(JSON.stringify({ fn, etapa: "limpeza", codigo }));
 }
 
 export type Resposta = { status: number; corpo: unknown };
@@ -108,14 +138,25 @@ export function portaConexaoSql(sql: Sql): PortaConexao {
         regra(erro);
       }
     },
-    async desconectar(conexaoId, motivo) {
+    async desconectar(conexaoId, motivo, webhookRef) {
       try {
+        if (webhookRef !== undefined) {
+          return await sql.begin(async (tx) => {
+            const r = await tx`select interno.desconectar_conexao_abacatepay(${conexaoId}::uuid,
+              ${motivo}) as n`;
+            await tx`select interno.definir_webhook_conexao(${conexaoId}::uuid, ${webhookRef})`;
+            return Number(r[0].n);
+          });
+        }
         const r = await sql`select interno.desconectar_conexao_abacatepay(${conexaoId}::uuid,
           ${motivo}) as n`;
         return Number(r[0].n);
       } catch (erro) {
         regra(erro);
       }
+    },
+    async apagarSegredos(conexaoId, webhookRef) {
+      await sql`select interno.apagar_segredos_conexao(${conexaoId}::uuid, ${webhookRef}::text)`;
     },
     async conexaoAberta(perfilId) {
       const r = await sql`select id, status, webhook_ref, ambiente from public.conexao_abacatepay

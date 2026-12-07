@@ -1,4 +1,5 @@
 import { assertEquals } from "jsr:@std/assert@1";
+import { ErroAbacatePay } from "../_shared/infra/abacatepay.ts";
 import { ClienteAbacatePayFalso } from "../_shared/infra/abacatepay_falso.ts";
 import { criarHandler, type PortaReconciliar, reconciliar } from "./reconciliar.ts";
 
@@ -123,6 +124,35 @@ Deno.test("conexão desconectada sem cobrança aberta: remove o webhook e apaga 
   c.estado.limpar.push({ id: "con-9", webhookRef: "webh_9" });
   await reconciliar(c.deps);
   assertEquals(c.ap.removidos, ["webh_9"]);
+  assertEquals(c.apagadas, ["con-9"]);
+});
+
+Deno.test("cron retenta a limpeza quando a remoção do webhook falha", async () => {
+  const c = cenario();
+  c.estado.limpar.push({ id: "con-9", webhookRef: "webh_9" });
+  const remover = c.ap.removerWebhook.bind(c.ap);
+  c.ap.removerWebhook = () => Promise.reject(new ErroAbacatePay("sem_permissao", 403));
+  assertEquals((await reconciliar(c.deps)).erros, 1);
+  assertEquals(c.apagadas, []);
+  c.ap.removerWebhook = remover;
+  assertEquals((await reconciliar(c.deps)).erros, 0);
+  assertEquals(c.ap.removidos, ["webh_9"]);
+  assertEquals(c.apagadas, ["con-9"]);
+});
+
+Deno.test("cron mantém pendente quando há webhook mas os segredos estão inacessíveis", async () => {
+  const c = cenario();
+  c.estado.limpar.push({ id: "con-9", webhookRef: "webh_9" });
+  c.deps.porta.conexaoWebhook = () => Promise.resolve(null);
+  assertEquals((await reconciliar(c.deps)).erros, 1);
+  assertEquals(c.apagadas, []);
+});
+
+Deno.test("cron conclui quando a remoção anterior já excluiu o webhook", async () => {
+  const c = cenario();
+  c.estado.limpar.push({ id: "con-9", webhookRef: "webh_9" });
+  c.ap.removerWebhook = () => Promise.reject(new ErroAbacatePay("nao_encontrada", 404));
+  assertEquals((await reconciliar(c.deps)).erros, 0);
   assertEquals(c.apagadas, ["con-9"]);
 });
 

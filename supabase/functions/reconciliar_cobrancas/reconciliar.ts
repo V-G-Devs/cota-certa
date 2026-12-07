@@ -3,6 +3,7 @@
 // cobranças abertas (webhook perdido), registra cobranças criadas cuja resposta se perdeu e remove o
 // webhook de conexões desconectadas. Provedor fora do ar interrompe o lote: nada é marcado como pago.
 import { type CobrancaPix, ErroAbacatePay } from "../_shared/infra/abacatepay.ts";
+import { limparConexao, logFalhaLimpeza } from "../_shared/infra/conexao_abacatepay.ts";
 import { iguaisTempoConstante } from "../_shared/infra/webhook_abacatepay.ts";
 import {
   type ConexaoWebhook,
@@ -28,7 +29,7 @@ export interface PortaReconciliar extends PortaWebhook {
     taxaCt: number,
   ): Promise<void>;
   conexoesParaLimpar(): Promise<{ id: string; webhookRef: string | null }[]>;
-  apagarSegredos(conexaoId: string): Promise<void>;
+  apagarSegredos(conexaoId: string, webhookRef: string | null): Promise<void>;
 }
 
 export type DepsReconciliar = DepsProcessar & { porta: PortaReconciliar; agora(): Date };
@@ -107,19 +108,13 @@ export async function reconciliar(deps: DepsReconciliar): Promise<ResultadoRecon
     }
 
     for (const k of await deps.porta.conexoesParaLimpar()) {
-      const ap = await cliente(k.id);
-      if (ap && k.webhookRef) {
-        try {
-          await ap.removerWebhook(k.webhookRef);
-        } catch (e) {
-          if (indisponivel(e)) throw e;
-          if (!(e instanceof ErroAbacatePay && e.codigo === "nao_encontrada")) {
-            r.erros++;
-            continue; // sem remover o webhook, os segredos ficam para a próxima rodada
-          }
-        }
+      try {
+        await limparConexao(k, () => cliente(k.id), deps.porta);
+      } catch (e) {
+        logFalhaLimpeza("reconciliar_cobrancas", e);
+        if (indisponivel(e)) throw e;
+        r.erros++;
       }
-      await deps.porta.apagarSegredos(k.id);
     }
   } catch (e) {
     if (indisponivel(e)) return { ...r, adiado: true };
