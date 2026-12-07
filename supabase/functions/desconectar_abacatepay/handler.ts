@@ -16,7 +16,7 @@ export type DepsDesconectar = {
 
 export async function desconectar(perfilId: string, deps: DepsDesconectar): Promise<Resposta> {
   const c = await deps.porta.conexaoAberta(perfilId);
-  if (!c) return { status: 404, corpo: { codigo: "sem_conexao" } };
+  if (!c) return { status: 404, corpo: { codigo: "conexao_ausente" } };
   // Lê antes: sem cobrança aberta, desconectar apaga os segredos do Vault.
   const segredos = await deps.porta.lerSegredos(c.id);
   let abertas: number;

@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import 'funcionalidades/abacatepay/telas/tela_conectar_abacatepay.dart';
 import 'funcionalidades/auth/estado/redirecionamento.dart';
 import 'funcionalidades/auth/estado/sessao.dart';
 import 'funcionalidades/auth/telas/codigo_tela.dart';
@@ -112,6 +113,7 @@ final rotasProvider = Provider<GoRouter>((ref) {
       GoRoute(path: '/avisos', builder: (context, state) => const TelaAvisos()),
       GoRoute(path: '/bilhetes', builder: (context, state) => const TelaCarteira()),
       GoRoute(path: '/perfil', builder: (context, state) => const MinhaContaTela()),
+      GoRoute(path: '/config/abacatepay', builder: (context, state) => const TelaConectarAbacatePay()),
       GoRoute(
         path: '/conta/termos',
         builder: (context, state) => TermosTela(

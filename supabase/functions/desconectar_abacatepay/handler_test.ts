@@ -55,5 +55,5 @@ Deno.test("sem conexão aberta responde 404 sem_conexao", async () => {
     porta: p,
     clienteAbacatePay: () => new ClienteAbacatePayFalso(),
   });
-  assertEquals([r.status, r.corpo], [404, { codigo: "sem_conexao" }]);
+  assertEquals([r.status, r.corpo], [404, { codigo: "conexao_ausente" }]);
 });

@@ -30,7 +30,7 @@ const erro = (status: number, codigo: string): Resposta => ({ status, corpo: { c
 
 async function verificar(perfilId: string, deps: DepsConectar): Promise<Resposta> {
   const c = await deps.porta.conexaoAberta(perfilId);
-  if (!c) return erro(404, "sem_conexao");
+  if (!c) return erro(404, "conexao_ausente");
   if (c.status === "ativa") return ok({ status: "ativa" });
   const segredos = await deps.porta.lerSegredos(c.id);
   if (!segredos) return erro(409, "conexao_inativa");
