@@ -488,7 +488,9 @@
     "enviar_push_pendente": { "verify_jwt": false },
     // F16.4: exigem sessão do organizador (o JWT também é conferido dentro da Edge).
     "conectar_abacatepay": { "verify_jwt": true },
-    "desconectar_abacatepay": { "verify_jwt": true }
+    "desconectar_abacatepay": { "verify_jwt": true },
+    // F16.7: chamada pelo AbacatePay; a origem é provada pelo segredo na URL e pela assinatura HMAC.
+    "webhook_cota": { "verify_jwt": false }
   },
 
   "edge_runtime": {

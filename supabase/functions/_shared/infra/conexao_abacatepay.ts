@@ -58,6 +58,11 @@ export function gerarSegredoWebhook(): string {
   return btoa(bin).replaceAll("+", "-").replaceAll("/", "_").replace(/=+$/, "");
 }
 
+/** Referência (externalId) do Pix de teste da conexão. */
+export function referenciaTeste(conexaoId: string): string {
+  return `teste:${conexaoId}`;
+}
+
 /** Ambiente pelo prefixo da chave (pages/comecar/modo-teste). */
 export function ambienteDaChave(chave: string): "dev" | "producao" | null {
   if (/^abc_dev_[A-Za-z0-9_-]{4,}$/.test(chave)) return "dev";

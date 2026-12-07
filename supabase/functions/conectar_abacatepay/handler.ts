@@ -9,6 +9,7 @@ import {
   ErroRegra,
   paraResponse,
   type PortaConexao,
+  referenciaTeste,
   type Resposta,
 } from "../_shared/infra/conexao_abacatepay.ts";
 
@@ -26,10 +27,6 @@ export type DepsConectar = {
 
 const ok = (corpo: unknown): Resposta => ({ status: 200, corpo });
 const erro = (status: number, codigo: string): Resposta => ({ status, corpo: { codigo } });
-
-function referenciaTeste(conexaoId: string) {
-  return `teste:${conexaoId}`;
-}
 
 async function verificar(perfilId: string, deps: DepsConectar): Promise<Resposta> {
   const c = await deps.porta.conexaoAberta(perfilId);
