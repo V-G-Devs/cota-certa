@@ -131,7 +131,10 @@ Deno.test("revisão E7: segredo errado responde 401 sem ler o corpo", async () =
   const c = cenario();
   const { vigia, stream } = corpoVigiado(1024);
   const r = await c.handler(
-    new Request(`http://x/webhook_cota?conexao=${CON}&webhookSecret=errado`, { method: "POST", body: stream }),
+    new Request(`http://x/webhook_cota?conexao=${CON}&webhookSecret=errado`, {
+      method: "POST",
+      body: stream,
+    }),
   );
   assertEquals(r.status, 401);
   assertEquals(vigia.lido, false, "corpo não lido");
@@ -141,11 +144,14 @@ Deno.test("revisão E7: Content-Length acima do limite responde 413 sem ler o co
   const c = cenario();
   const { vigia, stream } = corpoVigiado(10);
   const r = await c.handler(
-    new Request(`http://x/webhook_cota?conexao=${CON}&webhookSecret=${encodeURIComponent(SEGREDO)}`, {
-      method: "POST",
-      body: stream,
-      headers: { "content-length": String(10 * 1024 * 1024) },
-    }),
+    new Request(
+      `http://x/webhook_cota?conexao=${CON}&webhookSecret=${encodeURIComponent(SEGREDO)}`,
+      {
+        method: "POST",
+        body: stream,
+        headers: { "content-length": String(10 * 1024 * 1024) },
+      },
+    ),
   );
   assertEquals(r.status, 413);
   assertEquals(vigia.lido, false);
@@ -162,10 +168,13 @@ Deno.test("revisão E7: corpo sem Content-Length maior que o limite para de ler 
     },
   });
   const r = await c.handler(
-    new Request(`http://x/webhook_cota?conexao=${CON}&webhookSecret=${encodeURIComponent(SEGREDO)}`, {
-      method: "POST",
-      body: stream,
-    }),
+    new Request(
+      `http://x/webhook_cota?conexao=${CON}&webhookSecret=${encodeURIComponent(SEGREDO)}`,
+      {
+        method: "POST",
+        body: stream,
+      },
+    ),
   );
   assertEquals(r.status, 413);
   assert(lidos <= 128 * 1024, `leu ${lidos} bytes`);
