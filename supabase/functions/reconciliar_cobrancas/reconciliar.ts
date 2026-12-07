@@ -12,7 +12,7 @@ import {
 } from "../webhook_cota/processar.ts";
 
 export interface PortaReconciliar extends PortaWebhook {
-  entradasParaReprocessar(limite: number): Promise<string[]>;
+  entradasParaReprocessar(limite: number): Promise<{ id: string; reivindicacao: string }[]>;
   cobrancasParaReconciliar(limite: number): Promise<{
     pagamentoId: string;
     cobrancaRef: string;
@@ -60,9 +60,20 @@ export async function reconciliar(deps: DepsReconciliar): Promise<ResultadoRecon
   };
 
   try {
-    for (const id of await deps.porta.entradasParaReprocessar(LIMITE_ENTRADAS)) {
+    for (const { id, reivindicacao } of await deps.porta.entradasParaReprocessar(LIMITE_ENTRADAS)) {
       r.entradas++;
-      if ((await processarEntrada(id, deps)) === "erro") r.erros++;
+      try {
+        if ((await processarEntrada(id, deps, reivindicacao)) === "erro") r.erros++;
+      } catch (e) {
+        if (indisponivel(e)) throw e;
+        // Uma falha inesperada deixa a entrada disponível após o vencimento da reivindicação.
+        r.erros++;
+        console.error(JSON.stringify({
+          fn: "reconciliar_cobrancas",
+          entrada_id: id,
+          erro: "falha_ao_reprocessar_entrada",
+        }));
+      }
     }
 
     for (const c of await deps.porta.cobrancasParaReconciliar(LIMITE_COBRANCAS)) {

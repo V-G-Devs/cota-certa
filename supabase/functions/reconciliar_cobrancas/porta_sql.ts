@@ -9,8 +9,9 @@ export function portaReconciliarSql(sql: Sql): PortaReconciliar {
   return {
     ...portaWebhookSql(sql),
     async entradasParaReprocessar(limite) {
-      const r = await sql`select id from interno.entradas_para_reprocessar(${limite}::int)`;
-      return r.map((x) => String(x.id));
+      const r =
+        await sql`select id, reivindicacao from interno.entradas_para_reprocessar(${limite}::int)`;
+      return r.map((x) => ({ id: String(x.id), reivindicacao: String(x.reivindicacao) }));
     },
     async cobrancasParaReconciliar(limite) {
       const r = await sql`select pagamento_id, cobranca_ref, conexao_id, entrada_recebida_em

@@ -23,9 +23,10 @@ export function portaWebhookSql(sql: Sql): PortaWebhook {
         ${e.cobrancaRef}, ${sql.json(e.payloadMin as never)})`;
       return { id: String(r[0].id), nova: r[0].nova === true, estado: r[0].estado };
     },
-    async lerEntrada(id) {
+    async lerEntrada(id, reivindicacao) {
       const r = await sql`select id, conta_ref, evento_ref, tipo, cobranca_ref, estado, recebida_em
-        from interno.ler_entrada_webhook(${id}::uuid)`;
+        from interno.ler_entrada_webhook(${id}::uuid)
+        where reivindicacao is not distinct from ${reivindicacao ?? null}::uuid`;
       if (!r[0]) return null;
       const e: Entrada = {
         id: String(r[0].id),
@@ -38,8 +39,14 @@ export function portaWebhookSql(sql: Sql): PortaWebhook {
       };
       return e;
     },
-    async marcarEntrada(id, estado, erro) {
-      await sql`select interno.marcar_entrada_webhook(${id}::uuid, ${estado}, ${erro ?? null})`;
+    async marcarEntrada(id, estado, erro, reivindicacao) {
+      if (reivindicacao === undefined) {
+        await sql`select interno.marcar_entrada_webhook(${id}::uuid, ${estado}, ${erro ?? null})`;
+      } else {
+        await sql`select interno.marcar_entrada_webhook(${id}::uuid, ${estado}, ${
+          erro ?? null
+        }, ${reivindicacao}::uuid)`;
+      }
     },
     async ativarConexao(conexaoId) {
       await sql`select interno.ativar_conexao_abacatepay(${conexaoId}::uuid, null)`;
