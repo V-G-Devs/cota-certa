@@ -1,5 +1,6 @@
 // Adaptador real da PortaReconciliar: a porta do webhook mais as consultas da reconciliação.
 import type { Sql } from "../_shared/infra/banco.ts";
+import { portaConexaoSql } from "../_shared/infra/conexao_abacatepay.ts";
 import { portaWebhookSql } from "../webhook_cota/porta_sql.ts";
 import type { PortaReconciliar } from "./reconciliar.ts";
 
@@ -37,8 +38,6 @@ export function portaReconciliarSql(sql: Sql): PortaReconciliar {
       const r = await sql`select id, webhook_ref from interno.conexoes_para_limpar()`;
       return r.map((x) => ({ id: String(x.id), webhookRef: x.webhook_ref ?? null }));
     },
-    async apagarSegredos(conexaoId) {
-      await sql`select interno.apagar_segredos_conexao(${conexaoId}::uuid)`;
-    },
+    apagarSegredos: portaConexaoSql(sql).apagarSegredos,
   };
 }

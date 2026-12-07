@@ -1,4 +1,5 @@
 import { assert, assertEquals } from "jsr:@std/assert@1";
+import { ErroAbacatePay } from "../_shared/infra/abacatepay.ts";
 import { ClienteAbacatePayFalso } from "../_shared/infra/abacatepay_falso.ts";
 import type { ConexaoAberta, PortaConexao } from "../_shared/infra/conexao_abacatepay.ts";
 import { conectar, criarHandler, type DepsConectar, VALOR_PIX_TESTE_CT } from "./handler.ts";
@@ -39,11 +40,18 @@ function bancoFalso(over: Partial<PortaConexao> = {}) {
       estado.conexoes.find((c) => c.id === id)!.status = "ativa";
       return Promise.resolve();
     },
-    desconectar: (id, motivo) => {
+    desconectar: (id, motivo, webhookRef?: string) => {
       const c = estado.conexoes.find((x) => x.id === id)!;
       c.status = "desconectada";
       c.motivo = motivo;
+      c.webhookRef = webhookRef ?? c.webhookRef;
       return Promise.resolve(0);
+    },
+    apagarSegredos: (id) => {
+      const c = estado.conexoes.find((x) => x.id === id)!;
+      c.chave = "";
+      c.segredo = "";
+      return Promise.resolve();
     },
     conexaoAberta: () =>
       Promise.resolve(
@@ -148,16 +156,37 @@ Deno.test("chave sem WEBHOOK:CREATE responde permissao_webhook_faltando e desfaz
   const r = await conectar("perfil-1", entrada, deps(ap, porta));
   assertEquals([r.status, r.corpo], [400, { codigo: "permissao_webhook_faltando" }]);
   assertEquals(estado.conexoes[0].status, "desconectada");
+  assertEquals(estado.conexoes[0].chave, "");
 });
 
 Deno.test("chave sem TRANSPARENT:CREATE responde permissao_cobranca_faltando e remove o webhook", async () => {
   const { estado, porta } = bancoFalso();
   const ap = new ClienteAbacatePayFalso();
   ap.semPermissao.add("cobranca");
+  const remover = ap.removerWebhook.bind(ap);
+  ap.removerWebhook = (id) => {
+    assertEquals(estado.conexoes[0].status, "desconectada");
+    assertEquals(estado.conexoes[0].chave, CHAVE);
+    return remover(id);
+  };
   const r = await conectar("perfil-1", entrada, deps(ap, porta));
   assertEquals([r.status, r.corpo], [400, { codigo: "permissao_cobranca_faltando" }]);
   assertEquals(ap.webhooks.length, 0);
   assertEquals(estado.conexoes[0].status, "desconectada");
+  assertEquals(estado.conexoes[0].chave, "");
+});
+
+Deno.test("rollback guarda referência e segredos para o cron quando a remoção falha", async () => {
+  const { estado, porta } = bancoFalso({
+    definirWebhook: () => Promise.reject(new Error("falha ao persistir referência")),
+  });
+  const ap = new ClienteAbacatePayFalso();
+  ap.removerWebhook = () => Promise.reject(new ErroAbacatePay("indisponivel", 503));
+  const r = await conectar("perfil-1", entrada, deps(ap, porta));
+  assertEquals([r.status, r.corpo], [500, { codigo: "erro_inesperado" }]);
+  assertEquals(estado.conexoes[0].status, "desconectada");
+  assertEquals(estado.conexoes[0].webhookRef, ap.webhooks[0].id);
+  assertEquals(estado.conexoes[0].chave, CHAVE);
 });
 
 Deno.test("AbacatePay fora do ar responde 503 e não deixa conexão pela metade", async () => {
