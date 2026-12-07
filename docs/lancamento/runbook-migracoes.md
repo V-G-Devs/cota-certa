@@ -28,14 +28,15 @@ passos externos: Gava. Nenhuma evidência de execução remota é presumida.
   linha. As migrações da F16 usam a numeração 18xx porque entram depois das 17xx já
   aplicadas.
 - Jobs exigidos são os 19 agendamentos presentes nas migrações F03–F14 mais o
-  `alerta_saude` (F17.7, a cada 5 min), incluindo estado ativo, frequência e
-  banco atual. Jobs futuros da F16 devem ser acrescentados quando suas migrações
-  entrarem. Isso não prova execução
+  `alerta_saude` (F17.7, a cada 5 min) e o `reconciliar_cobrancas` (F16.9, a cada
+  2 min), incluindo estado ativo, frequência e banco atual. O `reconciliar_cobrancas`
+  roda sempre, mas só chama a Edge com `abacatepay_beta` ligado e trabalho pendente.
+  Isso não prova execução
   bem-sucedida dos jobs, secrets do Vault ou saúde das Edge Functions.
 - Painel de saúde (F17.7, `1701_saude_operacao.sql`): `scripts/lancamento/saude.sh
-  [service]` imprime `interno.saude_operacao()` e sai com 1 se `ok = false`. Enquanto
-  a F16.6 não criar `entrada_webhook`, `webhooks_erro` e `webhooks_quarentena`
-  contam 0 (detecção por `to_regclass`, sem nova migração quando a tabela vier).
+  [service]` imprime `interno.saude_operacao()` e sai com 1 se `ok = false`.
+  `webhooks_erro` e `webhooks_quarentena` leem `entrada_webhook` (F16.6,
+  `1806_entrada_webhook.sql`); numa base sem a F16 contam 0 (detecção por `to_regclass`).
   Jobs de minuto (5 min de tolerância) e `*/N` (max(5, 2N) min, inclusive o próprio
   `alerta_saude`) acusam atraso mesmo desativados ou sem histórico, quando há
   evidência de agendador vivo; `cron_inativos` lista todo job desativado. Job

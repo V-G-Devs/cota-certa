@@ -490,7 +490,9 @@
     "conectar_abacatepay": { "verify_jwt": true },
     "desconectar_abacatepay": { "verify_jwt": true },
     // F16.7: chamada pelo AbacatePay; a origem é provada pelo segredo na URL e pela assinatura HMAC.
-    "webhook_cota": { "verify_jwt": false }
+    "webhook_cota": { "verify_jwt": false },
+    // F16.9: chamada pelo pg_cron com TOKEN_SERVICO, conferido dentro da Edge.
+    "reconciliar_cobrancas": { "verify_jwt": false }
   },
 
   "edge_runtime": {

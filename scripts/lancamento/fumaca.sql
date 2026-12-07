@@ -156,7 +156,7 @@ begin
   if to_regclass('cron.job') is null then
     raise exception 'fumaca_jobs: cron.job ausente';
   end if;
-  -- Inventário das migrações presentes; F16 ainda não tem jobs nesta base (F17.7: alerta_saude).
+  -- Inventário das migrações presentes (F17.7: alerta_saude; F16.9: reconciliar_cobrancas).
   select string_agg(e.nome, ', ' order by e.nome) into problema
     from (values
       ('processar_pedidos_privacidade', '*/15 * * * *'),
@@ -169,7 +169,7 @@ begin
       ('resultado_buscar', '* * * * *'), ('resultado_processar', '* * * * *'),
       ('premios_rotina', '0 13 * * *'), ('rateio_estimar', '*/2 * * * *'),
       ('entregar-avisos', '* * * * *'), ('lembretes', '*/5 * * * *'),
-      ('alerta_saude', '*/5 * * * *')
+      ('alerta_saude', '*/5 * * * *'), ('reconciliar_cobrancas', '*/2 * * * *')
     ) as e(nome, frequencia)
     where not exists (select 1 from cron.job j
       where j.jobname = e.nome and j.active and j.schedule = e.frequencia
