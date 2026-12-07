@@ -1,9 +1,18 @@
 import { montarBrCode } from "../_shared/dominio/pix_brcode.ts";
+import { type CobrancaGerada, ErroCobranca } from "./automatico.ts";
 
 export type DependenciasPixCota = {
   verificarJwt(jwt: string): Promise<string | null>;
   chamarRpc(nome: string, params: Record<string, unknown>): Promise<unknown>;
+  /** F16.5 (beta): cobrança na conta AbacatePay do organizador; null = modo simples. */
+  cobrancaAutomatica?(pagamentoId: string): Promise<CobrancaGerada | null>;
 };
+
+function statusErroCobranca(codigo: string): number {
+  if (codigo === "recurso_desligado") return 403;
+  if (codigo === "abacatepay_indisponivel") return 503;
+  return 409;
+}
 
 export const CORS: Record<string, string> = {
   "access-control-allow-origin": "*",
@@ -27,6 +36,8 @@ type DadosPrepararPagamento = {
   mascara_chave: string;
   expira_em: string;
   estado: string;
+  /** F16.5: só "automatico" abre a conexão direta para a cobrança do AbacatePay. */
+  modo_pix?: string;
   aviso_chave_pendente: {
     versao_id: string;
     mascara_anterior: string | null;
@@ -101,6 +112,32 @@ export function criarHandler(dep: DependenciasPixCota): (req: Request) => Promis
       return respostaJson(500, { codigo: "erro_inesperado" });
     }
 
+    if (dep.cobrancaAutomatica && dados.modo_pix === "automatico") {
+      let auto: CobrancaGerada | null;
+      try {
+        auto = await dep.cobrancaAutomatica(dados.pagamento_id);
+      } catch (err) {
+        if (err instanceof ErroCobranca) {
+          return respostaJson(statusErroCobranca(err.codigo), { codigo: err.codigo });
+        }
+        return respostaJson(500, { codigo: "erro_inesperado" });
+      }
+      if (auto) {
+        // Automático: o BR Code é o da cobrança do AbacatePay; a chave do organizador não aparece.
+        return respostaJson(200, {
+          modo: "automatico",
+          pagamento_id: dados.pagamento_id,
+          valor_ct: dados.valor_ct,
+          br_code: auto.brCode,
+          br_code_base64: auto.brCodeBase64,
+          nome_recebedor: auto.recebedor,
+          aviso_recebedor: auto.aviso,
+          expira_em: auto.expiraEm,
+          estado: dados.estado,
+        });
+      }
+    }
+
     const brCode = montarBrCode({
       chave: dados.chave,
       nomeRecebedor: dados.nome_recebedor,
@@ -110,6 +147,7 @@ export function criarHandler(dep: DependenciasPixCota): (req: Request) => Promis
     });
 
     return respostaJson(200, {
+      modo: "simples",
       pagamento_id: dados.pagamento_id,
       txid: dados.txid,
       valor_ct: dados.valor_ct,
