@@ -5,7 +5,7 @@ import { createClient } from "npm:@supabase/supabase-js@2";
 import { criarClienteAbacatePay } from "../_shared/infra/abacatepay.ts";
 import { comBanco } from "../_shared/infra/banco.ts";
 import { portaConexaoSql } from "../_shared/infra/conexao_abacatepay.ts";
-import { gerarCobrancaAutomatica } from "./automatico.ts";
+import { gerarCobrancaAutomatica, type ReservaCriacao } from "./automatico.ts";
 import { criarHandler } from "./handler.ts";
 
 const servico = createClient(
@@ -50,6 +50,11 @@ Deno.serve(
               };
             },
             lerSegredos: (id) => portaConexaoSql(sql).lerSegredos(id),
+            async reservarCriacao(id, conexaoId) {
+              const [r] = await sql<{ reserva: ReservaCriacao }[]>`
+                select interno.reservar_criacao_cobranca(${id}::uuid, ${conexaoId}::uuid) as reserva`;
+              return r.reserva;
+            },
             async registrarCobranca(id, cobrancaRef, contaRef, expiraEm, taxaCt) {
               await sql`select interno.registrar_cobranca_externa(${id}::uuid, ${cobrancaRef},
                 ${contaRef}, ${expiraEm || null}::timestamptz, ${taxaCt})`;

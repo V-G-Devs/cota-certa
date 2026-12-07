@@ -14,6 +14,7 @@ void main() {
     'recurso_desligado',
     'permissao_cobranca_faltando',
     'permissao_webhook_faltando',
+    'chave_de_teste_recusada',
   ];
 
   for (final c in codigos) {

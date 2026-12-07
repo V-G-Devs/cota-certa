@@ -39,7 +39,8 @@ select is((select count(*) from net.http_request_queue where url like '%/reconci
 select is((select count(*) from interno.conexoes_para_limpar())::int, 0);
 select interno.desconectar_conexao_abacatepay(:'conexao', 'teste');
 select is((select count(*) from interno.conexoes_para_limpar())::int, 0, 'cobrança aberta segura os segredos');
-update public.pagamento set estado = 'expirado' where conta_ref = :'conexao';
+-- PGX-404: expirada segue segurando os segredos até o fim da janela de reconciliação (expira_em + 30 min).
+update public.pagamento set estado = 'expirado', expira_em = now() - interval '31 minutes' where conta_ref = :'conexao';
 select is((select webhook_ref from interno.conexoes_para_limpar() where id = :'conexao'), 'webh_1');
 
 select * from finish();

@@ -43,6 +43,7 @@ fazem parte do inventário de configuração, embora não sejam confidenciais.
 | `URL_FUNCAO_PREVIA` | Infisical → Edge | `gerar_previa_convite` (fallback existente) | Sync; testar imagem da prévia |
 | `URL_WEBHOOK_COTA` | Infisical → Edge | `conectar_abacatepay` (endereço cadastrado no webhook do provedor) | Sync após confirmar endpoint e cadastro no provedor |
 | `ABACATEPAY_CHAVE_PUBLICA_HMAC` | Infisical → Edge | `webhook_cota` (via `_shared/infra/webhook_abacatepay.ts`; sem o secret usa a chave publicada no código) | Coordenar com provedor, Sync e validar assinatura |
+| `ABACATEPAY_PERMITE_DEV` | Edge, **só local e ensaio** (valor `1`) | `conectar_abacatepay` aceita chave `abc_dev_` | Nunca na produção: `verificar_segredos.sh` falha se existir num banco sem o marcador `ambiente` |
 | `CHAVE_CIFRA_CAMPOS` | Infisical → Edge, reservado | F16 pendente | Exige estratégia de recifragem antes de substituir chave em uso |
 
 O verificador exige todos os nomes da tabela exceto os quatro `SUPABASE_*`

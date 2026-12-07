@@ -23,9 +23,16 @@ function cenario(over: Partial<ContextoCobranca> = {}) {
     ...over,
   };
   const registradas: unknown[][] = [];
+  let reservada = false;
   const porta: PortaCobranca = {
-    contexto: () => Promise.resolve(ctx),
+    contexto: () => Promise.resolve({ ...ctx }),
     lerSegredos: () => Promise.resolve({ chave: "abc_dev_k", webhookSegredo: "s" }),
+    reservarCriacao: () => {
+      if (ctx.conexaoStatus !== "ativa") return Promise.resolve("conexao_inativa");
+      if (reservada || ctx.cobrancaRef) return Promise.resolve("ocupada");
+      reservada = true;
+      return Promise.resolve("reservada");
+    },
     registrarCobranca: (...a) => {
       registradas.push(a);
       ctx.cobrancaRef = a[1];
@@ -55,14 +62,49 @@ Deno.test("cria cobrança com valor e validade da reserva e registra no pagament
   assertEquals(r.brCode, ap.cobrancas[0].brCode);
 });
 
-Deno.test("timeout na criação: a nova tentativa acha a cobrança pela referência e não cria outra", async () => {
+Deno.test("timeout na criação: recupera pela referência antes de devolver o Pix", async () => {
   const { ap, deps } = cenario();
   ap.timeoutDepoisDeCriar = 1;
-  const e = await assertRejects(() => gerarCobrancaAutomatica("pag-1", deps), ErroCobranca);
-  assertEquals(e.codigo, "abacatepay_indisponivel");
   const r = (await gerarCobrancaAutomatica("pag-1", deps))!;
+  await gerarCobrancaAutomatica("pag-1", deps);
   assertEquals(ap.chamadasCriar, 1);
   assertEquals(r.brCode, ap.cobrancas[0].brCode);
+});
+
+Deno.test("S4-B: conexão desligada após leitura dos segredos impede o POST", async () => {
+  const { ap, ctx, deps, registradas } = cenario();
+  ap.listarCobrancas = () => {
+    ctx.conexaoStatus = "desconectada";
+    return Promise.resolve([]);
+  };
+  const e = await assertRejects(() => gerarCobrancaAutomatica("pag-1", deps), ErroCobranca);
+  assertEquals(e.codigo, "conexao_inativa");
+  assertEquals(ap.chamadasCriar, 0);
+  assertEquals(registradas.length, 0);
+});
+
+Deno.test("E4: duas chamadas simultâneas devolvem a mesma cobrança e só uma cria", async () => {
+  const { ap, deps } = cenario();
+  const resultados = await Promise.all([
+    gerarCobrancaAutomatica("pag-1", deps),
+    gerarCobrancaAutomatica("pag-1", deps),
+  ]);
+  assertEquals(ap.chamadasCriar, 1);
+  assertEquals(resultados[0], resultados[1]);
+});
+
+Deno.test("E4: a referência que veio da listagem também precisa corresponder ao pagamento", async () => {
+  const { ap, deps, registradas } = cenario();
+  const outra = await ap.criarCobrancaPix({
+    valorCt: 5000,
+    descricao: "x",
+    expiraEmSegundos: 600,
+    referencia: "pag-2",
+  });
+  ap.listarCobrancas = () => Promise.resolve([outra]);
+  const e = await assertRejects(() => gerarCobrancaAutomatica("pag-1", deps), ErroCobranca);
+  assertEquals(e.codigo, "cobranca_divergente");
+  assertEquals(registradas.length, 0);
 });
 
 Deno.test("pagamento com cobrança registrada reusa a mesma (consulta, não cria)", async () => {

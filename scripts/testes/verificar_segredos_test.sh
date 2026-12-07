@@ -17,6 +17,7 @@ supabase_fake() {
     [[ "$CENARIO" == "sem_$nome" ]] && continue
     printf '%s{"name":"%s"}' "$sep" "$nome"; sep=,
   done
+  [[ "$CENARIO" != dev_* ]] || printf ',{"name":"ABACATEPAY_PERMITE_DEV"}'
   printf ']'
 }
 psql_fake() {
@@ -28,6 +29,7 @@ psql_fake() {
     for nome in $VAULT_NOMES; do
       [[ "$CENARIO" == "sem_$nome" ]] || echo "$nome"
     done
+    [[ "$CENARIO" != dev_ensaio ]] || echo ambiente
   elif [[ "$*" == *'from cron.job'* ]]; then
     case "$CENARIO" in cron) echo 1;; contagem) echo inesperado;; *) echo 0;; esac
   else return 93; fi
@@ -54,6 +56,9 @@ CENARIO=banco verificar 1 'FALHA consulta Vault' projeto-teste
 CENARIO=cron verificar 1 'FALHA cron.job' projeto-teste
 CENARIO=contagem verificar 1 'FALHA resposta cron.job' projeto-teste
 CENARIO=ok verificar 0 'SEGREDOS OK' projeto-teste
+# F16 (revisão E1): chave de sandbox do AbacatePay só no ensaio (Vault com marcador `ambiente`).
+CENARIO=dev_producao verificar 1 'FALHA ABACATEPAY_PERMITE_DEV fora do ensaio' projeto-teste
+CENARIO=dev_ensaio verificar 0 'SEGREDOS OK' projeto-teste
 PGSERVICE=outro PGOPTIONS='-c search_path=public' CENARIO=ok verificar 0 'SEGREDOS OK' projeto-teste
 CENARIO=uso verificar 1 'Uso:'
 CENARIO=invalido verificar 1 'FALHA referencia' 'ref service=outro'

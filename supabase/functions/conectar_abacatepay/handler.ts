@@ -7,14 +7,17 @@ import { type ClienteAbacatePay, ErroAbacatePay } from "../_shared/infra/abacate
 import {
   ambienteDaChave,
   ErroRegra,
+  limparConexao,
+  logFalhaLimpeza,
   paraResponse,
+  pixTestePago,
   type PortaConexao,
   referenciaTeste,
   type Resposta,
+  VALOR_PIX_TESTE_CT,
 } from "../_shared/infra/conexao_abacatepay.ts";
 
-/** D-14.1 previa R$ 0,01; o mínimo da API v2 é 100 centavos (docs/pesquisa/abacatepay-v2.md). */
-export const VALOR_PIX_TESTE_CT = 100;
+export { VALOR_PIX_TESTE_CT };
 const VALIDADE_PIX_TESTE_S = 30 * 60;
 
 export type DepsConectar = {
@@ -23,6 +26,9 @@ export type DepsConectar = {
   /** URL pública da Edge webhook_cota (secret URL_WEBHOOK_COTA). */
   urlWebhook: string;
   gerarSegredo(): string;
+  /** Só o local e o ensaio aceitam chave de sandbox (secret ABACATEPAY_PERMITE_DEV=1). Na produção
+   * o secret não existe: uma conexão `dev` confirmaria cotas com Pix simulado (revisão F16, E1). */
+  permiteDev: boolean;
 };
 
 const ok = (corpo: unknown): Resposta => ({ status: 200, corpo });
@@ -37,7 +43,7 @@ async function verificar(perfilId: string, deps: DepsConectar): Promise<Resposta
   try {
     const cobrancas = await deps.clienteAbacatePay(segredos.chave)
       .listarCobrancas({ referencia: referenciaTeste(c.id) });
-    if (cobrancas.some((x) => x.status === "PAID" && x.valorCt === VALOR_PIX_TESTE_CT)) {
+    if (cobrancas.some((x) => pixTestePago(x, c.id))) {
       await deps.porta.ativar(c.id, c.webhookRef);
       return ok({ status: "ativa" });
     }
@@ -63,6 +69,7 @@ export async function conectar(
   }
   const ambiente = typeof chave === "string" ? ambienteDaChave(chave) : null;
   if (!ambiente || typeof chave !== "string") return erro(400, "chave_invalida");
+  if (ambiente !== "producao" && !deps.permiteDev) return erro(400, "chave_de_teste_recusada");
 
   const segredo = deps.gerarSegredo();
   let conexaoId: string;
@@ -84,8 +91,22 @@ export async function conectar(
   const ap = deps.clienteAbacatePay(chave);
   let webhookId: string | null = null;
   const desfazer = async () => {
-    if (webhookId) await ap.removerWebhook(webhookId).catch(() => {});
-    await deps.porta.desconectar(conexaoId, "falha_ao_conectar").catch(() => {});
+    try {
+      const abertas = await deps.porta.desconectar(
+        conexaoId,
+        "falha_ao_conectar",
+        webhookId ?? undefined,
+      );
+      if (abertas === 0) {
+        await limparConexao(
+          { id: conexaoId, webhookRef: webhookId },
+          () => Promise.resolve(ap),
+          deps.porta,
+        );
+      }
+    } catch (e) {
+      logFalhaLimpeza("conectar_abacatepay", e);
+    }
   };
   try {
     const url = new URL(deps.urlWebhook);

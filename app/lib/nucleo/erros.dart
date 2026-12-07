@@ -226,6 +226,7 @@ const Map<String, String> _mensagens = {
   'recurso_desligado': 'Este recurso está desligado no momento.',
   'permissao_cobranca_faltando': 'A chave precisa da permissão de criar e ler cobrança Pix.',
   'permissao_webhook_faltando': 'A chave precisa da permissão de criar webhook.',
+  'chave_de_teste_recusada': 'Use a chave de produção do AbacatePay (começa com abc_prod_).',
 };
 
 String mensagemDoCodigo(String codigo) => _mensagens[codigo] ?? _generica;

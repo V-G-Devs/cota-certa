@@ -75,6 +75,25 @@ void main() {
     expect(repo.chamadas.where((c) => c == 'estadoPagamento:r1').length, greaterThan(1), reason: 'relê sem Broadcast');
   });
 
+  testWidgets('D02 com Pix fora do prazo não mostra cota confirmada nem bilhete', (t) async {
+    final repo = RepoFalso(pix: _auto());
+    await _abrir(t, repo);
+    repo.estadoPagamento = EstadoPagamento(
+      estado: 'confirmado',
+      confirmadoEm: DateTime.utc(2026, 12, 29, 15, 7),
+      alocado: false,
+      devolucaoPendente: true,
+    );
+    repo.mudancas.add('p1');
+    await t.pumpAndSettle();
+    expect(find.textContaining('confirmado às'), findsNothing);
+    expect(find.text('Ver meu bilhete'), findsNothing);
+    expect(
+      find.text('Seu Pix chegou depois do prazo e não entrou no jogo. O organizador vai devolver pelo banco.'),
+      findsOneWidget,
+    );
+  });
+
   for (final codigo in ['conexao_inativa', 'abacatepay_indisponivel']) {
     testWidgets('erro $codigo pede para falar com o organizador', (t) async {
       await _abrir(t, RepoFalso(erroPix: ErroApp(codigo, mensagemDoCodigo(codigo))));

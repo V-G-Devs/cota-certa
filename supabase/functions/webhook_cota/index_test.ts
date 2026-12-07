@@ -1,4 +1,4 @@
-import { assertEquals } from "jsr:@std/assert@1";
+import { assert, assertEquals } from "jsr:@std/assert@1";
 import { ClienteAbacatePayFalso } from "../_shared/infra/abacatepay_falso.ts";
 import { CHAVE_PUBLICA_HMAC_ABACATEPAY } from "../_shared/infra/webhook_abacatepay.ts";
 import { type Entrada, type PortaWebhook, processarEntrada } from "./processar.ts";
@@ -114,6 +114,72 @@ Deno.test("segredo errado: 401 e corpo não é interpretado", async () => {
   assertEquals(c.entradas.length, 0);
 });
 
+/** Corpo que registra se foi lido: o handler não pode ler antes de conferir conexão e segredo. */
+function corpoVigiado(bytes: number) {
+  const vigia = { lido: false };
+  const stream = new ReadableStream<Uint8Array>({
+    pull(c) {
+      vigia.lido = true;
+      c.enqueue(new Uint8Array(bytes));
+      c.close();
+    },
+  }, { highWaterMark: 0 });
+  return { vigia, stream };
+}
+
+Deno.test("revisão E7: segredo errado responde 401 sem ler o corpo", async () => {
+  const c = cenario();
+  const { vigia, stream } = corpoVigiado(1024);
+  const r = await c.handler(
+    new Request(`http://x/webhook_cota?conexao=${CON}&webhookSecret=errado`, {
+      method: "POST",
+      body: stream,
+    }),
+  );
+  assertEquals(r.status, 401);
+  assertEquals(vigia.lido, false, "corpo não lido");
+});
+
+Deno.test("revisão E7: Content-Length acima do limite responde 413 sem ler o corpo", async () => {
+  const c = cenario();
+  const { vigia, stream } = corpoVigiado(10);
+  const r = await c.handler(
+    new Request(
+      `http://x/webhook_cota?conexao=${CON}&webhookSecret=${encodeURIComponent(SEGREDO)}`,
+      {
+        method: "POST",
+        body: stream,
+        headers: { "content-length": String(10 * 1024 * 1024) },
+      },
+    ),
+  );
+  assertEquals(r.status, 413);
+  assertEquals(vigia.lido, false);
+});
+
+Deno.test("revisão E7: corpo sem Content-Length maior que o limite para de ler e responde 413", async () => {
+  const c = cenario();
+  let lidos = 0;
+  const stream = new ReadableStream<Uint8Array>({
+    pull(ctl) {
+      lidos += 16 * 1024;
+      if (lidos > 1024 * 1024) ctl.close();
+      else ctl.enqueue(new Uint8Array(16 * 1024));
+    },
+  });
+  const r = await c.handler(
+    new Request(
+      `http://x/webhook_cota?conexao=${CON}&webhookSecret=${encodeURIComponent(SEGREDO)}`,
+      {
+        method: "POST",
+        body: stream,
+      },
+    ),
+  );
+  assertEquals(r.status, 413);
+  assert(lidos <= 128 * 1024, `leu ${lidos} bytes`);
+});
+
 Deno.test("conexão desconhecida: 401", async () => {
   const c = cenario();
   const r = await c.handler(
@@ -192,6 +258,15 @@ Deno.test("processar: Pix de teste ativa a conexão", async () => {
   assertEquals(await processarEntrada("ent-1", c.deps), "processada");
   assertEquals(c.ativadas, [CON]);
   assertEquals(c.aplicados.length, 0);
+});
+
+Deno.test("E9: Pix pago com a referência de teste e valor errado não ativa nem aplica pagamento", async () => {
+  const c = cenario();
+  const id = await pagar(c.ap, 101, `teste:${CON}`);
+  await c.handler(await req(evento({ data: { transparent: { id } } })));
+  assertEquals(await processarEntrada("ent-1", c.deps), "erro");
+  assertEquals(c.ativadas, []);
+  assertEquals(c.aplicados, []);
 });
 
 Deno.test("processar: provedor fora do ar marca erro para a reconciliação", async () => {

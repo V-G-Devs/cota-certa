@@ -62,6 +62,8 @@ export class ErroAbacatePay extends Error {
 export const VALOR_MINIMO_CT = 100;
 export const VALIDADE_MINIMA_S = 300;
 const TEMPO_LIMITE_MS = 10_000;
+// Teto da integração de cotas para rejeitar valores implausíveis em centavos.
+const VALOR_MAXIMO_CT = 100_000_000;
 
 type CobrancaApi = {
   id: string;
@@ -76,7 +78,15 @@ type CobrancaApi = {
   devMode?: boolean;
 };
 
-function paraCobranca(c: CobrancaApi): CobrancaPix {
+function centavosValidos(valor: unknown): valor is number {
+  return typeof valor === "number" && Number.isSafeInteger(valor) && valor >= 0 &&
+    valor <= VALOR_MAXIMO_CT;
+}
+
+function paraCobranca(c: CobrancaApi | null | undefined): CobrancaPix {
+  if (!c || !centavosValidos(c.amount) || !centavosValidos(c.platformFee ?? 0)) {
+    throw new ErroAbacatePay("invalido", 200);
+  }
   const ref = c.externalId ?? c.metadata?.referencia;
   return {
     id: c.id,
@@ -122,7 +132,7 @@ export function criarClienteAbacatePay(
     }
     let json: { data?: unknown; success?: boolean; error?: unknown } = {};
     try {
-      json = await resp.json();
+      json = (await resp.json()) ?? {};
     } catch {
       // corpo vazio ou não JSON: decide pelo status
     }
@@ -133,12 +143,21 @@ export function criarClienteAbacatePay(
     return json.data as T;
   }
 
+  async function listarPor(filtro: "id" | "externalId", valor: string): Promise<CobrancaPix[]> {
+    const lista = await chamar<CobrancaApi[]>(
+      "GET",
+      `/transparents/list?${filtro}=${encodeURIComponent(valor)}`,
+    );
+    if (!Array.isArray(lista)) throw new ErroAbacatePay("invalido", 200);
+    return lista.map(paraCobranca);
+  }
+
   return {
     async criarCobrancaPix(e) {
-      if (!Number.isInteger(e.valorCt) || e.valorCt < VALOR_MINIMO_CT) {
+      if (!centavosValidos(e.valorCt) || e.valorCt < VALOR_MINIMO_CT) {
         throw new ErroAbacatePay("invalido", 0);
       }
-      if (!Number.isInteger(e.expiraEmSegundos) || e.expiraEmSegundos < VALIDADE_MINIMA_S) {
+      if (!Number.isSafeInteger(e.expiraEmSegundos) || e.expiraEmSegundos < VALIDADE_MINIMA_S) {
         throw new ErroAbacatePay("invalido", 0);
       }
       const c = await chamar<CobrancaApi>("POST", "/transparents/create", {
@@ -154,21 +173,11 @@ export function criarClienteAbacatePay(
       return paraCobranca(c);
     },
     async consultarCobranca(id) {
-      const lista = await chamar<CobrancaApi[]>(
-        "GET",
-        `/transparents/list?id=${encodeURIComponent(id)}`,
-      );
-      const c = (lista ?? []).find((x) => x.id === id);
+      const c = (await listarPor("id", id)).find((x) => x.id === id);
       if (!c) throw new ErroAbacatePay("nao_encontrada", 200);
-      return paraCobranca(c);
+      return c;
     },
-    async listarCobrancas({ referencia }) {
-      const lista = await chamar<CobrancaApi[]>(
-        "GET",
-        `/transparents/list?externalId=${encodeURIComponent(referencia)}`,
-      );
-      return (lista ?? []).map(paraCobranca);
-    },
+    listarCobrancas: ({ referencia }) => listarPor("externalId", referencia),
     async criarWebhook(e) {
       const w = await chamar<{ id: string }>("POST", "/webhooks/create", {
         name: e.nome,
