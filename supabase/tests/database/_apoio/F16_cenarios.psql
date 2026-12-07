@@ -1,15 +1,16 @@
 -- Cenário comum da F16. Uso: \ir _apoio/F16_cenarios.psql (dentro de begin … rollback, depois de plan()).
--- Inclui a F04 (concurso :concurso_teste em 2099 e segredos do Vault de teste).
--- Perfis: :carlos organizador (termos aceitos), :bruno participante, :gava e :bia operadoras de
+-- Inclui a F06 (e por ela F05 e F04: concurso :concurso_teste em 2099, segredos do Vault de teste).
+-- :b bolão aberto FIRMA26 (testes.bolao_aberto, 10 cotas de R$ 25); :carlos o organizador dele;
+-- :bruno participante (termos aceitos); :gava e :bia operadoras de
 -- configuração (gava = login da sessão; bia = eq_bia, membro de cota_equipe, criado na transação).
 -- testes.f16_publicar(alteracoes): proposta da gava + publicação da bia (D-13.17, mudança sensível).
 -- Dados fictícios.
-\ir F04_cenarios.psql
-select testes.criar_usuario('+5569999991601', 'Carlos Organizador') as carlos \gset
+\ir F06_cenarios.psql
+select testes.bolao_aberto() as b \gset
+select testes.organizador(:'b') as carlos \gset
 select testes.criar_usuario('+5569999991602', 'Bruno Participante') as bruno \gset
 select testes.criar_usuario('+5569999991603', 'Gava Equipe') as gava \gset
 select testes.criar_usuario('+5569999991604', 'Bia Equipe') as bia \gset
-select testes.aceitar_documentos(:'carlos');
 select testes.aceitar_documentos(:'bruno');
 create role eq_bia login in role cota_equipe;
 grant cota_equipe to postgres with inherit true;
