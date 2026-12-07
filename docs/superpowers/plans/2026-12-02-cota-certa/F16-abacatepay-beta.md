@@ -660,3 +660,24 @@ git commit -m "feat(f16): D02 Pix automatico em tempo real e D04 com recebido me
 - **Webhook por organizador:** cada conexão cria um webhook na conta do organizador apontando para a mesma Edge com `conexao` e `webhookSecret` na URL; o segredo da URL é a prova de origem e a assinatura HMAC (chave pública e global) só prova integridade.
 - **Ordem de chegada:** webhook antes do `registrar_cobranca_externa` (resposta lenta) cai em `cobranca_desconhecida`; a entrada fica `erro` e a reconciliação reprocessa.
 - **Divergência de nomes com a F06:** `preparar_pagamento` e a alocação de cotas são da F06; F16.8 depende de uma função interna de alocação reutilizável.
+
+## Desvios registrados na execução (branch `f16-abacatepay-gava`)
+
+- **Numeração 18xx** (`1801`–`1811`), não 16xx: as migrações entram depois das 17xx da F17 já aplicadas. `1610_meus_recursos.sql` virou `1810_meus_recursos_modo_automatico.sql`.
+- **`pagamento.conta_ref` = `conexao_abacatepay.id::text`**: a conexão é a conta do provedor para o Cota Certa. Webhook e reconciliação acham a conexão por ele.
+- **Pix de teste da conexão de R$ 1,00** (mínimo da API v2), não R$ 0,01 como na D-14.1. O texto da B04 usa o valor que a Edge devolve. **Pendente: revisão do Gava na D-14.1.**
+- **Token do cron**: o job `reconciliar_cobrancas` usa os segredos do Vault `url_funcoes` e `token_servico`, os mesmos dos outros jobs, e não `cron_token_servico`.
+- **Conciliação manual**: `interno.conciliar_confirmar` (F06/F08) não passou a usar `interno.efetivar_pagamento_confirmado`, porque o caminho manual é crítico no lançamento. Unificar fica como pendência depois de 10/12.
+- **Troca de chave depois de publicar** (`alterar_recebedor_pix`): cria versão sem `conexao_id`, então os pagamentos novos voltam ao modo simples. É o lado seguro.
+- **Regra do automático por gatilho**: `editar_rascunho` e `publicar_bolao` não mudaram. O gatilho `bolao_modo_automatico` exige o beta ao escolher e a conexão ativa ao publicar.
+- **B03 → B04 por `push`**: assim o Voltar da B04 volta ao assistente. Sem o beta, `/config/abacatepay` redireciona para `/inicio`.
+- **D02 na mesma rota da D01** (`/bolao/:id/pix/:reservaId`): abre quando a Edge responde `modo: automatico`.
+  - O QR é gerado do `br_code`, que tem o mesmo conteúdo do `br_code_base64`. Assim o app não decodifica imagem do provedor.
+  - O estado vem da RPC `estado_pagamento_reserva` (1811). O Broadcast `pagamento_atualizado` vai no canal privado `bolao:<id>` e leva só `pagamento_id` e `estado`.
+  - Sem confirmação em 2 minutos, a tela relê o estado a cada 30 s.
+- **Resumo da D04**: vem da RPC `resumo_abacatepay_bolao` (1811), e não de `listar_pessoas`.
+  - Mostra a soma dos confirmados e das taxas, sem ler o saldo real (01 §9).
+  - O alerta "Webhook sem resposta há N min" aparece quando existem confirmações só pela reconciliação e nenhum webhook processado do bolão há 15 min ou mais.
+- **TDD**: o teste SQL da F16.5 e os testes de modelo da F16.11 (`modelos_automatico_test.dart`) não foram vistos vermelhos antes da implementação. Os demais foram.
+- **Branch paralela**: existe `origin/f16-abacatepay`, do Pedro, com F16.1–F16.7 em outro desenho (16xx, RPCs de serviço). Esta branch não a toca. Falta decidir qual das duas vira o PR.
+- **Pendente manual**: teste ponta a ponta em `devMode` do AbacatePay, com chave real do organizador fora do código.
