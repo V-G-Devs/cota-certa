@@ -5,7 +5,7 @@
 -- estado_pagamento_reserva, que confere quem pede.
 -- D04 lê recebido menos taxas a partir dos pagamentos confirmados (não lê o saldo real, 01 §9) e o
 -- alerta de webhook sem resposta: confirmações só pela reconciliação e nenhum webhook processado do
--- bolão há mais de 15 min.
+-- bolão há mais de 15 min. Com a flag `abacatepay_beta` desligada, o resumo responde recurso_desligado.
 
 create function interno.pagamento_automatico_broadcast()
 returns trigger
@@ -83,6 +83,9 @@ declare
 begin
   if not interno.tem_papel(p_bolao_id, array['organizador', 'coorganizador']) then
     perform interno.falhar('sem_permissao');
+  end if;
+  if not interno.recurso_ligado(null, 'abacatepay_beta') then
+    perform interno.falhar('recurso_desligado');
   end if;
   select b.modo_pix into v_modo from public.bolao b where b.id = p_bolao_id;
 

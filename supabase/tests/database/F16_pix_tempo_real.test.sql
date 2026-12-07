@@ -1,7 +1,7 @@
 -- F16.11: D02 acompanha o pagamento automático (estado + Broadcast) e D04 lê recebido menos taxas.
 begin;
 \ir _apoio/F16_cenarios.psql
-select plan(15);
+select plan(16);
 
 select testes.f16_automatico(:'b') as conexao \gset
 select testes.criar_usuario('+5569999991608', 'Estranho F16') as estranho \gset
@@ -59,6 +59,12 @@ select testes.entrar_como(:'carlos');
 select is(public.resumo_abacatepay_bolao(:'b') ->> 'webhook_sem_resposta_min', null, 'webhook chegou: sem alerta');
 select testes.entrar_como(:'bruno');
 select throws_ok(format($$select public.resumo_abacatepay_bolao(%L)$$, :'b'), 'P0001', 'sem_permissao');
+select testes.sair();
+
+-- Flag desligada: a RPC do automático responde recurso_desligado.
+select testes.f16_beta(false);
+select testes.entrar_como(:'carlos');
+select throws_ok(format($$select public.resumo_abacatepay_bolao(%L)$$, :'b'), 'P0001', 'recurso_desligado');
 select testes.sair();
 
 select * from finish();
