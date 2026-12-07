@@ -66,3 +66,42 @@ $$;
 
 revoke execute on function interno.marcar_entrada_webhook(uuid, text, text, uuid) from public, anon, authenticated;
 grant execute on function interno.marcar_entrada_webhook(uuid, text, text, uuid) to service_role;
+
+-- Uma reivindicação vencida precisa acordar o cron mesmo sem cobrança ou outro trabalho pendente.
+create or replace function interno.disparar_reconciliacao()
+returns bigint
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  v_url text;
+  v_token text;
+begin
+  if not interno.recurso_ligado(null, 'abacatepay_beta') then
+    return null;
+  end if;
+  if not exists (select 1 from interno.cobrancas_para_reconciliar(1))
+     and not exists (select 1 from public.entrada_webhook e
+                      where (e.estado = 'recebida' and e.recebida_em < pg_catalog.now() - interval '2 minutes')
+                         or (e.estado = 'erro' and e.proxima_tentativa_em <= pg_catalog.now())
+                         or (e.estado = 'processando' and coalesce(e.reivindicada_em, e.recebida_em)
+                             <= pg_catalog.now() - interval '5 minutes'))
+     and not exists (select 1 from interno.pagamentos_sem_cobranca(pg_catalog.now() - interval '1 hour'))
+     and not exists (select 1 from interno.conexoes_para_limpar()) then
+    return null;
+  end if;
+
+  select s.decrypted_secret into v_url from vault.decrypted_secrets s where s.name = 'url_funcoes' limit 1;
+  select s.decrypted_secret into v_token from vault.decrypted_secrets s where s.name = 'token_servico' limit 1;
+  if v_url is null or v_url = '' or v_token is null or v_token = '' then
+    return null;
+  end if;
+
+  return net.http_post(
+    url := pg_catalog.rtrim(v_url, '/') || '/reconciliar_cobrancas',
+    body := '{}'::jsonb,
+    headers := pg_catalog.jsonb_build_object('Content-Type', 'application/json', 'Authorization', 'Bearer ' || v_token)
+  );
+end;
+$$;
