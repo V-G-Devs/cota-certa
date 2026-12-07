@@ -2,7 +2,7 @@
 // reconsulta a cobrança no AbacatePay e passa ao banco o valor e o status vistos lá. Usado pela
 // própria webhook_cota (depois do 200) e pela reconciliar_cobrancas (F16.9).
 import { type ClienteAbacatePay, ErroAbacatePay } from "../_shared/infra/abacatepay.ts";
-import { referenciaTeste } from "../_shared/infra/conexao_abacatepay.ts";
+import { pixTestePago, referenciaTeste } from "../_shared/infra/conexao_abacatepay.ts";
 
 export type Entrada = {
   id: string;
@@ -91,6 +91,7 @@ export async function processarEntrada(
   if (c.status !== "PAID") return await falhar("nao_pago_na_reconsulta");
 
   if (c.referencia === referenciaTeste(e.contaRef)) {
+    if (!pixTestePago(c, e.contaRef)) return await falhar("pix_teste_valor_divergente");
     await deps.porta.ativarConexao(e.contaRef);
   } else {
     const r = await deps.porta.aplicarPagamento(c.id, c.valorCt, c.taxaCt, e.recebidaEm, e.id);

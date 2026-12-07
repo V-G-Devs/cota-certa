@@ -1,5 +1,6 @@
 // Porta de banco das Edges do AbacatePay (F16) e resposta HTTP comum.
 // O adaptador real usa a conexão direta (comBanco) porque as funções ficam no esquema `interno`.
+import type { CobrancaPix } from "./abacatepay.ts";
 import type { Sql } from "./banco.ts";
 
 export type ConexaoAberta = {
@@ -61,6 +62,14 @@ export function gerarSegredoWebhook(): string {
 /** Referência (externalId) do Pix de teste da conexão. */
 export function referenciaTeste(conexaoId: string): string {
   return `teste:${conexaoId}`;
+}
+
+/** D-14.1 previa R$ 0,01. O mínimo da API v2 é 100 centavos. */
+export const VALOR_PIX_TESTE_CT = 100;
+
+export function pixTestePago(cobranca: CobrancaPix, conexaoId: string): boolean {
+  return cobranca.status === "PAID" && cobranca.valorCt === VALOR_PIX_TESTE_CT &&
+    cobranca.referencia === referenciaTeste(conexaoId);
 }
 
 /** Ambiente pelo prefixo da chave (pages/comecar/modo-teste). */

@@ -181,6 +181,23 @@ Deno.test("verificar: Pix de teste pago ativa a conexão", async () => {
   assertEquals(estado.conexoes[0].status, "ativa");
 });
 
+Deno.test("E9: verificar exige a referência exata mesmo se a listagem incluir outro Pix pago", async () => {
+  const { estado, porta } = bancoFalso();
+  const ap = new ClienteAbacatePayFalso();
+  await conectar("perfil-1", entrada, deps(ap, porta));
+  const outro = await ap.criarCobrancaPix({
+    valorCt: VALOR_PIX_TESTE_CT,
+    descricao: "x",
+    expiraEmSegundos: 600,
+    referencia: "teste:outra-conexao",
+  });
+  ap.pagar(outro.id);
+  ap.listarCobrancas = () => Promise.resolve(ap.cobrancas);
+  const r = await conectar("perfil-1", { verificar: true }, deps(ap, porta));
+  assertEquals(r.corpo, { status: "testando" });
+  assertEquals(estado.conexoes[0].status, "testando");
+});
+
 Deno.test("nenhum console.* contém a chave", async () => {
   const capturado: string[] = [];
   const orig = { log: console.log, error: console.error, warn: console.warn, info: console.info };

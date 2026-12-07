@@ -8,13 +8,14 @@ import {
   ambienteDaChave,
   ErroRegra,
   paraResponse,
+  pixTestePago,
   type PortaConexao,
   referenciaTeste,
   type Resposta,
+  VALOR_PIX_TESTE_CT,
 } from "../_shared/infra/conexao_abacatepay.ts";
 
-/** D-14.1 previa R$ 0,01; o mínimo da API v2 é 100 centavos (docs/pesquisa/abacatepay-v2.md). */
-export const VALOR_PIX_TESTE_CT = 100;
+export { VALOR_PIX_TESTE_CT };
 const VALIDADE_PIX_TESTE_S = 30 * 60;
 
 export type DepsConectar = {
@@ -40,7 +41,7 @@ async function verificar(perfilId: string, deps: DepsConectar): Promise<Resposta
   try {
     const cobrancas = await deps.clienteAbacatePay(segredos.chave)
       .listarCobrancas({ referencia: referenciaTeste(c.id) });
-    if (cobrancas.some((x) => x.status === "PAID" && x.valorCt === VALOR_PIX_TESTE_CT)) {
+    if (cobrancas.some((x) => pixTestePago(x, c.id))) {
       await deps.porta.ativar(c.id, c.webhookRef);
       return ok({ status: "ativa" });
     }
