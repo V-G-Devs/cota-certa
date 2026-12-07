@@ -32,6 +32,48 @@ const cobrancaApi = {
   metadata: { referencia: "pag-1" },
 };
 
+Deno.test("E10: valores monetários inválidos viram erro sanitizado na criação e na leitura", async () => {
+  for (
+    const campos of [
+      { amount: -1 },
+      { amount: 100.25 },
+      { amount: NaN },
+      { amount: Number.MAX_SAFE_INTEGER + 1 },
+      { amount: "5000" },
+      { amount: 100_000_001 },
+      { platformFee: -1 },
+      { platformFee: 0.5 },
+      { platformFee: "80" },
+      { platformFee: 100_000_001 },
+    ]
+  ) {
+    const data = { ...cobrancaApi, ...campos, metadata: { dado: "conteudo_privado" } };
+    const c = criarClienteAbacatePay(
+      "chave_privada",
+      "https://x/v2",
+      fetchFalso([], { corpo: { data } }, { corpo: { data: [data] } }),
+    );
+    for (
+      const operacao of [
+        () =>
+          c.criarCobrancaPix({
+            valorCt: 5000,
+            descricao: "x",
+            expiraEmSegundos: 600,
+            referencia: "p",
+          }),
+        () => c.consultarCobranca(cobrancaApi.id),
+        () => c.listarCobrancas({ referencia: "pag-1" }),
+      ]
+    ) {
+      const e = await assertRejects(async () => {
+        await operacao();
+      }, ErroAbacatePay);
+      assertEquals(e.message, "abacatepay_invalido (HTTP 200)");
+    }
+  }
+});
+
 Deno.test("criarCobrancaPix envia centavos, validade e a referência em externalId e metadata", async () => {
   const chamadas: Request[] = [];
   const c = criarClienteAbacatePay(
@@ -123,6 +165,18 @@ Deno.test("listarCobrancas filtra por externalId", async () => {
   const r = await c.listarCobrancas({ referencia: "pag-1" });
   assertEquals(r.map((x) => x.id), ["pix_char_1"]);
   assertEquals(chamadas[0].url, "https://x/v2/transparents/list?externalId=pag-1");
+});
+
+Deno.test("listagem inválida não equivale à ausência de uma cobrança", async () => {
+  const c = criarClienteAbacatePay(
+    "chave_teste",
+    "https://x/v2",
+    fetchFalso([], {
+      corpo: { success: true, data: null },
+    }),
+  );
+  const e = await assertRejects(() => c.listarCobrancas({ referencia: "pag-1" }), ErroAbacatePay);
+  assertEquals(e.codigo, "invalido");
 });
 
 Deno.test("criarWebhook e removerWebhook", async () => {
