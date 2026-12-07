@@ -23,5 +23,7 @@ begin
 end
 $portao$;
 
+-- O portão confere sempre as duas partes da fumaça, mesmo com -v contexto=restauracao (PGX-400).
+\set contexto lancamento
 \ir fumaca.sql
 \echo PORTAO ABERTO

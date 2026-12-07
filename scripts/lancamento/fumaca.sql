@@ -1,6 +1,23 @@
 \set ON_ERROR_STOP on
 -- Somente leitura; também pode ser incluído dentro da transação do seed.
 -- Execute como operador de migração, com acesso aos catálogos e ao pg_cron.
+-- -v contexto=lancamento|restauracao (PGX-400): lancamento (padrão, deploy e portão) roda as duas
+-- partes; restauracao (restaurar_local.sh) roda só a estrutural (RLS, EXECUTE de interno, jobs), porque
+-- um dump correto pode ter configuração v2+, flag ligado e dados que não vieram do seed de produção.
+\if :{?contexto}
+\else
+  \set contexto lancamento
+\endif
+select set_config('cota.fumaca_contexto', :'contexto', false) as _contexto,
+       :'contexto' = 'lancamento' as fumaca_bootstrap \gset
+do $contexto$
+begin
+  if current_setting('cota.fumaca_contexto') not in ('lancamento', 'restauracao') then
+    raise exception 'fumaca_contexto: use lancamento ou restauracao, recebido %',
+      current_setting('cota.fumaca_contexto');
+  end if;
+end
+$contexto$;
 -- -v teto_participantes=50|100: teto aprovado na F17.8 (L-53); padrão 50, o da largada.
 \if :{?teto_participantes}
 \else
@@ -14,7 +31,9 @@ select set_config('cota.teto_participantes', :'teto_participantes', false) as _t
   \set aceite_abacatepay nao
 \endif
 select set_config('cota.aceite_abacatepay', :'aceite_abacatepay', false) as _aceite \gset
-do $fumaca$
+-- Parte de bootstrap: configuração, flags, concurso, prazos e limites do seed de produção.
+\if :fumaca_bootstrap
+do $bootstrap$
 declare
   cfg public.config_loteria;
   concurso public.concurso;
@@ -101,6 +120,18 @@ begin
       raise exception 'fumaca_limites: % deve ser %', chave, esperado;
     end if;
   end loop;
+  if to_regclass('public.plano') is not null then
+    raise exception 'fumaca_plano: integrar contrato da F16 antes de liberar o bootstrap';
+  end if;
+end
+$bootstrap$;
+\endif
+
+-- Parte estrutural: vale para lançamento e restauração.
+do $estrutura$
+declare
+  problema text;
+begin
   select string_agg(c.relname, ', ' order by c.relname) into problema
     from pg_catalog.pg_class c
     where c.relnamespace = 'public'::regnamespace
@@ -142,9 +173,10 @@ begin
   if problema is not null then
     raise exception 'fumaca_jobs: ausentes, inativos ou agenda divergente: %', problema;
   end if;
-  if to_regclass('public.plano') is not null then
-    raise exception 'fumaca_plano: integrar contrato da F16 antes de liberar o bootstrap';
-  end if;
 end
-$fumaca$;
+$estrutura$;
+\if :fumaca_bootstrap
 \echo FUMACA OK
+\else
+\echo FUMACA ESTRUTURAL OK
+\endif

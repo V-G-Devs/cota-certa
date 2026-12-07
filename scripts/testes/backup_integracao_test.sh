@@ -81,6 +81,30 @@ select gen_random_uuid(), u.id, 'totp backup', 'totp', 'verified', now(), now(),
 select nextval('public.ocorrencia_decisao_id_seq') from generate_series(1, 7);
 SQL
 contar() { psql_local -At -c "$1" | tr -d '\r'; }
+
+# PGX-400: o dump traz uma configuração v2 publicada pela F15 (dois operadores) com teto de 100
+# participantes. A fumaça de lançamento (teto 50) reprovaria; a restauração confere só a estrutura.
+psql_local -q <<'SQL'
+grant cota_equipe to postgres with inherit true;
+insert into auth.users (id, instance_id, aud, role, phone, phone_confirmed_at, raw_app_meta_data, raw_user_meta_data, created_at, updated_at)
+values ('00000000-0000-4000-8000-0000000f1791', '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated', '5500931790001', now(), '{}', '{}', now(), now()),
+       ('00000000-0000-4000-8000-0000000f1792', '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated', '5500931790002', now(), '{}', '{}', now(), now());
+insert into public.equipe_papel (perfil_id, papel, db_role, motivo)
+select p.id, 'configuracao', case u.phone when '5500931790001' then session_user::text else 'eq_backup_b' end, 'teste backup v2'
+  from public.perfil p join auth.users u on u.id = p.auth_id where u.phone in ('5500931790001', '5500931790002');
+SQL
+proposta=$(psql_local -At -c "select public.propor_configuracao('megasena', 1,
+    jsonb_build_object('limites_canal', jsonb_set(c.limites_canal, '{amigos,participantes_max}', '100')),
+    now(), 'teste backup v2')
+  from public.config_loteria c where c.modalidade = 'megasena' and c.versao = 1" | tr -d '\r')
+psql_local -q -c "update public.equipe_papel set db_role = 'eq_backup_a' where db_role = session_user::text;
+  update public.equipe_papel set db_role = session_user::text where db_role = 'eq_backup_b';"
+psql_local -q -c "select public.publicar_configuracao('$proposta', 'Conferido: teste backup v2')" >/dev/null
+[[ $(contar "select max(versao) from public.config_loteria where estado = 'publicada'") == 2 ]] \
+  || { echo 'FALHA: preparo sem configuracao v2 publicada'; exit 1; }
+if psql_local -f scripts/lancamento/fumaca.sql >/dev/null 2>&1; then
+  echo 'FALHA: preparo nao exercita a v2 (fumaca de lancamento aceitou teto 100 sem -v)'; exit 1
+fi
 [[ $(contar "select count(*) from public.pagamento where estado = 'confirmado'") == 1 ]] \
   || { echo 'FALHA: preparo sem pagamento confirmado'; exit 1; }
 eventos=$(contar 'select count(*) from public.evento_auditoria')

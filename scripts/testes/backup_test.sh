@@ -49,7 +49,9 @@ psql_fake() {
   if [[ "$*" == *'pg_tables'* ]]; then # tabelas do auth na origem (dump.sh)
     printf 'auth.sessions\nauth.refresh_tokens\nauth.tabela_nova\n'
   elif [[ "$*" == *'primeira_quebra_cadeia'* ]]; then echo 0
-  elif [[ "$*" == *'fumaca.sql'* ]]; then echo 'FUMACA OK'
+  elif [[ "$*" == *'fumaca.sql'* ]]; then
+    # Restauração confere só a estrutura (PGX-400): o dump pode ter config v2+, flags e dados reais.
+    [[ "$*" == *'contexto=restauracao'* ]] && echo 'FUMACA ESTRUTURAL OK' || echo 'FUMACA OK'
   fi
 }
 export -f pg_dump_fake pg_restore_fake age_fake supabase_fake psql_fake
@@ -93,6 +95,7 @@ verificar restaurar_ok 0 'RESTAURACAO OK' $R "$tmp/a.dump"
 ordem=$(grep -oE '^(supabase db reset --no-seed|psql .*single-transaction|psql .*fumaca)' "$REGISTRO" \
   | sed -E 's/^supabase.*/reset/; s/.*single-transaction.*/dados/; s/.*fumaca.*/fumaca/' | tr '\n' ' ')
 [[ $ordem == 'reset dados fumaca ' ]] || { echo "FALHA teste restaurar_ok: ordem $ordem"; falhas=$((falhas + 1)); }
+grep -q '^psql .*contexto=restauracao.*fumaca' "$REGISTRO" || { echo 'FALHA teste restaurar_ok: fumaca sem contexto=restauracao'; falhas=$((falhas + 1)); }
 
 # dump.sh
 BACKUP_DIR="$raiz/backups" verificar destino_repo 2 'FALHA destino dentro do repositório' $D cota-certa-ensaio; nada_chamado destino_repo

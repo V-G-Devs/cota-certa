@@ -35,6 +35,11 @@ falha() {
   echo "OK: rejeitou $esperado"
 }
 falha 'fumaca_concurso' psql_local -f scripts/lancamento/fumaca.sql
+falha 'fumaca_contexto' psql_local -v contexto=outro -f scripts/lancamento/fumaca.sql
+# PGX-400: a restauração confere só a estrutura; concurso 0 (sem seed de produção) não reprova.
+psql_local -v contexto=restauracao -f scripts/lancamento/fumaca.sql | tee "$tmp/saida"
+grep -q '^FUMACA ESTRUTURAL OK$' "$tmp/saida"
+if grep -q '^FUMACA OK$' "$tmp/saida"; then echo 'FALHA: restauracao imprimiu FUMACA OK'; exit 1; fi
 falha 'seed_calendario_pendente' psql_local -f supabase/seed_producao.sql
 # 9999 é EXCLUSIVAMENTE fixture local, nunca uma confirmação da CAIXA.
 seed() {
@@ -70,12 +75,32 @@ mutacao fumaca_interno 'grant execute on function interno.recurso_ligado(uuid,te
 mutacao fumaca_jobs "select cron.alter_job(jobid, active := false) from cron.job where jobname = 'fechar_boloes';"
 mutacao fumaca_jobs "select cron.unschedule('selar_no_limite');"
 mutacao fumaca_jobs "select cron.unschedule('alerta_saude');"
+# A parte estrutural continua valendo na restauração.
+mutacao_restauracao() { mutacao "$1" "\set contexto restauracao
+$2"; }
+mutacao_restauracao fumaca_rls 'alter table public.concurso disable row level security;'
+mutacao_restauracao fumaca_interno 'grant execute on function interno.recurso_ligado(uuid,text) to anon;'
+mutacao_restauracao fumaca_jobs "select cron.unschedule('selar_no_limite');"
 # Alterações inválidas só no fixture, com trigger restaurado antes da fumaça.
 config_mutacao() {
   mutacao "$1" "alter table public.config_loteria disable trigger user; $2; alter table public.config_loteria enable trigger user;"
 }
 config_mutacao fumaca_flags "update public.config_loteria set flags = jsonb_set(flags, '{passe_ligado}', 'true')"
 config_mutacao fumaca_flags "update public.config_loteria set flags = jsonb_set(flags, '{abacatepay_beta}', 'true')"
+# Na restauração, flag ligado e concurso 0 são dados do dump, não defeito de estrutura (PGX-400).
+cat >"$tmp/caso.sql" <<SQL
+begin;
+\set contexto restauracao
+alter table public.config_loteria disable trigger user;
+update public.config_loteria set flags = jsonb_set(flags, '{passe_ligado}', 'true');
+alter table public.config_loteria enable trigger user;
+update public.concurso set numero = 0;
+\ir '$raiz_sql/scripts/lancamento/fumaca.sql'
+rollback;
+SQL
+psql_local -f "$tmp/caso.sql" | grep -q '^FUMACA ESTRUTURAL OK$' || { echo 'FALHA: restauracao reprovou flag ligado'; exit 1; }
+# O portão sempre roda o modo lançamento, mesmo se alguém repassar contexto=restauracao.
+falha 'fumaca_limites: teto_participantes' psql_local -v contexto=restauracao -v teto_participantes=70 -f scripts/lancamento/portao.sql
 config_mutacao fumaca_prazos "update public.config_loteria set politicas_prazo = politicas_prazo - 'encerrar_sem_recebi_dias'"
 config_mutacao fumaca_prazos "update public.config_loteria set politicas_prazo = jsonb_set(politicas_prazo, '{prazo_repasse_dias}', '6')"
 config_mutacao fumaca_limites "update public.config_loteria set limites_canal = jsonb_set(limites_canal, '{amigos,total_cotas_max}', '50')"

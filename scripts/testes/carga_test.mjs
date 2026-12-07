@@ -3,6 +3,7 @@
 // Uso: node scripts/testes/carga_test.mjs [arquivo_k6]
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 // Texto entre o delimitador de abertura em `inicio` e o fechamento correspondente (aninhado).
 function balanceado(texto, inicio, abre, fecha) {
@@ -94,7 +95,8 @@ function autoteste() {
 }
 
 const raiz = new URL('../../', import.meta.url);
-const caminho = (rel) => new URL(rel, raiz).pathname.replace(/^\/([A-Za-z]:)/, '$1');
+// fileURLToPath decodifica %20: pastas com espaço (C:\dev\Cota Certa) quebravam com .pathname.
+const caminho = (rel) => fileURLToPath(new URL(rel, raiz));
 let falhas = autoteste();
 const k6 = readFileSync(process.argv[2] ?? caminho('carga/pico_30_12.js'), 'utf8');
 const dirMig = caminho('supabase/migrations/');
