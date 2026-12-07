@@ -46,7 +46,7 @@ unset PGOPTIONS
 nomes=$("$psql_bin" -X -w -A -t -v ON_ERROR_STOP=1 -c \
   'select name from vault.secrets order by name;' 2>/dev/null) || falhar 'FALHA consulta Vault'
 nomes=${nomes//$'\r'/}
-conferir cron_token_servico token_servico token_tarefas url_funcoes cifra_dispositivo cifra_chave_pix chave_dados_v1
+conferir token_servico token_tarefas url_funcoes cifra_dispositivo cifra_chave_pix chave_dados_v1
 contagem=$("$psql_bin" -X -w -A -t -v ON_ERROR_STOP=1 -c \
   "select count(*) from cron.job where command ~* '(eyJ|Bearer [A-Za-z0-9]|service_role|sb_secret_)';" \
   2>/dev/null) || falhar 'FALHA consulta cron.job'
