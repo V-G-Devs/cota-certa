@@ -260,6 +260,15 @@ Deno.test("processar: Pix de teste ativa a conexão", async () => {
   assertEquals(c.aplicados.length, 0);
 });
 
+Deno.test("E9: Pix pago com a referência de teste e valor errado não ativa nem aplica pagamento", async () => {
+  const c = cenario();
+  const id = await pagar(c.ap, 101, `teste:${CON}`);
+  await c.handler(await req(evento({ data: { transparent: { id } } })));
+  assertEquals(await processarEntrada("ent-1", c.deps), "erro");
+  assertEquals(c.ativadas, []);
+  assertEquals(c.aplicados, []);
+});
+
 Deno.test("processar: provedor fora do ar marca erro para a reconciliação", async () => {
   const c = cenario();
   const id = await pagar(c.ap);
