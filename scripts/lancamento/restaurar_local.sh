@@ -11,7 +11,8 @@
 #    TRUNCATE auth.users CASCADE e pg_restore --data-only só de public, interno e auth.users/identities/
 #    mfa_factors. Gatilhos desligados preservam a cadeia de hashes original de evento_auditoria, não
 #    enfileiram carimbo de tempo de novo e não recriam perfil por auth.users.
-# 4. Confere a cadeia de auditoria de cada bolão e roda fumaca.sql; imprime RESTAURACAO OK.
+# 4. Confere a cadeia de auditoria de cada bolão e roda a parte estrutural da fumaca.sql
+#    (-v contexto=restauracao, PGX-400): o dump pode ter config v2+, flags e dados reais. Imprime RESTAURACAO OK.
 # Senha nunca aqui: ~/.pgpass/PGPASSFILE ou PGPASSWORD (só banco local).
 set -euo pipefail
 falhar() { printf '%s\n' "$1" >&2; exit "${2:-2}"; }
@@ -83,6 +84,6 @@ quebras=$(psql_local -A -t -c "select count(*) from public.bolao b where interno
   || falhar 'FALHA conferência da cadeia de auditoria' 1
 [[ ${quebras//[$'\r\n ']/} == 0 ]] || falhar "FALHA cadeia de auditoria quebrada em $quebras bolão(ões)" 1
 
-psql_local -v teto_participantes="${TETO_PARTICIPANTES:-50}" -f "$raiz/scripts/lancamento/fumaca.sql" >"$tmp/fumaca" 2>&1 || { cat "$tmp/fumaca" >&2; falhar 'FALHA fumaca.sql' 1; }
-grep -q 'FUMACA OK' "$tmp/fumaca" || { cat "$tmp/fumaca" >&2; falhar 'FALHA fumaca.sql sem FUMACA OK' 1; }
+psql_local -v contexto=restauracao -f "$raiz/scripts/lancamento/fumaca.sql" >"$tmp/fumaca" 2>&1 || { cat "$tmp/fumaca" >&2; falhar 'FALHA fumaca.sql' 1; }
+grep -q 'FUMACA ESTRUTURAL OK' "$tmp/fumaca" || { cat "$tmp/fumaca" >&2; falhar 'FALHA fumaca.sql sem FUMACA ESTRUTURAL OK' 1; }
 echo 'RESTAURACAO OK'

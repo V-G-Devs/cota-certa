@@ -136,14 +136,14 @@ Ordem e motivos:
      vermelho com uma mutação.
 5. **Conferência.**
    - `interno.primeira_quebra_cadeia(b.id)` precisa ser nula para todo bolão.
-   - Em seguida roda `scripts/lancamento/fumaca.sql`, que precisa dar `FUMACA OK`.
-   - A fumaça aceita versões novas de configuração publicadas pela F15. Se a
-     produção já usa o teto de 100 participantes (L-53), rode com
-     `TETO_PARTICIPANTES=100 bash scripts/lancamento/restaurar_local.sh ...`.
-   - **Pendência:** separar a parte estrutural da fumaça (RLS, EXECUTE de
-     `interno`, jobs) da parte de bootstrap (config v1, calendário). Depois disso,
-     `restaurar_local.sh` passa a usar só a estrutural. A fumaça não foi alterada
-     nesta entrega, e a issue fica com o coordenador no Linear.
+   - Em seguida roda só a parte estrutural da fumaça:
+     `scripts/lancamento/fumaca.sql -v contexto=restauracao`, que precisa dar
+     `FUMACA ESTRUTURAL OK`. Essa parte confere RLS, EXECUTE de `interno` e os
+     jobs do pg_cron (PGX-400).
+   - A parte de bootstrap (configuração, flags, concurso, prazos e limites) fica
+     de fora. Um dump correto pode ter uma configuração v2+ publicada, um flag
+     ligado ou dados que não vieram do seed de produção. O deploy e o
+     `portao.sql` continuam rodando as duas partes.
    - No fim, o script imprime `RESTAURACAO OK`.
 
 Restaurar **em produção** não é feito por script. Para isso, use a seção Banco
