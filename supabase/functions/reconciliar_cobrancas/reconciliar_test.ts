@@ -1,4 +1,5 @@
 import { assertEquals } from "jsr:@std/assert@1";
+import { ErroAbacatePay } from "../_shared/infra/abacatepay.ts";
 import { ClienteAbacatePayFalso } from "../_shared/infra/abacatepay_falso.ts";
 import { criarHandler, type PortaReconciliar, reconciliar } from "./reconciliar.ts";
 
@@ -109,6 +110,89 @@ Deno.test("provedor indisponível adia sem marcar nada como pago", async () => {
   assertEquals(c.aplicados.length, 0);
 });
 
+Deno.test("falha em uma entrada não interrompe as outras entradas, cobranças ou limpeza", async () => {
+  const c = cenario();
+  const cob = await nova(c.ap, "pag-1");
+  c.ap.pagar(cob.id);
+  c.estado.cobrancas.push({
+    pagamentoId: "pag-1",
+    cobrancaRef: cob.id,
+    conexaoId: "con-1",
+    entradaRecebidaEm: null,
+  });
+  c.estado.limpar.push({ id: "con-9", webhookRef: null });
+  const lidas: string[] = [];
+  const marcadas: unknown[][] = [];
+  c.deps.porta.entradasParaReprocessar = () =>
+    Promise.resolve([
+      { id: "entrada-1", reivindicacao: "token-1" },
+      { id: "entrada-2", reivindicacao: "token-2" },
+    ]);
+  c.deps.porta.lerEntrada = (id) => {
+    lidas.push(id);
+    if (id === "entrada-1") return Promise.reject(new Error("detalhe interno"));
+    return Promise.resolve({
+      id,
+      contaRef: "con-1",
+      eventoRef: "evento-2",
+      tipo: "outro_evento",
+      cobrancaRef: null,
+      estado: "processando",
+      recebidaEm: AGORA.toISOString(),
+    });
+  };
+  c.deps.porta.marcarEntrada = (...args) => {
+    marcadas.push(args);
+    return Promise.resolve();
+  };
+
+  assertEquals(await reconciliar(c.deps), { entradas: 2, cobrancas: 1, confirmadas: 1, erros: 1 });
+  assertEquals(lidas, ["entrada-1", "entrada-2"]);
+  assertEquals(marcadas, [["entrada-2", "ignorada", undefined, "token-2"]]);
+  assertEquals(c.apagadas, ["con-9"]);
+});
+
+Deno.test("provedor indisponível ao reprocessar webhook adia sem marcar a entrada", async () => {
+  const c = cenario();
+  const cob = await nova(c.ap, "pag-1");
+  const lidas: string[] = [];
+  const marcadas: unknown[][] = [];
+  c.deps.porta.entradasParaReprocessar = () =>
+    Promise.resolve([
+      { id: "entrada-1", reivindicacao: "token-1" },
+      { id: "entrada-2", reivindicacao: "token-2" },
+    ]);
+  c.deps.porta.lerEntrada = (id) => {
+    lidas.push(id);
+    return Promise.resolve({
+      id,
+      contaRef: "con-1",
+      eventoRef: "evento-1",
+      tipo: "transparent.completed",
+      cobrancaRef: cob.id,
+      estado: "processando",
+      recebidaEm: AGORA.toISOString(),
+    });
+  };
+  c.deps.porta.marcarEntrada = (...args) => {
+    marcadas.push(args);
+    return Promise.resolve();
+  };
+  c.estado.limpar.push({ id: "con-9", webhookRef: null });
+  c.ap.indisponivel = true;
+
+  assertEquals(await reconciliar(c.deps), {
+    entradas: 1,
+    cobrancas: 0,
+    confirmadas: 0,
+    erros: 0,
+    adiado: true,
+  });
+  assertEquals(lidas, ["entrada-1"]);
+  assertEquals(marcadas, []);
+  assertEquals(c.apagadas, []);
+});
+
 Deno.test("pagamento sem cobranca_ref acha a cobrança pela referência e registra", async () => {
   const c = cenario();
   const cob = await nova(c.ap, "pag-7");
@@ -123,6 +207,35 @@ Deno.test("conexão desconectada sem cobrança aberta: remove o webhook e apaga 
   c.estado.limpar.push({ id: "con-9", webhookRef: "webh_9" });
   await reconciliar(c.deps);
   assertEquals(c.ap.removidos, ["webh_9"]);
+  assertEquals(c.apagadas, ["con-9"]);
+});
+
+Deno.test("cron retenta a limpeza quando a remoção do webhook falha", async () => {
+  const c = cenario();
+  c.estado.limpar.push({ id: "con-9", webhookRef: "webh_9" });
+  const remover = c.ap.removerWebhook.bind(c.ap);
+  c.ap.removerWebhook = () => Promise.reject(new ErroAbacatePay("sem_permissao", 403));
+  assertEquals((await reconciliar(c.deps)).erros, 1);
+  assertEquals(c.apagadas, []);
+  c.ap.removerWebhook = remover;
+  assertEquals((await reconciliar(c.deps)).erros, 0);
+  assertEquals(c.ap.removidos, ["webh_9"]);
+  assertEquals(c.apagadas, ["con-9"]);
+});
+
+Deno.test("cron mantém pendente quando há webhook mas os segredos estão inacessíveis", async () => {
+  const c = cenario();
+  c.estado.limpar.push({ id: "con-9", webhookRef: "webh_9" });
+  c.deps.porta.conexaoWebhook = () => Promise.resolve(null);
+  assertEquals((await reconciliar(c.deps)).erros, 1);
+  assertEquals(c.apagadas, []);
+});
+
+Deno.test("cron conclui quando a remoção anterior já excluiu o webhook", async () => {
+  const c = cenario();
+  c.estado.limpar.push({ id: "con-9", webhookRef: "webh_9" });
+  c.ap.removerWebhook = () => Promise.reject(new ErroAbacatePay("nao_encontrada", 404));
+  assertEquals((await reconciliar(c.deps)).erros, 0);
   assertEquals(c.apagadas, ["con-9"]);
 });
 

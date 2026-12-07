@@ -40,12 +40,27 @@ conferir URL_WEBHOOK_COTA ABACATEPAY_CHAVE_PUBLICA_HMAC CHAVE_CIFRA_CAMPOS \
   CARIMBO_TEMPO_URL CARIMBO_TEMPO_NOME CARIMBO_TEMPO_CREDENCIAL CARIMBO_TEMPO_RAIZ_PEM \
   RESULTADO_URL_CAIXA RESULTADO_URL_COMUNITARIA TOKEN_SERVICO TOKEN_TAREFAS TAREFAS_TOKEN \
   VAPID_PUBLIC_KEY VAPID_PRIVATE_KEY VAPID_SUBJECT CHAVE_BORDA_PREVIA URL_PUBLICA URL_FUNCAO_PREVIA
+permite_dev=0
+[[ $'
+'"$nomes"$'
+' != *$'
+ABACATEPAY_PERMITE_DEV
+'* ]] || permite_dev=1
 # Mesmo contrato da F17.1: servico libpq nomeado pelo ref, sem senha em arquivo.
 export PGSERVICE="$ref" PGCONNECT_TIMEOUT=10
 unset PGOPTIONS
 nomes=$("$psql_bin" -X -w -A -t -v ON_ERROR_STOP=1 -c \
   'select name from vault.secrets order by name;' 2>/dev/null) || falhar 'FALHA consulta Vault'
 nomes=${nomes//$'\r'/}
+# F16 (revisão E1): chave de sandbox do AbacatePay só no ensaio, que tem o marcador `ambiente` no
+# Vault. Na produção o marcador não existe e uma conexão `dev` confirmaria cotas com Pix simulado.
+if [[ "$permite_dev" == 1 && $'
+'"$nomes"$'
+' != *$'
+ambiente
+'* ]]; then
+  falhar 'FALHA ABACATEPAY_PERMITE_DEV fora do ensaio'
+fi
 conferir cron_token_servico token_servico token_tarefas url_funcoes cifra_dispositivo cifra_chave_pix chave_dados_v1
 contagem=$("$psql_bin" -X -w -A -t -v ON_ERROR_STOP=1 -c \
   "select count(*) from cron.job where command ~* '(eyJ|Bearer [A-Za-z0-9]|service_role|sb_secret_)';" \

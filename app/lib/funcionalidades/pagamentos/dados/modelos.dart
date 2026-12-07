@@ -75,11 +75,19 @@ class EstadoPagamento {
   final String estado;
   final DateTime? confirmadoEm;
 
-  const EstadoPagamento({required this.estado, this.confirmadoEm});
+  /// As cotas entraram no jogo (alocação ativa). Falso num Pix recebido fora do prazo (L-06).
+  final bool alocado;
+
+  /// Há devolução pendente para este pagamento (Pix fora do prazo).
+  final bool devolucaoPendente;
+
+  const EstadoPagamento({required this.estado, this.confirmadoEm, this.alocado = true, this.devolucaoPendente = false});
 
   factory EstadoPagamento.fromJson(Map<String, dynamic> j) => EstadoPagamento(
     estado: j['estado'] as String,
     confirmadoEm: j['confirmado_em'] == null ? null : DateTime.parse(j['confirmado_em'] as String).toUtc(),
+    alocado: (j['alocado'] as bool?) ?? true,
+    devolucaoPendente: (j['devolucao_pendente'] as bool?) ?? false,
   );
 }
 
