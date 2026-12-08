@@ -132,7 +132,8 @@ jobs:
     name: ios (build sem assinatura)
     # PGX-408: prova que o iOS compila sem precisar de um Mac local. A assinatura entra na release,
     # com a conta Apple Developer. Minutos de macOS custam ~10x os de Linux: só em PR e na main.
-    runs-on: macos-latest
+    # macos-latest (arm64) ficou 2x15 min sem runner por falta de capacidade; o Intel tem outra fila.
+    runs-on: macos-15-intel
     timeout-minutes: 40
     defaults:
       run:
