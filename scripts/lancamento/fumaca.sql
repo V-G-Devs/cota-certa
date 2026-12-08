@@ -84,8 +84,8 @@ begin
                      and c.modalidade = 'megasena' and c.estado = 'publicada' and c.versao <= cfg.versao)
      or concurso.fuso is distinct from 'America/Sao_Paulo'
      or (concurso.sorteio_previsto_em at time zone 'America/Sao_Paulo')::date
-        is distinct from date '2026-12-31' then
-    raise exception 'fumaca_concurso: numero positivo e sorteio em 31/12/2026 obrigatorios';
+        is distinct from date '2027-01-01' then
+    raise exception 'fumaca_concurso: numero positivo e sorteio em 01/01/2027 obrigatorios (D-18)';
   end if;
   for chave, esperado in select * from (values
     ('fechamento_padrao', '2026-12-30 18:00:00-03'),
