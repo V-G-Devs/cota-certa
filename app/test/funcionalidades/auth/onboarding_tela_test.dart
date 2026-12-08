@@ -45,6 +45,15 @@ void main() {
     expect(find.text('Tudo selado e conferido'), findsOneWidget);
   });
 
+  testWidgets('ilustração das fotos não fixa data nem hora (D-15, D-18)', (t) async {
+    await montarApp(t, overrides: overridesDeConta(), preferencias: const {}, local: '/onboarding');
+    await t.pumpAndSettle();
+    await t.tap(find.bySemanticsLabel('Passo 3'));
+    await t.pumpAndSettle();
+    expect(find.text('Foto · antes do sorteio'), findsOneWidget);
+    expect(find.textContaining('31/12'), findsNothing);
+  });
+
   testWidgets('tela estreita (320 px) sem estouro', (t) async {
     t.view.physicalSize = const Size(320, 568);
     t.view.devicePixelRatio = 1;

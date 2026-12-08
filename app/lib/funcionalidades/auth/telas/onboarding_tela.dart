@@ -471,7 +471,7 @@ class _PalcoSelo extends StatelessWidget {
               ),
               const SizedBox(width: 10),
               const Expanded(
-                child: Text('Foto · antes das 22h de 31/12',
+                child: Text('Foto · antes do sorteio',
                     style: TextStyle(fontSize: 12, color: CoresCotaCerta.textoSecundario)),
               ),
             ],
