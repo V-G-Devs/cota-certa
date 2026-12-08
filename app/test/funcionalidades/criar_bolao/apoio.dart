@@ -133,8 +133,14 @@ class RepoFalso implements CriarBolaoRepositorio {
     return criarDevolve;
   }
 
+  /// Erro que `ler` lança (ex.: sem rede), em vez de devolver o rascunho.
+  Object? lerLanca;
+
   @override
-  Future<RascunhoBolao> ler(String bolaoId) async => rascunho;
+  Future<RascunhoBolao> ler(String bolaoId) async {
+    if (lerLanca != null) throw lerLanca!;
+    return rascunho;
+  }
 
   @override
   Future<RascunhoBolao> editar(String bolaoId, Map<String, Object?> campos) async {

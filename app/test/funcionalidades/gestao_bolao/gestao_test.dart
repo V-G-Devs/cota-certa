@@ -30,9 +30,12 @@ class GestaoFalsa implements GestaoRepositorio {
     return List.of(lista);
   }
 
+  final motivos = <String?>[];
+
   @override
-  Future<void> decidir(String filaId, {required bool aprovar}) async {
+  Future<void> decidir(String filaId, {required bool aprovar, String? motivo}) async {
     chamadas.add('decidir:$aprovar');
+    if (!aprovar) motivos.add(motivo);
     if (segurar != null) await segurar;
     lista = lista.where((p) => p.filaId != filaId).toList();
   }
@@ -137,12 +140,25 @@ void main() {
     expect(find.text('Nenhum pedido esperando.'), findsOneWidget);
   });
 
-  testWidgets('pedidos: recusar chama decidir false', (t) async {
+  testWidgets('pedidos: recusar pede confirmação, aceita motivo e chama decidir false (PGX-471)', (t) async {
     final g = GestaoFalsa(pedidos: [pedidoDani()]);
     await abrir(t, '/bolao/b1/pedidos', gestao: g);
     await t.tap(find.text('Recusar'));
     await t.pumpAndSettle();
+    expect(g.chamadas, isNot(contains('decidir:false')));
+    expect(find.text('Recusar o pedido de Dani Souza?'), findsOneWidget);
+    await t.tap(find.text('Voltar'));
+    await t.pumpAndSettle();
+    expect(g.chamadas, isNot(contains('decidir:false')));
+    expect(find.text('Dani Souza'), findsOneWidget);
+
+    await t.tap(find.text('Recusar'));
+    await t.pumpAndSettle();
+    await t.enterText(find.byKey(const Key('motivo-recusa')), 'Grupo só da firma');
+    await t.tap(find.text('Recusar pedido'));
+    await t.pumpAndSettle();
     expect(g.chamadas, contains('decidir:false'));
+    expect(g.motivos.single, 'Grupo só da firma');
   });
 
   testWidgets('pedidos: interruptor liga a aprovação', (t) async {

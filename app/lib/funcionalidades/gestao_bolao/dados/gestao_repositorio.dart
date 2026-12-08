@@ -50,8 +50,12 @@ class GestaoRepositorio {
     return [for (final p in (r as List? ?? const [])) PedidoEntrada.deJson(Map<String, dynamic>.from(p as Map))];
   }
 
-  Future<void> decidir(String filaId, {required bool aprovar}) =>
-      _chamar('decidir_entrada', {'p_fila_id': filaId, 'p_aprovar': aprovar});
+  /// [motivo] vai para `fila_entrada.motivo_decisao` (PGX-471, só na recusa).
+  Future<void> decidir(String filaId, {required bool aprovar, String? motivo}) => _chamar('decidir_entrada', {
+    'p_fila_id': filaId,
+    'p_aprovar': aprovar,
+    if (motivo != null && motivo.trim().isNotEmpty) 'p_motivo': motivo.trim(),
+  });
 
   Future<void> configurarAprovacao(String bolaoId, bool exige) =>
       _chamar('configurar_aprovacao', {'p_bolao_id': bolaoId, 'p_exige': exige});

@@ -292,7 +292,7 @@ class _CorpoPixSimplesState extends ConsumerState<_CorpoPixSimples> {
                                   ),
                                   const SizedBox(height: 12),
                                   FilledButton(
-                                    onPressed: () => context.go('/inicio'),
+                                    onPressed: () => context.go('/bilhetes'), // PGX-471
                                     child: const Text('Ver meu bilhete'),
                                   ),
                                 ],

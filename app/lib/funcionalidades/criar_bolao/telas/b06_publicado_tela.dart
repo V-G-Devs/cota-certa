@@ -19,6 +19,7 @@ class B06PublicadoTela extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) => ComRascunho(
         bolaoId: bolaoId,
+        saidaSemDados: ('Ir para o painel', '/bolao/$bolaoId'),
         construir: (r) => _tela(context, ref, r),
       );
 

@@ -152,9 +152,12 @@ class RotuloSecao extends StatelessWidget {
 
 /// Carrega o rascunho do assistente e mostra carregando/erro; com dados chama [construir].
 class ComRascunho extends ConsumerWidget {
-  const ComRascunho({super.key, required this.bolaoId, required this.construir});
+  const ComRascunho({super.key, required this.bolaoId, required this.construir, this.saidaSemDados});
   final String bolaoId;
   final Widget Function(RascunhoBolao rascunho) construir;
+
+  /// PGX-471: rótulo e rota de uma saída extra quando o rascunho não carrega (ex.: B06 sem rede).
+  final (String, String)? saidaSemDados;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -162,10 +165,14 @@ class ComRascunho extends ConsumerWidget {
     return switch (r) {
       AsyncData(:final value?) => construir(value),
       AsyncError(:final error) => Scaffold(
-          appBar: AppBar(backgroundColor: CoresCotaCerta.nuvem),
+          appBar: AppBar(backgroundColor: CoresCotaCerta.nuvem, leading: const VoltarOuIr('/inicio')),
           body: EstadoErro(
             error is ErroApp ? error.mensagem : mensagemDoCodigo('erro_inesperado'),
             aoTentar: () => ref.invalidate(criarBolaoProvider(bolaoId)),
+            saida: switch (saidaSemDados) {
+              (final rotulo, final rota) => OutlinedButton(onPressed: () => context.go(rota), child: Text(rotulo)),
+              null => null,
+            },
           ),
         ),
       _ => const Scaffold(body: Center(child: CircularProgressIndicator())),

@@ -29,6 +29,13 @@ class _PedidosTelaState extends ConsumerState<PedidosTela> {
   bool? _exige;
   final _decidindo = <String>{};
   String? _aviso;
+  final _motivoRecusa = TextEditingController();
+
+  @override
+  void dispose() {
+    _motivoRecusa.dispose();
+    super.dispose();
+  }
 
   Future<void> _alternar(bool v) async {
     final anterior = _exige;
@@ -53,14 +60,46 @@ class _PedidosTelaState extends ConsumerState<PedidosTela> {
     }
   }
 
-  Future<void> _decidir(PedidoEntrada p, bool aprovar) async {
+  /// PGX-471: recusar não tem volta; pede confirmação e aceita um motivo opcional.
+  Future<void> _recusar(PedidoEntrada p) async {
+    final motivo = _motivoRecusa..clear();
+    final confirmado = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text('Recusar o pedido de ${p.nome}?'),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            const Text('A pessoa não entra no bolão. Não dá para desfazer depois.'),
+            const SizedBox(height: 12),
+            TextField(
+              key: const Key('motivo-recusa'),
+              controller: motivo,
+              maxLength: 200,
+              decoration: const InputDecoration(labelText: 'Motivo (opcional)'),
+            ),
+          ],
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.of(ctx).pop(false), child: const Text('Voltar')),
+          FilledButton(onPressed: () => Navigator.of(ctx).pop(true), child: const Text('Recusar pedido')),
+        ],
+      ),
+    );
+    final texto = motivo.text;
+    if (confirmado != true || !mounted) return;
+    await _decidir(p, false, motivo: texto);
+  }
+
+  Future<void> _decidir(PedidoEntrada p, bool aprovar, {String? motivo}) async {
     setState(() {
       _decidindo.add(p.filaId);
       _aviso = null;
     });
     final container = ProviderScope.containerOf(context, listen: false);
     try {
-      await container.read(gestaoRepositorioProvider).decidir(p.filaId, aprovar: aprovar);
+      await container.read(gestaoRepositorioProvider).decidir(p.filaId, aprovar: aprovar, motivo: motivo);
       container.invalidate(painelProvider(widget.bolaoId));
     } on ErroApp catch (e) {
       if (mounted) setState(() => _aviso = e.mensagem);
@@ -142,7 +181,7 @@ class _PedidosTelaState extends ConsumerState<PedidosTela> {
               mainAxisAlignment: MainAxisAlignment.end,
               children: [
                 TextButton(
-                  onPressed: ocupado ? null : () => _decidir(p, false),
+                  onPressed: ocupado ? null : () => _recusar(p),
                   style: TextButton.styleFrom(minimumSize: const Size(88, 44)),
                   child: const Text('Recusar'),
                 ),

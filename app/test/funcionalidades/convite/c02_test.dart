@@ -116,6 +116,29 @@ void main() {
     expect(find.text('Você já está neste bolão'), findsOneWidget);
   });
 
+  Map<String, dynamic> minhaCom(int cotas) => {
+    'papel': 'participante',
+    'cotas': cotas,
+    'reserva_ativa_id': 'r1',
+    'fila': null,
+    'aceite_versao': 1,
+    'reaceite_pendente': false,
+  };
+
+  testWidgets('PGX-471: quem já participa vê "Ver minha reserva" e "Reservar mais cotas"', (t) async {
+    await abrirConvite(t, ConviteFalso(resumo: resumoAberto(reservadas: 5, minha: minhaCom(2))), logado: true);
+    expect(find.text('Quero participar'), findsNothing);
+    expect(find.text('Reservar mais cotas'), findsOneWidget);
+    expect(find.text('Ver minha reserva'), findsOneWidget);
+  });
+
+  testWidgets('PGX-471: quem já tem o máximo de cotas não vê botão de reservar', (t) async {
+    await abrirConvite(t, ConviteFalso(resumo: resumoAberto(reservadas: 5, minha: minhaCom(4))), logado: true);
+    expect(find.text('Quero participar'), findsNothing);
+    expect(find.text('Reservar mais cotas'), findsNothing);
+    expect(find.text('Ver minha reserva'), findsOneWidget);
+  });
+
   testWidgets('C02 recarrega a cada 30 s', (t) async {
     final repo = ConviteFalso(resumo: resumoAberto(reservadas: 1));
     await abrirConvite(t, repo);
