@@ -47,7 +47,10 @@ assert json.loads(Path('hospedagem/_routes.json').read_text()) == {'version': 1,
 for ambiente in ('ensaio', 'producao'):
     texto = Path(f'.github/workflows/deploy-{ambiente}.yml').read_text()
     preparar = texto.index('bash scripts/lancamento/preparar_hospedagem.sh')
-    compilar = texto.index('pages functions build app/build/borda/functions --outfile=app/build/web/_worker.js')
+    # --outfile grava o pacote de upload (multipart), que o pages deploy nao le como _worker.js;
+    # --outdir gera JavaScript em _worker.js/index.js (advanced mode em diretorio).
+    compilar = texto.index('pages functions build app/build/borda/functions --outdir=app/build/web/_worker.js')
+    assert '--outfile=app/build/web/_worker.js' not in texto
     publicar = texto.index('command: pages deploy . --project-name=')
     assert preparar < compilar < publicar
     assert 'workingDirectory: app/build/web' in texto

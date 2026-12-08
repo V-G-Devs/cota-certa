@@ -58,7 +58,7 @@ Os dois workflows existentes (PGX-263) executam, apos o build Flutter:
 
 ```bash
 bash scripts/lancamento/preparar_hospedagem.sh
-npx wrangler pages functions build app/build/borda/functions --outfile=app/build/web/_worker.js
+npx wrangler pages functions build app/build/borda/functions --outdir=app/build/web/_worker.js
 ```
 
 O primeiro comando copia `_headers` e `_redirects` para app e painel, copia
