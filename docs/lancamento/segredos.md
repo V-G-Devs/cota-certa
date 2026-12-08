@@ -10,8 +10,9 @@ pessoal deve ir para arquivos, argumentos de comandos, histórico ou logs.
 
 Inventário levantado em `supabase/functions/**` (`Deno.env.get`) e nas migrações
 (`vault.decrypted_secrets` e chamadas de `interno.cifrar_com`/`decifrar_com`).
-Os nomes reservados para F16 continuam exigidos pelo verificador de lançamento,
-mesmo sem consumidores implementados. Isto não declara F16 pronta.
+A F16 (AbacatePay em beta) está na `main` desde o PR #26; as linhas abaixo trazem
+os consumidores dela. `CHAVE_CIFRA_CAMPOS` segue reservado e exigido pelo verificador,
+sem consumidor.
 
 ## Edge Functions
 
@@ -25,7 +26,7 @@ fazem parte do inventário de configuração, embora não sejam confidenciais.
 | `SUPABASE_ANON_KEY` | Injetado pela plataforma | `simular_jogos`, `gerar_folha_pdf` | Rotação de chaves pela plataforma e validação dos clientes |
 | `SUPABASE_SERVICE_ROLE_KEY` | Injetado pela plataforma | Edge com cliente de serviço | Rotação na plataforma; validar todas as Edge |
 | `SUPABASE_DB_URL` | Injetado pela plataforma | `_shared/infra/banco.ts` | Rotação da credencial do banco pela plataforma; validar conexão direta |
-| `TOKEN_SERVICO` | Infisical → Edge | `processar_lista`, `carimbar_historico`, `limpar_orfaos`; fallback F11/F12 | Sync coordenado com Vault `token_servico` |
+| `TOKEN_SERVICO` | Infisical → Edge | `processar_lista`, `carimbar_historico`, `limpar_orfaos`, `reconciliar_cobrancas`; fallback F11/F12 | Sync coordenado com Vault `token_servico` |
 | `TOKEN_TAREFAS` | Infisical → Edge | `buscar_resultado`, `processar_resultado`, `processar_rateio`, `painel_resultado`; fallback push | Sync coordenado com Vault `token_tarefas` |
 | `TAREFAS_TOKEN` | Infisical → Edge | `enviar_push_pendente` (prioridade sobre `TOKEN_TAREFAS`) | Mesmo valor de `TOKEN_TAREFAS` e Vault `token_tarefas`; atualizar juntos |
 | `CARIMBO_TEMPO_URL` | Infisical → Edge | `carimbar_historico` | Sync; validar carimbo real do provedor |
@@ -40,8 +41,8 @@ fazem parte do inventário de configuração, embora não sejam confidenciais.
 | `CHAVE_BORDA_PREVIA` | Infisical → Edge e consumidor da prévia | `gerar_previa_convite`, `verificar_cota` | Sync coordenado com consumidor; testar prévia |
 | `URL_PUBLICA` | Infisical → Edge | `gerar_previa_convite`, `verificar_cota`, `gerar_folha_pdf` | Sync; testar links e PDF |
 | `URL_FUNCAO_PREVIA` | Infisical → Edge | `gerar_previa_convite` (fallback existente) | Sync; testar imagem da prévia |
-| `URL_WEBHOOK_COTA` | Infisical → Edge, reservado | F16 pendente | Sync após confirmar endpoint e cadastro no provedor |
-| `ABACATEPAY_CHAVE_PUBLICA_HMAC` | Infisical → Edge, reservado | F16 pendente | Coordenar com provedor, Sync e validar assinatura |
+| `URL_WEBHOOK_COTA` | Infisical → Edge | `conectar_abacatepay` (endereço cadastrado no webhook do provedor) | Sync após confirmar endpoint e cadastro no provedor |
+| `ABACATEPAY_CHAVE_PUBLICA_HMAC` | Infisical → Edge | `webhook_cota` (via `_shared/infra/webhook_abacatepay.ts`; sem o secret usa a chave publicada no código) | Coordenar com provedor, Sync e validar assinatura |
 | `ABACATEPAY_PERMITE_DEV` | Edge, **só local e ensaio** (valor `1`) | `conectar_abacatepay` aceita chave `abc_dev_` | Nunca na produção: `verificar_segredos.sh` falha se existir num banco sem o marcador `ambiente` |
 | `CHAVE_CIFRA_CAMPOS` | Infisical → Edge, reservado | F16 pendente | Exige estratégia de recifragem antes de substituir chave em uso |
 
@@ -56,9 +57,8 @@ exigidos explicitamente no lançamento para evitar configuração implícita.
 | Nome | Onde fica | Quem lê | Como rotacionar |
 | --- | --- | --- | --- |
 | `url_funcoes` | Vault; referência Infisical | Despachos F08, F10, F11, F12, F14 | Atualizar no painel para a base `/functions/v1`, validar despachos |
-| `token_servico` | Vault; referência Infisical | F08/F10 e fallback F11/F12 | Coordenar com `TOKEN_SERVICO` nas Edge |
+| `token_servico` | Vault; referência Infisical | F08/F10, job `reconciliar_cobrancas` da F16 (1809) e fallback F11/F12 | Coordenar com `TOKEN_SERVICO` nas Edge |
 | `token_tarefas` | Vault; referência Infisical | F11/F12/F14 | Coordenar com `TOKEN_TAREFAS` e `TAREFAS_TOKEN` nas Edge |
-| `cron_token_servico` | Vault; referência Infisical, reservado | F16.9 pendente | Coordenar com consumidor quando F16 existir |
 | `cifra_chave_pix` | Vault; referência Infisical | `interno.cifrar_chave_pix`/`decifrar_chave_pix` (0401) | Recifrar dados antes de substituir; preservar recuperação validada |
 | `chave_dados_v1` | Vault; referência Infisical | Cifra de dados privados e sementes (0401) | Criar versão nova e migrar dados; não sobrescrever sem recifragem |
 | `cifra_dispositivo` | Vault; referência Infisical | Inscrições push (1404) | Recifrar inscrições ou renová-las antes de remover chave antiga |
