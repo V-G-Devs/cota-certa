@@ -113,6 +113,7 @@ void main() {
     expect(repo.chamadas.where((x) => x.startsWith('reservar')), ['reservar:2:chave-da-tela']);
     expect(c.read(reservaPendenteProvider), isNull);
     expect(find.text('Cotas reservadas'), findsOneWidget);
+    expect(find.textContaining('reservadas — NÃO VÁLIDO'), findsOneWidget); // PGX-433
     await t.pump(const Duration(seconds: 31));
     await t.pumpAndSettle();
     expect(repo.chamadas.where((x) => x.startsWith('reservar')), hasLength(1));

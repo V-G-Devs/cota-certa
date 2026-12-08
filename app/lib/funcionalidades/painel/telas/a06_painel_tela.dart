@@ -197,9 +197,9 @@ class _Resumo extends ConsumerWidget {
             spacing: 8,
             runSpacing: 8,
             children: [
-              _Contagem('${p.pagas} pagas', const Color(0xFFE1F6EC), const Color(0xFF0A5E43)),
-              _Contagem('${p.reservadas} reservadas', const Color(0xFFFCEFC9), const Color(0xFF6B4A00)),
-              _Contagem('${p.livres} livres', const Color(0xFFECE8DF), const Color(0xFF4C5A54)),
+              _Contagem(p.pagas == 1 ? '1 paga' : '${p.pagas} pagas', const Color(0xFFE1F6EC), const Color(0xFF0A5E43)),
+              _Contagem(p.reservadas == 1 ? '1 reservada' : '${p.reservadas} reservadas', const Color(0xFFFCEFC9), const Color(0xFF6B4A00)),
+              _Contagem(p.livres == 1 ? '1 livre' : '${p.livres} livres', const Color(0xFFECE8DF), const Color(0xFF4C5A54)),
             ],
           ),
           if (p.pagas + p.reservadas == 0) ...[

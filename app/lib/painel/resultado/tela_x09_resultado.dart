@@ -7,6 +7,7 @@ import '../../nucleo/componentes.dart';
 import '../../nucleo/erros.dart';
 import '../../nucleo/formatacao.dart';
 import 'painel_resultado_repositorio.dart';
+import '../../nucleo/rotulos.dart';
 
 /// Painel interno X09 — Resultado manual com dupla confirmação por pessoas diferentes.
 class TelaX09Resultado extends ConsumerWidget {
@@ -354,7 +355,7 @@ class _X09CorpoState extends ConsumerState<_X09Corpo> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Versão ${v.versao} · ${v.estado} · ${v.origem}',
+                      'Versão ${v.versao} · ${rotuloEstadoResultado(v.estado)} · ${rotuloOrigemResultado(v.origem)}',
                       style: const TextStyle(fontWeight: FontWeight.w600),
                     ),
                     const SizedBox(height: 4),
@@ -570,7 +571,7 @@ class _X09CorpoState extends ConsumerState<_X09Corpo> {
     final valorTxt = valorCt != null ? formatarCentavos(valorCt) : 'Aguardando valor';
     return Padding(
       padding: const EdgeInsets.only(bottom: 8),
-      child: Text('$rotulo: $ganhadores ganhadores · $valorTxt'),
+      child: Text('$rotulo: ${plural(ganhadores, 'ganhador', 'ganhadores')} · $valorTxt'),
     );
   }
 }

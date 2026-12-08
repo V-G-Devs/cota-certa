@@ -24,7 +24,8 @@ String textoListaSelada({
   required String codigoPublico,
   required String link,
 }) =>
-    'Lista selada no $nomeBolao! Montamos $jogos jogos com as $cotas cotas pagas '
+    'Lista selada no $nomeBolao! Montamos ${plural(jogos, 'jogo', 'jogos')} com '
+    '${cotas == 1 ? 'a 1 cota paga' : 'as $cotas cotas pagas'} '
     '(${formatarCentavos(totalCt)}). Código público: $codigoPublico. '
     'Confira os jogos e a semente: $link.';
 

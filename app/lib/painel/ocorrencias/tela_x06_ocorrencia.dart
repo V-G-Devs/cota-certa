@@ -238,7 +238,7 @@ class _TelaX06OcorrenciaState extends ConsumerState<TelaX06Ocorrencia> {
                     padding: const EdgeInsets.symmetric(vertical: 12),
                     child: Text(relato.replaceAll(_identificadoresNoRelato, '[dado ocultado]')),
                   ),
-                const Text('Suspensão: pelo SQL com `decidir_suspensao`'),
+                const Text('Suspensão: a decisão é registrada pela equipe técnica.'),
                 // PGX-429: histórico do que já foi decidido.
                 if (dados['decisoes'] case final List decisoes when decisoes.isNotEmpty) ...[
                   const SizedBox(height: 16),

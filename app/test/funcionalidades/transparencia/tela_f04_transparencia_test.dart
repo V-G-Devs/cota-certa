@@ -108,6 +108,8 @@ void main() {
     await t.pumpAndSettle();
     expect(repo.cursores, [null, 2]);
     expect(find.text('Carregar mais'), findsNothing);
+    expect(find.text('Bolão publicado'), findsOneWidget); // PGX-433: com acento
+    expect(find.text('Bolao publicado'), findsNothing);
   });
 
   testWidgets('falha ao obter URL permite recarregar a foto', (t) async {

@@ -281,7 +281,8 @@ class _Link extends StatelessWidget {
   Widget build(BuildContext context) => TextButton(
         onPressed: aoTocar,
         style: TextButton.styleFrom(
-          padding: const EdgeInsets.symmetric(horizontal: 2),
+          // PGX-433: sem respiro lateral; o espaço já está nos textos ao redor ("privacidade." sem espaço).
+          padding: EdgeInsets.zero,
           minimumSize: const Size(0, 44),
           foregroundColor: CoresCotaCerta.esmeralda,
           textStyle: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700, decoration: TextDecoration.underline),
