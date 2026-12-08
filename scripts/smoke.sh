@@ -37,7 +37,13 @@ site_e_o_app() {
 
 rota_spa() { [[ "$(http_status "$SITE_URL/rota-de-fumaca-inexistente")" == 200 ]]; }
 auth_saudavel() { [[ "$(http_status "$SUPABASE_URL/auth/v1/health" -H "apikey: $SUPABASE_ANON_KEY")" == 200 ]]; }
-rest_aceita_chave() { [[ "$(http_status "$SUPABASE_URL/rest/v1/" -H "apikey: $SUPABASE_ANON_KEY")" == 200 ]]; }
+# A raiz /rest/v1/ do Supabase hospedado só aceita chave secreta. Com a pública, uma tabela inexistente
+# responde 404 PGRST205 (PostgREST no ar e chave aceita); chave errada dá 401.
+rest_aceita_chave() {
+  local corpo
+  corpo=$(curl -sS --max-time 15 -H "apikey: $SUPABASE_ANON_KEY" "$SUPABASE_URL/rest/v1/tabela_de_fumaca_inexistente?select=1" 2>/dev/null) || return 1
+  grep -q '"PGRST205"' <<<"$corpo"
+}
 
 previa_open_graph() {
   local html
