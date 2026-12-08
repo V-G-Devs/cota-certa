@@ -37,6 +37,19 @@ Future<(ProviderContainer, RepoAuthFalso)> _abrir(
 }
 
 void main() {
+  testWidgets('PGX-414: o leitor de tela acha o campo do código, sem as caixas soltas', (t) async {
+    final semantica = t.ensureSemantics();
+    await _abrir(t);
+    expect(
+      find.semantics.byPredicate((n) => n.label == 'Código de 6 dígitos' && n.flagsCollection.isTextField),
+      findsOne,
+    );
+    await t.enterText(find.byKey(const Key('campo-codigo')), '12');
+    await t.pump();
+    expect(find.semantics.byLabel('1'), findsNothing, reason: 'as caixas desenhadas não viram textos soltos');
+    semantica.dispose();
+  });
+
   testWidgets('A04 mostra o número, "Trocar número" e o aviso de segurança', (t) async {
     await _abrir(t);
     expect(find.text('Digite o código'), findsOneWidget);
