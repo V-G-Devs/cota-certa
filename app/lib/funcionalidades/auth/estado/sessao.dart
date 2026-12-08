@@ -25,6 +25,10 @@ class SessaoNotifier extends Notifier<Session?> {
 
 final sessaoProvider = NotifierProvider<SessaoNotifier, Session?>(SessaoNotifier.new);
 
+/// Faz o provider que chamou ser relido quando a conta muda (sair e entrar com outra no mesmo
+/// aparelho). Todo provider com dados da pessoa que não seja `autoDispose` deve chamar (PGX-461).
+String? observarUsuario(Ref ref) => ref.watch(sessaoProvider.select((s) => s?.user.id));
+
 final autenticacaoRepositorioProvider = Provider<AutenticacaoRepositorio>((ref) {
   return AutenticacaoRepositorio(
     ref.watch(authProvider),
