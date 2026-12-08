@@ -5,7 +5,7 @@ import 'package:web/web.dart' as web;
 
 import 'registro_repositorio.dart';
 
-void salvarFolhaPdf(ArquivoFolhaPdf arquivo) {
+Future<void> salvarFolhaPdf(ArquivoFolhaPdf arquivo) async {
   final blob = web.Blob(
     [arquivo.bytes.toJS].toJS,
     web.BlobPropertyBag(type: 'application/pdf'),
