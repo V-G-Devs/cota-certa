@@ -13,9 +13,11 @@ class _RepoCancelarFalso extends FechamentoRepositorio {
   _RepoCancelarFalso({
     required this.ehOrganizador,
     this.erroCancelar,
+    this.estado = 'fechado',
   }) : super((_, _) async => <String, dynamic>{});
 
   final bool ehOrganizador;
+  final String estado;
   Object? erroCancelar;
   String? motivoEnviado;
   final List<String> chaves = [];
@@ -23,7 +25,7 @@ class _RepoCancelarFalso extends FechamentoRepositorio {
 
   @override
   Future<Fechamento> ler(String bolaoId) async => Fechamento(
-    estado: 'fechado',
+    estado: estado,
     fase: FaseFechamento.revisao,
     fechaEm: DateTime.utc(2026, 12, 30, 21, 0),
     conciliacaoAte: DateTime.utc(2026, 12, 30, 23, 0),
@@ -126,6 +128,16 @@ void main() {
       await t.pumpAndSettle();
 
       expect(find.text(mensagemDoCodigo('cancelamento_com_aposta_registrada')), findsOneWidget);
+    });
+
+    testWidgets('PGX-457: bolão já registrado avisa ao abrir e não mostra o formulário', (t) async {
+      final repo = _RepoCancelarFalso(ehOrganizador: true, estado: 'registrado');
+      await t.pumpWidget(_appCancelar(repo));
+      await t.pumpAndSettle();
+      expect(find.textContaining('não pode mais ser cancelado'), findsOneWidget);
+      expect(find.byType(TextField), findsNothing);
+      expect(find.widgetWithText(FilledButton, 'Cancelar bolão'), findsNothing);
+      expect(find.text('Voltar ao painel'), findsOneWidget);
     });
 
     testWidgets('não organizador é redirecionado para /bolao/:id', (t) async {

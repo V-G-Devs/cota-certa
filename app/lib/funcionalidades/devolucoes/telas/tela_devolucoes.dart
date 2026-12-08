@@ -31,14 +31,10 @@ class _TelaDevolucoesState extends ConsumerState<TelaDevolucoes> {
   /// Uma chave por ação (ajuste + valor), reenviada se repetir depois de falha de rede.
   final _chaves = ChavesDeAcao();
 
+  static String _reais(int ct) => '${ct ~/ 100},${(ct % 100).toString().padLeft(2, '0')}';
+
   TextEditingController _controladorPara(Devolucao d) {
-    return _controladores.putIfAbsent(
-      d.ajusteId,
-      () => TextEditingController(
-        text:
-            '${d.saldoCt ~/ 100},${(d.saldoCt % 100).toString().padLeft(2, '0')}',
-      ),
-    );
+    return _controladores.putIfAbsent(d.ajusteId, () => TextEditingController(text: _reais(d.saldoCt)));
   }
 
   @override
@@ -73,6 +69,8 @@ class _TelaDevolucoesState extends ConsumerState<TelaDevolucoes> {
           .registrar(d.ajusteId, valorCt, _chaves.para(acao));
       _chaves.concluir(acao);
       if (!mounted) return;
+      // PGX-457: o campo passa a mostrar o que ainda falta; repetir o toque não devolve de novo o mesmo valor.
+      _controladorPara(d).text = _reais((d.saldoCt - valorCt).clamp(0, d.saldoCt));
       setState(() => _sucesso = 'Devolução registrada.');
       ref.invalidate(devolucoesProvider(widget.bolaoId));
     } on ErroApp catch (e) {
@@ -211,7 +209,9 @@ class _TelaDevolucoesState extends ConsumerState<TelaDevolucoes> {
                                     if (d.valorDevolvidoCt > 0) ...[
                                       const SizedBox(height: 4),
                                       Text(
-                                        'Devolvido: ${formatarCentavos(d.valorDevolvidoCt)}',
+                                        d.saldoCt > 0
+                                            ? 'Devolvido: ${formatarCentavos(d.valorDevolvidoCt)} · Falta ${formatarCentavos(d.saldoCt)}'
+                                            : 'Devolvido: ${formatarCentavos(d.valorDevolvidoCt)}',
                                         style: const TextStyle(
                                           fontSize: 13,
                                           color: CoresCotaCerta.esmeralda,
