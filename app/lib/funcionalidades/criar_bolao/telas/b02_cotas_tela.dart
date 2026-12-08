@@ -29,6 +29,11 @@ String _semSimbolo(int ct) => formatarCentavos(ct).replaceFirst('R\$ ', '');
 
 const _chips = [1000, 2000, 2500, 5000, 10000];
 
+/// PGX-468: teto do valor da cota no app (o servidor só exige o mínimo). Evita arrecadações
+/// absurdas por erro de digitação.
+const cotaMaxCt = 100000;
+final _avisoTetoCota = 'A cota pode ser de até ${formatarCentavos(cotaMaxCt)}.';
+
 /// B02: valor da cota, quantidade de cotas e máximo por pessoa, com a simulação local (só jogos de
 /// 6) na hora, inclusive sem conexão.
 class B02CotasTela extends ConsumerStatefulWidget {
@@ -50,6 +55,7 @@ class _B02CotasTelaState extends ConsumerState<B02CotasTela> {
   int _max = 0;
   bool _salvando = false;
   String? _erro;
+  String? _avisoCotas;
 
   @override
   void dispose() {
@@ -72,6 +78,16 @@ class _B02CotasTelaState extends ConsumerState<B02CotasTela> {
 
   void _mudarCotas(int n, RegrasBolao regras) {
     setState(() {
+      // PGX-468: o campo mostra o mesmo número que a simulação usa.
+      if (n > regras.totalCotasMax) {
+        _cotas.value = TextEditingValue(
+          text: '${regras.totalCotasMax}',
+          selection: TextSelection.collapsed(offset: '${regras.totalCotasMax}'.length),
+        );
+        _avisoCotas = 'O máximo é ${regras.totalCotasMax} cotas.';
+      } else {
+        _avisoCotas = null;
+      }
       _totalCotas = n.clamp(0, regras.totalCotasMax);
       if (_max > _totalCotas) _max = _totalCotas < 1 ? 1 : _totalCotas;
       if (_pelosJogos) _recalcularPelosJogos(regras);
@@ -113,7 +129,9 @@ class _B02CotasTelaState extends ConsumerState<B02CotasTela> {
 
   Widget _formulario(RegrasBolao regras) {
     final sim = simularSo6(cotaCt: _cotaCt, totalCotas: _totalCotas, precoBaseCt: regras.precoBaseCt);
+    final acimaDoTeto = _cotaCt > cotaMaxCt;
     final valido = _cotaCt >= regras.cotaMinCt &&
+        !acimaDoTeto &&
         _totalCotas >= 1 &&
         _totalCotas <= regras.totalCotasMax &&
         _max >= 1 &&
@@ -168,7 +186,11 @@ class _B02CotasTelaState extends ConsumerState<B02CotasTela> {
             controller: _valorLivre,
             keyboardType: const TextInputType.numberWithOptions(decimal: true),
             inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]'))],
-            decoration: const InputDecoration(labelText: 'Outro valor (R\$)', hintText: '15,00'),
+            decoration: InputDecoration(
+              labelText: 'Outro valor (R\$)',
+              hintText: '15,00',
+              errorText: acimaDoTeto ? _avisoTetoCota : null,
+            ),
             onChanged: (t) => setState(() => _cotaCt = centavosDoTexto(t) ?? 0),
           ),
         ] else ...[
@@ -183,6 +205,10 @@ class _B02CotasTelaState extends ConsumerState<B02CotasTela> {
           ),
           const SizedBox(height: 8),
           Text('A cota sai por ${formatarCentavos(_cotaCt)}', style: const TextStyle(fontWeight: FontWeight.w700)),
+          if (acimaDoTeto) ...[
+            const SizedBox(height: 8),
+            FaixaAviso(_avisoTetoCota, tipo: TipoFaixa.erro),
+          ],
         ],
         const RotuloSecao('Quantidade de cotas'),
         Row(
@@ -232,6 +258,10 @@ class _B02CotasTelaState extends ConsumerState<B02CotasTela> {
             ),
           ],
         ),
+        if (_avisoCotas != null) ...[
+          const SizedBox(height: 6),
+          Text(_avisoCotas!, style: const TextStyle(color: CoresCotaCerta.vermelho)),
+        ],
         const RotuloSecao('Máx. por pessoa'),
         Row(
           children: [
