@@ -125,13 +125,19 @@ class InicioTela extends ConsumerWidget {
                           ),
                           Semantics(
                             header: true,
-                            child: Text(
-                              _primeiroNome(conta).isEmpty ? 'Oi!' : 'Oi, ${_primeiroNome(conta)}',
-                              style: const TextStyle(
-                                fontFamily: 'ClashDisplay',
-                                fontWeight: FontWeight.w600,
-                                fontSize: 30,
-                                height: 1.05,
+                            // PGX-446: com fonte grande o nome encolhe em vez de quebrar no meio.
+                            child: FittedBox(
+                              fit: BoxFit.scaleDown,
+                              alignment: Alignment.centerLeft,
+                              child: Text(
+                                _primeiroNome(conta).isEmpty ? 'Oi!' : 'Oi, ${_primeiroNome(conta)}',
+                                maxLines: 1,
+                                style: const TextStyle(
+                                  fontFamily: 'ClashDisplay',
+                                  fontWeight: FontWeight.w600,
+                                  fontSize: 30,
+                                  height: 1.05,
+                                ),
                               ),
                             ),
                           ),

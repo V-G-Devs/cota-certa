@@ -81,4 +81,15 @@ void main() {
     await t.pumpAndSettle();
     expect(find.byKey(const Key('b04-chave')), findsOneWidget);
   });
+
+  testWidgets('PGX-446: fonte 1.5 em 360 px, título e selo Beta sem estouro', (t) async {
+    await abrirAssistente(t, rota: _rota, repo: RepoFalso(), overrides: overridesAbacatePay(AbacatePayFalso()));
+    t.platformDispatcher.textScaleFactorTestValue = 1.5;
+    addTearDown(t.platformDispatcher.clearTextScaleFactorTestValue);
+    t.view.physicalSize = const Size(720, 1280);
+    t.view.devicePixelRatio = 2;
+    await t.pumpAndSettle();
+    expect(t.takeException(), isNull);
+    expect(find.text('Beta'), findsOneWidget);
+  });
 }

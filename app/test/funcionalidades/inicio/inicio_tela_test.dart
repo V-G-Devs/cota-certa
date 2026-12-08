@@ -54,6 +54,7 @@ Future<(ProviderContainer, RepoInicioFalso)> _abrir(
   WidgetTester t,
   List<Object> respostas, {
   bool aceitesPendentes = false,
+  String nome = 'Bruno Lima',
 }) async {
   final repo = RepoInicioFalso(respostas);
   final c = await montarApp(
@@ -61,7 +62,7 @@ Future<(ProviderContainer, RepoInicioFalso)> _abrir(
     overrides: [
       ...overridesDeConta(
         sessao: sessaoDeTeste(),
-        conta: contaDeTeste(aceitesPendentes: aceitesPendentes),
+        conta: contaDeTeste(aceitesPendentes: aceitesPendentes, nome: nome, nomeCurto: nome),
       ),
       inicioRepositorioProvider.overrideWithValue(repo),
       agoraProvider.overrideWithValue(() => DateTime.utc(2026, 12, 26, 13)), // 26/12 10:00 -03
@@ -164,6 +165,22 @@ void main() {
       [_firma, _rh, _rascunho],
     ]);
     expect(t.takeException(), isNull);
+  });
+
+  testWidgets('PGX-446: fonte 1.5 em 360 px, a saudação fica numa linha só', (t) async {
+    t.platformDispatcher.textScaleFactorTestValue = 1.5;
+    addTearDown(t.platformDispatcher.clearTextScaleFactorTestValue);
+    t.view.physicalSize = const Size(720, 1280);
+    t.view.devicePixelRatio = 2;
+    addTearDown(t.view.reset);
+    await _abrir(t, [
+      [_firma],
+    ], nome: 'Organizadora Fernandes');
+    expect(t.takeException(), isNull);
+    final saudacao = find.text('Oi, Organizadora');
+    expect(saudacao, findsOneWidget);
+    // Uma linha de 30 x 1.5 x 1.05 ≈ 47 px; quebrado no meio da palavra passava de 90.
+    expect(t.getSize(saudacao).height, lessThan(60));
   });
 
   test('dias até fechar contados no fuso de Brasília', () {
