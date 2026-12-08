@@ -110,6 +110,28 @@ void main() {
     expect(find.text('Você ainda não está em nenhum bolão'), findsOneWidget);
   });
 
+  testWidgets('PGX-447: sem rede ao atualizar, a lista e as ações continuam com a faixa de erro', (t) async {
+    final (_, repo) = await _abrir(t, [
+      [_firma],
+      ErroApp('sem_conexao', 'Sem conexão. Confira a internet e tente de novo.'),
+    ]);
+    expect(find.text(_firma.nome), findsWidgets);
+    await t.fling(find.byType(SingleChildScrollView), const Offset(0, 400), 1000);
+    await t.pumpAndSettle();
+    expect(repo.chamadas, 2);
+    expect(find.text('Sem conexão. Confira a internet e tente de novo.'), findsOneWidget);
+    expect(find.text(_firma.nome), findsWidgets);
+    expect(find.text('Criar bolão'), findsOneWidget);
+    expect(find.text('Entrar com código'), findsOneWidget);
+  });
+
+  testWidgets('PGX-447: sem rede desde a abertura, ainda dá para criar ou entrar com código', (t) async {
+    await _abrir(t, [ErroApp('sem_conexao', 'Sem conexão. Confira a internet e tente de novo.')]);
+    expect(find.text('Sem conexão. Confira a internet e tente de novo.'), findsOneWidget);
+    expect(find.text('Criar bolão'), findsOneWidget);
+    expect(find.text('Entrar com código'), findsOneWidget);
+  });
+
   testWidgets('A05 mostra o banner de termos atualizados e leva à X03', (t) async {
     final (c, _) = await _abrir(t, [
       [_firma],
