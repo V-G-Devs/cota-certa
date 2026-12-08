@@ -162,7 +162,7 @@ class InicioTela extends ConsumerWidget {
                     'Os termos foram atualizados. Revise para reservar ou publicar.',
                     tipo: TipoFaixa.alerta,
                     acao: TextButton(
-                      onPressed: () => context.go('/conta/termos?redirectTo=${Uri.encodeComponent('/inicio')}'),
+                      onPressed: () => context.push('/conta/termos?redirectTo=${Uri.encodeComponent('/inicio')}'),
                       child: const Text('Revisar'),
                     ),
                   ),
@@ -222,7 +222,7 @@ class _Destaque extends StatelessWidget {
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         key: const Key('destaque'),
-        onTap: () => context.go(_rotaDoBolao(bolao)),
+        onTap: () => context.push(_rotaDoBolao(bolao)),
         child: Padding(
           padding: const EdgeInsets.all(18),
           child: Column(
@@ -325,7 +325,7 @@ class _ItemBolao extends StatelessWidget {
         borderRadius: BorderRadius.circular(18),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
-          onTap: () => context.go(_rotaDoBolao(bolao)),
+          onTap: () => context.push(_rotaDoBolao(bolao)),
           child: ConstrainedBox(
             constraints: const BoxConstraints(minHeight: 64),
             child: Padding(

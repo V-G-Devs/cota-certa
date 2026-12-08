@@ -26,7 +26,15 @@ class TelaCapturaFoto extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final coberturaAsync = ref.watch(coberturaProvider(bolaoId));
     return Scaffold(
-      appBar: AppBar(title: const Text('Fotos dos bilhetes')),
+      appBar: AppBar(
+        // PGX-439: sem este botão, a única saída era o voltar do sistema.
+        leading: IconButton(
+          tooltip: 'Voltar',
+          icon: const Icon(Icons.arrow_back),
+          onPressed: () => context.canPop() ? context.pop() : context.go('/bolao/$bolaoId'),
+        ),
+        title: const Text('Fotos dos bilhetes'),
+      ),
       body: coberturaAsync.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (erro, _) => Center(
@@ -49,7 +57,7 @@ class TelaCapturaFoto extends ConsumerWidget {
           if (!cobertura.podeEnviar) {
             WidgetsBinding.instance.addPostFrameCallback((_) {
               if (context.mounted) {
-                context.go('/bolao/$bolaoId/transparencia');
+                context.pushReplacement('/bolao/$bolaoId/transparencia');
               }
             });
             return const SizedBox.shrink();

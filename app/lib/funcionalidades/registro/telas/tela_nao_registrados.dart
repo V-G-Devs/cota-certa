@@ -89,7 +89,7 @@ class _DeclaracaoState extends ConsumerState<_Declaracao> {
       _chaves.concluir(acao);
       ref.invalidate(folhaProvider(bolaoId));
       ref.invalidate(devolucoesProvider(bolaoId));
-      context.go('/bolao/$bolaoId/devolucoes');
+      context.pushReplacement('/bolao/$bolaoId/devolucoes');
     } on ErroApp catch (erro) {
       if (mounted) setState(() => _erro = erro);
     } finally {

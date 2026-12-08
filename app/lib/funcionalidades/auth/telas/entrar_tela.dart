@@ -88,7 +88,7 @@ class _EntrarTelaState extends ConsumerState<EntrarTela> {
       ref.read(fluxoLoginProvider.notifier).iniciar(
             FluxoLogin(telefoneE164: tel, redirectTo: widget.redirectTo, reautenticar: widget.reautenticar),
           );
-      if (mounted) context.go('/entrar/codigo');
+      if (mounted) context.push('/entrar/codigo');
     } on ErroLimiteEnvio catch (e) {
       _contar(e.segundos);
     } on ErroApp catch (e) {

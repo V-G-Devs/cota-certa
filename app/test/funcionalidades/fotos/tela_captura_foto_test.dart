@@ -158,6 +158,13 @@ Widget _envolver({
 }
 
 void main() {
+  testWidgets('PGX-439: a barra do topo tem botão de voltar', (tester) async {
+    final cob = _cobertura(total: 150, cobertos: 120);
+    await tester.pumpWidget(_envolver(cobertura: cob, agora: DateTime.utc(2026, 12, 31, 12, 42), repo: _RepositorioFalso(cob)));
+    await tester.pumpAndSettle();
+    expect(find.byTooltip('Voltar'), findsOneWidget);
+  });
+
   testWidgets('mostra contador 120 de 150 e contagem regressiva 7h18 ate o limite', (tester) async {
     final cob = _cobertura(total: 150, cobertos: 120);
     final repo = _RepositorioFalso(cob);

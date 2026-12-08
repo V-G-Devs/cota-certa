@@ -73,6 +73,10 @@ void main() {
     final fluxo = c.read(fluxoLoginProvider)!;
     expect(fluxo.telefoneE164, '+5569999990002');
     expect(fluxo.redirectTo, '/bolao/abc');
+    // PGX-439: o voltar do Android em Código volta para Entrar em vez de fechar o app.
+    await t.binding.handlePopRoute();
+    await t.pumpAndSettle();
+    expect(rotaAtual(c), '/entrar?redirectTo=%2Fbolao%2Fabc');
   });
 
   testWidgets('A03: limite de envio mostra contagem regressiva e bloqueia o botão', (t) async {
