@@ -1,4 +1,5 @@
 import 'package:cota_certa/funcionalidades/auth/estado/sessao.dart';
+import 'package:cota_certa/nucleo/componentes.dart';
 import 'package:cota_certa/painel/main_painel.dart';
 import 'package:cota_certa/painel/mfa/tela_mfa.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -10,7 +11,8 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../apoio/app_teste.dart';
 
 class _MfaFalso implements MfaPainelRepositorio {
-  _MfaFalso({this.novo = false});
+  _MfaFalso({this.novo = false, this.falhar = false});
+  final bool falhar;
 
   final bool novo;
   String? codigo;
@@ -24,6 +26,7 @@ class _MfaFalso implements MfaPainelRepositorio {
   Future<Session?> verificar(String id, String codigo) async {
     fator = id;
     this.codigo = codigo;
+    if (falhar) throw const AuthException('Invalid TOTP code entered');
     return sessaoDeTeste();
   }
 }
@@ -86,5 +89,29 @@ void main() {
     await t.pumpAndSettle();
     expect(repo.fator, 'fator');
     expect(repo.codigo, '123456');
+  });
+
+  testWidgets('PGX-428: código errado aparece numa faixa de erro, não em texto solto', (t) async {
+    await t.pumpWidget(
+      ProviderScope(
+        overrides: [
+          mfaPainelRepositorioProvider.overrideWithValue(_MfaFalso(falhar: true)),
+          sessaoProvider.overrideWith(() => SessaoFixa(sessaoDeTeste())),
+        ],
+        child: const MaterialApp(home: TelaMfa()),
+      ),
+    );
+    await t.pumpAndSettle();
+    await t.enterText(find.byType(TextField), '123456');
+    await t.pump();
+    await t.tap(find.widgetWithText(FilledButton, 'Verificar código'));
+    await t.pumpAndSettle();
+    expect(
+      find.ancestor(
+        of: find.text('Não foi possível verificar o código. Tente um novo.'),
+        matching: find.byWidgetPredicate((w) => w is FaixaAviso && w.tipo == TipoFaixa.erro),
+      ),
+      findsOneWidget,
+    );
   });
 }

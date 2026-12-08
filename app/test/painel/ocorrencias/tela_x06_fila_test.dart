@@ -1,4 +1,5 @@
 import 'package:cota_certa/funcionalidades/auth/estado/sessao.dart';
+import 'package:cota_certa/nucleo/componentes.dart';
 import 'package:cota_certa/nucleo/erros.dart';
 import 'package:cota_certa/painel/ocorrencias/ocorrencias_providers.dart';
 import 'package:cota_certa/painel/ocorrencias/painel_ocorrencias_repositorio.dart';
@@ -51,6 +52,15 @@ class _PainelFalso implements PainelOcorrenciasRepositorio {
       'versao': leituras,
       'responsavel_id': 'operador-atual',
       'relato': 'Relato privado de teste. Pix: teste@example.invalid, 123.456.789-00 e (11) 99999-9999.',
+      'decisoes': [
+        {
+          'versao': 1,
+          'estado_novo': 'em_triagem',
+          'motivo': 'Conferir com o organizador',
+          'nota_interna': 'Ligar amanhã',
+          'decidido_em': '2026-12-03T15:30:00Z',
+        },
+      ],
     };
   }
 
@@ -135,17 +145,44 @@ void main() {
     await t.tap(find.text('Abrir'));
     await t.pumpAndSettle();
     final motivo = find.widgetWithText(TextField, 'Motivo da decisão');
-    await t.ensureVisible(motivo);
+    await t.scrollUntilVisible(motivo, 200, scrollable: find.byType(Scrollable).first);
     await t.enterText(motivo, 'Encaminhar');
     await t.pump();
     final salvar = find.text('Salvar triagem');
-    await t.ensureVisible(salvar);
+    await t.scrollUntilVisible(salvar, 200, scrollable: find.byType(Scrollable).first);
     await t.tap(salvar);
     await t.pumpAndSettle();
+    // o aviso fica no topo da lista
+    await t.scrollUntilVisible(
+      find.text('Outra pessoa mudou esta denúncia. Recarregamos.'),
+      -200,
+      scrollable: find.byType(Scrollable).first,
+    );
     expect(
       find.text('Outra pessoa mudou esta denúncia. Recarregamos.'),
       findsOneWidget,
     );
+    // PGX-428: aviso em faixa colorida, não texto solto.
+    expect(
+      find.ancestor(
+        of: find.text('Outra pessoa mudou esta denúncia. Recarregamos.'),
+        matching: find.byWidgetPredicate((w) => w is FaixaAviso && w.tipo == TipoFaixa.alerta),
+      ),
+      findsOneWidget,
+    );
     expect(repo.leituras, 2);
+  });
+
+  testWidgets('PGX-429: o detalhe mostra as decisões anteriores', (t) async {
+    final repo = _PainelFalso();
+    await _montar(t, repo, const TelaX06Ocorrencia(id: 'oc1'));
+    await t.enterText(find.byType(TextField), 'Analisar registro');
+    await t.pump();
+    await t.tap(find.text('Abrir'));
+    await t.pumpAndSettle();
+    expect(find.text('Decisões anteriores'), findsOneWidget);
+    expect(find.textContaining('Conferir com o organizador'), findsOneWidget);
+    expect(find.textContaining('Ligar amanhã'), findsOneWidget);
+    expect(find.textContaining('03/12/2026'), findsOneWidget);
   });
 }
