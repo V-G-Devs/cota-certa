@@ -144,4 +144,22 @@ void main() {
     await _abrir(t);
     expect(t.takeException(), isNull);
   });
+
+  testWidgets('PGX-445: Editar nome em paisagem com teclado aberto rola sem estourar', (t) async {
+    final (_, banco, _) = await _abrir(t);
+    await _tocar(t, 'Editar nome');
+    t.view.physicalSize = const Size(1280, 720);
+    t.view.devicePixelRatio = 2;
+    t.view.viewInsets = const FakeViewPadding(bottom: 500);
+    addTearDown(t.view.reset);
+    await t.pumpAndSettle();
+    expect(t.takeException(), isNull, reason: 'sem BOTTOM OVERFLOWED');
+    await t.enterText(find.byKey(const Key('campo-nome')), 'Bruno Lima Souza');
+    final salvar = find.widgetWithText(FilledButton, 'Salvar');
+    await t.ensureVisible(salvar);
+    await t.pumpAndSettle();
+    await t.tap(salvar);
+    await t.pumpAndSettle();
+    expect(banco.chamadasDe('atualizar_perfil'), hasLength(1));
+  });
 }
