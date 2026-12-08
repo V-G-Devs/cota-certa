@@ -9,6 +9,7 @@ import '../../../nucleo/formatacao.dart';
 import '../../../nucleo/idempotencia.dart';
 import '../../../nucleo/tema.dart';
 import '../estado/pagamentos_providers.dart';
+import 'dialogo_marcar_divergente.dart';
 import 'dialogo_registrar_devolucao.dart';
 import 'dialogo_transferir_cota.dart';
 
@@ -101,43 +102,10 @@ class _CorpoTelaPessoasState extends ConsumerState<_CorpoTelaPessoas> {
   }
 
   Future<void> _abrirDivergente(String reservaId) async {
-    final valorCtrl = TextEditingController();
-    final notaCtrl = TextEditingController();
     final resultado = await showDialog<({int valorCt, String nota})>(
       context: context,
-      builder: (ctx) => AlertDialog(
-        title: const Text('Marcar divergente'),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            TextField(
-              controller: valorCtrl,
-              keyboardType: TextInputType.number,
-              decoration: const InputDecoration(labelText: 'Valor recebido em centavos', hintText: '5000'),
-            ),
-            const SizedBox(height: 12),
-            TextField(
-              controller: notaCtrl,
-              decoration: const InputDecoration(labelText: 'Nota'),
-            ),
-          ],
-        ),
-        actions: [
-          TextButton(onPressed: () => Navigator.of(ctx).pop(), child: const Text('Cancelar')),
-          FilledButton(
-            onPressed: () {
-              final ct = int.tryParse(valorCtrl.text.trim());
-              if (ct != null) {
-                Navigator.of(ctx).pop((valorCt: ct, nota: notaCtrl.text.trim()));
-              }
-            },
-            child: const Text('Confirmar'),
-          ),
-        ],
-      ),
+      builder: (_) => const DialogoMarcarDivergente(),
     );
-    valorCtrl.dispose();
-    notaCtrl.dispose();
     if (resultado == null || !mounted) return;
     await _enviarConciliacao([
       {

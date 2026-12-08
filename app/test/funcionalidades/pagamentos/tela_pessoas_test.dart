@@ -127,4 +127,47 @@ void main() {
       findsOneWidget,
     );
   });
+
+  Future<void> abrirDivergente(WidgetTester t, RepoFalso repo) async {
+    await abrirPagamentos(t, rota: '/bolao/b1/pessoas', repo: repo);
+    await t.pumpAndSettle();
+    await t.ensureVisible(find.text('Marcar divergente').first);
+    await t.tap(find.text('Marcar divergente').first);
+    await t.pumpAndSettle();
+  }
+
+  testWidgets('divergente em reais fecha o diálogo sem tela vermelha e envia centavos (PGX-460)', (t) async {
+    final repo = RepoFalso(pessoas: pessoasOrganizador(informados: ['r1']));
+    await abrirDivergente(t, repo);
+
+    expect(find.text('Valor recebido (R\$)'), findsOneWidget);
+    await t.enterText(find.byKey(const Key('divergente_valor')), '20,50');
+    await t.enterText(find.byKey(const Key('divergente_nota')), 'faltou');
+    await t.tap(find.text('Confirmar').last);
+    await t.pumpAndSettle();
+
+    expect(t.takeException(), isNull);
+    expect(find.byType(AlertDialog), findsNothing);
+    expect(repo.ultimoLote.single, {
+      'reserva_id': 'r1',
+      'decisao': 'divergente',
+      'valor_recebido_ct': 2050,
+      'nota': 'faltou',
+    });
+  });
+
+  for (final invalido in ['', 'abc', '-5', '0']) {
+    testWidgets('divergente com valor "$invalido" mostra erro e não envia (PGX-460)', (t) async {
+      final repo = RepoFalso(pessoas: pessoasOrganizador(informados: ['r1']));
+      await abrirDivergente(t, repo);
+
+      await t.enterText(find.byKey(const Key('divergente_valor')), invalido);
+      await t.tap(find.text('Confirmar').last);
+      await t.pumpAndSettle();
+
+      expect(find.text('Informe o valor recebido em reais.'), findsOneWidget);
+      expect(find.byType(AlertDialog), findsOneWidget);
+      expect(repo.ultimoLote, isEmpty);
+    });
+  }
 }

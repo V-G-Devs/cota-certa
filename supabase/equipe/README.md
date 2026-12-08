@@ -69,6 +69,11 @@ commit;   -- ou rollback;
 Antes de usar o painel, ative o TOTP (MFA) na sua conta. O painel exige `aal2` e a Edge passa o seu
 `perfil_id` às RPCs `interno.*` (forma `interno.exigir_papel_equipe(p_operador_id, p_papel)`).
 
+O GoTrue só cadastra o TOTP se a conta tiver e-mail, e o app entra só por SMS. Por isso, ao ganhar
+um papel, o operador sem e-mail recebe `painel-<auth id>@cotacerta.app` (migração 1820, PGX-411). Esse
+e-mail não é confirmado, não recebe mensagens e o login por e-mail continua desligado. É o nome que
+aparece no aplicativo autenticador.
+
 ## 7. Revogar
 
 Quem tem `auditoria`:

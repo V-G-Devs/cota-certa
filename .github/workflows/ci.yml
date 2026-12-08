@@ -108,6 +108,26 @@ jobs:
           path: app/build/web
           retention-days: 7
 
+  android:
+    name: android (build apk debug)
+    # PGX-408: garante que a plataforma Android continua compilando. O runner já tem o Android SDK.
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          cache: true
+      - name: JDK 17 do runner
+        run: echo "JAVA_HOME=$JAVA_HOME_17_X64" >> "$GITHUB_ENV"
+      - run: flutter pub get
+      - run: flutter build apk --debug
+
   fumaca:
     name: fumaca (stack local + app)
     needs: app
@@ -165,7 +185,7 @@ jobs:
   ci-ok:
     name: ci-ok
     if: always()
-    needs: [workflows, banco, dominio, app, fumaca, dry-run-ensaio]
+    needs: [workflows, banco, dominio, app, android, fumaca, dry-run-ensaio]
     runs-on: ubuntu-latest
     steps:
       - name: todos os jobs verdes (ou pulados de propósito)

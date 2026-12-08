@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:cota_certa/painel/ocorrencias/painel_ocorrencias_repositorio.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -7,7 +8,7 @@ import 'package:http/testing.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 void main() {
-  test('lê a fila e envia os filtros no contrato da Edge', () async {
+  test('lê a fila no contrato compartilhado com a Edge (PGX-412)', () async {
     final cliente = SupabaseClient(
       'https://teste.invalid',
       'chave-publica-falsa',
@@ -19,22 +20,9 @@ void main() {
           'antes_de': '2026-12-02T00:00:00.000Z',
         });
         return http.Response(
-          jsonEncode({
-            'ocorrencias': [
-              {
-                'id': 'oc1',
-                'protocolo': 'OC-7K2M-Q9TA',
-                'tipo': 'denuncia_outro',
-                'origem': 'membro',
-                'estado': 'recebida',
-                'prioridade': 'critica',
-                'bolao_nome': 'Grupo da Firma',
-                'responsavel_nome_curto': 'Ana',
-                'versao': 2,
-                'criada_em': '2026-12-01T12:00:00Z',
-              },
-            ],
-          }),
+          File(
+            '../supabase/tests/contratos/painel_ocorrencias_listar.json',
+          ).readAsStringSync(),
           200,
           headers: {'content-type': 'application/json'},
         );

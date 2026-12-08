@@ -69,3 +69,15 @@ Deno.test("versao_desatualizada retorna 409", async () => {
   assertEquals(resposta.status, 409);
   assertEquals(await resposta.json(), { codigo: "versao_desatualizada" });
 });
+
+Deno.test("listar responde no contrato que o app lê (PGX-412)", async () => {
+  const contrato = JSON.parse(
+    await Deno.readTextFile(
+      new URL("../../tests/contratos/painel_ocorrencias_listar.json", import.meta.url),
+    ),
+  );
+  const handler = criarHandler(deps({ listar: () => Promise.resolve(contrato.itens) }));
+  const resposta = await handler(pedido({ acao: "listar" }));
+  assertEquals(resposta.status, 200);
+  assertEquals(await resposta.json(), contrato);
+});
