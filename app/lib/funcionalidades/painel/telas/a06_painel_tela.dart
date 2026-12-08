@@ -80,6 +80,7 @@ class _A06PainelTelaState extends ConsumerState<A06PainelTela> {
               painel: p,
               itens: [
                 ...itensMenuF04(p),
+                ...itensMenuF06(p),
                 ...itensMenuF05(p, novoCodigo: () => confirmarNovoCodigo(context, ref, p.id)),
               ],
             ),
@@ -203,6 +204,19 @@ class _Resumo extends ConsumerWidget {
             const SizedBox(height: 10),
             const Text('Nenhuma cota reservada ainda', style: TextStyle(color: CoresCotaCerta.textoSecundario)),
           ],
+          if (p.estado == 'cancelado') ...[
+            const SizedBox(height: 12),
+            FaixaAviso(
+              'Bolão cancelado',
+              tipo: TipoFaixa.erro,
+              acao: p.organizador
+                  ? TextButton(
+                      onPressed: () => context.push('/bolao/${p.id}/devolucoes'),
+                      child: const Text('Ver devoluções'),
+                    )
+                  : null,
+            ),
+          ],
           const SizedBox(height: 12),
           const FaixaAviso('O pagamento vai direto para o organizador. O Cota Certa não recebe nem guarda dinheiro.'),
           if (p.organizador &&
@@ -244,13 +258,13 @@ class _Resumo extends ConsumerWidget {
                     const SizedBox(height: 8),
                     if (p.organizador) ...[
                       FilledButton(
-                        onPressed: () => context.go('/bolao/${p.id}/conciliacao'),
+                        onPressed: () => context.push('/bolao/${p.id}/conciliacao'),
                         child: const Text('Confirmar pagos'),
                       ),
                       const SizedBox(height: 8),
                     ],
                     OutlinedButton(
-                      onPressed: () => context.go('/bolao/${p.id}/fechamento'),
+                      onPressed: () => context.push('/bolao/${p.id}/fechamento'),
                       child: const Text('Revisar e selar jogos'),
                     ),
                   ],
@@ -258,17 +272,27 @@ class _Resumo extends ConsumerWidget {
               ),
             ),
           ],
-          if (p.estado == 'montado') ...[
+          if (p.estado == 'montado' || p.estado == 'registrado') ...[
             const SizedBox(height: 14),
             Card(
               child: ListTile(
                 title: const Text('Lista de jogos selada'),
                 subtitle: const Text('Veja o código público e avise o grupo'),
                 trailing: const Icon(Icons.chevron_right),
-                onTap: () => context.go('/bolao/${p.id}/selado'),
+                onTap: () => context.push('/bolao/${p.id}/selado'),
               ),
             ),
           ],
+          // PGX-449: depois do registro, a etapa atual é publicar as fotos antes do sorteio.
+          if (p.estado == 'registrado' && p.organizador)
+            Card(
+              child: ListTile(
+                title: const Text('Fotos dos volantes'),
+                subtitle: const Text('Publique as fotos antes do sorteio'),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => context.push('/bolao/${p.id}/fotos/capturar'),
+              ),
+            ),
           const SizedBox(height: 16),
           Semantics(
             header: true,
@@ -289,11 +313,11 @@ class _Resumo extends ConsumerWidget {
                   title: Text(pend.titulo),
                   subtitle: pend.detalhe == null ? null : Text(pend.detalhe!),
                   trailing: pend.rota == null ? null : const Icon(Icons.chevron_right),
-                  onTap: pend.rota == null ? null : () => context.go(pend.rota!),
+                  onTap: pend.rota == null ? null : () => context.push(pend.rota!),
                 ),
               ),
           ],
-          if (p.organizador && p.codigo != null) ...[
+          if (p.organizador && p.codigo != null && p.estado != 'cancelado') ...[
             const SizedBox(height: 16),
             FilledButton.icon(
               key: const Key('a06-convite'),

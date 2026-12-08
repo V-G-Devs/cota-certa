@@ -89,5 +89,4 @@ Future<ProviderContainer> montarApp(
   return c;
 }
 
-String rotaAtual(ProviderContainer c) =>
-    c.read(rotasProvider).routerDelegate.currentConfiguration.uri.toString();
+String rotaAtual(ProviderContainer c) => c.read(rotasProvider).state.uri.toString();

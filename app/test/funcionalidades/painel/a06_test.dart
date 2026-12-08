@@ -12,6 +12,7 @@ import '../../apoio/app_teste.dart';
 
 Map<String, dynamic> painelJson({
   String papel = 'organizador',
+  String estado = 'aberto',
   int pagas = 0,
   int reservadas = 0,
   int livres = 40,
@@ -23,7 +24,7 @@ Map<String, dynamic> painelJson({
         'id': 'b1',
         'nome': 'Bolão da Firma 2026',
         'cor': 'floresta',
-        'estado': 'aberto',
+        'estado': estado,
         'codigo': 'FIRMA7KQ2',
         'cota_ct': 2500,
         'total_cotas': 40,
@@ -144,6 +145,36 @@ void main() {
     await t.pump(const Duration(seconds: 31));
     await t.pumpAndSettle();
     expect(repo.chamadas, greaterThan(antes));
+  });
+
+  testWidgets('A06 registrado: leva às fotos e à lista selada (PGX-449)', (t) async {
+    await _abrir(t, PainelFalso(painelJson(estado: 'registrado', pagas: 10)));
+    expect(find.text('Fotos dos volantes'), findsOneWidget);
+    expect(find.text('Lista de jogos selada'), findsOneWidget);
+  });
+
+  testWidgets('A06 cancelado: faixa de cancelado, atalho para devoluções e sem convite (PGX-451)', (t) async {
+    await _abrir(t, PainelFalso(painelJson(estado: 'cancelado', pagas: 1)));
+    expect(find.text('Bolão cancelado'), findsOneWidget);
+    expect(find.text('Ver devoluções'), findsOneWidget);
+    expect(find.text('Enviar convite no WhatsApp'), findsNothing);
+  });
+
+  testWidgets('A06 menu: Pessoas, Cobrar e Trocar chave Pix; o voltar retorna ao painel (PGX-462, PGX-439)', (t) async {
+    await _abrir(t, PainelFalso(painelJson()));
+    await t.tap(find.byKey(const Key('menu-bolao')));
+    await t.pumpAndSettle();
+    expect(find.text('Pessoas e pagamentos'), findsOneWidget);
+    expect(find.text('Cobrar no grupo'), findsOneWidget);
+    expect(find.text('Trocar chave Pix'), findsOneWidget);
+
+    await t.tap(find.text('Pessoas e pagamentos'));
+    await t.pumpAndSettle();
+    expect(find.text('Resumo'), findsNothing);
+
+    await t.binding.handlePopRoute();
+    await t.pumpAndSettle();
+    expect(find.text('Resumo'), findsOneWidget);
   });
 
   test('repositório: ler_painel com o id e erro P0001 traduzido', () async {
