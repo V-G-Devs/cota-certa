@@ -125,6 +125,14 @@ void main() {
     expect(find.byKey(const Key('menu-bolao')), findsOneWidget);
   });
 
+  testWidgets('PGX-459: etapa feita sem data não deixa vírgula dupla no rótulo', (t) async {
+    final json = painelJson();
+    (json['etapas'] as List)[0] = {'chave': 'aberto', 'rotulo': 'Aberto', 'quando': null, 'situacao': 'feita'};
+    await _abrir(t, PainelFalso(json));
+    expect(find.bySemanticsLabel('Aberto, feita'), findsOneWidget);
+    expect(find.bySemanticsLabel(RegExp(', ,')), findsNothing);
+  });
+
   testWidgets('A06: com pagamentos, sem o vazio e com o total pago', (t) async {
     await _abrir(t, PainelFalso(painelJson(pagas: 22, reservadas: 6, livres: 12, totalPagoCt: 55000)));
     expect(find.text('22 pagas'), findsOneWidget);

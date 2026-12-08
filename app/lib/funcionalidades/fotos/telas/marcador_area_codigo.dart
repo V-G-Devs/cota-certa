@@ -10,12 +10,7 @@ import '../dados/modelos.dart';
 /// Arrasta um retângulo sobre a imagem do bilhete e devolve a [AreaCodigo] normalizada (0..1)
 /// com prévia visual borrada antes do envio.
 class MarcadorAreaCodigo extends StatefulWidget {
-  const MarcadorAreaCodigo({
-    super.key,
-    required this.bytes,
-    required this.area,
-    required this.onChanged,
-  });
+  const MarcadorAreaCodigo({super.key, required this.bytes, required this.area, required this.onChanged});
 
   final Uint8List bytes;
   final AreaCodigo? area;
@@ -54,48 +49,48 @@ class _MarcadorAreaCodigoState extends State<MarcadorAreaCodigo> {
         child: LayoutBuilder(
           builder: (context, constraints) {
             final tamanho = Size(constraints.maxWidth, constraints.maxHeight);
-            return ClipRRect(
-              borderRadius: BorderRadius.circular(12),
-              child: Listener(
-                behavior: HitTestBehavior.opaque,
-                onPointerDown: (event) {
-                  _inicio = event.localPosition;
-                },
-                onPointerMove: (event) => _atualizar(event.localPosition, tamanho),
-                onPointerUp: (_) => _inicio = null,
-                onPointerCancel: (_) => _inicio = null,
-                child: Stack(
-                  fit: StackFit.expand,
-                  children: [
-                    ColoredBox(
-                      color: CoresCotaCerta.tinta,
-                      child: Image.memory(
-                        widget.bytes,
-                        fit: BoxFit.contain,
-                        errorBuilder: (_, _, _) => const Center(
-                          child: Text(
-                            'Prévia da foto selecionada',
-                            style: TextStyle(color: CoresCotaCerta.papel),
+            // PGX-459: rótulo para o leitor de tela, que não vê o gesto de arrastar.
+            return Semantics(
+              label: widget.area == null ? 'Foto do bilhete. Arraste sobre o código do bilhete para escondê-lo.' : 'Foto do bilhete com a área do código coberta. Arraste sobre o código do bilhete para marcar de novo.',
+              image: true,
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(12),
+                child: Listener(
+                  behavior: HitTestBehavior.opaque,
+                  onPointerDown: (event) {
+                    _inicio = event.localPosition;
+                  },
+                  onPointerMove: (event) => _atualizar(event.localPosition, tamanho),
+                  onPointerUp: (_) => _inicio = null,
+                  onPointerCancel: (_) => _inicio = null,
+                  child: Stack(
+                    fit: StackFit.expand,
+                    children: [
+                      ColoredBox(
+                        color: CoresCotaCerta.tinta,
+                        child: Image.memory(
+                          widget.bytes,
+                          fit: BoxFit.contain,
+                          errorBuilder: (_, _, _) => const Center(
+                            child: Text('Prévia da foto selecionada', style: TextStyle(color: CoresCotaCerta.papel)),
                           ),
                         ),
                       ),
-                    ),
-                    if (widget.area case final area?)
-                      Positioned(
-                        left: area.x * tamanho.width,
-                        top: area.y * tamanho.height,
-                        width: area.largura * tamanho.width,
-                        height: area.altura * tamanho.height,
-                        child: CustomPaint(
-                          painter: _MosaicoBorraoPainter(),
-                          child: Container(
-                            decoration: BoxDecoration(
-                              border: Border.all(color: CoresCotaCerta.ouro, width: 2),
+                      if (widget.area case final area?)
+                        Positioned(
+                          left: area.x * tamanho.width,
+                          top: area.y * tamanho.height,
+                          width: area.largura * tamanho.width,
+                          height: area.altura * tamanho.height,
+                          child: CustomPaint(
+                            painter: _MosaicoBorraoPainter(),
+                            child: Container(
+                              decoration: BoxDecoration(border: Border.all(color: CoresCotaCerta.ouro, width: 2)),
                             ),
                           ),
                         ),
-                      ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
             );
@@ -116,12 +111,7 @@ class _MosaicoBorraoPainter extends CustomPainter {
     for (double y = 0; y < size.height; y += passo) {
       var col = 0;
       for (double x = 0; x < size.width; x += passo) {
-        final rect = Rect.fromLTWH(
-          x,
-          y,
-          math.min(passo, size.width - x),
-          math.min(passo, size.height - y),
-        );
+        final rect = Rect.fromLTWH(x, y, math.min(passo, size.width - x), math.min(passo, size.height - y));
         canvas.drawRect(rect, (linha + col).isEven ? tintaClara : tintaEscura);
         col++;
       }

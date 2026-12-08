@@ -470,7 +470,8 @@ class _LinhaEtapa extends StatelessWidget {
       _ => 'a seguir',
     };
     return Semantics(
-      label: '${etapa.rotulo}, $quando, $situacao',
+      // PGX-459: sem data, ela sai do rótulo (o leitor lia "Aberto, , feita").
+      label: [etapa.rotulo, quando, situacao].where((p) => p.isNotEmpty).join(', '),
       excludeSemantics: true,
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: 6),
