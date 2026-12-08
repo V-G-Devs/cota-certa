@@ -50,6 +50,8 @@ flutter:
           weight: 700
 
 dependency_overrides:
-  # PGX-408: a 1.1.3 (estável) chama getDefaultProguardFile('proguard-android.txt'), que o AGP 9
-  # recusa. A 1.2.0-beta.3 já usa proguard-android-optimize.txt. Voltar à estável quando sair.
-  flutter_inappwebview_android: 1.2.0-beta.3
+  # PGX-408: o flutter_inappwebview_android 1.1.3 (estável) chama
+  # getDefaultProguardFile('proguard-android.txt'), que o AGP 9 recusa. A família 6.2.0-beta.3
+  # (android 1.2.0-beta.3) já usa proguard-android-optimize.txt. Fixar o pacote principal mantém
+  # a interface de plataforma compatível. Voltar à estável quando sair.
+  flutter_inappwebview: 6.2.0-beta.3
