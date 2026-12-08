@@ -22,7 +22,7 @@ void main() {
 
   testWidgets('Já paguei chama informarPagamento e mostra card de confirmação', (t) async {
     final repo = RepoFalso(pix: pixDeTeste(nome: 'Carlos A. Silva', valorCt: 5000));
-    await abrirPagamentos(t, rota: '/bolao/b1/pix/r1', repo: repo);
+    final c = await abrirPagamentos(t, rota: '/bolao/b1/pix/r1', repo: repo);
     await t.pumpAndSettle();
 
     await t.tap(find.text('Já paguei'));
@@ -31,6 +31,10 @@ void main() {
     expect(repo.chamadas, contains('informar:r1'));
     expect(find.textContaining('Você avisou que pagou'), findsOneWidget);
     expect(find.text('Ver meu bilhete'), findsOneWidget);
+    // PGX-471: leva para Meus bilhetes, não para o Início.
+    await t.tap(find.text('Ver meu bilhete'));
+    await t.pumpAndSettle();
+    expect(rotaAtual(c), '/bilhetes');
   });
 
   testWidgets('depois de falha de rede, Já paguei continua tocável e avisa quando a rede volta (PGX-464)', (t) async {

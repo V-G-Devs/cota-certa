@@ -279,5 +279,15 @@ void main() {
       await _tocar(t, 'b06-painel');
       expect(rotaAtual(c), '/bolao/b1');
     });
+
+    testWidgets('PGX-471: sem rede, B06 tem barra com voltar e "Ir para o painel"', (t) async {
+      final repo = RepoFalso()..lerLanca = ErroApp('sem_conexao', mensagemDoCodigo('sem_conexao'));
+      final c = await abrirAssistente(t, rota: '/bolao/b1/publicado', repo: repo);
+      expect(find.text(mensagemDoCodigo('sem_conexao')), findsOneWidget);
+      expect(find.byTooltip('Voltar'), findsOneWidget);
+      await t.tap(find.text('Ir para o painel'));
+      await t.pumpAndSettle();
+      expect(rotaAtual(c), '/bolao/b1');
+    });
   });
 }

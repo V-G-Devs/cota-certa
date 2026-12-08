@@ -4,10 +4,12 @@ import 'package:cota_certa/funcionalidades/fechamento/dados/modelos.dart';
 import 'package:cota_certa/funcionalidades/fechamento/estado/fechamento_providers.dart';
 import 'package:cota_certa/funcionalidades/painel/dados/painel_repositorio.dart';
 import 'package:cota_certa/funcionalidades/painel/estado/painel_providers.dart';
+import 'package:cota_certa/nucleo/componentes.dart';
 import 'package:cota_certa/nucleo/erros.dart';
 import 'package:cota_certa/nucleo/relogio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
 import 'package:material_ui/material_ui.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -125,6 +127,14 @@ void main() {
     expect(find.byKey(const Key('menu-bolao')), findsOneWidget);
   });
 
+  testWidgets('PGX-459: etapa feita sem data não deixa vírgula dupla no rótulo', (t) async {
+    final json = painelJson();
+    (json['etapas'] as List)[0] = {'chave': 'aberto', 'rotulo': 'Aberto', 'quando': null, 'situacao': 'feita'};
+    await _abrir(t, PainelFalso(json));
+    expect(find.bySemanticsLabel('Aberto, feita'), findsOneWidget);
+    expect(find.bySemanticsLabel(RegExp(', ,')), findsNothing);
+  });
+
   testWidgets('A06: com pagamentos, sem o vazio e com o total pago', (t) async {
     await _abrir(t, PainelFalso(painelJson(pagas: 22, reservadas: 6, livres: 12, totalPagoCt: 55000)));
     expect(find.text('22 pagas'), findsOneWidget);
@@ -158,6 +168,19 @@ void main() {
     await t.tap(find.text('Tentar novamente'));
     await t.pumpAndSettle();
     expect(find.text('40 livres'), findsOneWidget);
+  });
+
+  testWidgets('PGX-472: o erro do painel fica centralizado, sem a faixa esticada até o rodapé', (t) async {
+    await _abrir(t, PainelFalso(ErroApp('sem_conexao', mensagemDoCodigo('sem_conexao'))));
+    final msg = find.text(mensagemDoCodigo('sem_conexao'));
+    expect(msg, findsOneWidget);
+    expect(find.byType(FaixaAviso), findsNothing);
+    expect(find.byType(EstadoErro), findsOneWidget);
+    final alturaTela = t.view.physicalSize.height / t.view.devicePixelRatio;
+    final bloco = find.descendant(of: find.byType(EstadoErro), matching: find.byType(Column)).first;
+    expect(t.getSize(bloco).height, lessThan(alturaTela / 2));
+    expect(t.getCenter(msg).dy, greaterThan(alturaTela * .3));
+    expect(t.getCenter(find.text('Tentar novamente')).dy, greaterThan(t.getCenter(msg).dy));
   });
 
   testWidgets('A06: recarrega a cada 30 s enquanto aberto', (t) async {
@@ -246,5 +269,27 @@ void main() {
       (_, _) async => throw const PostgrestException(message: 'sem_permissao', code: 'P0001'),
     );
     await expectLater(ruim.painel('b1'), throwsA(isA<ErroApp>().having((e) => e.codigo, 'codigo', 'sem_permissao')));
+  });
+
+  test('PGX-458: conexão reaproveitada que caiu é repetida uma vez antes de dizer "Sem conexão"', () async {
+    var n = 0;
+    final repo = PainelRepositorio((_, _) async {
+      n++;
+      if (n == 1) throw http.ClientException('Connection closed before full header was received');
+      return painelJson();
+    });
+    final p = await repo.painel('b1');
+    expect(n, 2);
+    expect(p.livres, 40);
+
+    final semRede = PainelRepositorio((_, _) async => throw http.ClientException('Failed host lookup'));
+    await expectLater(semRede.painel('b1'), throwsA(isA<ErroApp>().having((e) => e.codigo, 'codigo', 'sem_conexao')));
+  });
+
+  test('PGX-458: erro que não é de rede não vira "Sem conexão"', () async {
+    final repo = PainelRepositorio((_, _) async => {'bolao': 'formato inesperado'});
+    await expectLater(repo.painel('b1'), throwsA(isA<ErroApp>().having((e) => e.codigo, 'codigo', 'erro_inesperado')));
+    final auth = PainelRepositorio((_, _) async => throw const AuthException('JWT expired'));
+    await expectLater(auth.painel('b1'), throwsA(isA<ErroApp>().having((e) => e.codigo, 'codigo', 'erro_inesperado')));
   });
 }

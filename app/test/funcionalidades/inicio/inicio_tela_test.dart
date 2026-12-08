@@ -54,6 +54,7 @@ Future<(ProviderContainer, RepoInicioFalso)> _abrir(
   WidgetTester t,
   List<Object> respostas, {
   bool aceitesPendentes = false,
+  String nome = 'Bruno Lima',
 }) async {
   final repo = RepoInicioFalso(respostas);
   final c = await montarApp(
@@ -61,7 +62,7 @@ Future<(ProviderContainer, RepoInicioFalso)> _abrir(
     overrides: [
       ...overridesDeConta(
         sessao: sessaoDeTeste(),
-        conta: contaDeTeste(aceitesPendentes: aceitesPendentes),
+        conta: contaDeTeste(aceitesPendentes: aceitesPendentes, nome: nome, nomeCurto: nome),
       ),
       inicioRepositorioProvider.overrideWithValue(repo),
       agoraProvider.overrideWithValue(() => DateTime.utc(2026, 12, 26, 13)), // 26/12 10:00 -03
@@ -107,6 +108,28 @@ void main() {
     await t.pumpAndSettle();
     expect(repo.chamadas, 2);
     expect(find.text('Você ainda não está em nenhum bolão'), findsOneWidget);
+  });
+
+  testWidgets('PGX-447: sem rede ao atualizar, a lista e as ações continuam com a faixa de erro', (t) async {
+    final (_, repo) = await _abrir(t, [
+      [_firma],
+      ErroApp('sem_conexao', 'Sem conexão. Confira a internet e tente de novo.'),
+    ]);
+    expect(find.text(_firma.nome), findsWidgets);
+    await t.fling(find.byType(SingleChildScrollView), const Offset(0, 400), 1000);
+    await t.pumpAndSettle();
+    expect(repo.chamadas, 2);
+    expect(find.text('Sem conexão. Confira a internet e tente de novo.'), findsOneWidget);
+    expect(find.text(_firma.nome), findsWidgets);
+    expect(find.text('Criar bolão'), findsOneWidget);
+    expect(find.text('Entrar com código'), findsOneWidget);
+  });
+
+  testWidgets('PGX-447: sem rede desde a abertura, ainda dá para criar ou entrar com código', (t) async {
+    await _abrir(t, [ErroApp('sem_conexao', 'Sem conexão. Confira a internet e tente de novo.')]);
+    expect(find.text('Sem conexão. Confira a internet e tente de novo.'), findsOneWidget);
+    expect(find.text('Criar bolão'), findsOneWidget);
+    expect(find.text('Entrar com código'), findsOneWidget);
   });
 
   testWidgets('A05 mostra o banner de termos atualizados e leva à X03', (t) async {
@@ -164,6 +187,22 @@ void main() {
       [_firma, _rh, _rascunho],
     ]);
     expect(t.takeException(), isNull);
+  });
+
+  testWidgets('PGX-446: fonte 1.5 em 360 px, a saudação fica numa linha só', (t) async {
+    t.platformDispatcher.textScaleFactorTestValue = 1.5;
+    addTearDown(t.platformDispatcher.clearTextScaleFactorTestValue);
+    t.view.physicalSize = const Size(720, 1280);
+    t.view.devicePixelRatio = 2;
+    addTearDown(t.view.reset);
+    await _abrir(t, [
+      [_firma],
+    ], nome: 'Organizadora Fernandes');
+    expect(t.takeException(), isNull);
+    final saudacao = find.text('Oi, Organizadora');
+    expect(saudacao, findsOneWidget);
+    // Uma linha de 30 x 1.5 x 1.05 ≈ 47 px; quebrado no meio da palavra passava de 90.
+    expect(t.getSize(saudacao).height, lessThan(60));
   });
 
   test('dias até fechar contados no fuso de Brasília', () {

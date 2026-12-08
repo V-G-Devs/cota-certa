@@ -308,7 +308,7 @@ class _ConteudoFechamento extends StatelessWidget {
                 Padding(
                   padding: const EdgeInsets.symmetric(vertical: 4),
                   child: Text(
-                    '... e mais ${lista.jogos - lista.previa.length} jogos',
+                    '... e mais ${plural(lista.jogos - lista.previa.length, 'jogo', 'jogos')}',
                     style: const TextStyle(color: CoresCotaCerta.textoSecundario),
                   ),
                 ),

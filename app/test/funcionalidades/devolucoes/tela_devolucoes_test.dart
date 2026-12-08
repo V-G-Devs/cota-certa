@@ -3,6 +3,7 @@ import 'package:cota_certa/funcionalidades/fechamento/estado/fechamento_provider
 import 'package:cota_certa/funcionalidades/inicio/dados/inicio_repositorio.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../apoio/app_teste.dart';
 import '../inicio/inicio_tela_test.dart' show RepoInicioFalso;
@@ -117,4 +118,39 @@ void main() {
       expect(find.text('Outra pessoa'), findsNothing);
     },
   );
+
+  testWidgets('PGX-457: depois da devolução parcial, o campo vem com o saldo e o cartão mostra o que falta', (t) async {
+    final pag = pagamentos.RepoFalso();
+    int devolvido() => pag.chamadas
+        .where((c) => c.startsWith('devolver:'))
+        .fold(0, (s, c) => s + int.parse(c.split(':').last));
+    await montarApp(
+      t,
+      overrides: [
+        ..._overrides('organizador', const []).take(3),
+        devolucoesRepositorioProvider.overrideWithValue(
+          DevolucoesRepositorio(
+            (nome, params) async => [
+              {
+                ..._ajuste('desistencia', numero: 1),
+                'valor_devido_ct': 2500,
+                'valor_devolvido_ct': devolvido(),
+                'estado': devolvido() == 0 ? 'pendente' : 'parcial',
+              },
+            ],
+            pag,
+          ),
+        ),
+      ],
+      local: '/bolao/b1/devolucoes',
+    );
+    await t.pumpAndSettle();
+    expect(t.widget<TextField>(find.byType(TextField)).controller!.text, '25,00');
+    await t.enterText(find.byType(TextField), '10,00');
+    await t.tap(find.text('Registrar devolução'));
+    await t.pumpAndSettle();
+    expect(devolvido(), 1000);
+    expect(t.widget<TextField>(find.byType(TextField)).controller!.text, '15,00');
+    expect(find.textContaining('Falta R\$ 15,00'), findsOneWidget);
+  });
 }

@@ -11,6 +11,7 @@ import '../../../nucleo/tema.dart';
 import '../../../nucleo/whatsapp.dart';
 import '../dados/repasses_repositorio.dart';
 import '../estado/rateio_providers.dart';
+import '../../../nucleo/rotulos.dart';
 
 /// Tela G04 — Pagar prêmios (`/bolao/:id/pagar-premios`), exclusiva do organizador.
 class TelaG04PagarPremios extends ConsumerStatefulWidget {
@@ -30,11 +31,12 @@ class _TelaG04PagarPremiosState extends ConsumerState<TelaG04PagarPremios> {
   bool _ocupado = false;
   String? _erro;
 
-  Future<void> _copiar(String texto, String rotulo) async {
+  /// [aviso] completo, com o gênero certo ("Chave Pix copiada.", "Valor copiado.").
+  Future<void> _copiar(String texto, String aviso) async {
     await Clipboard.setData(ClipboardData(text: texto));
     if (!mounted) return;
     ScaffoldMessenger.of(context)
-        .showSnackBar(SnackBar(content: Text('$rotulo copiado.')));
+        .showSnackBar(SnackBar(content: Text(aviso)));
   }
 
   Future<void> _pedirChaveWhatsApp(ItemRepasse item) async {
@@ -275,19 +277,19 @@ class _TelaG04PagarPremiosState extends ConsumerState<TelaG04PagarPremios> {
             ],
             const SizedBox(height: 10),
             if (!item.semChave && item.chave != null) ...[
-              Text('Chave (${item.chave!.tipo}): ${item.chave!.valor}'),
+              Text('Chave Pix (${rotuloTipoChave(item.chave!.tipo)}): ${item.chave!.valor}'),
               const SizedBox(height: 8),
               Wrap(
                 spacing: 8,
                 runSpacing: 8,
                 children: [
                   OutlinedButton(
-                    onPressed: () => _copiar(item.chave!.valor, 'Chave Pix'),
+                    onPressed: () => _copiar(item.chave!.valor, 'Chave Pix copiada.'),
                     child: const Text('Copiar chave'),
                   ),
                   OutlinedButton(
                     onPressed: () =>
-                        _copiar(formatarCentavos(item.valorCt), 'Valor'),
+                        _copiar(formatarCentavos(item.valorCt), 'Valor copiado.'),
                     child: const Text('Copiar valor'),
                   ),
                 ],

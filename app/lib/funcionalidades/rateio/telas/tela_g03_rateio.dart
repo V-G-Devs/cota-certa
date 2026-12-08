@@ -10,6 +10,7 @@ import '../../../nucleo/tema.dart';
 import '../dados/rateio_repositorio.dart';
 import '../estado/rateio_providers.dart';
 import 'guia_premio_alto.dart';
+import '../../../nucleo/rotulos.dart';
 
 /// Tela G03 — Divisão do prêmio (`/bolao/:id/rateio`), com guia T47 para prêmio alto.
 class TelaG03Rateio extends ConsumerStatefulWidget {
@@ -342,7 +343,7 @@ class _TelaG03RateioState extends ConsumerState<TelaG03Rateio> {
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Text('${f.quantidade} × ${f.faixa}'),
+                    Text('${f.quantidade} × ${rotuloFaixa(f.faixa)}'),
                     Text(
                       f.valorUnitarioCt != null
                           ? formatarCentavos(f.valorUnitarioCt!)
@@ -539,13 +540,13 @@ class _TelaG03RateioState extends ConsumerState<TelaG03Rateio> {
               )
             else ...[
               FaixaAviso(
-                'Divisão calculada para ${formatarCentavos(_valorCalculadoCt ?? 0)} em ${dados.cotasElegiveis} cotas. Confira e publique para o grupo.',
+                'Divisão calculada para ${formatarCentavos(_valorCalculadoCt ?? 0)} em ${plural(dados.cotasElegiveis, 'cota', 'cotas')}. Confira e publique para o grupo.',
                 tipo: TipoFaixa.info,
               ),
               const SizedBox(height: 12),
               for (final p in _divisaoCalculada)
                 _linhaValor(
-                  '${p.nomeCurto} · ${p.cotas} cotas',
+                  '${p.nomeCurto} · ${plural(p.cotas, 'cota', 'cotas')}',
                   formatarCentavos(p.valorCt),
                 ),
               FilledButton(

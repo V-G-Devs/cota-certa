@@ -170,7 +170,8 @@ class _CorpoTelaPessoasState extends ConsumerState<_CorpoTelaPessoas> {
     'pago' => ('Pago', CoresCotaCerta.esmeralda),
     'dinheiro' => ('Em dinheiro', CoresCotaCerta.esmeralda),
     'autodeclarada' => ('Autodeclarada', CoresCotaCerta.azul),
-    'informado' => ('Informado', CoresCotaCerta.ouro),
+    // PGX-472: ouro puro sobre o creme ficava abaixo do AA; o texto usa o tom escuro.
+    'informado' => ('Informado', CoresCotaCerta.ouroTexto),
     'divergente' => ('Divergente', CoresCotaCerta.vermelho),
     'verificacao_pendente' => ('Verificação pendente', CoresCotaCerta.vermelho),
     'nao_localizado' => ('Não localizado', CoresCotaCerta.vermelho),
@@ -441,7 +442,7 @@ class _CorpoTelaPessoasState extends ConsumerState<_CorpoTelaPessoas> {
                     children: [
                       Text(nome, style: Theme.of(context).textTheme.titleMedium),
                       if (telefone != null && telefone.isNotEmpty)
-                        Text(telefone, style: const TextStyle(fontSize: 12, color: CoresCotaCerta.textoSecundario)),
+                        Text(formatarTelefoneBr(telefone), style: const TextStyle(fontSize: 12, color: CoresCotaCerta.textoSecundario)),
                     ],
                   ),
                 ),
@@ -459,7 +460,9 @@ class _CorpoTelaPessoasState extends ConsumerState<_CorpoTelaPessoas> {
               ],
             ),
             const SizedBox(height: 6),
-            Text('Cotas: ${cotas.join(', ')}${txid != null ? ' · $txid' : ''}'),
+            // PGX-472: quem desistiu fica sem cotas; nada de "Cotas: " vazio.
+            if (cotas.isNotEmpty || txid != null)
+              Text([if (cotas.isNotEmpty) 'Cotas: ${cotas.join(', ')}', ?txid].join(' · ')),
             if (chaveAntiga) ...[
               const SizedBox(height: 4),
               Text(

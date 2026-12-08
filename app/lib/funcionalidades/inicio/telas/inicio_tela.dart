@@ -83,17 +83,22 @@ class InicioTela extends ConsumerWidget {
       }
     }
 
+    // PGX-447: sem rede, a faixa de erro fica no topo e a última lista (ou ao menos as ações) continua.
+    Widget faixaErro(Object error) => FaixaAviso(
+      error is ErroApp ? error.mensagem : mensagemDoCodigo('erro_inesperado'),
+      tipo: TipoFaixa.erro,
+      acao: TextButton(onPressed: () => ref.invalidate(meusBoloesProvider), child: const Text('Tentar novamente')),
+    );
+
     final List<Widget> conteudo = switch (boloes) {
       AsyncData(:final value) when value.isEmpty => [const _Vazio()],
       AsyncData(:final value) => _lista(context, value, agora),
-      AsyncError(:final error) => [
-        const SizedBox(height: 24),
-        FaixaAviso(
-          error is ErroApp ? error.mensagem : mensagemDoCodigo('erro_inesperado'),
-          tipo: TipoFaixa.erro,
-          acao: TextButton(onPressed: () => ref.invalidate(meusBoloesProvider), child: const Text('Tentar novamente')),
-        ),
+      AsyncError(:final error, hasValue: true) when boloes.value!.isNotEmpty => [
+        faixaErro(error),
+        const SizedBox(height: 12),
+        ..._lista(context, boloes.value!, agora),
       ],
+      AsyncError(:final error) => [faixaErro(error), const SizedBox(height: 12), const _Acoes()],
       _ => [
         const Padding(
           padding: EdgeInsets.only(top: 48),
@@ -125,13 +130,19 @@ class InicioTela extends ConsumerWidget {
                           ),
                           Semantics(
                             header: true,
-                            child: Text(
-                              _primeiroNome(conta).isEmpty ? 'Oi!' : 'Oi, ${_primeiroNome(conta)}',
-                              style: const TextStyle(
-                                fontFamily: 'ClashDisplay',
-                                fontWeight: FontWeight.w600,
-                                fontSize: 30,
-                                height: 1.05,
+                            // PGX-446: com fonte grande o nome encolhe em vez de quebrar no meio.
+                            child: FittedBox(
+                              fit: BoxFit.scaleDown,
+                              alignment: Alignment.centerLeft,
+                              child: Text(
+                                _primeiroNome(conta).isEmpty ? 'Oi!' : 'Oi, ${_primeiroNome(conta)}',
+                                maxLines: 1,
+                                style: const TextStyle(
+                                  fontFamily: 'ClashDisplay',
+                                  fontWeight: FontWeight.w600,
+                                  fontSize: 30,
+                                  height: 1.05,
+                                ),
                               ),
                             ),
                           ),

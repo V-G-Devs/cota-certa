@@ -8,6 +8,9 @@ import '../../../nucleo/idempotencia.dart';
 import '../../../nucleo/tema.dart';
 import '../estado/fechamento_providers.dart';
 
+/// Estados em que `cancelar_bolao` aceita o pedido (em `montado`, só sem jogo registrado).
+const _estadosCancelaveis = {'rascunho', 'aberto', 'fechado', 'montado'};
+
 /// Cancelar bolão (`/bolao/:id/cancelar`, D-13.3).
 /// Exige motivo obrigatório, confirmação dupla e redireciona não organizador para `/bolao/:id`.
 class TelaCancelarBolao extends ConsumerStatefulWidget {
@@ -104,6 +107,8 @@ class _TelaCancelarBolaoState extends ConsumerState<TelaCancelarBolao> {
     }
 
     final motivoValido = _motivo.text.trim().length >= 5;
+    // PGX-457: o servidor só cancela até a montagem (e sem jogo registrado); avisa já ao abrir.
+    final podeCancelar = fechamento == null || _estadosCancelaveis.contains(fechamento.estado);
 
     return Scaffold(
       appBar: AppBar(
@@ -122,7 +127,26 @@ class _TelaCancelarBolaoState extends ConsumerState<TelaCancelarBolao> {
         title: const Text('Cancelar bolão', style: TextStyle(fontSize: 16)),
       ),
       body: SafeArea(
-        child: fechamento != null
+        child: !podeCancelar
+            ? Padding(
+                padding: const EdgeInsets.fromLTRB(20, 12, 20, 28),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    const FaixaAviso(
+                      'Este bolão não pode mais ser cancelado: os jogos já seguiram para o registro. '
+                      'Se precisar devolver valores, use Devoluções no painel.',
+                      tipo: TipoFaixa.alerta,
+                    ),
+                    const SizedBox(height: 20),
+                    FilledButton(
+                      onPressed: () => context.go('/bolao/${widget.bolaoId}'),
+                      child: const Text('Voltar ao painel'),
+                    ),
+                  ],
+                ),
+              )
+            : fechamento != null
             ? SingleChildScrollView(
                 padding: const EdgeInsets.fromLTRB(20, 12, 20, 28),
                 child: Column(

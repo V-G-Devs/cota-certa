@@ -130,30 +130,40 @@ class TelaG02Resultado extends ConsumerWidget {
               padding: const EdgeInsets.all(20),
               child: Column(
                 children: [
-                  Wrap(
-                    spacing: 10,
-                    runSpacing: 10,
-                    alignment: WrapAlignment.center,
-                    children: [
-                      for (final d in res.dezenas)
-                        Container(
-                          width: 44,
-                          height: 44,
-                          alignment: Alignment.center,
-                          decoration: const BoxDecoration(
-                            color: CoresCotaCerta.ouro,
-                            shape: BoxShape.circle,
-                          ),
-                          child: Text(
-                            d.toString().padLeft(2, '0'),
-                            style: const TextStyle(
-                              color: CoresCotaCerta.tinta,
-                              fontWeight: FontWeight.w700,
-                              fontSize: 16,
+                  // PGX-432: o diâmetro acompanha a largura para as seis dezenas caberem numa linha.
+                  LayoutBuilder(
+                    builder: (context, restricoes) {
+                      const espaco = 8.0;
+                      final n = res.dezenas.isEmpty ? 1 : res.dezenas.length;
+                      final diametro = ((restricoes.maxWidth - espaco * (n - 1)) / n).clamp(32.0, 44.0);
+                      return Wrap(
+                        spacing: espaco,
+                        runSpacing: espaco,
+                        alignment: WrapAlignment.center,
+                        children: [
+                          for (final d in res.dezenas)
+                            Container(
+                              width: diametro,
+                              height: diametro,
+                              alignment: Alignment.center,
+                              decoration: const BoxDecoration(
+                                color: CoresCotaCerta.ouro,
+                                shape: BoxShape.circle,
+                              ),
+                              child: FittedBox(
+                                child: Text(
+                                  d.toString().padLeft(2, '0'),
+                                  style: const TextStyle(
+                                    color: CoresCotaCerta.tinta,
+                                    fontWeight: FontWeight.w700,
+                                    fontSize: 16,
+                                  ),
+                                ),
+                              ),
                             ),
-                          ),
-                        ),
-                    ],
+                        ],
+                      );
+                    },
                   ),
                   const SizedBox(height: 16),
                   Text(

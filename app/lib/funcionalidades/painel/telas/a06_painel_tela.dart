@@ -93,13 +93,9 @@ class _A06PainelTelaState extends ConsumerState<A06PainelTela> {
                 child: _Resumo(painel: p),
               )
             : painel.hasError
-            ? Padding(
-                padding: const EdgeInsets.all(20),
-                child: FaixaAviso(
-                  painel.error is ErroApp ? (painel.error! as ErroApp).mensagem : mensagemDoCodigo('erro_inesperado'),
-                  tipo: TipoFaixa.erro,
-                  acao: TextButton(onPressed: _recarregar, child: const Text('Tentar novamente')),
-                ),
+            ? EstadoErro(
+                painel.error is ErroApp ? (painel.error! as ErroApp).mensagem : mensagemDoCodigo('erro_inesperado'),
+                aoTentar: _recarregar,
               )
             : const Center(child: CircularProgressIndicator()),
       ),
@@ -201,9 +197,9 @@ class _Resumo extends ConsumerWidget {
             spacing: 8,
             runSpacing: 8,
             children: [
-              _Contagem('${p.pagas} pagas', const Color(0xFFE1F6EC), const Color(0xFF0A5E43)),
-              _Contagem('${p.reservadas} reservadas', const Color(0xFFFCEFC9), const Color(0xFF6B4A00)),
-              _Contagem('${p.livres} livres', const Color(0xFFECE8DF), const Color(0xFF4C5A54)),
+              _Contagem(p.pagas == 1 ? '1 paga' : '${p.pagas} pagas', const Color(0xFFE1F6EC), const Color(0xFF0A5E43)),
+              _Contagem(p.reservadas == 1 ? '1 reservada' : '${p.reservadas} reservadas', const Color(0xFFFCEFC9), const Color(0xFF6B4A00)),
+              _Contagem(p.livres == 1 ? '1 livre' : '${p.livres} livres', const Color(0xFFECE8DF), const Color(0xFF4C5A54)),
             ],
           ),
           if (p.pagas + p.reservadas == 0) ...[
@@ -470,7 +466,8 @@ class _LinhaEtapa extends StatelessWidget {
       _ => 'a seguir',
     };
     return Semantics(
-      label: '${etapa.rotulo}, $quando, $situacao',
+      // PGX-459: sem data, ela sai do rótulo (o leitor lia "Aberto, , feita").
+      label: [etapa.rotulo, quando, situacao].where((p) => p.isNotEmpty).join(', '),
       excludeSemantics: true,
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: 6),

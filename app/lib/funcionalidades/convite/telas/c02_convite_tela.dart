@@ -77,6 +77,10 @@ class _C02ConviteTelaState extends ConsumerState<C02ConviteTela> {
       corpo = const Center(child: CircularProgressIndicator());
     }
     final podeReservar = r != null && r.situacao == SituacaoConvite.ok && (r.bolao?.aberto ?? false) && !mostrarC04(r);
+    // PGX-471: quem já está no bolão reserva "mais cotas" (até o máximo), não "participa" de novo.
+    final jaTenho = r?.minhaSituacao?.cotas ?? 0;
+    final maximo = r?.bolao?.maxPorPessoa ?? 0;
+    final mostrarReservar = podeReservar && (jaTenho == 0 || maximo == 0 || jaTenho < maximo);
     return Scaffold(
       appBar: AppBar(
         backgroundColor: CoresCotaCerta.nuvem,
@@ -88,7 +92,7 @@ class _C02ConviteTelaState extends ConsumerState<C02ConviteTela> {
         title: const Text('Cota Certa', style: TextStyle(fontSize: 16)),
       ),
       body: CorpoLimitado(child: corpo),
-      bottomNavigationBar: podeReservar
+      bottomNavigationBar: mostrarReservar
           ? SafeArea(
               child: Padding(
                 padding: const EdgeInsets.fromLTRB(20, 8, 20, 12),
@@ -96,7 +100,7 @@ class _C02ConviteTelaState extends ConsumerState<C02ConviteTela> {
                   key: const Key('c02-participar'),
                   onPressed: () => context.go('/b/${widget.codigo}/reservar'),
                   style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(52)),
-                  child: const Text('Quero participar'),
+                  child: Text(jaTenho > 0 ? 'Reservar mais cotas' : 'Quero participar'),
                 ),
               ),
             )
@@ -186,7 +190,7 @@ class _Convite extends ConsumerWidget {
             const SizedBox(height: 12),
             FaixaAviso(
               'Você já está neste bolão',
-              acao: TextButton(onPressed: () => context.go('/inicio'), child: const Text('Ver meus bolões')),
+              acao: TextButton(onPressed: () => context.go('/bilhetes'), child: const Text('Ver minha reserva')),
             ),
           ],
           const SizedBox(height: 14),

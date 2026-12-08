@@ -114,7 +114,12 @@ class _TelaConectarAbacatePayState extends ConsumerState<TelaConectarAbacatePay>
       backgroundColor: CoresCotaCerta.nuvem,
       appBar: AppBar(
         backgroundColor: CoresCotaCerta.nuvem,
-        title: const Row(children: [Text('AbacatePay'), SizedBox(width: 8), _SeloBeta()]),
+        // PGX-446: com fonte grande o título encolhe e o selo Beta continua inteiro.
+        title: const FittedBox(
+          fit: BoxFit.scaleDown,
+          alignment: Alignment.centerLeft,
+          child: Row(mainAxisSize: MainAxisSize.min, children: [Text('AbacatePay'), SizedBox(width: 8), _SeloBeta()]),
+        ),
         leading: IconButton(
           tooltip: 'Voltar',
           icon: const Icon(Icons.arrow_back),
