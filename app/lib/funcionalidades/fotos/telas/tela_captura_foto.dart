@@ -6,6 +6,7 @@ import 'package:image_picker/image_picker.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:uuid/uuid.dart';
 
+import '../../../nucleo/componentes.dart';
 import '../../../nucleo/erros.dart';
 import '../../../nucleo/formatacao.dart';
 import '../../../nucleo/tema.dart';
@@ -292,22 +293,16 @@ class _ConteudoCapturaFotoState extends ConsumerState<_ConteudoCapturaFoto> {
           style: Theme.of(context).textTheme.bodyLarge,
         ),
         const SizedBox(height: 12),
-        Row(
-          children: [
-            Expanded(
-              child: FilledButton(
-                onPressed: () => _selecionar(ImageSource.camera),
-                child: const Text('Tirar foto'),
-              ),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: OutlinedButton(
-                onPressed: () => _selecionar(ImageSource.gallery),
-                child: const Text('Escolher da galeria'),
-              ),
-            ),
-          ],
+        BotoesLadoALado(
+          espaco: 12,
+          primeiro: FilledButton(
+            onPressed: () => _selecionar(ImageSource.camera),
+            child: const Text('Tirar foto'),
+          ),
+          segundo: OutlinedButton(
+            onPressed: () => _selecionar(ImageSource.gallery),
+            child: const Text('Escolher da galeria'),
+          ),
         ),
         if (_erroCaptura case final erro?) ...[
           const SizedBox(height: 12),

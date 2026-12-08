@@ -104,3 +104,33 @@ class CorpoLimitado extends StatelessWidget {
       );
 }
 
+/// PGX-456: dois botões lado a lado; empilha quando a largura não comporta a fonte (ex.: fonte
+/// 1.5 num celular estreito), em vez de quebrar a palavra no meio.
+class BotoesLadoALado extends StatelessWidget {
+  const BotoesLadoALado({super.key, required this.primeiro, required this.segundo, this.espaco = 8});
+  final Widget primeiro;
+  final Widget segundo;
+  final double espaco;
+
+  @override
+  Widget build(BuildContext context) {
+    final escala = MediaQuery.textScalerOf(context).scale(1);
+    return LayoutBuilder(
+      builder: (context, restricoes) {
+        if (restricoes.maxWidth < 280 * escala) {
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [primeiro, SizedBox(height: espaco), segundo],
+          );
+        }
+        return Row(
+          children: [
+            Expanded(child: primeiro),
+            SizedBox(width: espaco),
+            Expanded(child: segundo),
+          ],
+        );
+      },
+    );
+  }
+}

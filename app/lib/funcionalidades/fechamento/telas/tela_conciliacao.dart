@@ -336,29 +336,22 @@ class _CorpoConciliacao extends StatelessWidget {
                         ),
                       ],
                       const SizedBox(height: 12),
-                      Row(
-                        children: [
-                          Expanded(
-                            child: FilledButton(
-                              onPressed: enviando || !conectado
-                                  ? null
-                                  : () => onDecidir(
-                                      item,
-                                      emAndamento ? 'confirmar' : 'achei_pix',
-                                    ),
-                              child: Text(emAndamento ? 'Confirmar' : 'Achei o Pix'),
-                            ),
-                          ),
-                          const SizedBox(width: 8),
-                          Expanded(
-                            child: OutlinedButton(
-                              onPressed: enviando || !conectado
-                                  ? null
-                                  : () => onDecidir(item, 'nao_encontrei'),
-                              child: const Text('Não encontrei'),
-                            ),
-                          ),
-                        ],
+                      BotoesLadoALado(
+                        primeiro: FilledButton(
+                          onPressed: enviando || !conectado
+                              ? null
+                              : () => onDecidir(
+                                  item,
+                                  emAndamento ? 'confirmar' : 'achei_pix',
+                                ),
+                          child: Text(emAndamento ? 'Confirmar' : 'Achei o Pix'),
+                        ),
+                        segundo: OutlinedButton(
+                          onPressed: enviando || !conectado
+                              ? null
+                              : () => onDecidir(item, 'nao_encontrei'),
+                          child: const Text('Não encontrei'),
+                        ),
                       ),
                     ],
                   ),
