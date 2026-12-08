@@ -1,4 +1,7 @@
+import 'package:cota_certa/inicializacao.dart' as ini;
+import 'package:cota_certa/nucleo/erros.dart';
 import 'package:cota_certa/nucleo/tela_sem_configuracao.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:cota_certa/rotas.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -29,5 +32,10 @@ void main() {
     await tester.pumpWidget(const MaterialApp(home: TelaSemConfiguracao()));
     expect(find.text('Configuração ausente'), findsOneWidget);
     expect(find.textContaining('SUPABASE_URL'), findsOneWidget);
+  });
+
+  test('PGX-465: a raiz do app usa a política de retry', () async {
+    final raiz = await ini.montarApp(url: 'https://x.supabase.co', chave: 'k', inicializar: (_, _) async {});
+    expect((raiz as ProviderScope).retry, politicaDeRetry);
   });
 }

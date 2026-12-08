@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:cota_certa/nucleo/erros.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -108,5 +109,29 @@ void main() {
   test('cota_nao_paga global segue a mensagem da transferencia da F06', () {
     // A F07 nao pode trocar o texto global: transferir_cota (F06) usa o mesmo codigo.
     expect(mensagemDoCodigo('cota_nao_paga'), 'Só cotas pagas podem ser transferidas.');
+  });
+
+  test('PGX-465: erro do domínio não repete; falta de rede repete poucas vezes', () {
+    expect(politicaDeRetry(0, ErroApp('sem_permissao', 'x')), isNull);
+    expect(politicaDeRetry(0, ErroApp('erro_inesperado', 'x')), isNull);
+    expect(politicaDeRetry(0, StateError('bug')), isNull);
+    expect(politicaDeRetry(0, ErroApp('sem_conexao', 'x')), isNotNull);
+    expect(politicaDeRetry(2, ErroApp('sem_conexao', 'x')), isNotNull);
+    expect(politicaDeRetry(3, ErroApp('sem_conexao', 'x')), isNull);
+  });
+
+  test('PGX-465: com a política, sem_permissao chama o servidor uma vez só', () async {
+    var chamadas = 0;
+    final p = FutureProvider<int>((ref) async {
+      chamadas++;
+      throw ErroApp('sem_permissao', 'x');
+    });
+    final c = ProviderContainer(retry: politicaDeRetry);
+    addTearDown(c.dispose);
+    final sub = c.listen(p, (_, _) {});
+    addTearDown(sub.close);
+    await Future<void>.delayed(const Duration(seconds: 2));
+    expect(chamadas, 1);
+    expect(c.read(p).hasError, isTrue);
   });
 }

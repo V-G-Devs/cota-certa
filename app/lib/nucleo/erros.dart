@@ -244,3 +244,11 @@ ErroApp erroDePostgrest(PostgrestException e) {
       : null;
   return ErroApp(codigo, mensagemDoCodigo(codigo), detalhe: detalhe);
 }
+
+/// PGX-465: retry dos providers (Riverpod 3 repete toda falha por padrão). Erro do domínio
+/// (sem_permissao, 404...) é definitivo e aparece na hora; só falta de rede repete, 3 vezes.
+Duration? politicaDeRetry(int tentativa, Object erro) {
+  if (erro is! ErroApp || erro.codigo != 'sem_conexao') return null;
+  if (tentativa >= 3) return null;
+  return Duration(milliseconds: 300 * (1 << tentativa));
+}
