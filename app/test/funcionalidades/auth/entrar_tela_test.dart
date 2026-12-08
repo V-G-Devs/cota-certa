@@ -36,6 +36,21 @@ Future<(ProviderContainer, RepoAuthFalso, CaptchaFalso)> _abrir(
 FilledButton _botao(WidgetTester t) => t.widget<FilledButton>(find.widgetWithText(FilledButton, 'Receber código'));
 
 void main() {
+  testWidgets('PGX-440: tela pequena, fonte grande e teclado aberto ainda chegam a "Receber código" rolando', (t) async {
+    t.view.physicalSize = const Size(720, 1280);
+    t.view.devicePixelRatio = 2;
+    t.view.viewInsets = const FakeViewPadding(bottom: 640);
+    t.view.padding = const FakeViewPadding(top: 48, bottom: 96);
+    t.platformDispatcher.textScaleFactorTestValue = 2;
+    addTearDown(t.view.reset);
+    addTearDown(t.platformDispatcher.clearAllTestValues);
+    await _abrir(t);
+    await t.scrollUntilVisible(find.text('Receber código'), 100, scrollable: find.byType(Scrollable).first);
+    await t.tap(find.text('Receber código'));
+    await t.pumpAndSettle();
+    expect(t.takeException(), isNull);
+  });
+
   testWidgets('A03 mostra os textos do canvas', (t) async {
     await _abrir(t);
     expect(find.text('Entrar com seu celular'), findsOneWidget);

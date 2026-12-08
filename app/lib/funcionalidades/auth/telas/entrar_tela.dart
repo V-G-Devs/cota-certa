@@ -113,10 +113,14 @@ class _EntrarTelaState extends ConsumerState<EntrarTela> {
 
     return Scaffold(
       body: SafeArea(
-        child: Column(
+        // PGX-440: o rodapé fica embaixo, mas rola junto em tela pequena com fonte grande.
+        child: CustomScrollView(
+          slivers: [
+            SliverFillRemaining(
+              hasScrollBody: false,
+              child: Column(
           children: [
-            Expanded(
-              child: SingleChildScrollView(
+            Padding(
                 padding: const EdgeInsets.fromLTRB(20, 12, 20, 16),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -206,8 +210,8 @@ class _EntrarTelaState extends ConsumerState<EntrarTela> {
                     const _Confianca(Icons.eighteen_up_rating_outlined, 'Só para maiores de 18 anos.'),
                   ],
                 ),
-              ),
             ),
+            const Spacer(),
             Padding(
               padding: const EdgeInsets.fromLTRB(20, 8, 20, 20),
               child: Column(
@@ -238,6 +242,9 @@ class _EntrarTelaState extends ConsumerState<EntrarTela> {
                     ],
                   ),
                 ],
+              ),
+            ),
+          ],
               ),
             ),
           ],
