@@ -128,6 +128,25 @@ jobs:
       - run: flutter pub get
       - run: flutter build apk --debug
 
+  ios:
+    name: ios (build sem assinatura)
+    # PGX-408: prova que o iOS compila sem precisar de um Mac local. A assinatura entra na release,
+    # com a conta Apple Developer. Minutos de macOS custam ~10x os de Linux: só em PR e na main.
+    runs-on: macos-latest
+    timeout-minutes: 40
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          cache: true
+      - run: flutter pub get
+      - run: flutter build ios --release --no-codesign
+
   fumaca:
     name: fumaca (stack local + app)
     needs: app
@@ -185,7 +204,7 @@ jobs:
   ci-ok:
     name: ci-ok
     if: always()
-    needs: [workflows, banco, dominio, app, android, fumaca, dry-run-ensaio]
+    needs: [workflows, banco, dominio, app, android, ios, fumaca, dry-run-ensaio]
     runs-on: ubuntu-latest
     steps:
       - name: todos os jobs verdes (ou pulados de propósito)

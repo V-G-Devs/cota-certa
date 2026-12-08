@@ -1,4 +1,4 @@
-package app.cotacerta.cota_certa
+package app.cotacerta
 
 import io.flutter.embedding.android.FlutterActivity
 
