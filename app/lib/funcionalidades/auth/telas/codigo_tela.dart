@@ -343,7 +343,9 @@ class _CaixasCodigo extends StatelessWidget {
       height: 64,
       child: Stack(
         children: [
-          Row(
+          // As caixas são só desenho; o leitor de tela lê o campo (PGX-414).
+          ExcludeSemantics(
+            child: Row(
             children: [
               for (var i = 0; i < 6; i++) ...[
                 if (i > 0) const SizedBox(width: 8),
@@ -370,10 +372,12 @@ class _CaixasCodigo extends StatelessWidget {
                 ),
               ],
             ],
+            ),
           ),
           Positioned.fill(
             child: Opacity(
               opacity: 0,
+              alwaysIncludeSemantics: true,
               child: TextField(
                 key: const Key('campo-codigo'),
                 controller: controle,

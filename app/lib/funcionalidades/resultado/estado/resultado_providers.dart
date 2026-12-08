@@ -1,7 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../../../nucleo/broadcast_bolao.dart';
 import '../../../nucleo/supabase.dart';
+import '../../auth/estado/sessao.dart';
 import '../dados/resultado_repositorio.dart';
 
 final resultadoRepositorioProvider = Provider<ResultadoRepositorio>((ref) {
@@ -12,30 +13,8 @@ final resultadoRepositorioProvider = Provider<ResultadoRepositorio>((ref) {
 /// Fonte de hora atual (sobrescrita em testes de widget da contagem regressiva).
 final agoraResultadoProvider = Provider<DateTime Function()>((ref) => DateTime.now);
 
-void _assinarBroadcastResultado(Ref ref, String bolaoId) {
-  SupabaseClient cliente;
-  try {
-    cliente = ref.read(supabaseProvider);
-  } catch (_) {
-    // Em testes com provider sobrescrito sem Supabase inicializado, não abre canal Realtime.
-    return;
-  }
-  final canal = cliente.channel(
-    'bolao:$bolaoId',
-    opts: const RealtimeChannelConfig(private: true),
-  );
-  canal
-      .onBroadcast(
-        event: 'resultado',
-        callback: (_) => ref.invalidate(resultadoBolaoProvider(bolaoId)),
-      )
-      .subscribe();
-  ref.onDispose(() {
-    cliente.removeChannel(canal);
-  });
-}
-
 final resultadoBolaoProvider = FutureProvider.family<ResultadoBolao, String>((ref, bolaoId) {
-  _assinarBroadcastResultado(ref, bolaoId);
+  observarUsuario(ref);
+  recarregarComBroadcast(ref, bolaoId, 'resultado');
   return ref.read(resultadoRepositorioProvider).ler(bolaoId);
 });

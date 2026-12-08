@@ -4,6 +4,7 @@ import 'package:cota_certa/funcionalidades/registro/dados/registro_repositorio.d
 import 'package:cota_certa/funcionalidades/registro/estado/registro_providers.dart';
 import 'package:cota_certa/nucleo/erros.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:material_ui/material_ui.dart';
 
 class MemoriaRegistro implements ArmazenamentoLocal {
@@ -123,8 +124,10 @@ Widget appRegistroTeste(
   Widget tela,
   RegistroFalso repositorio, {
   MemoriaRegistro? memoria,
+  List<Override> extras = const [],
 }) => ProviderScope(
   overrides: [
+    ...extras,
     registroRepositorioProvider.overrideWithValue(repositorio),
     armazenamentoRegistroProvider.overrideWithValue(
       memoria ?? MemoriaRegistro(),

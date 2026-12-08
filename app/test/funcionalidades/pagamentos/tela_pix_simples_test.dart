@@ -31,6 +31,44 @@ void main() {
     expect(find.text('Ver meu bilhete'), findsOneWidget);
   });
 
+  testWidgets('depois de falha de rede, Já paguei continua tocável e avisa quando a rede volta (PGX-464)', (t) async {
+    final repo = RepoFalso(
+      pix: pixDeTeste(nome: 'Carlos A. Silva', valorCt: 5000),
+      erroInformar: ErroApp('sem_conexao', mensagemDoCodigo('sem_conexao')),
+    );
+    await abrirPagamentos(t, rota: '/bolao/b1/pix/r1', repo: repo);
+    await t.pumpAndSettle();
+
+    await t.tap(find.text('Já paguei'));
+    await t.pumpAndSettle();
+    expect(find.text(mensagemDoCodigo('sem_conexao')), findsOneWidget);
+
+    repo.erroInformar = null;
+    await t.tap(find.text('Já paguei'));
+    await t.pumpAndSettle();
+
+    expect(repo.chamadas.where((c) => c == 'informar:r1'), hasLength(2));
+    expect(find.textContaining('Você avisou que pagou'), findsOneWidget);
+  });
+
+  testWidgets('Já paguei recusado por pagamento na chave antiga explica e não mostra sucesso (PGX-463)', (t) async {
+    final repo = RepoFalso(
+      pix: pixDeTeste(nome: 'Carlos A. Silva', valorCt: 5000),
+      erroInformar: ErroApp('ja_informado_chave_antiga', mensagemDoCodigo('ja_informado_chave_antiga')),
+    );
+    await abrirPagamentos(t, rota: '/bolao/b1/pix/r1', repo: repo);
+    await t.pumpAndSettle();
+
+    await t.tap(find.text('Já paguei'));
+    await t.pumpAndSettle();
+
+    expect(
+      find.text('Você já avisou o pagamento na chave antiga. O organizador vai conferir.'),
+      findsOneWidget,
+    );
+    expect(find.textContaining('Você avisou que pagou'), findsNothing);
+  });
+
   testWidgets('aviso de chave pendente abre D06 antes do QR', (t) async {
     final repo = RepoFalso(
       pix: pixDeTeste(

@@ -15,7 +15,8 @@ begin
   select s.decrypted_secret into v_url from vault.decrypted_secrets s where s.name = 'url_funcoes';
   if v_ref = 'local' then
     if v_url is not null
-       and v_url !~ '^https?://(127\.0\.0\.1|localhost|kong|host\.docker\.internal)([:/]|$)' then
+       -- supabase_kong_<projeto>: o que scripts/preparar-local.sh grava (PGX-409).
+       and v_url !~ '^https?://(127\.0\.0\.1|localhost|kong|supabase_kong_[a-z0-9_-]+|host\.docker\.internal)([:/]|$)' then
       raise exception 'carga_guarda: ref_ensaio=local, mas url_funcoes do Vault nao e local';
     end if;
     if v_num is null or v_num not in (0, 9999) then

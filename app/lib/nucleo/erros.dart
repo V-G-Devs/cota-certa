@@ -111,6 +111,7 @@ const Map<String, String> _mensagens = {
   'bolao_fechado': 'O bolão já fechou para novos pagamentos.',
   'sem_recebedor_pix': 'Chave Pix do organizador não configurada.',
   'pagamento_ja_confirmado': 'Este pagamento já foi confirmado.',
+  'ja_informado_chave_antiga': 'Você já avisou o pagamento na chave antiga. O organizador vai conferir.',
   'prazo_conciliacao_encerrado': 'O prazo para confirmar pagamentos acabou.',
   'prazo_desfazer_encerrado': 'O prazo para desfazer a confirmação acabou.',
   'valor_menor_que_esperado': 'O valor recebido é menor que o da reserva.',

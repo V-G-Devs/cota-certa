@@ -136,7 +136,7 @@ class MinhaContaTela extends ConsumerWidget {
               _Acao(
                 icone: Icons.description_outlined,
                 texto: 'Termos e privacidade',
-                aoTocar: () => context.go('/conta/termos?modo=leitura'),
+                aoTocar: () => context.push('/conta/termos?modo=leitura'),
               ),
               _Acao(
                 icone: Icons.support_agent_outlined,
@@ -147,7 +147,7 @@ class MinhaContaTela extends ConsumerWidget {
                 icone: Icons.delete_outline,
                 texto: 'Excluir conta',
                 cor: CoresCotaCerta.vermelho,
-                aoTocar: () => context.go('/privacidade/excluir-conta'),
+                aoTocar: () => context.push('/privacidade/excluir-conta'),
               ),
             ],
           ),

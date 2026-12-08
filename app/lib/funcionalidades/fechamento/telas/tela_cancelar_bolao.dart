@@ -78,7 +78,7 @@ class _TelaCancelarBolaoState extends ConsumerState<TelaCancelarBolao> {
       await ref.read(fechamentoRepositorioProvider).cancelar(widget.bolaoId, motivo, _chaves.para(acao));
       _chaves.concluir(acao);
       if (!mounted) return;
-      context.go('/bolao/${widget.bolaoId}/devolucoes');
+      context.pushReplacement('/bolao/${widget.bolaoId}/devolucoes');
     } on ErroApp catch (e) {
       if (!mounted) return;
       setState(() => _erro = e.mensagem);

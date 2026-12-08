@@ -12,10 +12,13 @@ import 'package:cota_certa/funcionalidades/painel/estado/painel_providers.dart';
 import 'package:cota_certa/funcionalidades/painel/telas/a06_painel_tela.dart';
 import 'package:cota_certa/nucleo/erros.dart';
 import 'package:cota_certa/nucleo/tema.dart';
+import 'package:cota_certa/funcionalidades/auth/estado/sessao.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+
+import '../../apoio/app_teste.dart';
 
 class _RepoSeladaFalso extends FechamentoRepositorio {
   _RepoSeladaFalso(this.selada) : super((_, _) async => <String, dynamic>{});
@@ -83,6 +86,8 @@ void main() {
       await t.pumpWidget(
         ProviderScope(
           overrides: [
+            sessaoProvider.overrideWith(() => SessaoFixa(sessaoDeTeste())),
+            
             fechamentoRepositorioProvider.overrideWithValue(_RepoSeladaFalso(_selada())),
             compartilharWhatsAppProvider.overrideWithValue((texto) async {
               textoCompartilhado = texto;
@@ -122,6 +127,8 @@ void main() {
       await t.pumpWidget(
         ProviderScope(
           overrides: [
+            sessaoProvider.overrideWith(() => SessaoFixa(sessaoDeTeste())),
+            
             fechamentoRepositorioProvider.overrideWithValue(
               _RepoSeladaFalso(
                 _selada(origem: 'manual', seladaEm: DateTime.utc(2026, 12, 30, 23, 4)),
@@ -150,7 +157,9 @@ void main() {
       });
       await t.pumpWidget(
         ProviderScope(
-          overrides: [numerosRepositorioProvider.overrideWithValue(repo)],
+          overrides: [
+            sessaoProvider.overrideWith(() => SessaoFixa(sessaoDeTeste())),
+            numerosRepositorioProvider.overrideWithValue(repo)],
           child: MaterialApp(theme: temaCotaCerta(), home: const TelaSugerir(bolaoId: 'b1')),
         ),
       );
@@ -198,6 +207,8 @@ void main() {
       await t.pumpWidget(
         ProviderScope(
           overrides: [
+            sessaoProvider.overrideWith(() => SessaoFixa(sessaoDeTeste())),
+            
             painelProvider('b1').overrideWith((_) async => painel),
             painelAgoraProvider.overrideWithValue(fechaEm),
             fechamentoRepositorioProvider.overrideWithValue(_RepoSeladaFalso(_selada())),

@@ -357,16 +357,23 @@ class _TelaG05MeuPremioState extends ConsumerState<TelaG05MeuPremio> {
               style: Theme.of(context).textTheme.titleMedium,
             ),
             const SizedBox(height: 10),
-            SegmentedButton<String>(
-              segments: const [
-                ButtonSegment(value: 'cpf', label: Text('CPF')),
-                ButtonSegment(value: 'telefone', label: Text('Telefone')),
-                ButtonSegment(value: 'email', label: Text('E-mail')),
-                ButtonSegment(value: 'aleatoria', label: Text('Aleatória')),
+            // PGX-416: chips quebram de linha inteiros em vez de quebrar as palavras em 360 px.
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                for (final (valor, rotulo) in const [
+                  ('cpf', 'CPF'),
+                  ('telefone', 'Telefone'),
+                  ('email', 'E-mail'),
+                  ('aleatoria', 'Aleatória'),
+                ])
+                  ChoiceChip(
+                    label: Text(rotulo),
+                    selected: _tipoChave == valor,
+                    onSelected: (_) => setState(() => _tipoChave = valor),
+                  ),
               ],
-              selected: {_tipoChave},
-              onSelectionChanged: (sel) =>
-                  setState(() => _tipoChave = sel.first),
             ),
             const SizedBox(height: 10),
             TextField(

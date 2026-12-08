@@ -111,6 +111,25 @@ void main() {
     expect(rotaAtual(c), '/conta/termos?modo=leitura');
   });
 
+  testWidgets('PGX-439: voltar do Android em Termos e em Excluir conta volta ao Perfil', (t) async {
+    final (c, _, _) = await _abrir(t);
+    await _tocar(t, 'Termos e privacidade');
+    await t.binding.handlePopRoute();
+    await t.pumpAndSettle();
+    expect(rotaAtual(c), '/perfil');
+    await _tocar(t, 'Excluir conta');
+    await t.binding.handlePopRoute();
+    await t.pumpAndSettle();
+    expect(rotaAtual(c), '/perfil');
+  });
+
+  testWidgets('PGX-439: voltar do Android numa aba que não é Bolões vai para Bolões', (t) async {
+    final (c, _, _) = await _abrir(t);
+    await t.binding.handlePopRoute();
+    await t.pumpAndSettle();
+    expect(rotaAtual(c), '/inicio');
+  });
+
   testWidgets('X01 com pedido de exclusão ativo mostra a faixa com o protocolo', (t) async {
     final banco = ContaFalsa(jaAceitou: true, aceitesPendentes: false)
       ..pedido = {'protocolo': 'PRV-7K2M-9QXA', 'estado': 'solicitado', 'prazo_em': '2027-01-25T13:00:00Z'};
