@@ -48,3 +48,8 @@ flutter:
           weight: 500
         - asset: assets/fonts/Satoshi-Bold.ttf
           weight: 700
+
+dependency_overrides:
+  # PGX-408: a 1.1.3 (estável) chama getDefaultProguardFile('proguard-android.txt'), que o AGP 9
+  # recusa. A 1.2.0-beta.3 já usa proguard-android-optimize.txt. Voltar à estável quando sair.
+  flutter_inappwebview_android: 1.2.0-beta.3
