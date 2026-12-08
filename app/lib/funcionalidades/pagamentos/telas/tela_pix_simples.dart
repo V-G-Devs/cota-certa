@@ -51,7 +51,6 @@ class _CorpoPixSimplesState extends ConsumerState<_CorpoPixSimples> {
   bool _copiado = false;
   bool _enviando = false;
   bool _informado = false;
-  bool _semConexao = false;
   String? _erroAcao;
 
   /// Uma chave por ação, reenviada se a pessoa repetir depois de falha de rede.
@@ -90,16 +89,11 @@ class _CorpoPixSimplesState extends ConsumerState<_CorpoPixSimples> {
     try {
       await ref.read(pagamentosRepositorioProvider).informarPagamento(widget.reservaId);
       if (!mounted) return;
-      setState(() {
-        _informado = true;
-        _semConexao = false;
-      });
+      setState(() => _informado = true);
     } on ErroApp catch (e) {
+      // Sem conexão só avisa: o botão continua tocável para tentar de novo (PGX-464).
       if (!mounted) return;
-      setState(() {
-        _erroAcao = e.mensagem;
-        if (e.codigo == 'sem_conexao') _semConexao = true;
-      });
+      setState(() => _erroAcao = e.mensagem);
     } finally {
       if (mounted) setState(() => _enviando = false);
     }
@@ -327,7 +321,7 @@ class _CorpoPixSimplesState extends ConsumerState<_CorpoPixSimples> {
                             const SizedBox(height: 8),
                           ],
                           FilledButton(
-                            onPressed: (_enviando || _semConexao) ? null : _informarPagamento,
+                            onPressed: _enviando ? null : _informarPagamento,
                             child: Text(_enviando ? 'Avisando...' : 'Já paguei'),
                           ),
                         ],
