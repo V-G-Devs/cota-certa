@@ -113,7 +113,8 @@ class _C04RestritoTelaState extends ConsumerState<C04RestritoTela> {
     final b = r.bolao!;
     final org = b.organizador?.nomeCurto ?? 'organizador';
     final fila = r.minhaSituacao?.fila;
-    final titulo = _aprovacao ? 'Pede aprovação' : 'Bolão lotado (${b.totalCotas} de ${b.totalCotas})';
+    // PGX-467: o servidor pede a aprovação antes da fila, mas a pessoa precisa saber que lotou.
+    final titulo = _aprovacao && !r.lotado ? 'Pede aprovação' : 'Bolão lotado (${b.totalCotas} de ${b.totalCotas})';
 
     Widget conteudo;
     if (_feita != null) {
@@ -155,9 +156,13 @@ class _C04RestritoTelaState extends ConsumerState<C04RestritoTela> {
           Semantics(header: true, child: Text(titulo, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 20))),
           const SizedBox(height: 6),
           Text(
-            _aprovacao
-                ? 'Este bolão pede que o organizador aprove cada participante.'
-                : 'Todas as cotas estão reservadas. Se alguma liberar, a vaga vai para a fila por ordem de chegada.',
+            switch ((_aprovacao, r.lotado)) {
+              (true, true) =>
+                'Todas as cotas estão reservadas e este bolão pede aprovação. Peça para participar: '
+                    'se o organizador aprovar, você entra na fila de espera.',
+              (true, false) => 'Este bolão pede que o organizador aprove cada participante.',
+              _ => 'Todas as cotas estão reservadas. Se alguma liberar, a vaga vai para a fila por ordem de chegada.',
+            },
             style: const TextStyle(color: CoresCotaCerta.textoSecundario),
           ),
           const SizedBox(height: 16),

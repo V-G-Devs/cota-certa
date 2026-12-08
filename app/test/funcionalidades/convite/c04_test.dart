@@ -78,6 +78,26 @@ void main() {
     expect(find.text('Pedido enviado ao Carlos A.'), findsOneWidget);
   });
 
+  testWidgets('PGX-467: lotado com aprovação avisa que lotou e explica a fila depois da aprovação', (t) async {
+    final repo = ConviteFalso(
+      resumo: resumoAberto(reservadas: 40, exigeAprovacao: true),
+      fila: const EntradaFila(filaId: 'f5', motivo: 'aprovacao'),
+    );
+    await abrir(t, repo);
+    expect(find.text('Bolão lotado (40 de 40)'), findsOneWidget);
+    expect(find.text('Pede aprovação'), findsNothing);
+    expect(
+      find.text(
+        'Todas as cotas estão reservadas e este bolão pede aprovação. Peça para participar: '
+        'se o organizador aprovar, você entra na fila de espera.',
+      ),
+      findsOneWidget,
+    );
+    await preencher(t);
+    await tocar(t, 'Pedir para participar');
+    expect(find.text('Pedido enviado ao Carlos A.'), findsOneWidget);
+  });
+
   testWidgets('aprovação: pedido aberto mostra que está aguardando', (t) async {
     await abrir(
       t,
