@@ -212,4 +212,16 @@ void main() {
     expect(botao.width, lessThanOrEqualTo(640));
     expect(botao.center.dx, closeTo(720, 1));
   });
+
+  testWidgets('PGX-432: em 360 px as seis dezenas ficam na mesma linha', (t) async {
+    t.view.physicalSize = const Size(720, 1600);
+    t.view.devicePixelRatio = 2;
+    addTearDown(t.view.reset);
+    await t.pumpWidget(_comResultado(_fixtureOficialSemPremio, const TelaG02Resultado(bolaoId: 'b1')));
+    await t.pump();
+    final linha = t.getCenter(find.text('04')).dy;
+    for (final d in ['10', '17', '29', '44', '55']) {
+      expect(t.getCenter(find.text(d)).dy, closeTo(linha, 0.5), reason: d);
+    }
+  });
 }
