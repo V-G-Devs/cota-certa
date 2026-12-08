@@ -1,6 +1,7 @@
 import 'package:cota_certa/funcionalidades/resultado/dados/resultado_repositorio.dart';
 import 'package:cota_certa/funcionalidades/resultado/estado/resultado_providers.dart';
 import 'package:cota_certa/funcionalidades/resultado/telas/tela_g02_resultado.dart';
+import 'package:cota_certa/nucleo/componentes.dart';
 import 'package:cota_certa/nucleo/tema.dart';
 import 'package:cota_certa/nucleo/whatsapp.dart';
 import 'package:flutter/services.dart';
@@ -133,6 +134,11 @@ void main() {
 
     expect(find.text('Provisório · aguardando confirmação'), findsOneWidget);
     expect(find.text('Valores oficiais entram após confirmação'), findsOneWidget);
+    // PGX-424: faixa sólida do kit, sem Card translúcido.
+    expect(
+      find.ancestor(of: find.text('Valores oficiais entram após confirmação'), matching: find.byType(FaixaAviso)),
+      findsOneWidget,
+    );
     final btn = t.widget<FilledButton>(
       find.widgetWithText(FilledButton, 'Ver divisão do prêmio'),
     );

@@ -2,7 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'tema.dart';
 
-enum TipoFaixa { erro, info, alerta }
+enum TipoFaixa { erro, info, alerta, sucesso }
 
 /// Faixa de aviso do kit (cc-banner). Erros são anunciados ao leitor de tela.
 class FaixaAviso extends StatelessWidget {
@@ -17,6 +17,7 @@ class FaixaAviso extends StatelessWidget {
       TipoFaixa.erro => (const Color(0xFFFBE4E1), const Color(0xFF8E1D13), Icons.error_outline),
       TipoFaixa.alerta => (const Color(0xFFFCEFC9), const Color(0xFF6B4A00), Icons.warning_amber_rounded),
       TipoFaixa.info => (const Color(0xFFE3EDF9), const Color(0xFF174C8A), Icons.shield_outlined),
+      TipoFaixa.sucesso => (const Color(0xFFDDF3E8), CoresCotaCerta.esmeraldaPressionada, Icons.check_circle_outline),
     };
     return Semantics(
       liveRegion: tipo == TipoFaixa.erro,

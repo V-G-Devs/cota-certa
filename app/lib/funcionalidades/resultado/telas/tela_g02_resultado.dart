@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../nucleo/componentes.dart';
 import '../../../nucleo/erros.dart';
 import '../../../nucleo/tema.dart';
 import '../../../nucleo/whatsapp.dart';
@@ -169,16 +170,8 @@ class TelaG02Resultado extends ConsumerWidget {
           ),
           if (!oficial) ...[
             const SizedBox(height: 12),
-            Card(
-              color: CoresCotaCerta.ouro.withValues(alpha: 0.2),
-              child: const Padding(
-                padding: EdgeInsets.all(12),
-                child: Text(
-                  'Valores oficiais entram após confirmação',
-                  style: TextStyle(fontWeight: FontWeight.w600),
-                ),
-              ),
-            ),
+            // PGX-424: faixa sólida; o Card translúcido deixava a sombra sujar o fundo.
+            const FaixaAviso('Valores oficiais entram após confirmação', tipo: TipoFaixa.alerta),
           ],
           if (dados.conferido && dados.jogos.isNotEmpty) ...[
             const SizedBox(height: 20),

@@ -3,9 +3,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:uuid/uuid.dart';
 
+import '../../nucleo/componentes.dart';
 import '../../nucleo/erros.dart';
 import '../../nucleo/formatacao.dart';
-import '../../nucleo/tema.dart';
 import 'painel_resultado_repositorio.dart';
 
 /// Painel interno X09 — Resultado manual com dupla confirmação por pessoas diferentes.
@@ -312,35 +312,12 @@ class _X09CorpoState extends ConsumerState<_X09Corpo> {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     if (_avisoSucesso != null) ...[
-                      Card(
-                        color: CoresCotaCerta.menta.withValues(alpha: 0.25),
-                        child: Padding(
-                          padding: const EdgeInsets.all(14),
-                          child: Text(
-                            _avisoSucesso!,
-                            style: const TextStyle(
-                              color: CoresCotaCerta.tinta,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                        ),
-                      ),
+                      // PGX-424: faixas sólidas do kit em vez de Card translúcido.
+                      FaixaAviso(_avisoSucesso!, tipo: TipoFaixa.sucesso),
                       const SizedBox(height: 16),
                     ],
                     if (_erro != null) ...[
-                      Card(
-                        color: CoresCotaCerta.vermelho.withValues(alpha: 0.1),
-                        child: Padding(
-                          padding: const EdgeInsets.all(14),
-                          child: Text(
-                            _erro!,
-                            style: const TextStyle(
-                              color: CoresCotaCerta.vermelho,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                        ),
-                      ),
+                      FaixaAviso(_erro!, tipo: TipoFaixa.erro),
                       const SizedBox(height: 16),
                     ],
                     switch (_modo) {
