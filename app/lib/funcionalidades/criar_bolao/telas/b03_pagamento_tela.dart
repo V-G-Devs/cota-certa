@@ -236,7 +236,12 @@ class _B03PagamentoTelaState extends ConsumerState<B03PagamentoTela> {
           key: const Key('b03-nome-recebedor'),
           controller: _nome,
           maxLength: 60,
-          decoration: const InputDecoration(labelText: 'Nome de quem recebe (como aparece no banco)'),
+          // PGX-470: rótulo curto não é cortado com fonte grande; o detalhe vai na ajuda.
+          decoration: const InputDecoration(
+            labelText: 'Nome de quem recebe',
+            helperText: 'Como aparece no banco',
+            helperMaxLines: 2,
+          ),
           onChanged: (_) => setState(() {}),
         ),
         const FaixaAviso('A chave fica travada no bolão. Se ela mudar, todos são avisados.', tipo: TipoFaixa.alerta),

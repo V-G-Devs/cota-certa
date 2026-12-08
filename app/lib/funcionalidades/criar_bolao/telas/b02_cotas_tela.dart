@@ -142,6 +142,12 @@ class _B02CotasTelaState extends ConsumerState<B02CotasTela> {
       passo: 2,
       titulo: 'Cotas e jogos',
       voltarPara: '/bolao/novo/nome?rascunho=${widget.rascunhoId}',
+      // PGX-470: o motivo do Continuar desativado fica junto do botão, não atrás dele.
+      aviso: !sim.suficiente
+          ? FaixaAviso(mensagemDoCodigo('arrecadacao_insuficiente'), tipo: TipoFaixa.alerta)
+          : _cotaCt < regras.cotaMinCt
+          ? FaixaAviso(mensagemDoCodigo('cota_invalida'), tipo: TipoFaixa.alerta)
+          : null,
       botao: BotaoPasso(
         chave: const Key('b02-continuar'),
         rotulo: 'Continuar',
@@ -211,8 +217,15 @@ class _B02CotasTelaState extends ConsumerState<B02CotasTela> {
           ],
         ],
         const RotuloSecao('Quantidade de cotas'),
-        Row(
+        // PGX-470: com fonte grande, "R$ X cada" desce de linha em vez de quebrar letra a letra.
+        Wrap(
+          crossAxisAlignment: WrapCrossAlignment.center,
+          spacing: 12,
+          runSpacing: 4,
           children: [
+            Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
             IconButton.outlined(
               key: const Key('b02-cotas-menos'),
               tooltip: 'Menos cotas',
@@ -249,12 +262,11 @@ class _B02CotasTelaState extends ConsumerState<B02CotasTela> {
                   : null,
               icon: const Icon(Icons.add),
             ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Text(
-                '${formatarCentavos(_cotaCt)} cada',
-                style: const TextStyle(color: CoresCotaCerta.textoSecundario),
-              ),
+              ],
+            ),
+            Text(
+              '${formatarCentavos(_cotaCt)} cada',
+              style: const TextStyle(color: CoresCotaCerta.textoSecundario),
             ),
           ],
         ),
@@ -263,8 +275,14 @@ class _B02CotasTelaState extends ConsumerState<B02CotasTela> {
           Text(_avisoCotas!, style: const TextStyle(color: CoresCotaCerta.vermelho)),
         ],
         const RotuloSecao('Máx. por pessoa'),
-        Row(
+        Wrap(
+          crossAxisAlignment: WrapCrossAlignment.center,
+          spacing: 12,
+          runSpacing: 4,
           children: [
+            Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
             IconButton.outlined(
               key: const Key('b02-max-menos'),
               tooltip: 'Diminuir máximo por pessoa',
@@ -281,21 +299,13 @@ class _B02CotasTelaState extends ConsumerState<B02CotasTela> {
               onPressed: _max < _totalCotas ? () => setState(() => _max++) : null,
               icon: const Icon(Icons.add),
             ),
-            const SizedBox(width: 12),
-            const Expanded(
-              child: Text('Limite justo para todos', style: TextStyle(color: CoresCotaCerta.textoSecundario)),
+              ],
             ),
+            const Text('Limite justo para todos', style: TextStyle(color: CoresCotaCerta.textoSecundario)),
           ],
         ),
         const SizedBox(height: 16),
         _CartaoSimulacao(sim: sim, totalCotas: _totalCotas, cotaCt: _cotaCt),
-        if (!sim.suficiente) ...[
-          const SizedBox(height: 12),
-          FaixaAviso(mensagemDoCodigo('arrecadacao_insuficiente'), tipo: TipoFaixa.alerta),
-        ] else if (_cotaCt < regras.cotaMinCt) ...[
-          const SizedBox(height: 12),
-          FaixaAviso(mensagemDoCodigo('cota_invalida'), tipo: TipoFaixa.alerta),
-        ],
         const SizedBox(height: 12),
         const Text(
           'Jogos com mais dezenas não aumentam a chance por real',
