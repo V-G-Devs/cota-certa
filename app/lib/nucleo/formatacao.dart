@@ -51,3 +51,6 @@ int? lerCentavos(String texto) {
   }
   return reais * 100 + centavos;
 }
+
+/// "1 jogo", "3 jogos" (PGX-455).
+String plural(int n, String singular, String pluralForma) => '$n ${n == 1 ? singular : pluralForma}';

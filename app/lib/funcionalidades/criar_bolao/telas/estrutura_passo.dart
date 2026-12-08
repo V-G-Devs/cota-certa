@@ -19,6 +19,7 @@ class EstruturaPasso extends StatelessWidget {
     required this.voltarPara,
     required this.filhos,
     required this.botao,
+    this.aviso,
   });
   final int passo;
   final String titulo;
@@ -26,6 +27,39 @@ class EstruturaPasso extends StatelessWidget {
   final String voltarPara;
   final List<Widget> filhos;
   final Widget botao;
+
+  /// Aviso mostrado logo acima do botão (ex.: por que o Continuar está desativado).
+  final Widget? aviso;
+
+  /// PGX-470: abaixo desta altura (paisagem com teclado, fonte grande) o botão rola junto com o
+  /// conteúdo em vez de ficar fixo e esconder o campo.
+  static const alturaMinimaBotaoFixo = 260.0;
+
+  List<Widget> _cabecalho() => [
+        Semantics(
+          header: true,
+          child: Text(
+            titulo,
+            style: const TextStyle(
+              fontFamily: 'ClashDisplay',
+              fontWeight: FontWeight.w600,
+              fontSize: 28,
+              height: 1.1,
+              color: CoresCotaCerta.tinta,
+            ),
+          ),
+        ),
+        if (subtitulo != null) ...[
+          const SizedBox(height: 6),
+          Text(subtitulo!, style: const TextStyle(color: CoresCotaCerta.textoSecundario)),
+        ],
+        const SizedBox(height: 20),
+      ];
+
+  List<Widget> _rodape() => [
+        if (aviso != null) ...[aviso!, const SizedBox(height: 8)],
+        botao,
+      ];
 
   @override
   Widget build(BuildContext context) => Scaffold(
@@ -48,39 +82,39 @@ class EstruturaPasso extends StatelessWidget {
           ),
         ),
         body: SafeArea(
-          child: Column(
-            children: [
-              Expanded(
-                child: SingleChildScrollView(
+          child: LayoutBuilder(
+            builder: (context, restricoes) {
+              if (restricoes.maxHeight < alturaMinimaBotaoFixo) {
+                return SingleChildScrollView(
                   padding: const EdgeInsets.fromLTRB(20, 16, 20, 16),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      Semantics(
-                        header: true,
-                        child: Text(
-                          titulo,
-                          style: const TextStyle(
-                            fontFamily: 'ClashDisplay',
-                            fontWeight: FontWeight.w600,
-                            fontSize: 28,
-                            height: 1.1,
-                            color: CoresCotaCerta.tinta,
-                          ),
-                        ),
-                      ),
-                      if (subtitulo != null) ...[
-                        const SizedBox(height: 6),
-                        Text(subtitulo!, style: const TextStyle(color: CoresCotaCerta.textoSecundario)),
-                      ],
-                      const SizedBox(height: 20),
-                      ...filhos,
-                    ],
+                    children: [..._cabecalho(), ...filhos, const SizedBox(height: 16), ..._rodape()],
                   ),
-                ),
-              ),
-              Padding(padding: const EdgeInsets.fromLTRB(20, 0, 20, 16), child: botao),
-            ],
+                );
+              }
+              return Column(
+                children: [
+                  Expanded(
+                    child: SingleChildScrollView(
+                      padding: const EdgeInsets.fromLTRB(20, 16, 20, 16),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [..._cabecalho(), ...filhos],
+                      ),
+                    ),
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: _rodape(),
+                    ),
+                  ),
+                ],
+              );
+            },
           ),
         ),
       );

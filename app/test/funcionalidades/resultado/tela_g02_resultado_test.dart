@@ -1,7 +1,10 @@
 import 'package:cota_certa/funcionalidades/resultado/dados/resultado_repositorio.dart';
 import 'package:cota_certa/funcionalidades/resultado/estado/resultado_providers.dart';
 import 'package:cota_certa/funcionalidades/resultado/telas/tela_g02_resultado.dart';
+import 'package:cota_certa/nucleo/componentes.dart';
 import 'package:cota_certa/nucleo/tema.dart';
+import 'package:cota_certa/nucleo/whatsapp.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -11,6 +14,7 @@ Widget _comResultado(Map<String, dynamic> fixture, Widget tela) {
   return ProviderScope(
     overrides: [
       resultadoBolaoProvider('b1').overrideWith((_) async => dados),
+      abrirLinkExternoProvider.overrideWithValue((_) async => false),
     ],
     child: MaterialApp(
       theme: temaCotaCerta(),
@@ -130,6 +134,11 @@ void main() {
 
     expect(find.text('Provisório · aguardando confirmação'), findsOneWidget);
     expect(find.text('Valores oficiais entram após confirmação'), findsOneWidget);
+    // PGX-424: faixa sólida do kit, sem Card translúcido.
+    expect(
+      find.ancestor(of: find.text('Valores oficiais entram após confirmação'), matching: find.byType(FaixaAviso)),
+      findsOneWidget,
+    );
     final btn = t.widget<FilledButton>(
       find.widgetWithText(FilledButton, 'Ver divisão do prêmio'),
     );
@@ -175,5 +184,32 @@ void main() {
     expect(find.textContaining('Não foi dessa vez'), findsNothing);
     expect(find.widgetWithText(FilledButton, 'Ver resumo e encerrar'), findsNothing);
     expect(find.widgetWithText(OutlinedButton, 'Avisar o grupo'), findsNothing);
+  });
+
+  testWidgets('PGX-422: "Avisar o grupo" usa o nome do bolão e confirma a cópia', (t) async {
+    String? copiado;
+    t.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform, (call) async {
+      if (call.method == 'Clipboard.setData') copiado = (call.arguments as Map)['text'] as String?;
+      return null;
+    });
+    addTearDown(() => t.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform, null));
+    final fixture = {..._fixtureOficialSemPremio, 'nome_bolao': 'Bolão da Firma'};
+    await t.pumpWidget(_comResultado(fixture, const TelaG02Resultado(bolaoId: 'b1')));
+    await t.pump();
+    await t.tap(find.widgetWithText(OutlinedButton, 'Avisar o grupo'));
+    await t.pumpAndSettle();
+    expect(copiado, contains('Saiu o resultado do Bolão da Firma'));
+    expect(find.text('Mensagem copiada. Cole no grupo do WhatsApp.'), findsOneWidget);
+  });
+
+  testWidgets('PGX-423: em 1440 px o conteúdo fica centralizado com largura máxima', (t) async {
+    t.view.physicalSize = const Size(1440, 900);
+    t.view.devicePixelRatio = 1;
+    addTearDown(t.view.reset);
+    await t.pumpWidget(_comResultado(_fixtureOficialSemPremio, const TelaG02Resultado(bolaoId: 'b1')));
+    await t.pump();
+    final botao = t.getRect(find.widgetWithText(OutlinedButton, 'Avisar o grupo'));
+    expect(botao.width, lessThanOrEqualTo(640));
+    expect(botao.center.dx, closeTo(720, 1));
   });
 }

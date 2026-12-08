@@ -1,3 +1,4 @@
+import 'package:cota_certa/nucleo/componentes.dart';
 import 'package:cota_certa/nucleo/erros.dart';
 import 'package:cota_certa/nucleo/tema.dart';
 import 'package:cota_certa/painel/resultado/painel_resultado_repositorio.dart';
@@ -181,6 +182,14 @@ void main() {
       find.text('As dezenas não batem com a proposta. Confira a fonte.'),
       findsOneWidget,
     );
+    // PGX-424: faixa sólida do kit, sem Card translúcido.
+    expect(
+      find.ancestor(
+        of: find.text('As dezenas não batem com a proposta. Confira a fonte.'),
+        matching: find.byWidgetPredicate((w) => w is FaixaAviso && w.tipo == TipoFaixa.erro),
+      ),
+      findsOneWidget,
+    );
   });
 
   testWidgets('sucesso com estado oficial mostra mensagem de resultado oficial', (t) async {
@@ -208,6 +217,13 @@ void main() {
 
     expect(
       find.text('Resultado oficial. Os bolões estão sendo conferidos.'),
+      findsOneWidget,
+    );
+    expect(
+      find.ancestor(
+        of: find.text('Resultado oficial. Os bolões estão sendo conferidos.'),
+        matching: find.byWidgetPredicate((w) => w is FaixaAviso && w.tipo == TipoFaixa.sucesso),
+      ),
       findsOneWidget,
     );
   });

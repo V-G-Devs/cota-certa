@@ -20,8 +20,14 @@ class GuiaPremioAlto extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final prazo = _formatarDataIso(resgateAte);
+    // PGX-424: fundo sólido e sem sombra; o translúcido sobre a sombra ficava sujo.
     return Card(
-      color: CoresCotaCerta.ouro.withValues(alpha: 0.18),
+      color: const Color(0xFFFFF8E6),
+      elevation: 0,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(12),
+        side: const BorderSide(color: CoresCotaCerta.ouro),
+      ),
       child: Padding(
         padding: const EdgeInsets.all(16),
         child: Column(

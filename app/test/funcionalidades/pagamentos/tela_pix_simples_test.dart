@@ -1,8 +1,10 @@
 import 'package:cota_certa/funcionalidades/pagamentos/dados/modelos.dart';
 import 'package:cota_certa/nucleo/erros.dart';
+import 'package:cota_certa/nucleo/whatsapp.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 
+import '../../apoio/app_teste.dart';
 import 'apoio_pagamentos.dart';
 
 void main() {
@@ -85,6 +87,43 @@ void main() {
 
     expect(find.text('A chave Pix mudou'), findsOneWidget);
     expect(find.byType(QrImageView), findsNothing);
+  });
+
+  testWidgets('PGX-469: alerta dentro do Pix tem as mesmas opções antifraude da D06', (t) async {
+    final abertos = <Uri>[];
+    final repo = RepoFalso(
+      pix: pixDeTeste(
+        avisoChave: AvisoChavePendente(
+          versaoId: 'v2',
+          mascaraAnterior: '(11) *****-4321',
+          mascaraNova: 'c***@email.com',
+          alteradaEm: DateTime.utc(2026, 12, 28, 17, 20),
+        ),
+      ),
+    );
+    final c = await abrirPagamentos(
+      t,
+      rota: '/bolao/b1/pix/r1',
+      repo: repo,
+      extras: [
+        abrirLinkExternoProvider.overrideWithValue((uri) async {
+          abertos.add(uri);
+          return true;
+        }),
+      ],
+    );
+    await t.pumpAndSettle();
+
+    expect(find.text('Troca registrada em 28/12 14:20'), findsOneWidget);
+    expect(find.textContaining('Alterada em'), findsNothing);
+    await t.tap(find.text('Confirmar com o organizador no WhatsApp'));
+    await t.pumpAndSettle();
+    expect(abertos.single.host, 'wa.me');
+    expect(Uri.decodeComponent(abertos.single.query), contains('c***@email.com'));
+
+    await t.tap(find.text('Algo estranho? Denunciar'));
+    await t.pumpAndSettle();
+    expect(rotaAtual(c), startsWith('/bolao/b1/denuncia'));
   });
 
   testWidgets('erro reserva_nao_ativa mostra reserva vencida', (t) async {

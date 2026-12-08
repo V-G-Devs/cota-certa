@@ -1,7 +1,10 @@
+import 'package:cota_certa/funcionalidades/inicio/estado/meus_boloes.dart';
 import 'package:cota_certa/funcionalidades/numeros/dados/numeros_repositorio.dart';
 import 'package:cota_certa/funcionalidades/numeros/estado/numeros_providers.dart';
 import 'package:cota_certa/funcionalidades/numeros/telas/tela_sugerir.dart';
+import 'package:cota_certa/funcionalidades/pagamentos/estado/pagamentos_providers.dart';
 import 'package:cota_certa/nucleo/erros.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -81,23 +84,35 @@ class RepoNumerosFalso implements NumerosRepositorio {
   }
 }
 
-Future<void> _abrirSugerir(
+BolaoResumo _meuBolao(String papel) => BolaoResumo(
+  bolaoId: 'b1',
+  nome: 'Bolão da Firma',
+  estado: 'aberto',
+  papel: papel,
+  concursoNome: 'Mega da Virada 2026',
+  sorteioPrevistoEm: DateTime.utc(2026, 12, 31),
+);
+
+Future<ProviderContainer> _abrirSugerir(
   WidgetTester t, {
   required RepoNumerosFalso repo,
   String rota = '/bolao/b1/sugerir',
+  List<dynamic> extras = const [],
 }) async {
   t.view.physicalSize = const Size(1080, 3200);
   t.view.devicePixelRatio = 2.0;
   addTearDown(t.view.reset);
-  await montarApp(
+  final c = await montarApp(
     t,
     local: rota,
     overrides: [
       ...overridesDeConta(sessao: sessaoDeTeste(), conta: contaDeTeste()),
       numerosRepositorioProvider.overrideWithValue(repo),
+      ...extras,
     ],
   );
   await t.pumpAndSettle();
+  return c;
 }
 
 void main() {
@@ -256,6 +271,51 @@ void main() {
 
       expect(find.text('Neste bolão os números não vêm de sugestões'), findsOneWidget);
       expect(find.widgetWithText(FilledButton, 'Salvar minhas dezenas'), findsNothing);
+    });
+  });
+
+  group('PGX-466', () {
+    testWidgets('sem a cota paga a grade fica bloqueada, com um aviso e atalho para pagar', (t) async {
+      final repo = RepoNumerosFalso(
+        resumo: resumoAberto(possoSugerir: false, prazo: DateTime.now().toUtc().add(const Duration(days: 1))),
+      );
+      final c = await _abrirSugerir(
+        t,
+        repo: repo,
+        extras: [minhaReservaPendenteProvider.overrideWith((ref, id) async => 'r1')],
+      );
+
+      await t.tap(find.text('10'));
+      await t.pump();
+      expect(find.bySemanticsLabel('Dezena 10, selecionada'), findsNothing);
+      expect(find.widgetWithText(FilledButton, 'Salvar minhas dezenas'), findsNothing);
+      expect(find.text('Pague sua cota primeiro para sugerir números'), findsOneWidget);
+
+      await t.tap(find.text('Pagar minha cota'));
+      await t.pumpAndSettle();
+      expect(rotaAtual(c), '/bolao/b1/pix/r1');
+    });
+
+    testWidgets('Voltar do participante leva à transparência', (t) async {
+      final c = await _abrirSugerir(
+        t,
+        repo: RepoNumerosFalso(resumo: resumoAberto()),
+        extras: [meusBoloesProvider.overrideWith((_) async => [_meuBolao('participante')])],
+      );
+      await t.tap(find.byTooltip('Voltar'));
+      await t.pumpAndSettle();
+      expect(rotaAtual(c), '/bolao/b1/transparencia');
+    });
+
+    testWidgets('Voltar do organizador leva ao painel', (t) async {
+      final c = await _abrirSugerir(
+        t,
+        repo: RepoNumerosFalso(resumo: resumoAberto()),
+        extras: [meusBoloesProvider.overrideWith((_) async => [_meuBolao('organizador')])],
+      );
+      await t.tap(find.byTooltip('Voltar'));
+      await t.pumpAndSettle();
+      expect(rotaAtual(c), '/bolao/b1');
     });
   });
 

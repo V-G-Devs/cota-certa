@@ -225,7 +225,8 @@ class _EditarNomeState extends ConsumerState<_EditarNome> {
   }
 
   @override
-  Widget build(BuildContext context) => Padding(
+  // PGX-445: rola em paisagem com o teclado aberto, em vez de estourar.
+  Widget build(BuildContext context) => SingleChildScrollView(
     padding: EdgeInsets.fromLTRB(24, 20, 24, 24 + MediaQuery.viewInsetsOf(context).bottom),
     child: Column(
       mainAxisSize: MainAxisSize.min,

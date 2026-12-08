@@ -266,6 +266,8 @@ class _C03ReservarTelaState extends ConsumerState<C03ReservarTela> {
           ],
           const SizedBox(height: 8),
           CheckboxListTile(
+            // PGX-427: caixa à esquerda, como em 'Li e aceito os combinados'.
+            controlAffinity: ListTileControlAffinity.leading,
             key: const Key('c03-dividida'),
             contentPadding: EdgeInsets.zero,
             value: _dividida,
@@ -283,6 +285,8 @@ class _C03ReservarTelaState extends ConsumerState<C03ReservarTela> {
             const Text('O prêmio vai para o titular.', style: TextStyle(color: CoresCotaCerta.textoSecundario)),
           ],
           CheckboxListTile(
+            // PGX-427: caixa à esquerda, como em 'Li e aceito os combinados'.
+            controlAffinity: ListTileControlAffinity.leading,
             key: const Key('c03-18'),
             contentPadding: EdgeInsets.zero,
             value: _dezoito,

@@ -78,6 +78,26 @@ void main() {
     expect(find.text('Pedido enviado ao Carlos A.'), findsOneWidget);
   });
 
+  testWidgets('PGX-467: lotado com aprovação avisa que lotou e explica a fila depois da aprovação', (t) async {
+    final repo = ConviteFalso(
+      resumo: resumoAberto(reservadas: 40, exigeAprovacao: true),
+      fila: const EntradaFila(filaId: 'f5', motivo: 'aprovacao'),
+    );
+    await abrir(t, repo);
+    expect(find.text('Bolão lotado (40 de 40)'), findsOneWidget);
+    expect(find.text('Pede aprovação'), findsNothing);
+    expect(
+      find.text(
+        'Todas as cotas estão reservadas e este bolão pede aprovação. Peça para participar: '
+        'se o organizador aprovar, você entra na fila de espera.',
+      ),
+      findsOneWidget,
+    );
+    await preencher(t);
+    await tocar(t, 'Pedir para participar');
+    expect(find.text('Pedido enviado ao Carlos A.'), findsOneWidget);
+  });
+
   testWidgets('aprovação: pedido aberto mostra que está aguardando', (t) async {
     await abrir(
       t,
@@ -189,5 +209,11 @@ void main() {
     expect(rotaAtual(c), '/entrar?redirectTo=%2Fb%2FFIRMA7KQ2');
     expect(c.read(filaPendenteProvider)?.nome, 'Ana Paula');
     expect(repo.chamadas.where((x) => x.startsWith('entrarFila')), isEmpty);
+  });
+
+  testWidgets('PGX-427: as caixas de marcação ficam do mesmo lado', (t) async {
+    await abrir(t, ConviteFalso(resumo: resumoAberto(reservadas: 40)));
+    double x(String chave) => t.getRect(find.descendant(of: find.byKey(Key(chave)), matching: find.byType(Checkbox), matchRoot: true)).left;
+    expect(x('c04-18'), x('c04-aceite'));
   });
 }

@@ -71,6 +71,10 @@ Widget _appX14({
         builder: (_, _) => const Scaffold(body: Text('TELA_CANCELAR')),
       ),
       GoRoute(
+        path: '/bolao/:id/pessoas',
+        builder: (_, _) => const Scaffold(body: Text('TELA_PESSOAS')),
+      ),
+      GoRoute(
         path: '/bolao/:id',
         builder: (_, _) => const Scaffold(body: Text('PAINEL')),
       ),
@@ -86,7 +90,51 @@ Widget _appX14({
   );
 }
 
+Fechamento _semVerificacoes(FaseFechamento fase, int informados) => Fechamento(
+  estado: fase == FaseFechamento.aberto ? 'aberto' : 'fechado',
+  fase: fase,
+  fechaEm: _fechaEm,
+  conciliacaoAte: _conciliacaoAte,
+  seloLimiteEm: _seloLimiteEm,
+  agoraServidor: DateTime.utc(2026, 12, 29, 12),
+  formato: 'so6',
+  cotasPagas: 3,
+  totalPagoCt: 7500,
+  cotasFora: 0,
+  ehOrganizador: true,
+  pendentesConfirmacao: informados,
+  verificacoesPendentes: const [],
+);
+
 void main() {
+  group('PGX-454: pagamentos informados antes do corte', () {
+    testWidgets('bolão aberto não diz prazo encerrado e leva aos informados em Pessoas', (t) async {
+      await t.pumpWidget(_appX14(fechamento: _semVerificacoes(FaseFechamento.aberto, 3), repoPag: _RepoPagamentosFalso()));
+      await t.pumpAndSettle();
+
+      expect(find.textContaining('Prazo de confirmação encerrado'), findsNothing);
+      expect(find.text('Nenhum pagamento pendente agora.'), findsNothing);
+      expect(find.text('3 pagamentos informados aguardando confirmação'), findsOneWidget);
+      await t.tap(find.text('Confirmar em Pessoas e pagamentos'));
+      await t.pumpAndSettle();
+      expect(find.text('TELA_PESSOAS'), findsOneWidget);
+    });
+
+    testWidgets('na conciliação, 1 informado aparece no singular', (t) async {
+      await t.pumpWidget(_appX14(fechamento: _semVerificacoes(FaseFechamento.conciliando, 1), repoPag: _RepoPagamentosFalso()));
+      await t.pumpAndSettle();
+      expect(find.text('1 pagamento informado aguardando confirmação'), findsOneWidget);
+      expect(find.text('Nenhum pagamento pendente agora.'), findsNothing);
+    });
+
+    testWidgets('sem informados, mantém o vazio', (t) async {
+      await t.pumpWidget(_appX14(fechamento: _semVerificacoes(FaseFechamento.aberto, 0), repoPag: _RepoPagamentosFalso()));
+      await t.pumpAndSettle();
+      expect(find.text('Nenhum pagamento pendente agora.'), findsOneWidget);
+      expect(find.textContaining('Prazo de confirmação encerrado'), findsNothing);
+    });
+  });
+
   group('TelaConciliacao (X14)', () {
     testWidgets('às 18:40 com corte 20:00 mostra conta regressiva, chave antiga e confirma', (t) async {
       final repoPag = _RepoPagamentosFalso();
@@ -175,6 +223,8 @@ void main() {
       expect(repoPag.chamadasConciliar.length, 1);
       expect(repoPag.chamadasConciliar.first.first['decisao'], 'achei_pix');
       expect(repoPag.chamadasConciliar.first.first['pagamento_id'], 'p1');
+      expect(find.text('Pix registrado para devolução. Acompanhe em Devoluções.'), findsOneWidget);
+      expect(find.textContaining('X15'), findsNothing);
     });
 
     testWidgets('co-organizador vê aviso de que só o organizador confirma pagamentos', (t) async {
@@ -227,6 +277,8 @@ void main() {
       await t.pumpAndSettle();
       expect(find.text('Sem conexão.'), findsOneWidget);
       await t.tap(find.widgetWithText(FilledButton, 'Confirmar').first);
+      await t.pumpAndSettle();
+      await t.ensureVisible(find.widgetWithText(FilledButton, 'Confirmar').last);
       await t.pumpAndSettle();
       await t.tap(find.widgetWithText(FilledButton, 'Confirmar').last);
       await t.pumpAndSettle();

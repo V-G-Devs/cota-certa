@@ -178,8 +178,11 @@ class _TelaG03RateioState extends ConsumerState<TelaG03Rateio> {
     final asyncDados = ref.watch(rateioProvider(widget.bolaoId));
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Divisão do prêmio')),
-      body: SafeArea(
+      appBar: AppBar(
+        leading: VoltarOuIr('/bolao/${widget.bolaoId}'),
+        title: const Text('Divisão do prêmio'),
+      ),
+      body: CorpoLimitado(
         child: asyncDados.when(
           loading: () => const Center(child: CircularProgressIndicator()),
           error: (erro, _) {

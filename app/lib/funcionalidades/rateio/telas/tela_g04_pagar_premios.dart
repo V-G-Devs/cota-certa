@@ -92,8 +92,11 @@ class _TelaG04PagarPremiosState extends ConsumerState<TelaG04PagarPremios> {
     final asyncDados = ref.watch(repassesProvider(widget.bolaoId));
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Pagar prêmios')),
-      body: SafeArea(
+      appBar: AppBar(
+        leading: VoltarOuIr('/bolao/${widget.bolaoId}'),
+        title: const Text('Pagar prêmios'),
+      ),
+      body: CorpoLimitado(
         child: asyncDados.when(
           loading: () => const Center(child: CircularProgressIndicator()),
           error: (erro, _) {
@@ -156,7 +159,10 @@ class _TelaG04PagarPremiosState extends ConsumerState<TelaG04PagarPremios> {
                     style: const TextStyle(fontWeight: FontWeight.w700),
                   ),
                   const SizedBox(height: 10),
+                  // PGX-425: trilho neutro; com o menta do tema, 0% parecia barra cheia.
                   LinearProgressIndicator(
+                    backgroundColor: CoresCotaCerta.linha,
+                    color: CoresCotaCerta.esmeralda,
                     value: p.total <= 0
                         ? 0
                         : (p.pagos / p.total).clamp(0.0, 1.0),
@@ -166,11 +172,23 @@ class _TelaG04PagarPremiosState extends ConsumerState<TelaG04PagarPremios> {
             ),
           ),
           const SizedBox(height: 16),
+          // PGX-431: sem o ícone de marcado e com menos padding, "Confirmados" cabe em 360 px.
           SegmentedButton<int>(
-            segments: const [
-              ButtonSegment(value: 0, label: Text('A pagar')),
-              ButtonSegment(value: 1, label: Text('Enviados')),
-              ButtonSegment(value: 2, label: Text('Confirmados')),
+            showSelectedIcon: false,
+            style: const ButtonStyle(
+              padding: WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: 6)),
+              visualDensity: VisualDensity.compact,
+            ),
+            segments: [
+              for (final (valor, rotulo) in const [(0, 'A pagar'), (1, 'Enviados'), (2, 'Confirmados')])
+                ButtonSegment(
+                  value: valor,
+                  // Fonte grande ou tela estreita: encolhe a palavra inteira em vez de quebrá-la.
+                  label: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(rotulo, maxLines: 1, softWrap: false),
+                  ),
+                ),
             ],
             selected: {_aba},
             onSelectionChanged: (sel) => setState(() => _aba = sel.first),

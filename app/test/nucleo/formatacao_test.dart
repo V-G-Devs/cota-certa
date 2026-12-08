@@ -19,4 +19,10 @@ void main() {
     expect(formatarData(DateTime.utc(2027, 3, 31, 23)), '31/03/2027');
     expect(formatarData(DateTime.utc(2027, 1, 1, 2, 59)), '31/12/2026');
   });
+
+  test('PGX-455: plural com o número', () {
+    expect(plural(1, 'jogo', 'jogos'), '1 jogo');
+    expect(plural(0, 'jogo', 'jogos'), '0 jogos');
+    expect(plural(3, 'marcação', 'marcações'), '3 marcações');
+  });
 }

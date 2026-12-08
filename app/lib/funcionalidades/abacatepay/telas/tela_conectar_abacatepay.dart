@@ -104,7 +104,7 @@ class _TelaConectarAbacatePayState extends ConsumerState<TelaConectarAbacatePay>
   @override
   Widget build(BuildContext context) {
     final beta = ref.watch(abacatepayBetaProvider);
-    if (beta case AsyncData(value: false) || AsyncError()) {
+    if (beta case AsyncData(value: false)) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted) context.go('/inicio');
       });
@@ -124,11 +124,35 @@ class _TelaConectarAbacatePayState extends ConsumerState<TelaConectarAbacatePay>
       body: SafeArea(
         child: switch ((beta, conexao)) {
           (AsyncData(value: true), AsyncData(:final value)) => _conteudo(value),
+          // PGX-443: sem rede, erro com "Tentar de novo" em vez de carregar para sempre.
+          (AsyncError(:final error), _) || (_, AsyncError(:final error)) => _erroAoCarregar(error),
           _ => const Center(child: CircularProgressIndicator()),
         },
       ),
     );
   }
+
+  Widget _erroAoCarregar(Object erro) => Padding(
+        padding: const EdgeInsets.all(20),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            FaixaAviso(
+              erro is ErroApp ? erro.mensagem : mensagemDoCodigo('erro_inesperado'),
+              tipo: TipoFaixa.erro,
+            ),
+            const SizedBox(height: 16),
+            FilledButton(
+              onPressed: () {
+                ref.invalidate(abacatepayBetaProvider);
+                ref.invalidate(minhaConexaoProvider);
+              },
+              child: const Text('Tentar de novo'),
+            ),
+          ],
+        ),
+      );
 
   Widget _conteudo(ConexaoAbacatePay? c) {
     final testando = _pix != null || (c?.testando ?? false);

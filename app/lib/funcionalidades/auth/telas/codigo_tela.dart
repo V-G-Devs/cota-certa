@@ -75,6 +75,7 @@ class _CodigoTelaState extends ConsumerState<CodigoTela> {
           .read(autenticacaoRepositorioProvider)
           .confirmarCodigo(telefoneE164: fluxo.telefoneE164, codigo: _codigo.text);
       if (sessao != null) ref.read(sessaoProvider.notifier).definir(sessao);
+      if (fluxo.reautenticar) ref.read(reautenticacoesProvider.notifier).registrar();
       MinhaConta? conta;
       if (widget.verificarAceites) {
         try {
@@ -100,7 +101,10 @@ class _CodigoTelaState extends ConsumerState<CodigoTela> {
         _erro = e.mensagem;
         if (!_semRede) _codigo.clear();
       });
-      _foco.requestFocus();
+      // PGX-418: só depois do quadro em que o campo volta a ficar habilitado.
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _foco.requestFocus();
+      });
     }
   }
 
@@ -148,7 +152,8 @@ class _CodigoTelaState extends ConsumerState<CodigoTela> {
     } on ErroApp catch (e) {
       setState(() => _erro = e.mensagem);
     } finally {
-      ref.read(captchaProvider).reiniciar();
+      // PGX-444: sem reiniciar o captcha; ele vivia no modal, já fechado, e cada
+      // reenvio abre um modal com captcha novo.
       if (mounted) setState(() => _reenviando = false);
     }
   }
@@ -175,7 +180,7 @@ class _CodigoTelaState extends ConsumerState<CodigoTela> {
     const muted = TextStyle(fontSize: 15, color: CoresCotaCerta.textoSecundario);
 
     return Scaffold(
-      body: SafeArea(
+      body: CorpoLimitado(
         child: Column(
           children: [
             Align(

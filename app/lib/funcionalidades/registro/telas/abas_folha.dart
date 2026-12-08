@@ -1,12 +1,19 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../nucleo/componentes.dart';
 import '../../../nucleo/erros.dart';
+import '../../../nucleo/formatacao.dart';
 import '../../../nucleo/tema.dart';
 import '../dados/modelos.dart';
 import '../estado/registro_providers.dart';
+
+/// PGX-455: plural certo e sem "aba" fora da Web.
+String textoMarcacoesPendentes(int n, {bool web = kIsWeb}) =>
+    '${plural(n, 'marcação', 'marcações')} aguardando envio. '
+    '${web ? 'Mantenha esta aba aberta.' : 'Mantenha o app aberto.'}';
 
 enum AbaFolha {
   volante('Volante', 'volante'),
@@ -91,9 +98,7 @@ class PaginaFolha extends ConsumerWidget {
                         tipo: TipoFaixa.info,
                       ),
                     if (folha.pendentes > 0)
-                      Text(
-                        '${folha.pendentes} marcações aguardando envio. Mantenha a aba aberta.',
-                      ),
+                      FaixaAviso(textoMarcacoesPendentes(folha.pendentes), tipo: TipoFaixa.info),
                     if (folha.mensagem case final mensagem?)
                       FaixaAviso(mensagem, tipo: TipoFaixa.erro),
                     ...conteudo(folha),

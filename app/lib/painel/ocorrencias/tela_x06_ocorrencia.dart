@@ -2,7 +2,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../funcionalidades/conta/estado/minha_conta.dart';
+import '../../nucleo/componentes.dart';
 import '../../nucleo/erros.dart';
+import '../../nucleo/formatacao.dart';
 import 'ocorrencias_providers.dart';
 
 // Relatos são texto livre e podem incluir identificadores colados pelo autor.
@@ -39,6 +41,7 @@ class _TelaX06OcorrenciaState extends ConsumerState<TelaX06Ocorrencia> {
   bool _assumir = false;
   bool _ocupado = false;
   String? _aviso;
+  TipoFaixa _tipoAviso = TipoFaixa.erro;
 
   @override
   void initState() {
@@ -89,6 +92,7 @@ class _TelaX06OcorrenciaState extends ConsumerState<TelaX06Ocorrencia> {
     setState(() {
       _ocupado = true;
       _aviso = null;
+      _tipoAviso = TipoFaixa.erro;
     });
     try {
       await _ler();
@@ -125,6 +129,7 @@ class _TelaX06OcorrenciaState extends ConsumerState<TelaX06Ocorrencia> {
     setState(() {
       _ocupado = true;
       _aviso = null;
+      _tipoAviso = TipoFaixa.erro;
     });
     try {
       final repo = ref.read(painelOcorrenciasRepositorioProvider);
@@ -152,6 +157,7 @@ class _TelaX06OcorrenciaState extends ConsumerState<TelaX06Ocorrencia> {
         _nota.clear();
         _assumir = false;
         _aviso = 'Triagem registrada.';
+        _tipoAviso = TipoFaixa.sucesso;
         _ocorrencia = null;
       });
       await _ler();
@@ -167,13 +173,19 @@ class _TelaX06OcorrenciaState extends ConsumerState<TelaX06Ocorrencia> {
         await _ler();
         if (mounted) {
           setState(
-            () => _aviso = 'Outra pessoa mudou esta denúncia. Recarregamos.',
+            () {
+              _aviso = 'Outra pessoa mudou esta denúncia. Recarregamos.';
+              _tipoAviso = TipoFaixa.alerta;
+            },
           );
         }
       } catch (_) {
         if (mounted) {
           setState(
-            () => _aviso = 'Outra pessoa mudou esta denúncia. Abra de novo.',
+            () {
+              _aviso = 'Outra pessoa mudou esta denúncia. Abra de novo.';
+              _tipoAviso = TipoFaixa.alerta;
+            },
           );
         }
       }
@@ -196,6 +208,7 @@ class _TelaX06OcorrenciaState extends ConsumerState<TelaX06Ocorrencia> {
     final bolao = dados?['bolao'] as Map?;
     return Scaffold(
       appBar: AppBar(
+        leading: const VoltarOuIr('/ocorrencias'),
         title: Text(dados?['protocolo'] as String? ?? 'Ocorrência'),
       ),
       body: Align(
@@ -205,7 +218,11 @@ class _TelaX06OcorrenciaState extends ConsumerState<TelaX06Ocorrencia> {
           child: ListView(
             padding: const EdgeInsets.all(20),
             children: [
-              if (_aviso case final aviso?) Text(aviso),
+              // PGX-428: avisos em faixa colorida, não texto solto.
+              if (_aviso case final aviso?) ...[
+                FaixaAviso(aviso, tipo: _tipoAviso),
+                const SizedBox(height: 12),
+              ],
               if (_ocupado) const LinearProgressIndicator(),
               if (dados == null && !_ocupado)
                 OutlinedButton(
@@ -222,6 +239,12 @@ class _TelaX06OcorrenciaState extends ConsumerState<TelaX06Ocorrencia> {
                     child: Text(relato.replaceAll(_identificadoresNoRelato, '[dado ocultado]')),
                   ),
                 const Text('Suspensão: pelo SQL com `decidir_suspensao`'),
+                // PGX-429: histórico do que já foi decidido.
+                if (dados['decisoes'] case final List decisoes when decisoes.isNotEmpty) ...[
+                  const SizedBox(height: 16),
+                  Text('Decisões anteriores', style: Theme.of(context).textTheme.titleMedium),
+                  for (final d in decisoes.cast<Map>()) _Decisao(d),
+                ],
               ],
               if (transicoes.isNotEmpty) ...[
                 const SizedBox(height: 16),
@@ -287,6 +310,35 @@ class _TelaX06OcorrenciaState extends ConsumerState<TelaX06Ocorrencia> {
               ],
             ],
           ),
+        ),
+      ),
+    );
+  }
+}
+
+class _Decisao extends StatelessWidget {
+  const _Decisao(this.d);
+
+  final Map d;
+
+  @override
+  Widget build(BuildContext context) {
+    final quando = DateTime.tryParse(d['decidido_em'] as String? ?? '');
+    final estado = estadosOcorrencia[d['estado_novo']] ?? d['estado_novo'] as String? ?? '';
+    return Card(
+      margin: const EdgeInsets.only(top: 8),
+      child: Padding(
+        padding: const EdgeInsets.all(12),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              [if (quando != null) formatarData(quando), estado].join(' · '),
+              style: const TextStyle(fontWeight: FontWeight.w600),
+            ),
+            if (d['motivo'] case final String motivo) Text('Motivo: $motivo'),
+            if (d['nota_interna'] case final String nota) Text('Nota interna: $nota'),
+          ],
         ),
       ),
     );

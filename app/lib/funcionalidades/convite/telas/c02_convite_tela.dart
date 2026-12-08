@@ -87,7 +87,7 @@ class _C02ConviteTelaState extends ConsumerState<C02ConviteTela> {
         ),
         title: const Text('Cota Certa', style: TextStyle(fontSize: 16)),
       ),
-      body: SafeArea(child: corpo),
+      body: CorpoLimitado(child: corpo),
       bottomNavigationBar: podeReservar
           ? SafeArea(
               child: Padding(

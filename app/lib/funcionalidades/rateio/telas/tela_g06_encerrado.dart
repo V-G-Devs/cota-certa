@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../nucleo/componentes.dart';
 import '../../../nucleo/erros.dart';
 import '../../../nucleo/formatacao.dart';
+import '../../../nucleo/tema.dart';
 import '../../resultado/estado/resultado_providers.dart';
 import '../estado/rateio_providers.dart';
 
@@ -23,8 +24,11 @@ class TelaG06Encerrado extends ConsumerWidget {
     final tema = Theme.of(context).textTheme;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Resumo do bolão')),
-      body: SafeArea(
+      appBar: AppBar(
+        leading: VoltarOuIr('/bolao/$bolaoId'),
+        title: const Text('Resumo do bolão'),
+      ),
+      body: CorpoLimitado(
         child: erro != null
             ? Padding(
                 padding: const EdgeInsets.all(20),
@@ -63,44 +67,101 @@ class TelaG06Encerrado extends ConsumerWidget {
                         child: const Text('Acompanhar o bolão'),
                       )
                     else ...[
+                      // PGX-426: blocos em cartões, como G01 a G05.
                       Text('Bolão encerrado', style: tema.headlineSmall),
                       const SizedBox(height: 16),
-                      Text('${sorteio.contagem.cotasPagas} cotas pagas'),
-                      Text(
-                        '${sorteio.contagem.jogosRegistrados} jogos realizados',
+                      Card(
+                        child: Padding(
+                          padding: const EdgeInsets.all(16),
+                          child: Column(
+                            children: [
+                              _Linha('Cotas pagas', '${sorteio.contagem.cotasPagas}'),
+                              _Linha('Jogos realizados', '${sorteio.contagem.jogosRegistrados}'),
+                              _Linha('Apostado', formatarCentavos(divisao.custoRegistradoCt)),
+                              if (sorteio.contagem.codigoPublico case final codigo?)
+                                _Linha('Código do selo', codigo),
+                            ],
+                          ),
+                        ),
                       ),
-                      Text(
-                        '${formatarCentavos(divisao.custoRegistradoCt)} apostados',
-                      ),
-                      if (sorteio.contagem.codigoPublico case final codigo?)
-                        Text('Código do selo $codigo'),
-                      const SizedBox(height: 16),
                       if (sorteio.resultado case final oficial?) ...[
-                        Text('Dezenas sorteadas', style: tema.titleMedium),
-                        Text(
-                          oficial.dezenas
-                              .map((d) => d.toString().padLeft(2, '0'))
-                              .join(' · '),
+                        const SizedBox(height: 12),
+                        Card(
+                          child: Padding(
+                            padding: const EdgeInsets.all(16),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text('Dezenas sorteadas', style: tema.titleMedium),
+                                const SizedBox(height: 10),
+                                Wrap(
+                                  spacing: 8,
+                                  runSpacing: 8,
+                                  children: [
+                                    for (final d in oficial.dezenas)
+                                      Container(
+                                        width: 40,
+                                        height: 40,
+                                        alignment: Alignment.center,
+                                        decoration: const BoxDecoration(
+                                          color: CoresCotaCerta.ouro,
+                                          shape: BoxShape.circle,
+                                        ),
+                                        child: Text(
+                                          d.toString().padLeft(2, '0'),
+                                          style: const TextStyle(
+                                            color: CoresCotaCerta.tinta,
+                                            fontWeight: FontWeight.w700,
+                                          ),
+                                        ),
+                                      ),
+                                  ],
+                                ),
+                              ],
+                            ),
+                          ),
                         ),
                       ],
                       const SizedBox(height: 12),
-                      if (divisao.confirmado) ...[
-                        Text('Divisão do prêmio', style: tema.titleLarge),
-                        if (divisao.recebidoCt case final recebido?)
-                          Text(
-                            'Líquido recebido ${formatarCentavos(recebido)}',
+                      if (divisao.confirmado)
+                        Card(
+                          child: Padding(
+                            padding: const EdgeInsets.all(16),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text('Divisão do prêmio', style: tema.titleLarge),
+                                if (divisao.recebidoCt case final recebido?) ...[
+                                  const SizedBox(height: 4),
+                                  Text('Líquido recebido ${formatarCentavos(recebido)}'),
+                                ],
+                                const Divider(height: 24),
+                                for (final p in divisao.porParticipante)
+                                  _Linha(
+                                    '${p.nomeCurto} · ${p.cotas} ${p.cotas == 1 ? 'cota' : 'cotas'}',
+                                    formatarCentavos(p.valorCt),
+                                  ),
+                                const Divider(height: 24),
+                                Text(
+                                  divisao.regra,
+                                  style: const TextStyle(
+                                    color: CoresCotaCerta.textoSecundario,
+                                    fontSize: 13,
+                                  ),
+                                ),
+                                if (divisao.resumoRepasses case final resumo?) ...[
+                                  const SizedBox(height: 8),
+                                  Text(
+                                    '${resumo.confirmados} de ${resumo.total} confirmaram'
+                                    '${resumo.naoConfirmados == 0 ? '' : ' · ${resumo.naoConfirmados} não confirmado${resumo.naoConfirmados == 1 ? '' : 's'} pelo participante'}',
+                                    style: const TextStyle(fontWeight: FontWeight.w600),
+                                  ),
+                                ],
+                              ],
+                            ),
                           ),
-                        for (final p in divisao.porParticipante)
-                          Text(
-                            '${p.nomeCurto} · ${p.cotas} ${p.cotas == 1 ? 'cota' : 'cotas'} · ${formatarCentavos(p.valorCt)}',
-                          ),
-                        Text(divisao.regra),
-                        if (divisao.resumoRepasses case final resumo?)
-                          Text(
-                            '${resumo.confirmados} de ${resumo.total} confirmaram'
-                            '${resumo.naoConfirmados == 0 ? '' : ' · ${resumo.naoConfirmados} não confirmado${resumo.naoConfirmados == 1 ? '' : 's'} pelo participante'}',
-                          ),
-                      ] else
+                        )
+                      else
                         Text('Sem prêmio', style: tema.titleMedium),
                     ],
                     const SizedBox(height: 20),
@@ -111,6 +172,29 @@ class TelaG06Encerrado extends ConsumerWidget {
                   ],
                 ),
               ),
+      ),
+    );
+  }
+}
+
+/// Rótulo à esquerda e valor à direita.
+class _Linha extends StatelessWidget {
+  const _Linha(this.rotulo, this.valor);
+
+  final String rotulo;
+  final String valor;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 4),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Expanded(child: Text(rotulo)),
+          const SizedBox(width: 12),
+          Text(valor, style: const TextStyle(fontWeight: FontWeight.w700)),
+        ],
       ),
     );
   }

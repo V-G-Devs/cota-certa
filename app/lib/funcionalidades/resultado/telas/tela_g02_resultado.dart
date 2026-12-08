@@ -2,8 +2,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:url_launcher/url_launcher.dart';
 
+import '../../../nucleo/componentes.dart';
 import '../../../nucleo/erros.dart';
 import '../../../nucleo/tema.dart';
 import '../../../nucleo/whatsapp.dart';
@@ -29,17 +29,22 @@ class TelaG02Resultado extends ConsumerWidget {
     return '$h:$m';
   }
 
-  Future<void> _avisarGrupo(BuildContext context, ResultadoBolao dados) async {
-    final texto = mensagemResultado(dados, nomeBolao, bolaoId: bolaoId);
-    final uri = linkWhatsApp(texto);
+  Future<void> _avisarGrupo(BuildContext context, WidgetRef ref, ResultadoBolao dados) async {
+    // PGX-422: o nome vem da RPC; o parâmetro fica só como reserva.
+    final nome = dados.nomeBolao.isNotEmpty ? dados.nomeBolao : nomeBolao;
+    final texto = mensagemResultado(dados, nome, bolaoId: bolaoId);
+    final mensageiro = ScaffoldMessenger.of(context);
+    var abriu = false;
     try {
-      final abriu = await launchUrl(uri, mode: LaunchMode.externalApplication);
-      if (!abriu) {
-        await Clipboard.setData(ClipboardData(text: texto));
-      }
+      abriu = await ref.read(abrirLinkExternoProvider)(linkWhatsApp(texto));
     } catch (_) {
-      await Clipboard.setData(ClipboardData(text: texto));
+      // sem WhatsApp nem navegador: copia abaixo
     }
+    if (abriu) return;
+    await Clipboard.setData(ClipboardData(text: texto));
+    mensageiro.showSnackBar(
+      const SnackBar(content: Text('Mensagem copiada. Cole no grupo do WhatsApp.')),
+    );
   }
 
   @override
@@ -47,8 +52,11 @@ class TelaG02Resultado extends ConsumerWidget {
     final asyncDados = ref.watch(resultadoBolaoProvider(bolaoId));
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Resultado do sorteio')),
-      body: SafeArea(
+      appBar: AppBar(
+        leading: VoltarOuIr('/bolao/$bolaoId'),
+        title: const Text('Resultado do sorteio'),
+      ),
+      body: CorpoLimitado(
         child: asyncDados.when(
           loading: () => const Center(child: CircularProgressIndicator()),
           error: (erro, _) {
@@ -69,13 +77,13 @@ class TelaG02Resultado extends ConsumerWidget {
               ),
             );
           },
-          data: (dados) => _buildConteudo(context, dados),
+          data: (dados) => _buildConteudo(context, ref, dados),
         ),
       ),
     );
   }
 
-  Widget _buildConteudo(BuildContext context, ResultadoBolao dados) {
+  Widget _buildConteudo(BuildContext context, WidgetRef ref, ResultadoBolao dados) {
     final res = dados.resultado;
     if (res == null) {
       return const Center(
@@ -165,16 +173,8 @@ class TelaG02Resultado extends ConsumerWidget {
           ),
           if (!oficial) ...[
             const SizedBox(height: 12),
-            Card(
-              color: CoresCotaCerta.ouro.withValues(alpha: 0.2),
-              child: const Padding(
-                padding: EdgeInsets.all(12),
-                child: Text(
-                  'Valores oficiais entram após confirmação',
-                  style: TextStyle(fontWeight: FontWeight.w600),
-                ),
-              ),
-            ),
+            // PGX-424: faixa sólida; o Card translúcido deixava a sombra sujar o fundo.
+            const FaixaAviso('Valores oficiais entram após confirmação', tipo: TipoFaixa.alerta),
           ],
           if (dados.conferido && dados.jogos.isNotEmpty) ...[
             const SizedBox(height: 20),
@@ -199,7 +199,7 @@ class TelaG02Resultado extends ConsumerWidget {
               ),
             const SizedBox(height: 12),
             OutlinedButton(
-              onPressed: () => _avisarGrupo(context, dados),
+              onPressed: () => _avisarGrupo(context, ref, dados),
               child: const Text('Avisar o grupo'),
             ),
           ],

@@ -31,7 +31,9 @@ class _TelaG05MeuPremioState extends ConsumerState<TelaG05MeuPremio> {
   bool _contestando = false;
   bool _mostrarContestacao = false;
   String? _erro;
+  String? _erroChave;
   String? _chaveSalvaMascara;
+  bool _trocandoChave = false;
 
   @override
   void dispose() {
@@ -43,7 +45,7 @@ class _TelaG05MeuPremioState extends ConsumerState<TelaG05MeuPremio> {
   Future<void> _salvarChave() async {
     if (_salvandoChave) return;
     setState(() {
-      _erro = null;
+      _erroChave = null;
       _salvandoChave = true;
     });
     try {
@@ -51,12 +53,20 @@ class _TelaG05MeuPremioState extends ConsumerState<TelaG05MeuPremio> {
           .read(repassesRepositorioProvider)
           .salvarChave(widget.bolaoId, _tipoChave, _chaveCtrl.text.trim());
       if (!mounted) return;
-      setState(() => _chaveSalvaMascara = mascara);
+      setState(() {
+        _chaveSalvaMascara = mascara;
+        _trocandoChave = false;
+        _chaveCtrl.clear();
+      });
       ref.invalidate(rateioProvider(widget.bolaoId));
     } on ErroApp catch (e) {
-      if (mounted) setState(() => _erro = e.mensagem);
+      // PGX-419: nesta RPC, chave_invalida é a chave Pix recusada pelo formato.
+      final msg = e.codigo == 'chave_invalida'
+          ? mensagemDoCodigo('chave_pix_invalida')
+          : e.mensagem;
+      if (mounted) setState(() => _erroChave = msg);
     } catch (_) {
-      if (mounted) setState(() => _erro = mensagemDoCodigo('erro_inesperado'));
+      if (mounted) setState(() => _erroChave = mensagemDoCodigo('erro_inesperado'));
     } finally {
       if (mounted) setState(() => _salvandoChave = false);
     }
@@ -134,8 +144,11 @@ class _TelaG05MeuPremioState extends ConsumerState<TelaG05MeuPremio> {
     final asyncDados = ref.watch(rateioProvider(widget.bolaoId));
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Meu prêmio')),
-      body: SafeArea(
+      appBar: AppBar(
+        leading: VoltarOuIr('/bolao/${widget.bolaoId}'),
+        title: const Text('Meu prêmio'),
+      ),
+      body: CorpoLimitado(
         child: asyncDados.when(
           loading: () => const Center(child: CircularProgressIndicator()),
           error: (erro, _) {
@@ -191,6 +204,9 @@ class _TelaG05MeuPremioState extends ConsumerState<TelaG05MeuPremio> {
     }
 
     final chaveMascara = _chaveSalvaMascara ?? meu.chaveMascara;
+    // PGX-421: a RPC aceita trocar a chave até o organizador enviar o repasse.
+    final podeTrocarChave = dados.estadoBolao != 'encerrado' &&
+        !const ['enviado', 'recebido', 'contestado'].contains(meu.estado);
     final textoCotas =
         '${meu.cotas} ${meu.cotas == 1 ? 'cota' : 'cotas'} de ${dados.cotasElegiveis}';
 
@@ -264,14 +280,29 @@ class _TelaG05MeuPremioState extends ConsumerState<TelaG05MeuPremio> {
               ),
             ),
           ],
-          if (chaveMascara == null && dados.estadoBolao != 'encerrado') ...[
+          if ((chaveMascara == null || _trocandoChave) &&
+              dados.estadoBolao != 'encerrado') ...[
             const SizedBox(height: 16),
-            _buildFormularioChave(context),
+            _buildFormularioChave(context, trocando: chaveMascara != null),
           ] else if (chaveMascara != null) ...[
             const SizedBox(height: 12),
-            Text(
-              'Sua chave Pix cadastrada: $chaveMascara',
-              style: const TextStyle(color: CoresCotaCerta.textoSecundario),
+            Wrap(
+              crossAxisAlignment: WrapCrossAlignment.center,
+              spacing: 8,
+              children: [
+                Text(
+                  'Sua chave Pix cadastrada: $chaveMascara',
+                  style: const TextStyle(color: CoresCotaCerta.textoSecundario),
+                ),
+                if (podeTrocarChave)
+                  TextButton(
+                    onPressed: () => setState(() {
+                      _trocandoChave = true;
+                      _erroChave = null;
+                    }),
+                    child: const Text('Trocar chave'),
+                  ),
+              ],
             ),
           ],
           const SizedBox(height: 16),
@@ -291,6 +322,14 @@ class _TelaG05MeuPremioState extends ConsumerState<TelaG05MeuPremio> {
           if (_erro != null) ...[
             const SizedBox(height: 12),
             FaixaAviso(_erro!, tipo: TipoFaixa.erro),
+          ],
+          if (meu.estado == 'contestado') ...[
+            // PGX-420: deixa claro que a contestação ficou registrada.
+            const SizedBox(height: 12),
+            const FaixaAviso(
+              'Contestado, aguardando o organizador',
+              tipo: TipoFaixa.info,
+            ),
           ],
           if (meu.premioParticipanteId != null &&
               (meu.estado == 'enviado' || meu.estado == 'contestado')) ...[
@@ -345,7 +384,7 @@ class _TelaG05MeuPremioState extends ConsumerState<TelaG05MeuPremio> {
     );
   }
 
-  Widget _buildFormularioChave(BuildContext context) {
+  Widget _buildFormularioChave(BuildContext context, {required bool trocando}) {
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(16),
@@ -353,7 +392,7 @@ class _TelaG05MeuPremioState extends ConsumerState<TelaG05MeuPremio> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Text(
-              'Informe sua chave Pix para receber',
+              trocando ? 'Informe a nova chave Pix' : 'Informe sua chave Pix para receber',
               style: Theme.of(context).textTheme.titleMedium,
             ),
             const SizedBox(height: 10),
@@ -380,11 +419,26 @@ class _TelaG05MeuPremioState extends ConsumerState<TelaG05MeuPremio> {
               controller: _chaveCtrl,
               decoration: const InputDecoration(labelText: 'Chave Pix'),
             ),
+            if (_erroChave != null) ...[
+              const SizedBox(height: 10),
+              FaixaAviso(_erroChave!, tipo: TipoFaixa.erro),
+            ],
             const SizedBox(height: 12),
             FilledButton(
               onPressed: _salvandoChave ? null : _salvarChave,
               child: const Text('Salvar chave Pix'),
             ),
+            if (trocando)
+              TextButton(
+                onPressed: _salvandoChave
+                    ? null
+                    : () => setState(() {
+                          _trocandoChave = false;
+                          _erroChave = null;
+                          _chaveCtrl.clear();
+                        }),
+                child: const Text('Cancelar'),
+              ),
           ],
         ),
       ),

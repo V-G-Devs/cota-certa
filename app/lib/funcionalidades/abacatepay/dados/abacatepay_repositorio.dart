@@ -62,6 +62,9 @@ class AbacatePayRepositorio {
     try {
       final r = await _funcao(nome, corpo);
       return r is Map ? Map<String, dynamic>.from(r) : const {};
+    } on FunctionsFetchException {
+      // PGX-443: a requisição nem saiu (sem rede).
+      throw ErroApp('sem_conexao', mensagemDoCodigo('sem_conexao'));
     } on FunctionException catch (e) {
       final d = e.details;
       final bruto = d is Map && d['codigo'] is String
