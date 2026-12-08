@@ -217,7 +217,10 @@ class _CorpoConciliacao extends StatelessWidget {
     final restante = f.conciliacaoAte.difference(agoraBase);
     final horaCorte = _horaSp(f.conciliacaoAte);
     final emAndamento = f.fase == FaseFechamento.conciliando;
+    final antesDoFechamento = f.fase == FaseFechamento.aberto;
     final itens = f.verificacoesPendentes ?? const <VerificacaoPendente>[];
+    // PGX-454: os "Já paguei" informados se confirmam em Pessoas e pagamentos, desde já.
+    final informados = (emAndamento || antesDoFechamento) ? (f.pendentesConfirmacao ?? 0) : 0;
 
     return SingleChildScrollView(
       padding: const EdgeInsets.fromLTRB(20, 12, 20, 28),
@@ -238,6 +241,11 @@ class _CorpoConciliacao extends StatelessWidget {
             FaixaAviso(
               'Quem não for confirmado até $horaCorte fica de fora; se pagou, você devolve pelo seu banco e registra no app',
               tipo: TipoFaixa.alerta,
+            ),
+          ] else if (antesDoFechamento) ...[
+            const FaixaAviso(
+              'O prazo de confirmação começa quando o bolão fechar. Você já pode confirmar os pagamentos informados.',
+              tipo: TipoFaixa.info,
             ),
           ] else ...[
             const FaixaAviso(
@@ -261,14 +269,37 @@ class _CorpoConciliacao extends StatelessWidget {
           Semantics(
             header: true,
             child: Text(
-              emAndamento ? 'Pagamentos para confirmar' : 'Pendências de verificação',
+              emAndamento || antesDoFechamento ? 'Pagamentos para confirmar' : 'Pendências de verificação',
               style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 18),
             ),
           ),
           const SizedBox(height: 10),
-          if (itens.isEmpty)
+          if (informados > 0)
+            Card(
+              margin: const EdgeInsets.only(bottom: 10),
+              child: Padding(
+                padding: const EdgeInsets.all(14),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Text(
+                      informados == 1
+                          ? '1 pagamento informado aguardando confirmação'
+                          : '$informados pagamentos informados aguardando confirmação',
+                      style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 16),
+                    ),
+                    const SizedBox(height: 10),
+                    FilledButton(
+                      onPressed: () => context.push('/bolao/$bolaoId/pessoas'),
+                      child: const Text('Confirmar em Pessoas e pagamentos'),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          if (itens.isEmpty && informados == 0)
             Text(
-              emAndamento ? 'Nenhum pagamento pendente agora.' : 'Nenhuma pendência de verificação.',
+              emAndamento || antesDoFechamento ? 'Nenhum pagamento pendente agora.' : 'Nenhuma pendência de verificação.',
               style: const TextStyle(color: CoresCotaCerta.textoSecundario),
             )
           else
