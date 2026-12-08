@@ -50,7 +50,8 @@ medidos pelo `preparar_carga.sql` em modo verificar, com `exigir_fechados=sim` e
 **Limitação do Supabase local:** o Vault local não tem `url_funcoes` nem `token_servico`,
 e a Edge local não tem `TOKEN_SERVICO`. Então o fechamento não pede a montagem e nenhum
 bolão local ganha candidata. A montagem em si é coberta pelos testes da F08. No ensaio,
-`exigir_candidata=sim` precisa passar.
+`exigir_candidata=sim` precisa passar. Para ver a montagem local, rode antes
+`bash scripts/preparar-local.sh` e suba as funções com o `.env.local` que ele gera (Manual §1).
 
 ## Como rodar no ensaio
 
