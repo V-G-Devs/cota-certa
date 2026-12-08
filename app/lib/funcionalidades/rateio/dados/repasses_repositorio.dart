@@ -19,7 +19,8 @@ class ProgressoRepasses {
   final int valorPagoCt;
   final int valorTotalCt;
 
-  int get percentual => total <= 0 ? 0 : ((pagos * 100) ~/ total);
+  // PGX-425: arredonda (3 de 7 = 43%), em vez de truncar.
+  int get percentual => total <= 0 ? 0 : (pagos * 100 / total).round();
 
   factory ProgressoRepasses.fromJson(Map<String, dynamic> json) {
     return ProgressoRepasses(
