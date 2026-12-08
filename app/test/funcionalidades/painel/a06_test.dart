@@ -1,4 +1,7 @@
 // A06 painel do organizador (Resumo), co-organizador só leitura, vazio, erro e repositório.
+import 'package:cota_certa/funcionalidades/fechamento/dados/devolucoes_repositorio.dart';
+import 'package:cota_certa/funcionalidades/fechamento/dados/modelos.dart';
+import 'package:cota_certa/funcionalidades/fechamento/estado/fechamento_providers.dart';
 import 'package:cota_certa/funcionalidades/painel/dados/painel_repositorio.dart';
 import 'package:cota_certa/funcionalidades/painel/estado/painel_providers.dart';
 import 'package:cota_certa/nucleo/erros.dart';
@@ -67,7 +70,25 @@ class PainelFalso implements PainelRepositorio {
   }
 }
 
-Future<ProviderContainer> _abrir(WidgetTester t, PainelFalso repo) async {
+class _DevolucoesFalsas implements DevolucoesRepositorio {
+  _DevolucoesFalsas([this.lista = const []]);
+  final List<Devolucao> lista;
+  @override
+  Future<List<Devolucao>> ler(String bolaoId) async => lista;
+  @override
+  Future<void> registrar(String ajusteId, int valorCt, String chave) async {}
+}
+
+Devolucao _devolucao(int devidoCt, int devolvidoCt) => Devolucao(
+  ajusteId: 'a$devidoCt',
+  titularNomeCurto: 'Ana',
+  tipo: 'sobra',
+  valorDevidoCt: devidoCt,
+  valorDevolvidoCt: devolvidoCt,
+  estado: devolvidoCt >= devidoCt ? 'devolvida' : 'pendente',
+);
+
+Future<ProviderContainer> _abrir(WidgetTester t, PainelFalso repo, {List<Devolucao> devolucoes = const []}) async {
   t.view.physicalSize = const Size(1080, 2400);
   t.view.devicePixelRatio = 2.5;
   addTearDown(t.view.reset);
@@ -76,6 +97,7 @@ Future<ProviderContainer> _abrir(WidgetTester t, PainelFalso repo) async {
     overrides: [
       ...overridesDeConta(sessao: sessaoDeTeste(), conta: contaDeTeste()),
       painelRepositorioProvider.overrideWithValue(repo),
+      devolucoesRepositorioProvider.overrideWithValue(_DevolucoesFalsas(devolucoes)),
       agoraProvider.overrideWithValue(() => DateTime.utc(2026, 12, 26, 13)),
     ],
     local: '/bolao/b1',
@@ -175,6 +197,36 @@ void main() {
     await t.binding.handlePopRoute();
     await t.pumpAndSettle();
     expect(find.text('Resumo'), findsOneWidget);
+  });
+
+  testWidgets('PGX-452: cartão Devoluções pendentes com o saldo leva à X15', (t) async {
+    final c = await _abrir(
+      t,
+      PainelFalso(painelJson(estado: 'registrado', pagas: 10)),
+      devolucoes: [_devolucao(600, 0), _devolucao(2500, 2500)],
+    );
+    final cartao = find.text('Devoluções pendentes: R\$ 6,00');
+    await t.scrollUntilVisible(cartao, 200, scrollable: find.byType(Scrollable).first);
+    await t.tap(cartao);
+    await t.pumpAndSettle();
+    expect(rotaAtual(c), '/bolao/b1/devolucoes');
+  });
+
+  testWidgets('PGX-452: sem saldo a devolver, sem cartão', (t) async {
+    await _abrir(t, PainelFalso(painelJson(estado: 'registrado', pagas: 10)), devolucoes: [_devolucao(2500, 2500)]);
+    expect(find.textContaining('Devoluções pendentes'), findsNothing);
+  });
+
+  testWidgets('PGX-453: convite só enquanto o bolão aceita reservas, com plural certo', (t) async {
+    await _abrir(t, PainelFalso(painelJson(estado: 'registrado', pagas: 39, livres: 1)));
+    expect(find.text('Enviar convite no WhatsApp'), findsNothing);
+    expect(find.textContaining('ainda livre'), findsNothing);
+  });
+
+  testWidgets('PGX-453: aberto com 1 cota livre diz "1 cota ainda livre"', (t) async {
+    await _abrir(t, PainelFalso(painelJson(pagas: 39, livres: 1)));
+    await t.scrollUntilVisible(find.text('1 cota ainda livre'), 200, scrollable: find.byType(Scrollable).first);
+    expect(find.text('1 cota ainda livre'), findsOneWidget);
   });
 
   test('repositório: ler_painel com o id e erro P0001 traduzido', () async {

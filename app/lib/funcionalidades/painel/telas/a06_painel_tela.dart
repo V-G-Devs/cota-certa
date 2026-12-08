@@ -115,6 +115,12 @@ class _Resumo extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final p = painel;
     final papel = p.organizador ? 'Você organiza' : 'Você co-organiza';
+    // PGX-452: a X15 precisa de uma entrada fixa enquanto houver saldo a devolver.
+    final verDevolucoes = p.organizador && !const {'rascunho', 'aberto', 'cancelado'}.contains(p.estado);
+    final aDevolverCt = verDevolucoes
+        ? (ref.watch(devolucoesProvider(p.id)).value ?? const [])
+            .fold<int>(0, (soma, d) => soma + (d.saldoCt > 0 ? d.saldoCt : 0))
+        : 0;
     return SingleChildScrollView(
       physics: const AlwaysScrollableScrollPhysics(),
       padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
@@ -293,6 +299,15 @@ class _Resumo extends ConsumerWidget {
                 onTap: () => context.push('/bolao/${p.id}/fotos/capturar'),
               ),
             ),
+          if (aDevolverCt > 0)
+            Card(
+              child: ListTile(
+                title: Text('Devoluções pendentes: ${formatarCentavos(aDevolverCt)}'),
+                subtitle: const Text('Registre cada Pix devolvido'),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => context.push('/bolao/${p.id}/devolucoes'),
+              ),
+            ),
           const SizedBox(height: 16),
           Semantics(
             header: true,
@@ -317,7 +332,8 @@ class _Resumo extends ConsumerWidget {
                 ),
               ),
           ],
-          if (p.organizador && p.codigo != null && p.estado != 'cancelado') ...[
+          // PGX-453: o convite só faz sentido enquanto o bolão aceita reservas.
+          if (p.organizador && p.codigo != null && p.estado == 'aberto') ...[
             const SizedBox(height: 16),
             FilledButton.icon(
               key: const Key('a06-convite'),
@@ -342,7 +358,7 @@ class _Resumo extends ConsumerWidget {
             ),
             const SizedBox(height: 4),
             Text(
-              '${p.livres} cotas ainda livres',
+              p.livres == 1 ? '1 cota ainda livre' : '${p.livres} cotas ainda livres',
               textAlign: TextAlign.center,
               style: const TextStyle(fontSize: 13, color: CoresCotaCerta.textoSecundario),
             ),
