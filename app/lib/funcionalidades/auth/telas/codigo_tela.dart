@@ -100,7 +100,10 @@ class _CodigoTelaState extends ConsumerState<CodigoTela> {
         _erro = e.mensagem;
         if (!_semRede) _codigo.clear();
       });
-      _foco.requestFocus();
+      // PGX-418: só depois do quadro em que o campo volta a ficar habilitado.
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _foco.requestFocus();
+      });
     }
   }
 
@@ -148,7 +151,8 @@ class _CodigoTelaState extends ConsumerState<CodigoTela> {
     } on ErroApp catch (e) {
       setState(() => _erro = e.mensagem);
     } finally {
-      ref.read(captchaProvider).reiniciar();
+      // PGX-444: sem reiniciar o captcha; ele vivia no modal, já fechado, e cada
+      // reenvio abre um modal com captcha novo.
       if (mounted) setState(() => _reenviando = false);
     }
   }
