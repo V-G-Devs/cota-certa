@@ -208,6 +208,7 @@ class _TelaX06OcorrenciaState extends ConsumerState<TelaX06Ocorrencia> {
     final bolao = dados?['bolao'] as Map?;
     return Scaffold(
       appBar: AppBar(
+        leading: const VoltarOuIr('/ocorrencias'),
         title: Text(dados?['protocolo'] as String? ?? 'Ocorrência'),
       ),
       body: Align(

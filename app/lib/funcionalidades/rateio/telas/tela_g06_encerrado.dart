@@ -24,7 +24,10 @@ class TelaG06Encerrado extends ConsumerWidget {
     final tema = Theme.of(context).textTheme;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Resumo do bolão')),
+      appBar: AppBar(
+        leading: VoltarOuIr('/bolao/$bolaoId'),
+        title: const Text('Resumo do bolão'),
+      ),
       body: SafeArea(
         child: erro != null
             ? Padding(

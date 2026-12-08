@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../nucleo/componentes.dart';
 import '../../../nucleo/erros.dart';
 import '../../../nucleo/formatacao.dart';
 import '../../../nucleo/tema.dart';
@@ -22,7 +23,10 @@ class TelaG01Contagem extends ConsumerWidget {
     final lerAgora = ref.watch(agoraResultadoProvider);
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Contagem para o sorteio')),
+      appBar: AppBar(
+        leading: VoltarOuIr('/bolao/$bolaoId'),
+        title: const Text('Contagem para o sorteio'),
+      ),
       body: SafeArea(
         child: asyncDados.when(
           loading: () => const Center(child: CircularProgressIndicator()),

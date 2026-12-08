@@ -1,3 +1,4 @@
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'tema.dart';
@@ -69,3 +70,18 @@ class TituloTela extends StatelessWidget {
 
 /// `0:42` a partir de segundos.
 String minutosSegundos(int segundos) => '${segundos ~/ 60}:${(segundos % 60).toString().padLeft(2, '0')}';
+
+/// PGX-430: volta pela pilha; aberta por link direto ou recarregada (sem página anterior),
+/// vai para a tela-mãe [destino] em vez de deixar a pessoa sem saída.
+class VoltarOuIr extends StatelessWidget {
+  const VoltarOuIr(this.destino, {super.key});
+
+  final String destino;
+
+  @override
+  Widget build(BuildContext context) => IconButton(
+        icon: const BackButtonIcon(),
+        tooltip: 'Voltar',
+        onPressed: () => context.canPop() ? context.pop() : context.go(destino),
+      );
+}

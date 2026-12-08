@@ -92,7 +92,10 @@ class _TelaG04PagarPremiosState extends ConsumerState<TelaG04PagarPremios> {
     final asyncDados = ref.watch(repassesProvider(widget.bolaoId));
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Pagar prêmios')),
+      appBar: AppBar(
+        leading: VoltarOuIr('/bolao/${widget.bolaoId}'),
+        title: const Text('Pagar prêmios'),
+      ),
       body: SafeArea(
         child: asyncDados.when(
           loading: () => const Center(child: CircularProgressIndicator()),

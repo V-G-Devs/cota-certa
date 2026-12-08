@@ -52,7 +52,10 @@ class TelaG02Resultado extends ConsumerWidget {
     final asyncDados = ref.watch(resultadoBolaoProvider(bolaoId));
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Resultado do sorteio')),
+      appBar: AppBar(
+        leading: VoltarOuIr('/bolao/$bolaoId'),
+        title: const Text('Resultado do sorteio'),
+      ),
       body: SafeArea(
         child: asyncDados.when(
           loading: () => const Center(child: CircularProgressIndicator()),

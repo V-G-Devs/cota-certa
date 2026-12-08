@@ -144,7 +144,10 @@ class _TelaG05MeuPremioState extends ConsumerState<TelaG05MeuPremio> {
     final asyncDados = ref.watch(rateioProvider(widget.bolaoId));
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Meu prêmio')),
+      appBar: AppBar(
+        leading: VoltarOuIr('/bolao/${widget.bolaoId}'),
+        title: const Text('Meu prêmio'),
+      ),
       body: SafeArea(
         child: asyncDados.when(
           loading: () => const Center(child: CircularProgressIndicator()),
