@@ -8,6 +8,7 @@ import 'package:cota_certa/nucleo/erros.dart';
 import 'package:cota_certa/nucleo/relogio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
 import 'package:material_ui/material_ui.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -254,5 +255,27 @@ void main() {
       (_, _) async => throw const PostgrestException(message: 'sem_permissao', code: 'P0001'),
     );
     await expectLater(ruim.painel('b1'), throwsA(isA<ErroApp>().having((e) => e.codigo, 'codigo', 'sem_permissao')));
+  });
+
+  test('PGX-458: conexão reaproveitada que caiu é repetida uma vez antes de dizer "Sem conexão"', () async {
+    var n = 0;
+    final repo = PainelRepositorio((_, _) async {
+      n++;
+      if (n == 1) throw http.ClientException('Connection closed before full header was received');
+      return painelJson();
+    });
+    final p = await repo.painel('b1');
+    expect(n, 2);
+    expect(p.livres, 40);
+
+    final semRede = PainelRepositorio((_, _) async => throw http.ClientException('Failed host lookup'));
+    await expectLater(semRede.painel('b1'), throwsA(isA<ErroApp>().having((e) => e.codigo, 'codigo', 'sem_conexao')));
+  });
+
+  test('PGX-458: erro que não é de rede não vira "Sem conexão"', () async {
+    final repo = PainelRepositorio((_, _) async => {'bolao': 'formato inesperado'});
+    await expectLater(repo.painel('b1'), throwsA(isA<ErroApp>().having((e) => e.codigo, 'codigo', 'erro_inesperado')));
+    final auth = PainelRepositorio((_, _) async => throw const AuthException('JWT expired'));
+    await expectLater(auth.painel('b1'), throwsA(isA<ErroApp>().having((e) => e.codigo, 'codigo', 'erro_inesperado')));
   });
 }
