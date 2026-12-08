@@ -85,3 +85,22 @@ class VoltarOuIr extends StatelessWidget {
         onPressed: () => context.canPop() ? context.pop() : context.go(destino),
       );
 }
+
+/// PGX-423: corpo da tela com SafeArea, centralizado e com largura máxima, para não esticar
+/// de ponta a ponta na Web larga. No celular não muda nada.
+class CorpoLimitado extends StatelessWidget {
+  const CorpoLimitado({super.key, required this.child, this.larguraMaxima = 640});
+
+  final Widget child;
+  final double larguraMaxima;
+
+  @override
+  Widget build(BuildContext context) => Align(
+        alignment: Alignment.topCenter,
+        child: ConstrainedBox(
+          constraints: BoxConstraints(maxWidth: larguraMaxima),
+          child: SafeArea(child: child),
+        ),
+      );
+}
+

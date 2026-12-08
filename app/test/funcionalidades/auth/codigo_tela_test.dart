@@ -169,4 +169,12 @@ void main() {
     await _abrir(t, whatsapp: true);
     expect(t.takeException(), isNull);
   });
+
+  testWidgets('PGX-423: em 1440 px as caixas do código não esticam', (t) async {
+    t.view.physicalSize = const Size(1440, 900);
+    t.view.devicePixelRatio = 1;
+    addTearDown(t.view.reset);
+    await _abrir(t);
+    expect(t.getRect(find.byKey(const Key('campo-codigo'))).width, lessThanOrEqualTo(640));
+  });
 }

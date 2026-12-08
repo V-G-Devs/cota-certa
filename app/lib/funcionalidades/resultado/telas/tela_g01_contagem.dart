@@ -27,7 +27,7 @@ class TelaG01Contagem extends ConsumerWidget {
         leading: VoltarOuIr('/bolao/$bolaoId'),
         title: const Text('Contagem para o sorteio'),
       ),
-      body: SafeArea(
+      body: CorpoLimitado(
         child: asyncDados.when(
           loading: () => const Center(child: CircularProgressIndicator()),
           error: (erro, _) {

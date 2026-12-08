@@ -28,7 +28,7 @@ class TelaG06Encerrado extends ConsumerWidget {
         leading: VoltarOuIr('/bolao/$bolaoId'),
         title: const Text('Resumo do bolão'),
       ),
-      body: SafeArea(
+      body: CorpoLimitado(
         child: erro != null
             ? Padding(
                 padding: const EdgeInsets.all(20),

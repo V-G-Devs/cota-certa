@@ -112,7 +112,7 @@ class _EntrarTelaState extends ConsumerState<EntrarTela> {
     const muted = TextStyle(fontSize: 14, color: CoresCotaCerta.textoSecundario);
 
     return Scaffold(
-      body: SafeArea(
+      body: CorpoLimitado(
         // PGX-440: o rodapé fica embaixo, mas rola junto em tela pequena com fonte grande.
         child: CustomScrollView(
           slivers: [

@@ -148,7 +148,7 @@ class _TelaG05MeuPremioState extends ConsumerState<TelaG05MeuPremio> {
         leading: VoltarOuIr('/bolao/${widget.bolaoId}'),
         title: const Text('Meu prêmio'),
       ),
-      body: SafeArea(
+      body: CorpoLimitado(
         child: asyncDados.when(
           loading: () => const Center(child: CircularProgressIndicator()),
           error: (erro, _) {

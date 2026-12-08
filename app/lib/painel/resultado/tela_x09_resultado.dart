@@ -303,7 +303,7 @@ class _X09CorpoState extends ConsumerState<_X09Corpo> {
                         }),
               ),
       ),
-      body: SafeArea(
+      body: CorpoLimitado(
         child: _carregando
             ? const Center(child: CircularProgressIndicator())
             : SingleChildScrollView(

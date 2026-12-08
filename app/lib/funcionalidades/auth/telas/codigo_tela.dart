@@ -179,7 +179,7 @@ class _CodigoTelaState extends ConsumerState<CodigoTela> {
     const muted = TextStyle(fontSize: 15, color: CoresCotaCerta.textoSecundario);
 
     return Scaffold(
-      body: SafeArea(
+      body: CorpoLimitado(
         child: Column(
           children: [
             Align(

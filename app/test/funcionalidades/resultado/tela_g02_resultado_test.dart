@@ -201,4 +201,15 @@ void main() {
     expect(copiado, contains('Saiu o resultado do Bolão da Firma'));
     expect(find.text('Mensagem copiada. Cole no grupo do WhatsApp.'), findsOneWidget);
   });
+
+  testWidgets('PGX-423: em 1440 px o conteúdo fica centralizado com largura máxima', (t) async {
+    t.view.physicalSize = const Size(1440, 900);
+    t.view.devicePixelRatio = 1;
+    addTearDown(t.view.reset);
+    await t.pumpWidget(_comResultado(_fixtureOficialSemPremio, const TelaG02Resultado(bolaoId: 'b1')));
+    await t.pump();
+    final botao = t.getRect(find.widgetWithText(OutlinedButton, 'Avisar o grupo'));
+    expect(botao.width, lessThanOrEqualTo(640));
+    expect(botao.center.dx, closeTo(720, 1));
+  });
 }

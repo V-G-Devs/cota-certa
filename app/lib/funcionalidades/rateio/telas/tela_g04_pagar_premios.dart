@@ -96,7 +96,7 @@ class _TelaG04PagarPremiosState extends ConsumerState<TelaG04PagarPremios> {
         leading: VoltarOuIr('/bolao/${widget.bolaoId}'),
         title: const Text('Pagar prêmios'),
       ),
-      body: SafeArea(
+      body: CorpoLimitado(
         child: asyncDados.when(
           loading: () => const Center(child: CircularProgressIndicator()),
           error: (erro, _) {

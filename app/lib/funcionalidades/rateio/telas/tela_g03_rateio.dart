@@ -182,7 +182,7 @@ class _TelaG03RateioState extends ConsumerState<TelaG03Rateio> {
         leading: VoltarOuIr('/bolao/${widget.bolaoId}'),
         title: const Text('Divisão do prêmio'),
       ),
-      body: SafeArea(
+      body: CorpoLimitado(
         child: asyncDados.when(
           loading: () => const Center(child: CircularProgressIndicator()),
           error: (erro, _) {
