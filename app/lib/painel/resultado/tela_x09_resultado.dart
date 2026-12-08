@@ -3,10 +3,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:uuid/uuid.dart';
 
+import '../../nucleo/componentes.dart';
 import '../../nucleo/erros.dart';
 import '../../nucleo/formatacao.dart';
-import '../../nucleo/tema.dart';
 import 'painel_resultado_repositorio.dart';
+import '../../nucleo/rotulos.dart';
 
 /// Painel interno X09 — Resultado manual com dupla confirmação por pessoas diferentes.
 class TelaX09Resultado extends ConsumerWidget {
@@ -282,7 +283,7 @@ class _X09CorpoState extends ConsumerState<_X09Corpo> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text('X09 · ${widget.tituloConcurso}'),
+        title: Text('X09 · ${widget.tituloConcurso}', maxLines: 2, style: const TextStyle(fontSize: 16)),
         actions: [
           if (widget.abrirOcorrencias != null)
             TextButton(
@@ -303,7 +304,7 @@ class _X09CorpoState extends ConsumerState<_X09Corpo> {
                         }),
               ),
       ),
-      body: SafeArea(
+      body: CorpoLimitado(
         child: _carregando
             ? const Center(child: CircularProgressIndicator())
             : SingleChildScrollView(
@@ -312,35 +313,12 @@ class _X09CorpoState extends ConsumerState<_X09Corpo> {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     if (_avisoSucesso != null) ...[
-                      Card(
-                        color: CoresCotaCerta.menta.withValues(alpha: 0.25),
-                        child: Padding(
-                          padding: const EdgeInsets.all(14),
-                          child: Text(
-                            _avisoSucesso!,
-                            style: const TextStyle(
-                              color: CoresCotaCerta.tinta,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                        ),
-                      ),
+                      // PGX-424: faixas sólidas do kit em vez de Card translúcido.
+                      FaixaAviso(_avisoSucesso!, tipo: TipoFaixa.sucesso),
                       const SizedBox(height: 16),
                     ],
                     if (_erro != null) ...[
-                      Card(
-                        color: CoresCotaCerta.vermelho.withValues(alpha: 0.1),
-                        child: Padding(
-                          padding: const EdgeInsets.all(14),
-                          child: Text(
-                            _erro!,
-                            style: const TextStyle(
-                              color: CoresCotaCerta.vermelho,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                        ),
-                      ),
+                      FaixaAviso(_erro!, tipo: TipoFaixa.erro),
                       const SizedBox(height: 16),
                     ],
                     switch (_modo) {
@@ -377,7 +355,7 @@ class _X09CorpoState extends ConsumerState<_X09Corpo> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Versão ${v.versao} · ${v.estado} · ${v.origem}',
+                      'Versão ${v.versao} · ${rotuloEstadoResultado(v.estado)} · ${rotuloOrigemResultado(v.origem)}',
                       style: const TextStyle(fontWeight: FontWeight.w600),
                     ),
                     const SizedBox(height: 4),
@@ -403,13 +381,34 @@ class _X09CorpoState extends ConsumerState<_X09Corpo> {
     );
   }
 
+  /// Abaixo desta largura, dezenas viram grade 3×2 e cada faixa põe o nome acima dos campos (PGX-417).
+  static const _larguraEstreita = 480.0;
+
   Widget _buildCamposDezenas() {
-    return Row(
-      children: [
-        for (var i = 0; i < 6; i++) ...[
-          if (i > 0) const SizedBox(width: 8),
-          Expanded(
-            child: TextField(
+    return LayoutBuilder(
+      builder: (context, c) {
+        final porLinha = c.maxWidth < _larguraEstreita ? 3 : 6;
+        return Column(
+          children: [
+            for (var inicio = 0; inicio < 6; inicio += porLinha) ...[
+              if (inicio > 0) const SizedBox(height: 8),
+              Row(
+                children: [
+                  for (var i = inicio; i < inicio + porLinha; i++) ...[
+                    if (i > inicio) const SizedBox(width: 8),
+                    Expanded(child: _campoDezena(i)),
+                  ],
+                ],
+              ),
+            ],
+          ],
+        );
+      },
+    );
+  }
+
+  Widget _campoDezena(int i) {
+    return TextField(
               controller: _dezenasCtrl[i],
               keyboardType: TextInputType.number,
               textAlign: TextAlign.center,
@@ -421,11 +420,7 @@ class _X09CorpoState extends ConsumerState<_X09Corpo> {
                 labelText: 'D${i + 1}',
                 border: const OutlineInputBorder(),
               ),
-            ),
-          ),
-        ],
-      ],
-    );
+            );
   }
 
   Widget _buildPropor() {
@@ -449,9 +444,11 @@ class _X09CorpoState extends ConsumerState<_X09Corpo> {
         for (final faixa in const [('sena', 'Sena'), ('quina', 'Quina'), ('quadra', 'Quadra')])
           Padding(
             padding: const EdgeInsets.only(bottom: 10),
-            child: Row(
+            child: LayoutBuilder(builder: (context, c) {
+              final estreita = c.maxWidth < _larguraEstreita;
+              final campos = Row(
               children: [
-                SizedBox(width: 68, child: Text(faixa.$2)),
+                if (!estreita) SizedBox(width: 68, child: Text(faixa.$2)),
                 Expanded(
                   child: TextField(
                     controller: _ganhadoresCtrl[faixa.$1],
@@ -475,7 +472,13 @@ class _X09CorpoState extends ConsumerState<_X09Corpo> {
                   ),
                 ),
               ],
-            ),
+            );
+              if (!estreita) return campos;
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [Text(faixa.$2), const SizedBox(height: 6), campos],
+              );
+            }),
           ),
         if (temDivergenciaApi) ...[
           const SizedBox(height: 10),
@@ -568,7 +571,7 @@ class _X09CorpoState extends ConsumerState<_X09Corpo> {
     final valorTxt = valorCt != null ? formatarCentavos(valorCt) : 'Aguardando valor';
     return Padding(
       padding: const EdgeInsets.only(bottom: 8),
-      child: Text('$rotulo: $ganhadores ganhadores · $valorTxt'),
+      child: Text('$rotulo: ${plural(ganhadores, 'ganhador', 'ganhadores')} · $valorTxt'),
     );
   }
 }

@@ -86,6 +86,32 @@ void main() {
       expect(find.text(mensagemDoCodigo('arrecadacao_insuficiente')), findsOneWidget);
     });
 
+    testWidgets('PGX-468: quantidade acima do máximo trava no máximo e avisa', (t) async {
+      await abrirAssistente(t, rota: '/bolao/novo/cotas?rascunho=b1', repo: RepoFalso());
+      await t.enterText(find.byKey(const Key('b02-cotas')), '99990');
+      await t.pump();
+      expect(t.widget<TextField>(find.byKey(const Key('b02-cotas'))).controller!.text, '100');
+      expect(find.text('O máximo é 100 cotas.'), findsOneWidget);
+    });
+
+    testWidgets('PGX-468: valor da cota acima do teto bloqueia Continuar', (t) async {
+      await abrirAssistente(t, rota: '/bolao/novo/cotas?rascunho=b1', repo: RepoFalso());
+      await t.enterText(find.byKey(const Key('b02-valor-livre')), '9.999.999,99');
+      await t.pump();
+      expect(_botao(t, 'b02-continuar').onPressed, isNull);
+      expect(find.text('A cota pode ser de até R\$ 1.000,00.'), findsOneWidget);
+    });
+
+    testWidgets('PGX-468: pelos jogos com número absurdo bloqueia Continuar', (t) async {
+      await abrirAssistente(t, rota: '/bolao/novo/cotas?rascunho=b1', repo: RepoFalso());
+      await t.tap(find.text('Pelos jogos'));
+      await t.pumpAndSettle();
+      await t.enterText(find.byKey(const Key('b02-jogos-alvo')), '166666666');
+      await t.pump();
+      expect(_botao(t, 'b02-continuar').onPressed, isNull);
+      expect(find.text('A cota pode ser de até R\$ 1.000,00.'), findsOneWidget);
+    });
+
     testWidgets('chip R\$ 10 muda a simulação na hora', (t) async {
       await abrirAssistente(t, rota: '/bolao/novo/cotas?rascunho=b1', repo: RepoFalso());
       await t.tap(find.text('R\$ 10'));

@@ -36,6 +36,21 @@ Future<(ProviderContainer, RepoAuthFalso, CaptchaFalso)> _abrir(
 FilledButton _botao(WidgetTester t) => t.widget<FilledButton>(find.widgetWithText(FilledButton, 'Receber código'));
 
 void main() {
+  testWidgets('PGX-440: tela pequena, fonte grande e teclado aberto ainda chegam a "Receber código" rolando', (t) async {
+    t.view.physicalSize = const Size(720, 1280);
+    t.view.devicePixelRatio = 2;
+    t.view.viewInsets = const FakeViewPadding(bottom: 640);
+    t.view.padding = const FakeViewPadding(top: 48, bottom: 96);
+    t.platformDispatcher.textScaleFactorTestValue = 2;
+    addTearDown(t.view.reset);
+    addTearDown(t.platformDispatcher.clearAllTestValues);
+    await _abrir(t);
+    await t.scrollUntilVisible(find.text('Receber código'), 100, scrollable: find.byType(Scrollable).first);
+    await t.tap(find.text('Receber código'));
+    await t.pumpAndSettle();
+    expect(t.takeException(), isNull);
+  });
+
   testWidgets('A03 mostra os textos do canvas', (t) async {
     await _abrir(t);
     expect(find.text('Entrar com seu celular'), findsOneWidget);
@@ -73,6 +88,10 @@ void main() {
     final fluxo = c.read(fluxoLoginProvider)!;
     expect(fluxo.telefoneE164, '+5569999990002');
     expect(fluxo.redirectTo, '/bolao/abc');
+    // PGX-439: o voltar do Android em Código volta para Entrar em vez de fechar o app.
+    await t.binding.handlePopRoute();
+    await t.pumpAndSettle();
+    expect(rotaAtual(c), '/entrar?redirectTo=%2Fbolao%2Fabc');
   });
 
   testWidgets('A03: limite de envio mostra contagem regressiva e bloqueia o botão', (t) async {

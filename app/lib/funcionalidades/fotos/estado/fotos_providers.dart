@@ -57,6 +57,8 @@ class EnvioFotosNotifier extends Notifier<List<FotoPendente>> {
   List<FotoPendente> build() {
     final sub = ref.watch(fotosConexaoProvider).listen((online) {
       if (online) {
+        // PGX-450: a conexão voltou; tenta de novo também as que deram erro (cada minuto conta).
+        _voltarParaFila((f) => f.estado == 'erro');
         unawaited(enviarPendentes());
       }
     });
@@ -106,6 +108,20 @@ class EnvioFotosNotifier extends Notifier<List<FotoPendente>> {
     }
     if (!ref.mounted) return;
     state = state.where((f) => f.id != id).toList();
+  }
+
+  /// Põe de volta na fila uma foto que deu erro e tenta enviar já (PGX-450).
+  Future<void> reenviar(String id) {
+    _voltarParaFila((f) => f.id == id && f.estado == 'erro');
+    return enviarPendentes();
+  }
+
+  void _voltarParaFila(bool Function(FotoPendente) escolher) {
+    if (!ref.mounted) return;
+    state = [
+      for (final f in state)
+        if (escolher(f)) f.copyWith(estado: 'na_fila', limparErro: true) else f,
+    ];
   }
 
   Future<void> enviarPendentes() {

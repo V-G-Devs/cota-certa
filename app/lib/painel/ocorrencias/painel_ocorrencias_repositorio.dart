@@ -73,7 +73,7 @@ class PainelOcorrenciasRepositorio {
       'estado': ?estado,
       'antes_de': ?antesDe?.toUtc().toIso8601String(),
     });
-    final itens = dados['ocorrencias'] as List;
+    final itens = dados['itens'] as List;
     return itens
         .map((item) => ItemFila.fromJson(item as Map<String, dynamic>))
         .toList(growable: false);

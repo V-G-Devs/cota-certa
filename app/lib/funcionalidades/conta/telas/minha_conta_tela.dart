@@ -136,7 +136,7 @@ class MinhaContaTela extends ConsumerWidget {
               _Acao(
                 icone: Icons.description_outlined,
                 texto: 'Termos e privacidade',
-                aoTocar: () => context.go('/conta/termos?modo=leitura'),
+                aoTocar: () => context.push('/conta/termos?modo=leitura'),
               ),
               _Acao(
                 icone: Icons.support_agent_outlined,
@@ -147,7 +147,7 @@ class MinhaContaTela extends ConsumerWidget {
                 icone: Icons.delete_outline,
                 texto: 'Excluir conta',
                 cor: CoresCotaCerta.vermelho,
-                aoTocar: () => context.go('/privacidade/excluir-conta'),
+                aoTocar: () => context.push('/privacidade/excluir-conta'),
               ),
             ],
           ),
@@ -225,7 +225,8 @@ class _EditarNomeState extends ConsumerState<_EditarNome> {
   }
 
   @override
-  Widget build(BuildContext context) => Padding(
+  // PGX-445: rola em paisagem com o teclado aberto, em vez de estourar.
+  Widget build(BuildContext context) => SingleChildScrollView(
     padding: EdgeInsets.fromLTRB(24, 20, 24, 24 + MediaQuery.viewInsetsOf(context).bottom),
     child: Column(
       mainAxisSize: MainAxisSize.min,

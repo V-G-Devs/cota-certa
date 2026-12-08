@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../nucleo/supabase.dart';
+import '../../auth/estado/sessao.dart';
 import '../dados/modelos.dart';
 import '../dados/pagamentos_repositorio.dart';
 
@@ -44,10 +45,18 @@ final pagamentosRepositorioProvider = Provider<PagamentosRepositorio>((ref) {
 });
 
 final pixCotaProvider = FutureProvider.family<PixCota, String>((ref, reservaId) {
+  observarUsuario(ref);
   return ref.read(pagamentosRepositorioProvider).gerarPix(reservaId, '$reservaId-v1');
 });
 
+/// Reserva a pagar de quem está logado; a Carteira usa para voltar ao Pix (PGX-462).
+final minhaReservaPendenteProvider = FutureProvider.autoDispose.family<String?, String>((ref, bolaoId) {
+  observarUsuario(ref);
+  return ref.read(pagamentosRepositorioProvider).minhaReservaPendente(bolaoId);
+});
+
 final pessoasProvider = FutureProvider.family<Map<String, dynamic>, ({String bolaoId, String filtro})>((ref, args) {
+  observarUsuario(ref);
   return ref.read(pagamentosRepositorioProvider).listarPessoas(args.bolaoId, filtro: args.filtro);
 });
 

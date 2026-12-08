@@ -19,6 +19,7 @@ Particularidades das versões atuais (decididas na F00):
 - `supabase_flutter`: `Supabase.initialize(publishableKey: …)` (o `anonKey` está deprecated). O define continua `SUPABASE_ANON_KEY`.
 - `deno lint` com `no-import-prefix` desligado: testes importam `jsr:@std/assert@1` direto.
 - Auth local (F03): copie `supabase/.env.example` para `supabase/.env` (fora do git) com Twilio fictício e o segredo de teste do Turnstile `1x0000000000000000000000000000000AA`; reinicie com `supabase stop && supabase start`. Números de teste `+55 69 90000-0001..3`, código `123456`. O CI define as mesmas variáveis (não são segredos).
+- Despachos locais do Postgres para as Edge Functions (PGX-409): depois de `supabase start`, rode `bash scripts/preparar-local.sh`. Ele gera tokens de teste em `supabase/functions/.env.local` (fora do git; reaproveita os que já existirem) e grava no Vault local `url_funcoes` (`http://supabase_kong_cota-certa:8000/functions/v1`), `token_servico` e `token_tarefas` com os mesmos valores. Suba as funções com `supabase functions serve --env-file supabase/functions/.env.local`. Sem isso, fechar um bolão local não monta a lista, e os jobs de carimbo, resultado, rateio e avisos não chegam às Edge. Rode de novo após `supabase db reset`, que apaga o Vault. Teste: `COTA_F17_LOCAL=1 bash scripts/testes/preparar_local_test.sh`.
 - Segredos do time (D-17): ficam no Infisical Cloud do projeto (`cota-certa-dev` para desenvolvimento). Instale com `winget install infisical`, entre com `infisical login` e rode `infisical init` uma vez, escolhendo `cota-certa-dev` (o `.infisical.yaml` só tem o ID do projeto e pode ser commitado). Use `infisical sm run --env=dev --path=<pasta> -- <comando>` para injetar os valores sem gravar arquivo. Se precisar do `supabase/functions/.env` para as Edge Functions locais, gere com `infisical sm export --env=dev --path=/edge --format=dotenv --output-file=supabase/functions/.env` e apague ao terminar. O portão verde e o CI não precisam do Infisical: os testes só usam valores de teste públicos.
 
 ## 2. Fluxo de trabalho
@@ -78,7 +79,7 @@ Pesquisa e fontes: `docs/pesquisa/ci-cd-github-actions.md`.
 
 | Workflow | Quando roda | O que faz |
 |---|---|---|
-| `ci.yml` | PR para `main`, push na `main` | `workflows` (actionlint), `banco` (db lint + pgTAP), `dominio` (Deno), `app` (analyze, test, build web), `fumaca` (sobe o Supabase local, serve o build e roda `scripts/testes/smoke_test.sh`), `dry-run-ensaio` (só com deploy ligado). **`ci-ok`** resume tudo e é o check obrigatório da `main`. |
+| `ci.yml` | PR para `main`, push na `main` | `workflows` (actionlint), `banco` (db lint + pgTAP), `dominio` (Deno), `app` (analyze, test, build web), `android` (APK de debug), `ios` (build sem assinatura, runner macOS), `fumaca` (sobe o Supabase local, serve o build e roda `scripts/testes/smoke_test.sh`), `dry-run-ensaio` (só com deploy ligado). **`ci-ok`** resume tudo e é o check obrigatório da `main`. |
 | `deploy-ensaio.yml` | depois do `ci` verde num push da `main` | migrações → Edge Functions → Web no Pages → `scripts/smoke.sh` no ensaio |
 | `deploy-producao.yml` | tag `vX.Y.Z` | verifica (tag de commit da `main` com `ci-ok` verde) → **aprovação do Gava** (Environment `producao`) → backup criptografado → migrações → Functions → Web → fumaça → rollback da Web se a fumaça falhar |
 | `noturno.yml` | todo dia 03:00 BRT | fumaça em produção e drift do banco; abre a issue "Noturno falhou" |
@@ -90,6 +91,15 @@ Regras:
 - O repositório é público: artefatos podem ser baixados por qualquer conta do GitHub. Backup só criptografado (`age`), nunca dump aberto.
 - Banco não tem rollback automático: migrações **expand–contract** (primeiro acrescenta, depois de o código novo estar no ar remove), correção para frente, backup antes de produção.
 - Versão nova em produção: `git tag v0.1.0 <commit da main> && git push origin v0.1.0`, depois aprovar no Actions.
+
+### Apps Android e iOS (PGX-408)
+
+- Identificador nas duas lojas: **`app.cotacerta`**. Não muda depois da primeira publicação; o teste `app/test/plataformas_test.dart` trava o valor.
+- **Android, Play App Signing.** O Google guarda a chave final; nós guardamos só a **chave de envio** (upload key). Para criar (uma vez, fora do repositório):
+  `keytool -genkeypair -v -keystore cota-certa-envio.jks -keyalg RSA -keysize 4096 -validity 10000 -alias envio`
+  O arquivo `.jks` (em base64) e as senhas vão para o Infisical Cloud (D-17) como `CC_UPLOAD_KEYSTORE_B64`, `CC_UPLOAD_STORE_PASSWORD`, `CC_UPLOAD_KEY_ALIAS` e `CC_UPLOAD_KEY_PASSWORD`. Localmente, `app/android/key.properties` (no `.gitignore`) com `storeFile`, `storePassword`, `keyAlias` e `keyPassword`; no CI, as variáveis `CC_UPLOAD_*` (com `CC_UPLOAD_STORE_FILE` apontando para o `.jks` decodificado). Sem a chave, o release cai na de debug e o Gradle avisa.
+- **iOS.** O CI compila com `--no-codesign`. A assinatura usa a conta Apple Developer (assinatura automática no Xcode, com o Team ID). O `Runner.entitlements` declara `applinks:cotacerta.app`; o App ID precisa da capacidade Associated Domains ligada.
+- **Links que abrem o app** (`/b`, `/v`, `/verificar`, `/co-organizador`): dependem de o domínio servir `/.well-known/assetlinks.json` (pacote `app.cotacerta` + SHA-256 da chave de assinatura da Play) e `/.well-known/apple-app-site-association` (`<TeamID>.app.cotacerta`).
 
 Ligar o deploy (F17, quando os projetos existirem): em cada Environment (`ensaio`, `producao`) ter os secrets (escritos pelo Secret Sync do Infisical, D-17; nunca editados à mão no GitHub) `SUPABASE_ACCESS_TOKEN`, `SUPABASE_DB_PASSWORD`, `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`, `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `CAPTCHA_SITE_KEY`, `VAPID_PUBLIC_KEY` e as vars `SUPABASE_PROJECT_REF`, `PAGES_PROJECT`, `PAGES_PAINEL_PROJECT`, `SITE_URL`, `BOLAO_SMOKE` (opcional), `BACKUP_AGE_RECIPIENT` (só `producao`); por fim a var de repositório `DEPLOY_ATIVO=true`.
 

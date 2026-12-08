@@ -158,6 +158,13 @@ Widget _envolver({
 }
 
 void main() {
+  testWidgets('PGX-439: a barra do topo tem botão de voltar', (tester) async {
+    final cob = _cobertura(total: 150, cobertos: 120);
+    await tester.pumpWidget(_envolver(cobertura: cob, agora: DateTime.utc(2026, 12, 31, 12, 42), repo: _RepositorioFalso(cob)));
+    await tester.pumpAndSettle();
+    expect(find.byTooltip('Voltar'), findsOneWidget);
+  });
+
   testWidgets('mostra contador 120 de 150 e contagem regressiva 7h18 ate o limite', (tester) async {
     final cob = _cobertura(total: 150, cobertos: 120);
     final repo = _RepositorioFalso(cob);
@@ -326,9 +333,11 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(
-      find.text('Mantenha esta aba aberta até enviar. Vale o horário em que a foto chega ao servidor.'),
+      find.text('Mantenha o app aberto até enviar. Vale o horário em que a foto chega ao servidor.'),
       findsOneWidget,
     );
+    expect(find.textContaining('1 jogo', findRichText: true), findsOneWidget);
+    expect(find.textContaining('jogo(s)'), findsNothing);
   });
 
   testWidgets('foto recusada pelo servidor mostra o erro e pode ser descartada', (tester) async {
@@ -358,6 +367,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Formato não suportado.'), findsOneWidget);
+    expect(find.text('Reenviar'), findsOneWidget, reason: 'PGX-450: item com erro pode ser reenviado');
     await tester.tap(find.text('Descartar'));
     await tester.pumpAndSettle();
 
@@ -416,7 +426,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(
-      find.text('Libere a câmera nas configurações do navegador ou escolha a foto da galeria.'),
+      find.text('Libere a câmera nas configurações do aparelho ou escolha a foto da galeria.'),
       findsOneWidget,
     );
   });

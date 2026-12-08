@@ -49,7 +49,7 @@ class _CoorganizadorTelaState extends ConsumerState<CoorganizadorTela> {
       context: context,
       builder: (c) => AlertDialog(
         title: Text('Remover $nome?'),
-        content: const Text('Ele deixa de ver o painel deste bolão.'),
+        content: const Text('Essa pessoa deixa de ver o painel deste bolão.'),
         actions: [
           TextButton(onPressed: () => Navigator.of(c).pop(false), child: const Text('Cancelar')),
           FilledButton(onPressed: () => Navigator.of(c).pop(true), child: const Text('Remover')),

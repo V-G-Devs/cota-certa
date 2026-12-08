@@ -111,6 +111,25 @@ void main() {
     expect(rotaAtual(c), '/conta/termos?modo=leitura');
   });
 
+  testWidgets('PGX-439: voltar do Android em Termos e em Excluir conta volta ao Perfil', (t) async {
+    final (c, _, _) = await _abrir(t);
+    await _tocar(t, 'Termos e privacidade');
+    await t.binding.handlePopRoute();
+    await t.pumpAndSettle();
+    expect(rotaAtual(c), '/perfil');
+    await _tocar(t, 'Excluir conta');
+    await t.binding.handlePopRoute();
+    await t.pumpAndSettle();
+    expect(rotaAtual(c), '/perfil');
+  });
+
+  testWidgets('PGX-439: voltar do Android numa aba que não é Bolões vai para Bolões', (t) async {
+    final (c, _, _) = await _abrir(t);
+    await t.binding.handlePopRoute();
+    await t.pumpAndSettle();
+    expect(rotaAtual(c), '/inicio');
+  });
+
   testWidgets('X01 com pedido de exclusão ativo mostra a faixa com o protocolo', (t) async {
     final banco = ContaFalsa(jaAceitou: true, aceitesPendentes: false)
       ..pedido = {'protocolo': 'PRV-7K2M-9QXA', 'estado': 'solicitado', 'prazo_em': '2027-01-25T13:00:00Z'};
@@ -124,5 +143,23 @@ void main() {
     addTearDown(t.view.reset);
     await _abrir(t);
     expect(t.takeException(), isNull);
+  });
+
+  testWidgets('PGX-445: Editar nome em paisagem com teclado aberto rola sem estourar', (t) async {
+    final (_, banco, _) = await _abrir(t);
+    await _tocar(t, 'Editar nome');
+    t.view.physicalSize = const Size(1280, 720);
+    t.view.devicePixelRatio = 2;
+    t.view.viewInsets = const FakeViewPadding(bottom: 500);
+    addTearDown(t.view.reset);
+    await t.pumpAndSettle();
+    expect(t.takeException(), isNull, reason: 'sem BOTTOM OVERFLOWED');
+    await t.enterText(find.byKey(const Key('campo-nome')), 'Bruno Lima Souza');
+    final salvar = find.widgetWithText(FilledButton, 'Salvar');
+    await t.ensureVisible(salvar);
+    await t.pumpAndSettle();
+    await t.tap(salvar);
+    await t.pumpAndSettle();
+    expect(banco.chamadasDe('atualizar_perfil'), hasLength(1));
   });
 }

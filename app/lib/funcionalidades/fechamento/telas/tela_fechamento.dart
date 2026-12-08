@@ -61,7 +61,7 @@ class _TelaFechamentoState extends ConsumerState<TelaFechamento> {
     try {
       await ref.read(fechamentoRepositorioProvider).selar(widget.bolaoId, lista.id);
       if (!mounted) return;
-      context.go('/bolao/${widget.bolaoId}/selado');
+      context.pushReplacement('/bolao/${widget.bolaoId}/selado');
     } on ErroApp catch (e) {
       if (!mounted) return;
       if (e.codigo == 'candidata_desatualizada') {
@@ -308,7 +308,7 @@ class _ConteudoFechamento extends StatelessWidget {
                 Padding(
                   padding: const EdgeInsets.symmetric(vertical: 4),
                   child: Text(
-                    '... e mais ${lista.jogos - lista.previa.length} jogos',
+                    '... e mais ${plural(lista.jogos - lista.previa.length, 'jogo', 'jogos')}',
                     style: const TextStyle(color: CoresCotaCerta.textoSecundario),
                   ),
                 ),

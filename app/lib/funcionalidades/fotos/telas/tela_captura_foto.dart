@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -5,6 +6,7 @@ import 'package:image_picker/image_picker.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:uuid/uuid.dart';
 
+import '../../../nucleo/componentes.dart';
 import '../../../nucleo/erros.dart';
 import '../../../nucleo/formatacao.dart';
 import '../../../nucleo/tema.dart';
@@ -14,6 +16,14 @@ import '../dados/preparo_foto.dart';
 import '../estado/fotos_providers.dart';
 import 'marcador_area_codigo.dart';
 import 'seletor_jogos_cobertos.dart';
+
+/// PGX-455: fora da Web não há navegador nem aba.
+String textoCameraNegada({bool web = kIsWeb}) =>
+    'Libere a câmera nas configurações do ${web ? 'navegador' : 'aparelho'} ou escolha a foto da galeria.';
+
+String textoManterAberto({bool web = kIsWeb}) =>
+    '${web ? 'Mantenha esta aba aberta' : 'Mantenha o app aberto'} até enviar. '
+    'Vale o horário em que a foto chega ao servidor.';
 
 /// Tela F03 — Foto do bilhete (`/bolao/:id/fotos/capturar`).
 /// Apenas organizador e co-organizador podem enviar; participantes são redirecionados para F04.
@@ -26,7 +36,15 @@ class TelaCapturaFoto extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final coberturaAsync = ref.watch(coberturaProvider(bolaoId));
     return Scaffold(
-      appBar: AppBar(title: const Text('Fotos dos bilhetes')),
+      appBar: AppBar(
+        // PGX-439: sem este botão, a única saída era o voltar do sistema.
+        leading: IconButton(
+          tooltip: 'Voltar',
+          icon: const Icon(Icons.arrow_back),
+          onPressed: () => context.canPop() ? context.pop() : context.go('/bolao/$bolaoId'),
+        ),
+        title: const Text('Fotos dos bilhetes'),
+      ),
       body: coberturaAsync.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (erro, _) => Center(
@@ -49,7 +67,7 @@ class TelaCapturaFoto extends ConsumerWidget {
           if (!cobertura.podeEnviar) {
             WidgetsBinding.instance.addPostFrameCallback((_) {
               if (context.mounted) {
-                context.go('/bolao/$bolaoId/transparencia');
+                context.pushReplacement('/bolao/$bolaoId/transparencia');
               }
             });
             return const SizedBox.shrink();
@@ -125,8 +143,7 @@ class _ConteudoCapturaFotoState extends ConsumerState<_ConteudoCapturaFoto> {
       if (!mounted) return;
       if (e.code == 'camera_access_denied' || e.code == 'photo_access_denied') {
         setState(
-          () => _erroCaptura =
-              'Libere a câmera nas configurações do navegador ou escolha a foto da galeria.',
+          () => _erroCaptura = textoCameraNegada(),
         );
       } else {
         setState(() => _erroCaptura = 'Não foi possível abrir a imagem. Tente de novo.');
@@ -252,8 +269,7 @@ class _ConteudoCapturaFotoState extends ConsumerState<_ConteudoCapturaFoto> {
           _AvisoFixo(
             corFundo: CoresCotaCerta.ouro.withValues(alpha: 0.2),
             corBorda: CoresCotaCerta.ouro,
-            texto:
-                'Mantenha esta aba aberta até enviar. Vale o horário em que a foto chega ao servidor.',
+            texto: textoManterAberto(),
           ),
           const SizedBox(height: 12),
         ],
@@ -277,22 +293,16 @@ class _ConteudoCapturaFotoState extends ConsumerState<_ConteudoCapturaFoto> {
           style: Theme.of(context).textTheme.bodyLarge,
         ),
         const SizedBox(height: 12),
-        Row(
-          children: [
-            Expanded(
-              child: FilledButton(
-                onPressed: () => _selecionar(ImageSource.camera),
-                child: const Text('Tirar foto'),
-              ),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: OutlinedButton(
-                onPressed: () => _selecionar(ImageSource.gallery),
-                child: const Text('Escolher da galeria'),
-              ),
-            ),
-          ],
+        BotoesLadoALado(
+          espaco: 12,
+          primeiro: FilledButton(
+            onPressed: () => _selecionar(ImageSource.camera),
+            child: const Text('Tirar foto'),
+          ),
+          segundo: OutlinedButton(
+            onPressed: () => _selecionar(ImageSource.gallery),
+            child: const Text('Escolher da galeria'),
+          ),
         ),
         if (_erroCaptura case final erro?) ...[
           const SizedBox(height: 12),
@@ -333,7 +343,7 @@ class _ConteudoCapturaFotoState extends ConsumerState<_ConteudoCapturaFoto> {
           for (final item in fila)
             Card(
               child: ListTile(
-                title: Text('Origem: ${_rotuloOrigem(item.origem)} · ${item.jogoIds.length} jogo(s)'),
+                title: Text('Origem: ${_rotuloOrigem(item.origem)} · ${plural(item.jogoIds.length, 'jogo', 'jogos')}'),
                 subtitle: Text(item.erro ?? (item.estado == 'enviando' ? 'Enviando...' : 'Aguardando conexão')),
                 trailing: item.estado == 'na_fila'
                     ? TextButton(
@@ -343,11 +353,21 @@ class _ConteudoCapturaFotoState extends ConsumerState<_ConteudoCapturaFoto> {
                         child: const Text('Reenviar'),
                       )
                     : item.estado == 'erro'
-                    ? TextButton(
-                        onPressed: () => ref
-                            .read(envioFotosProvider(widget.bolaoId).notifier)
-                            .descartar(item.id),
-                        child: const Text('Descartar'),
+                    ? Wrap(
+                        children: [
+                          TextButton(
+                            onPressed: () => ref
+                                .read(envioFotosProvider(widget.bolaoId).notifier)
+                                .reenviar(item.id),
+                            child: const Text('Reenviar'),
+                          ),
+                          TextButton(
+                            onPressed: () => ref
+                                .read(envioFotosProvider(widget.bolaoId).notifier)
+                                .descartar(item.id),
+                            child: const Text('Descartar'),
+                          ),
+                        ],
                       )
                     : null,
               ),

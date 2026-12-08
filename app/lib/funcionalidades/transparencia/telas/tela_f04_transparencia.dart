@@ -212,7 +212,8 @@ class _Marco extends StatelessWidget {
       'fechamento' => ('Fechamento', null),
       'fim_conciliacao' => (
         'Fim da confirmação dos pagamentos',
-        '${dados['cotas_entraram']} cotas entraram e ${dados['cotas_ficaram_de_fora']} ficaram de fora.',
+        '${(dados['cotas_entraram'] as num? ?? 0) == 1 ? '1 cota entrou' : '${dados['cotas_entraram']} cotas entraram'} e '
+            '${(dados['cotas_ficaram_de_fora'] as num? ?? 0) == 1 ? '1 ficou' : '${dados['cotas_ficaram_de_fora']} ficaram'} de fora.',
       ),
       'lista_selada' => (
         'Jogos selados',
@@ -220,7 +221,8 @@ class _Marco extends StatelessWidget {
       ),
       'registro' => (
         'Registro na lotérica',
-        '${dados['registrados']} registrados e ${dados['nao_registrados']} não registrados.'
+        '${plural((dados['registrados'] as num? ?? 0).toInt(), 'registrado', 'registrados')} e '
+            '${plural((dados['nao_registrados'] as num? ?? 0).toInt(), 'não registrado', 'não registrados')}.'
             '\nDevolução devida ${formatarCentavos(dados['devolucao_devida_ct'] as int? ?? 0)}'
             ' · registrada ${formatarCentavos(dados['devolucao_registrada_ct'] as int? ?? 0)}',
       ),

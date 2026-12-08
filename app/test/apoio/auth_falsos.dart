@@ -8,9 +8,12 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'app_teste.dart';
 
 class RepoAuthFalso implements AutenticacaoRepositorio {
-  RepoAuthFalso({this.erroNoEnvio, this.erroNaConfirmacao});
+  RepoAuthFalso({this.erroNoEnvio, this.erroNaConfirmacao, this.atrasoNaConfirmacao});
   Object? erroNoEnvio;
   Object? erroNaConfirmacao;
+
+  /// Simula a rede: a tela redesenha (campo desabilitado) antes da resposta.
+  Duration? atrasoNaConfirmacao;
   final enviados = <(String, String, OtpChannel)>[];
   final confirmados = <(String, String)>[];
   int saidas = 0;
@@ -25,6 +28,8 @@ class RepoAuthFalso implements AutenticacaoRepositorio {
   @override
   Future<Session?> confirmarCodigo({required String telefoneE164, required String codigo}) async {
     confirmados.add((telefoneE164, codigo));
+    final atraso = atrasoNaConfirmacao;
+    if (atraso != null) await Future<void>.delayed(atraso);
     final e = erroNaConfirmacao;
     if (e != null) throw e;
     return sessaoDeTeste();

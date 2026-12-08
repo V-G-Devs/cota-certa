@@ -141,6 +141,7 @@ class JogoConferido {
 class ResultadoBolao {
   const ResultadoBolao({
     required this.estadoBolao,
+    this.nomeBolao = '',
     required this.registroNaoDeclarado,
     required this.contagem,
     required this.resultado,
@@ -151,6 +152,9 @@ class ResultadoBolao {
   });
 
   final String estadoBolao;
+
+  /// PGX-422: vazio em respostas antigas; o G02 cai no nome padrão.
+  final String nomeBolao;
   final bool registroNaoDeclarado;
   final ContagemSorteio contagem;
   final ResultadoConcurso? resultado;
@@ -167,6 +171,7 @@ class ResultadoBolao {
     final jogosRaw = json['jogos'] as List<dynamic>? ?? const [];
     return ResultadoBolao(
       estadoBolao: json['estado_bolao'] as String,
+      nomeBolao: (json['nome_bolao'] as String?) ?? '',
       registroNaoDeclarado: json['registro_nao_declarado'] as bool,
       contagem: ContagemSorteio.fromJson(json['contagem'] as Map<String, dynamic>),
       resultado: resRaw is Map<String, dynamic>

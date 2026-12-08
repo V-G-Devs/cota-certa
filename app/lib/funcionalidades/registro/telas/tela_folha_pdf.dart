@@ -4,7 +4,6 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../nucleo/componentes.dart';
 import '../../../nucleo/erros.dart';
-import '../dados/salvar_pdf.dart';
 import '../estado/registro_providers.dart';
 import 'abas_folha.dart';
 
@@ -41,7 +40,7 @@ class _BaixarFolhaState extends ConsumerState<_BaixarFolha> {
       final arquivo = await ref
           .read(registroRepositorioProvider)
           .baixarPdf(widget.bolaoId);
-      if (mounted) salvarFolhaPdf(arquivo);
+      if (mounted) await ref.read(salvarPdfProvider)(arquivo);
     } catch (erro) {
       if (mounted) {
         setState(

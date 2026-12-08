@@ -102,6 +102,9 @@ class RepoFalso implements PagamentosRepositorio {
   }
 
   @override
+  Future<String?> minhaReservaPendente(String bolaoId) async => null;
+
+  @override
   Future<String> informarPagamento(String reservaId) async {
     chamadas.add('informar:$reservaId');
     if (erroInformar != null) throw erroInformar!;

@@ -70,6 +70,8 @@ final rotasProvider = Provider<GoRouter>((ref) {
   ref.listen(sessaoProvider, (_, _) => reavaliar.avisar());
   ref.listen(minhaContaProvider, (_, _) => reavaliar.avisar());
 
+  // PGX-415: na Web, push também muda o endereço, e recarregar mantém a tela.
+  GoRouter.optionURLReflectsImperativeAPIs = true;
   final rotas = GoRouter(
     initialLocation: '/',
     refreshListenable: reavaliar,

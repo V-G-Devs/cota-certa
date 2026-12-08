@@ -7,6 +7,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../funcionalidades/auth/estado/sessao.dart';
 import '../funcionalidades/auth/telas/codigo_tela.dart';
 import '../funcionalidades/auth/telas/entrar_tela.dart';
+import '../nucleo/erros.dart';
 import '../nucleo/supabase.dart';
 import '../nucleo/tela_sem_configuracao.dart';
 import '../nucleo/tema.dart';
@@ -24,12 +25,13 @@ const _chavePublica = String.fromEnvironment('SUPABASE_ANON_KEY');
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   usePathUrlStrategy();
+  GoRouter.optionURLReflectsImperativeAPIs = true; // PGX-415
   if (_url.isEmpty || _chavePublica.isEmpty) {
     runApp(const MaterialApp(home: TelaSemConfiguracao()));
     return;
   }
   await Supabase.initialize(url: _url, publishableKey: _chavePublica);
-  runApp(const ProviderScope(child: AppPainelEquipe()));
+  runApp(const ProviderScope(retry: politicaDeRetry, child: AppPainelEquipe()));
 }
 
 class AppPainelEquipe extends ConsumerWidget {

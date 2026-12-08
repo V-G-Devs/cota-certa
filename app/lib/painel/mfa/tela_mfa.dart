@@ -5,6 +5,7 @@ import 'package:qr_flutter/qr_flutter.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../funcionalidades/auth/estado/sessao.dart';
+import '../../nucleo/componentes.dart';
 
 typedef FatorTotpPainel = ({String id, String? uri});
 
@@ -139,7 +140,11 @@ class _TelaMfaState extends ConsumerState<TelaMfa> {
                   ),
                   onChanged: (_) => setState(() {}),
                 ),
-                if (_erro case final erro?) Text(erro),
+                // PGX-428: erro em faixa colorida e afastado do botão.
+                if (_erro case final erro?) ...[
+                  FaixaAviso(erro, tipo: TipoFaixa.erro),
+                  const SizedBox(height: 12),
+                ],
                 FilledButton(
                   onPressed: !_verificando && codigoTotpValido(_codigo.text)
                       ? () => _verificar(fator.id)

@@ -27,4 +27,15 @@ void main() {
       throwsA(isA<ErroApp>().having((e) => e.codigo, 'codigo', 'permissao_webhook_faltando')),
     );
   });
+
+  test('PGX-443: falha de rede na Edge vira sem_conexao', () async {
+    final repo = AbacatePayRepositorio(
+      rpc: (_, _) async => null,
+      funcao: (_, _) async => throw FunctionsFetchException(details: Exception('offline')),
+    );
+    await expectLater(
+      repo.conectar(chave: 'x', taxaPolitica: 'organizador'),
+      throwsA(isA<ErroApp>().having((e) => e.codigo, 'codigo', 'sem_conexao')),
+    );
+  });
 }

@@ -13,9 +13,11 @@ class _RepoCancelarFalso extends FechamentoRepositorio {
   _RepoCancelarFalso({
     required this.ehOrganizador,
     this.erroCancelar,
+    this.estado = 'fechado',
   }) : super((_, _) async => <String, dynamic>{});
 
   final bool ehOrganizador;
+  final String estado;
   Object? erroCancelar;
   String? motivoEnviado;
   final List<String> chaves = [];
@@ -23,7 +25,7 @@ class _RepoCancelarFalso extends FechamentoRepositorio {
 
   @override
   Future<Fechamento> ler(String bolaoId) async => Fechamento(
-    estado: 'fechado',
+    estado: estado,
     fase: FaseFechamento.revisao,
     fechaEm: DateTime.utc(2026, 12, 30, 21, 0),
     conciliacaoAte: DateTime.utc(2026, 12, 30, 23, 0),
@@ -47,9 +49,9 @@ class _RepoCancelarFalso extends FechamentoRepositorio {
   }
 }
 
-Widget _appCancelar(_RepoCancelarFalso repo) {
+Widget _appCancelar(_RepoCancelarFalso repo, {String inicio = '/bolao/b1/cancelar', void Function(GoRouter)? aoCriar}) {
   final router = GoRouter(
-    initialLocation: '/bolao/b1/cancelar',
+    initialLocation: inicio,
     routes: [
       GoRoute(
         path: '/bolao/:id/cancelar',
@@ -65,6 +67,7 @@ Widget _appCancelar(_RepoCancelarFalso repo) {
       ),
     ],
   );
+  aoCriar?.call(router);
   return ProviderScope(
     overrides: [
       fechamentoRepositorioProvider.overrideWithValue(repo),
@@ -127,6 +130,16 @@ void main() {
       expect(find.text(mensagemDoCodigo('cancelamento_com_aposta_registrada')), findsOneWidget);
     });
 
+    testWidgets('PGX-457: bolão já registrado avisa ao abrir e não mostra o formulário', (t) async {
+      final repo = _RepoCancelarFalso(ehOrganizador: true, estado: 'registrado');
+      await t.pumpWidget(_appCancelar(repo));
+      await t.pumpAndSettle();
+      expect(find.textContaining('não pode mais ser cancelado'), findsOneWidget);
+      expect(find.byType(TextField), findsNothing);
+      expect(find.widgetWithText(FilledButton, 'Cancelar bolão'), findsNothing);
+      expect(find.text('Voltar ao painel'), findsOneWidget);
+    });
+
     testWidgets('não organizador é redirecionado para /bolao/:id', (t) async {
       final repo = _RepoCancelarFalso(ehOrganizador: false);
       await t.pumpWidget(_appCancelar(repo));
@@ -152,6 +165,27 @@ void main() {
       expect(repo.chaves, hasLength(2));
       expect(repo.chaves[1], repo.chaves[0], reason: 'o servidor deduplica pela chave');
       expect(find.text('X15_DEVOLUCOES_b1'), findsOneWidget);
+    });
+
+    testWidgets('PGX-439: depois de cancelar, o voltar do Android em Devoluções volta ao painel', (t) async {
+      final repo = _RepoCancelarFalso(ehOrganizador: true);
+      late GoRouter router;
+      await t.pumpWidget(_appCancelar(repo, inicio: '/bolao/b1', aoCriar: (r) => router = r));
+      await t.pumpAndSettle();
+      router.push('/bolao/b1/cancelar');
+      await t.pumpAndSettle();
+
+      await t.enterText(find.byType(TextField), 'Grupo desistiu do bolão');
+      await t.pump();
+      await t.tap(find.widgetWithText(FilledButton, 'Cancelar bolão'));
+      await t.pumpAndSettle();
+      await t.tap(find.widgetWithText(FilledButton, 'Confirmar cancelamento'));
+      await t.pumpAndSettle();
+      expect(find.text('X15_DEVOLUCOES_b1'), findsOneWidget);
+
+      await t.binding.handlePopRoute();
+      await t.pumpAndSettle();
+      expect(find.text('PAINEL_b1'), findsOneWidget);
     });
 });
 }

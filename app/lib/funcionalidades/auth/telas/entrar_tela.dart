@@ -88,7 +88,7 @@ class _EntrarTelaState extends ConsumerState<EntrarTela> {
       ref.read(fluxoLoginProvider.notifier).iniciar(
             FluxoLogin(telefoneE164: tel, redirectTo: widget.redirectTo, reautenticar: widget.reautenticar),
           );
-      if (mounted) context.go('/entrar/codigo');
+      if (mounted) context.push('/entrar/codigo');
     } on ErroLimiteEnvio catch (e) {
       _contar(e.segundos);
     } on ErroApp catch (e) {
@@ -112,11 +112,19 @@ class _EntrarTelaState extends ConsumerState<EntrarTela> {
     const muted = TextStyle(fontSize: 14, color: CoresCotaCerta.textoSecundario);
 
     return Scaffold(
-      body: SafeArea(
-        child: Column(
+      // PGX-441: na reautenticação dá para desistir e voltar à tela que pediu.
+      appBar: widget.reautenticar
+          ? AppBar(leading: VoltarOuIr(widget.redirectTo ?? '/perfil'))
+          : null,
+      body: CorpoLimitado(
+        // PGX-440: o rodapé fica embaixo, mas rola junto em tela pequena com fonte grande.
+        child: CustomScrollView(
+          slivers: [
+            SliverFillRemaining(
+              hasScrollBody: false,
+              child: Column(
           children: [
-            Expanded(
-              child: SingleChildScrollView(
+            Padding(
                 padding: const EdgeInsets.fromLTRB(20, 12, 20, 16),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -206,8 +214,8 @@ class _EntrarTelaState extends ConsumerState<EntrarTela> {
                     const _Confianca(Icons.eighteen_up_rating_outlined, 'Só para maiores de 18 anos.'),
                   ],
                 ),
-              ),
             ),
+            const Spacer(),
             Padding(
               padding: const EdgeInsets.fromLTRB(20, 8, 20, 20),
               child: Column(
@@ -241,6 +249,9 @@ class _EntrarTelaState extends ConsumerState<EntrarTela> {
               ),
             ),
           ],
+              ),
+            ),
+          ],
         ),
       ),
     );
@@ -270,7 +281,8 @@ class _Link extends StatelessWidget {
   Widget build(BuildContext context) => TextButton(
         onPressed: aoTocar,
         style: TextButton.styleFrom(
-          padding: const EdgeInsets.symmetric(horizontal: 2),
+          // PGX-433: sem respiro lateral; o espaço já está nos textos ao redor ("privacidade." sem espaço).
+          padding: EdgeInsets.zero,
           minimumSize: const Size(0, 44),
           foregroundColor: CoresCotaCerta.esmeralda,
           textStyle: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700, decoration: TextDecoration.underline),

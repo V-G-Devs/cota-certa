@@ -27,7 +27,8 @@ class MenuBolao extends StatelessWidget {
       key: const Key('menu-bolao'),
       tooltip: 'Gerenciar bolão',
       icon: const Icon(Icons.more_vert),
-      onSelected: (i) => i.acao != null ? i.acao!() : context.go(i.rota!),
+      // push: o voltar do sistema retorna ao painel em vez de fechar o app (PGX-439).
+      onSelected: (i) => i.acao != null ? i.acao!() : context.push(i.rota!),
       itemBuilder: (_) => [for (final i in visiveis) PopupMenuItem(value: i, child: Text(i.rotulo))],
     );
   }
@@ -37,6 +38,20 @@ class MenuBolao extends StatelessWidget {
 List<ItemMenuBolao> itensMenuF04(PainelBolao p) => [
   ItemMenuBolao(rotulo: 'Convite e QR', rota: '/bolao/${p.id}/publicado', visivel: p.organizador),
 ];
+
+/// Itens da F06 (PGX-462): pagamentos, cobrança e chave Pix, que antes só abriam por aviso.
+List<ItemMenuBolao> itensMenuF06(PainelBolao p) {
+  final aberto = p.estado == 'aberto';
+  return [
+    ItemMenuBolao(
+      rotulo: 'Pessoas e pagamentos',
+      rota: '/bolao/${p.id}/pessoas',
+      visivel: p.organizador && p.estado != 'rascunho',
+    ),
+    ItemMenuBolao(rotulo: 'Cobrar no grupo', rota: '/bolao/${p.id}/cobrar', visivel: p.organizador && aberto),
+    ItemMenuBolao(rotulo: 'Trocar chave Pix', rota: '/bolao/${p.id}/chave-pix', visivel: p.organizador && aberto),
+  ];
+}
 
 /// Itens da F05 (D-13.7, rotas D-13.23): só o organizador. [novoCodigo] abre a confirmação.
 List<ItemMenuBolao> itensMenuF05(PainelBolao p, {required VoidCallback novoCodigo}) => [

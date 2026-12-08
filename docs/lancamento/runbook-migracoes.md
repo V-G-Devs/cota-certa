@@ -6,7 +6,7 @@ Entrega de repositório; **ensaio e produção não foram acessados**. Responsá
 passos externos: Gava. Nenhuma evidência de execução remota é presumida.
 
 - `PENDENTE_CAIXA_F17_11`: confirmar número do concurso, horário do sorteio em
-  **31/12/2026** e encerramento das apostas na fonte oficial da CAIXA. Registrar
+  **01/01/2027** (D-18) e encerramento das apostas na fonte oficial da CAIXA. Registrar
   URL pública e data da consulta no checklist F17.11. Os parâmetros do seed são
   obrigatórios; sem confirmação ele falha. **9999 é apenas fixture local**.
 - A migração `0206_seed_virada_2026.sql` já cria a configuração publicada v1.

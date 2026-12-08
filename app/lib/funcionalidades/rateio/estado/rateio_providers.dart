@@ -6,6 +6,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../nucleo/erros.dart';
+import '../../../nucleo/broadcast_bolao.dart';
 import '../../../nucleo/supabase.dart';
 import '../dados/rateio_repositorio.dart';
 import '../dados/repasses_repositorio.dart';
@@ -77,33 +78,11 @@ final anexarComprovanteProvider = Provider<AnexadorComprovante>((ref) {
   };
 });
 
-void _assinarBroadcastRateio(Ref ref, String bolaoId) {
-  SupabaseClient cliente;
-  try {
-    cliente = ref.read(supabaseProvider);
-  } catch (_) {
-    return;
-  }
-  final canal = cliente.channel(
-    'bolao:$bolaoId',
-    opts: const RealtimeChannelConfig(private: true),
-  );
-  canal
-      .onBroadcast(
-        event: 'rateio',
-        callback: (_) => ref.invalidate(rateioProvider(bolaoId)),
-      )
-      .subscribe();
-  ref.onDispose(() {
-    cliente.removeChannel(canal);
-  });
-}
-
 final rateioProvider = FutureProvider.autoDispose.family<RateioBolao, String>((
   ref,
   bolaoId,
 ) {
-  _assinarBroadcastRateio(ref, bolaoId);
+  recarregarComBroadcast(ref, bolaoId, 'rateio');
   return ref.read(rateioRepositorioProvider).ler(bolaoId);
 });
 

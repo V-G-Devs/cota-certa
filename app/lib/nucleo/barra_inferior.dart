@@ -33,6 +33,17 @@ class BarraInferior extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final i = destinos.indexWhere((d) => rotaAtual == d.rota || rotaAtual.startsWith('${d.rota}/'));
+    // PGX-439: fora da aba Bolões, o voltar do Android leva a Bolões em vez de fechar o app.
+    return PopScope(
+      canPop: i <= 0,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) context.go(destinos.first.rota);
+      },
+      child: _barra(context, i),
+    );
+  }
+
+  Widget _barra(BuildContext context, int i) {
     return NavigationBar(
       selectedIndex: i < 0 ? 0 : i,
       backgroundColor: CoresCotaCerta.papel,

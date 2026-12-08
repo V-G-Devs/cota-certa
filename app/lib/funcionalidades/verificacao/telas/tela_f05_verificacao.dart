@@ -209,7 +209,7 @@ class _ResultadoPublico extends StatelessWidget {
           const FaixaAviso('Registro não declarado', tipo: TipoFaixa.erro),
         if (dados.lista['codigo_publico'] case final String codigo)
           Text('Lista $codigo'),
-        Text('${dados.fotosNoPrazo} fotos recebidas antes do sorteio'),
+        Text('${plural(dados.fotosNoPrazo, 'foto recebida', 'fotos recebidas')} antes do sorteio'),
         const Text('Sem telefone, valores nem fotos dos bilhetes.'),
         BlocoRefacaSorteio(dados),
       ],

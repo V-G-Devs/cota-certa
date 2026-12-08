@@ -169,7 +169,7 @@ class _TelaPixAutomaticoState extends ConsumerState<TelaPixAutomatico> {
                               style: const TextStyle(fontWeight: FontWeight.w600),
                             ),
                             const SizedBox(height: 12),
-                            FilledButton(onPressed: () => context.go('/inicio'), child: const Text('Ver meu bilhete')),
+                            FilledButton(onPressed: () => context.go('/bilhetes'), child: const Text('Ver meu bilhete')),
                           ],
                         ),
                       ),

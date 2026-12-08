@@ -80,6 +80,25 @@ void main() {
     expect(find.textContaining('A chave não pode mais ser trocada'), findsOneWidget);
   });
 
+  testWidgets('PGX-471: depois da troca, o formulário some e a tela mostra a chave atual', (t) async {
+    final repo = RepoFalso();
+    await abrirPagamentos(t, rota: '/bolao/b1/chave-pix', repo: repo);
+    await t.pumpAndSettle();
+
+    await t.enterText(find.byKey(const Key('campo_chave')), 'carlos@email.com');
+    await t.enterText(find.byKey(const Key('campo_confirmar_chave')), 'carlos@email.com');
+    await t.enterText(find.byKey(const Key('campo_nome_recebedor')), 'Carlos A. Silva');
+    await t.enterText(find.byKey(const Key('campo_motivo')), 'Troquei de banco');
+    await t.tap(find.text('Confirmar troca de chave'));
+    await t.pumpAndSettle();
+
+    expect(repo.chamadas.where((c) => c.startsWith('alterarRecebedor')).length, 1);
+    expect(find.text('Chave atual: c***@email.com'), findsOneWidget);
+    expect(find.byKey(const Key('campo_chave')), findsNothing);
+    expect(find.text('Confirmar troca de chave'), findsNothing);
+    expect(find.text('Voltar ao painel'), findsOneWidget);
+  });
+
   testWidgets('D05 alterna a lista de pagos sem nova chamada de rede', (t) async {
     final repo = RepoFalso();
     await abrirPagamentos(t, rota: '/bolao/b1/cobrar', repo: repo);

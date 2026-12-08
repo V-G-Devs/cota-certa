@@ -11,6 +11,7 @@ import '../../../nucleo/tema.dart';
 import '../../../nucleo/whatsapp.dart';
 import '../dados/repasses_repositorio.dart';
 import '../estado/rateio_providers.dart';
+import '../../../nucleo/rotulos.dart';
 
 /// Tela G04 — Pagar prêmios (`/bolao/:id/pagar-premios`), exclusiva do organizador.
 class TelaG04PagarPremios extends ConsumerStatefulWidget {
@@ -30,11 +31,12 @@ class _TelaG04PagarPremiosState extends ConsumerState<TelaG04PagarPremios> {
   bool _ocupado = false;
   String? _erro;
 
-  Future<void> _copiar(String texto, String rotulo) async {
+  /// [aviso] completo, com o gênero certo ("Chave Pix copiada.", "Valor copiado.").
+  Future<void> _copiar(String texto, String aviso) async {
     await Clipboard.setData(ClipboardData(text: texto));
     if (!mounted) return;
     ScaffoldMessenger.of(context)
-        .showSnackBar(SnackBar(content: Text('$rotulo copiado.')));
+        .showSnackBar(SnackBar(content: Text(aviso)));
   }
 
   Future<void> _pedirChaveWhatsApp(ItemRepasse item) async {
@@ -92,8 +94,11 @@ class _TelaG04PagarPremiosState extends ConsumerState<TelaG04PagarPremios> {
     final asyncDados = ref.watch(repassesProvider(widget.bolaoId));
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Pagar prêmios')),
-      body: SafeArea(
+      appBar: AppBar(
+        leading: VoltarOuIr('/bolao/${widget.bolaoId}'),
+        title: const Text('Pagar prêmios'),
+      ),
+      body: CorpoLimitado(
         child: asyncDados.when(
           loading: () => const Center(child: CircularProgressIndicator()),
           error: (erro, _) {
@@ -156,7 +161,10 @@ class _TelaG04PagarPremiosState extends ConsumerState<TelaG04PagarPremios> {
                     style: const TextStyle(fontWeight: FontWeight.w700),
                   ),
                   const SizedBox(height: 10),
+                  // PGX-425: trilho neutro; com o menta do tema, 0% parecia barra cheia.
                   LinearProgressIndicator(
+                    backgroundColor: CoresCotaCerta.linha,
+                    color: CoresCotaCerta.esmeralda,
                     value: p.total <= 0
                         ? 0
                         : (p.pagos / p.total).clamp(0.0, 1.0),
@@ -166,11 +174,23 @@ class _TelaG04PagarPremiosState extends ConsumerState<TelaG04PagarPremios> {
             ),
           ),
           const SizedBox(height: 16),
+          // PGX-431: sem o ícone de marcado e com menos padding, "Confirmados" cabe em 360 px.
           SegmentedButton<int>(
-            segments: const [
-              ButtonSegment(value: 0, label: Text('A pagar')),
-              ButtonSegment(value: 1, label: Text('Enviados')),
-              ButtonSegment(value: 2, label: Text('Confirmados')),
+            showSelectedIcon: false,
+            style: const ButtonStyle(
+              padding: WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: 6)),
+              visualDensity: VisualDensity.compact,
+            ),
+            segments: [
+              for (final (valor, rotulo) in const [(0, 'A pagar'), (1, 'Enviados'), (2, 'Confirmados')])
+                ButtonSegment(
+                  value: valor,
+                  // Fonte grande ou tela estreita: encolhe a palavra inteira em vez de quebrá-la.
+                  label: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(rotulo, maxLines: 1, softWrap: false),
+                  ),
+                ),
             ],
             selected: {_aba},
             onSelectionChanged: (sel) => setState(() => _aba = sel.first),
@@ -257,19 +277,19 @@ class _TelaG04PagarPremiosState extends ConsumerState<TelaG04PagarPremios> {
             ],
             const SizedBox(height: 10),
             if (!item.semChave && item.chave != null) ...[
-              Text('Chave (${item.chave!.tipo}): ${item.chave!.valor}'),
+              Text('Chave Pix (${rotuloTipoChave(item.chave!.tipo)}): ${item.chave!.valor}'),
               const SizedBox(height: 8),
               Wrap(
                 spacing: 8,
                 runSpacing: 8,
                 children: [
                   OutlinedButton(
-                    onPressed: () => _copiar(item.chave!.valor, 'Chave Pix'),
+                    onPressed: () => _copiar(item.chave!.valor, 'Chave Pix copiada.'),
                     child: const Text('Copiar chave'),
                   ),
                   OutlinedButton(
                     onPressed: () =>
-                        _copiar(formatarCentavos(item.valorCt), 'Valor'),
+                        _copiar(formatarCentavos(item.valorCt), 'Valor copiado.'),
                     child: const Text('Copiar valor'),
                   ),
                 ],

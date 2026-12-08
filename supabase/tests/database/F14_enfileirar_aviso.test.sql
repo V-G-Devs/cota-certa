@@ -2,7 +2,7 @@
 -- enfileirar_aviso e enfileirar_aviso_membros. Review Focus 1 (deduplicação).
 begin;
 \ir _apoio/F14_cenarios.psql
-select plan(65);
+select plan(66);
 
 -- ===== estrutura =====
 select has_table('public', 'notificacao', 'notificacao existe');
@@ -37,6 +37,8 @@ select is(array(select tipo from public.modelo_aviso
   where (titulo || corpo || link) ~* '\{[a-z_]*(telefone|cpf|chave_pix|email|comprovante)[a-z_]*\}'), '{}'::text[],
   'nenhum modelo leva telefone, CPF, chave Pix, e-mail ou comprovante');
 select is(array(select tipo from public.modelo_aviso where link !~ '^/'), '{}'::text[], 'todo link é caminho interno do app');
+select is(array(select tipo from public.modelo_aviso where (titulo || corpo) ~ 'às \{[a-z_]*_em\}' order by tipo), '{}'::text[],
+  'PGX-433: a data já sai como "dd/MM às HH:mm", então o modelo não põe outro "às" antes');
 
 -- ===== formatar_centavos =====
 select is(interno.formatar_centavos(123456), 'R$ 1.234,56', 'dinheiro');

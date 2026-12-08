@@ -54,7 +54,7 @@ liga() { echo "update public.config_loteria set flags = jsonb_set(flags, '{$1}',
 # Sem o calendário conferido, a fumaça fecha o portão.
 falha 'fumaca_concurso' psql_local -f scripts/lancamento/portao.sql
 # 9999 é EXCLUSIVAMENTE fixture local, nunca uma confirmação da CAIXA.
-psql_local -q -v numero_concurso=9999 -v sorteio_previsto_em=2026-12-31T20:00:00-03:00 \
+psql_local -q -v numero_concurso=9999 -v sorteio_previsto_em=2027-01-01T20:00:00-03:00 \
   -v origem_calendario='TESTE LOCAL F17; NAO OFICIAL' -f supabase/seed_producao.sql >/dev/null
 abre psql_local -f scripts/lancamento/portao.sql
 

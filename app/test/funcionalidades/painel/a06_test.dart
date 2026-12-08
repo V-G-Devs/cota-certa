@@ -1,10 +1,15 @@
 // A06 painel do organizador (Resumo), co-organizador só leitura, vazio, erro e repositório.
+import 'package:cota_certa/funcionalidades/fechamento/dados/devolucoes_repositorio.dart';
+import 'package:cota_certa/funcionalidades/fechamento/dados/modelos.dart';
+import 'package:cota_certa/funcionalidades/fechamento/estado/fechamento_providers.dart';
 import 'package:cota_certa/funcionalidades/painel/dados/painel_repositorio.dart';
 import 'package:cota_certa/funcionalidades/painel/estado/painel_providers.dart';
+import 'package:cota_certa/nucleo/componentes.dart';
 import 'package:cota_certa/nucleo/erros.dart';
 import 'package:cota_certa/nucleo/relogio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
 import 'package:material_ui/material_ui.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -12,6 +17,7 @@ import '../../apoio/app_teste.dart';
 
 Map<String, dynamic> painelJson({
   String papel = 'organizador',
+  String estado = 'aberto',
   int pagas = 0,
   int reservadas = 0,
   int livres = 40,
@@ -23,7 +29,7 @@ Map<String, dynamic> painelJson({
         'id': 'b1',
         'nome': 'Bolão da Firma 2026',
         'cor': 'floresta',
-        'estado': 'aberto',
+        'estado': estado,
         'codigo': 'FIRMA7KQ2',
         'cota_ct': 2500,
         'total_cotas': 40,
@@ -66,7 +72,25 @@ class PainelFalso implements PainelRepositorio {
   }
 }
 
-Future<ProviderContainer> _abrir(WidgetTester t, PainelFalso repo) async {
+class _DevolucoesFalsas implements DevolucoesRepositorio {
+  _DevolucoesFalsas([this.lista = const []]);
+  final List<Devolucao> lista;
+  @override
+  Future<List<Devolucao>> ler(String bolaoId) async => lista;
+  @override
+  Future<void> registrar(String ajusteId, int valorCt, String chave) async {}
+}
+
+Devolucao _devolucao(int devidoCt, int devolvidoCt) => Devolucao(
+  ajusteId: 'a$devidoCt',
+  titularNomeCurto: 'Ana',
+  tipo: 'sobra',
+  valorDevidoCt: devidoCt,
+  valorDevolvidoCt: devolvidoCt,
+  estado: devolvidoCt >= devidoCt ? 'devolvida' : 'pendente',
+);
+
+Future<ProviderContainer> _abrir(WidgetTester t, PainelFalso repo, {List<Devolucao> devolucoes = const []}) async {
   t.view.physicalSize = const Size(1080, 2400);
   t.view.devicePixelRatio = 2.5;
   addTearDown(t.view.reset);
@@ -75,6 +99,7 @@ Future<ProviderContainer> _abrir(WidgetTester t, PainelFalso repo) async {
     overrides: [
       ...overridesDeConta(sessao: sessaoDeTeste(), conta: contaDeTeste()),
       painelRepositorioProvider.overrideWithValue(repo),
+      devolucoesRepositorioProvider.overrideWithValue(_DevolucoesFalsas(devolucoes)),
       agoraProvider.overrideWithValue(() => DateTime.utc(2026, 12, 26, 13)),
     ],
     local: '/bolao/b1',
@@ -100,6 +125,14 @@ void main() {
     expect(find.text('30/12 18:00'), findsWidgets);
     expect(find.text('Enviar convite no WhatsApp'), findsOneWidget);
     expect(find.byKey(const Key('menu-bolao')), findsOneWidget);
+  });
+
+  testWidgets('PGX-459: etapa feita sem data não deixa vírgula dupla no rótulo', (t) async {
+    final json = painelJson();
+    (json['etapas'] as List)[0] = {'chave': 'aberto', 'rotulo': 'Aberto', 'quando': null, 'situacao': 'feita'};
+    await _abrir(t, PainelFalso(json));
+    expect(find.bySemanticsLabel('Aberto, feita'), findsOneWidget);
+    expect(find.bySemanticsLabel(RegExp(', ,')), findsNothing);
   });
 
   testWidgets('A06: com pagamentos, sem o vazio e com o total pago', (t) async {
@@ -137,6 +170,19 @@ void main() {
     expect(find.text('40 livres'), findsOneWidget);
   });
 
+  testWidgets('PGX-472: o erro do painel fica centralizado, sem a faixa esticada até o rodapé', (t) async {
+    await _abrir(t, PainelFalso(ErroApp('sem_conexao', mensagemDoCodigo('sem_conexao'))));
+    final msg = find.text(mensagemDoCodigo('sem_conexao'));
+    expect(msg, findsOneWidget);
+    expect(find.byType(FaixaAviso), findsNothing);
+    expect(find.byType(EstadoErro), findsOneWidget);
+    final alturaTela = t.view.physicalSize.height / t.view.devicePixelRatio;
+    final bloco = find.descendant(of: find.byType(EstadoErro), matching: find.byType(Column)).first;
+    expect(t.getSize(bloco).height, lessThan(alturaTela / 2));
+    expect(t.getCenter(msg).dy, greaterThan(alturaTela * .3));
+    expect(t.getCenter(find.text('Tentar novamente')).dy, greaterThan(t.getCenter(msg).dy));
+  });
+
   testWidgets('A06: recarrega a cada 30 s enquanto aberto', (t) async {
     final repo = PainelFalso(painelJson());
     await _abrir(t, repo);
@@ -144,6 +190,66 @@ void main() {
     await t.pump(const Duration(seconds: 31));
     await t.pumpAndSettle();
     expect(repo.chamadas, greaterThan(antes));
+  });
+
+  testWidgets('A06 registrado: leva às fotos e à lista selada (PGX-449)', (t) async {
+    await _abrir(t, PainelFalso(painelJson(estado: 'registrado', pagas: 10)));
+    expect(find.text('Fotos dos volantes'), findsOneWidget);
+    expect(find.text('Lista de jogos selada'), findsOneWidget);
+  });
+
+  testWidgets('A06 cancelado: faixa de cancelado, atalho para devoluções e sem convite (PGX-451)', (t) async {
+    await _abrir(t, PainelFalso(painelJson(estado: 'cancelado', pagas: 1)));
+    expect(find.text('Bolão cancelado'), findsOneWidget);
+    expect(find.text('Ver devoluções'), findsOneWidget);
+    expect(find.text('Enviar convite no WhatsApp'), findsNothing);
+  });
+
+  testWidgets('A06 menu: Pessoas, Cobrar e Trocar chave Pix; o voltar retorna ao painel (PGX-462, PGX-439)', (t) async {
+    await _abrir(t, PainelFalso(painelJson()));
+    await t.tap(find.byKey(const Key('menu-bolao')));
+    await t.pumpAndSettle();
+    expect(find.text('Pessoas e pagamentos'), findsOneWidget);
+    expect(find.text('Cobrar no grupo'), findsOneWidget);
+    expect(find.text('Trocar chave Pix'), findsOneWidget);
+
+    await t.tap(find.text('Pessoas e pagamentos'));
+    await t.pumpAndSettle();
+    expect(find.text('Resumo'), findsNothing);
+
+    await t.binding.handlePopRoute();
+    await t.pumpAndSettle();
+    expect(find.text('Resumo'), findsOneWidget);
+  });
+
+  testWidgets('PGX-452: cartão Devoluções pendentes com o saldo leva à X15', (t) async {
+    final c = await _abrir(
+      t,
+      PainelFalso(painelJson(estado: 'registrado', pagas: 10)),
+      devolucoes: [_devolucao(600, 0), _devolucao(2500, 2500)],
+    );
+    final cartao = find.text('Devoluções pendentes: R\$ 6,00');
+    await t.scrollUntilVisible(cartao, 200, scrollable: find.byType(Scrollable).first);
+    await t.tap(cartao);
+    await t.pumpAndSettle();
+    expect(rotaAtual(c), '/bolao/b1/devolucoes');
+  });
+
+  testWidgets('PGX-452: sem saldo a devolver, sem cartão', (t) async {
+    await _abrir(t, PainelFalso(painelJson(estado: 'registrado', pagas: 10)), devolucoes: [_devolucao(2500, 2500)]);
+    expect(find.textContaining('Devoluções pendentes'), findsNothing);
+  });
+
+  testWidgets('PGX-453: convite só enquanto o bolão aceita reservas, com plural certo', (t) async {
+    await _abrir(t, PainelFalso(painelJson(estado: 'registrado', pagas: 39, livres: 1)));
+    expect(find.text('Enviar convite no WhatsApp'), findsNothing);
+    expect(find.textContaining('ainda livre'), findsNothing);
+  });
+
+  testWidgets('PGX-453: aberto com 1 cota livre diz "1 cota ainda livre"', (t) async {
+    await _abrir(t, PainelFalso(painelJson(pagas: 39, livres: 1)));
+    await t.scrollUntilVisible(find.text('1 cota ainda livre'), 200, scrollable: find.byType(Scrollable).first);
+    expect(find.text('1 cota ainda livre'), findsOneWidget);
   });
 
   test('repositório: ler_painel com o id e erro P0001 traduzido', () async {
@@ -163,5 +269,27 @@ void main() {
       (_, _) async => throw const PostgrestException(message: 'sem_permissao', code: 'P0001'),
     );
     await expectLater(ruim.painel('b1'), throwsA(isA<ErroApp>().having((e) => e.codigo, 'codigo', 'sem_permissao')));
+  });
+
+  test('PGX-458: conexão reaproveitada que caiu é repetida uma vez antes de dizer "Sem conexão"', () async {
+    var n = 0;
+    final repo = PainelRepositorio((_, _) async {
+      n++;
+      if (n == 1) throw http.ClientException('Connection closed before full header was received');
+      return painelJson();
+    });
+    final p = await repo.painel('b1');
+    expect(n, 2);
+    expect(p.livres, 40);
+
+    final semRede = PainelRepositorio((_, _) async => throw http.ClientException('Failed host lookup'));
+    await expectLater(semRede.painel('b1'), throwsA(isA<ErroApp>().having((e) => e.codigo, 'codigo', 'sem_conexao')));
+  });
+
+  test('PGX-458: erro que não é de rede não vira "Sem conexão"', () async {
+    final repo = PainelRepositorio((_, _) async => {'bolao': 'formato inesperado'});
+    await expectLater(repo.painel('b1'), throwsA(isA<ErroApp>().having((e) => e.codigo, 'codigo', 'erro_inesperado')));
+    final auth = PainelRepositorio((_, _) async => throw const AuthException('JWT expired'));
+    await expectLater(auth.painel('b1'), throwsA(isA<ErroApp>().having((e) => e.codigo, 'codigo', 'erro_inesperado')));
   });
 }

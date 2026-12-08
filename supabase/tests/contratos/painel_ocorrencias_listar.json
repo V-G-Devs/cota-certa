@@ -1,0 +1,16 @@
+{
+  "itens": [
+    {
+      "id": "oc1",
+      "protocolo": "OC-7K2M-Q9TA",
+      "tipo": "denuncia_outro",
+      "origem": "membro",
+      "estado": "recebida",
+      "prioridade": "critica",
+      "bolao_nome": "Grupo da Firma",
+      "responsavel_nome_curto": "Ana",
+      "versao": 2,
+      "criada_em": "2026-12-01T12:00:00Z"
+    }
+  ]
+}

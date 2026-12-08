@@ -29,7 +29,7 @@ trap limpar EXIT
 psql_local() { psql -X -w "$DB" -v ON_ERROR_STOP=1 "$@"; }
 
 # 9999 é EXCLUSIVAMENTE fixture local, nunca uma confirmação da CAIXA.
-psql_local -q -v numero_concurso=9999 -v sorteio_previsto_em=2026-12-31T20:00:00-03:00 \
+psql_local -q -v numero_concurso=9999 -v sorteio_previsto_em=2027-01-01T20:00:00-03:00 \
   -v origem_calendario='TESTE LOCAL F17; NAO OFICIAL' -f supabase/seed_producao.sql >/dev/null
 
 F_ORG=+5569999997761

@@ -74,6 +74,8 @@ class VerificacaoRepositorio {
       return (r.data as Map).cast<String, dynamic>();
     } on FunctionException catch (erro) {
       throw switch (erro.status) {
+        // PGX-433: sem rede o cliente lança FunctionsFetchException, com status 0.
+        0 => ErroApp('sem_conexao', mensagemDoCodigo('sem_conexao')),
         404 => const ErroApp(
           'codigo_nao_encontrado',
           'Código não encontrado. Confira se digitou certo.',

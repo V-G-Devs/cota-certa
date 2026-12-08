@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../nucleo/erros.dart';
 import '../../../nucleo/tema.dart';
 import '../estado/minha_conta.dart';
+import 'texto_documento.dart';
 
 /// Abre o texto vigente de um documento legal ([tipo] = `termos_uso` ou `politica_privacidade`).
 Future<void> mostrarDocumento(BuildContext context, String tipo) => showModalBottomSheet<void>(
@@ -59,7 +60,7 @@ class _FolhaDocumento extends ConsumerWidget {
                 Text('Versão ${doc.versao}',
                     style: const TextStyle(fontSize: 13, color: CoresCotaCerta.textoSecundario)),
                 const SizedBox(height: 16),
-                Text(doc.conteudo, style: const TextStyle(fontSize: 15, height: 1.5)),
+                TextoDocumento(doc.conteudo), // PGX-442
               ],
               const SizedBox(height: 16),
               TextButton(onPressed: () => Navigator.of(context).pop(), child: const Text('Fechar')),

@@ -34,8 +34,8 @@ begin
   end if;
   sorteio := current_setting('lancamento.sorteio')::timestamptz;
   if current_setting('lancamento.sorteio') !~ '(Z|[+-][0-9]{2}:[0-9]{2})$'
-     or (sorteio at time zone 'America/Sao_Paulo')::date <> date '2026-12-31' then
-    raise exception 'seed_calendario_invalido: use 31/12/2026 com fuso explicito';
+     or (sorteio at time zone 'America/Sao_Paulo')::date <> date '2027-01-01' then
+    raise exception 'seed_calendario_invalido: use 01/01/2027 (concurso 3100, D-18) com fuso explicito';
   end if;
   select * into strict alvo from public.concurso
     where modalidade = 'megasena' and nome = 'Mega da Virada 2026';

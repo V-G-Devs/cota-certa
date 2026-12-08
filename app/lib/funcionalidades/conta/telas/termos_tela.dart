@@ -10,6 +10,7 @@ import '../../auth/estado/redirecionamento.dart';
 import '../dados/modelos.dart';
 import '../estado/minha_conta.dart';
 import 'folha_documento.dart';
+import 'texto_documento.dart';
 
 /// X03 Termos, privacidade e 18+ (`/conta/termos`). Primeiro acesso: nome (se vazio), 18+ e
 /// aceite das versões vigentes (L-62). Nova versão para quem já aceitou: "Agora não" (L-63).
@@ -252,7 +253,7 @@ class _CartaoDocumento extends StatelessWidget {
           ),
           if (mostrarTexto) ...[
             const SizedBox(height: 12),
-            Text(doc.conteudo, style: const TextStyle(fontSize: 15, height: 1.5)),
+            TextoDocumento(doc.conteudo), // PGX-442
           ] else
             Align(
               alignment: Alignment.centerLeft,

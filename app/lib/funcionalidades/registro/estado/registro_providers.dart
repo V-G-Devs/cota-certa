@@ -12,6 +12,10 @@ import '../dados/fila_registro_local.dart';
 import '../dados/folha_cache_local.dart';
 import '../dados/modelos.dart';
 import '../dados/registro_repositorio.dart';
+import '../dados/salvar_pdf.dart';
+
+/// Entrega o PDF da folha: download na Web, folha de compartilhamento no celular (PGX-448).
+final salvarPdfProvider = Provider<Future<void> Function(ArquivoFolhaPdf)>((_) => salvarFolhaPdf);
 
 final registroRepositorioProvider = Provider<RegistroRepositorio>((ref) {
   return RegistroRepositorio(

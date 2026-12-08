@@ -1,9 +1,12 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../nucleo/componentes.dart';
 import '../../../nucleo/erros.dart';
 import '../../../nucleo/idempotencia.dart';
 import '../../../nucleo/tema.dart';
+import '../../criar_bolao/estado/criar_bolao_provider.dart';
 import '../estado/pagamentos_providers.dart';
 
 /// Tela mínima "Trocar chave Pix" (`/bolao/:id/chave-pix`, D-13.7, D-13.24).
@@ -94,7 +97,12 @@ class _TelaTrocarChavePixState extends ConsumerState<TelaTrocarChavePix> {
           );
       _chaves.concluir(acao);
       if (!mounted) return;
-      setState(() => _sucessoMascara = res['mascara'] as String?);
+      // PGX-471: troca feita, o formulário sai de cena (um segundo toque trocaria e avisaria todos de novo).
+      for (final c in [_chave, _confirmarChave, _nomeRecebedor, _motivo]) {
+        c.clear();
+      }
+      ref.invalidate(criarBolaoProvider(widget.bolaoId));
+      setState(() => _sucessoMascara = (res['mascara'] as String?) ?? '');
     } on ErroApp catch (e) {
       if (!mounted) return;
       setState(() {
@@ -110,6 +118,9 @@ class _TelaTrocarChavePixState extends ConsumerState<TelaTrocarChavePix> {
 
   @override
   Widget build(BuildContext context) {
+    // PGX-471: a chave em uso aparece no topo (depois da troca, a nova).
+    final atual = ref.watch(criarBolaoProvider(widget.bolaoId)).value?.chavePix;
+    final mascaraAtual = _sucessoMascara ?? atual?.mascara;
     return Scaffold(
       appBar: AppBar(title: const Text('Trocar chave Pix')),
       body: SafeArea(
@@ -118,7 +129,23 @@ class _TelaTrocarChavePixState extends ConsumerState<TelaTrocarChavePix> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              if (_bloqueada)
+              if (mascaraAtual != null && mascaraAtual.isNotEmpty) ...[
+                Text('Chave atual: $mascaraAtual', style: const TextStyle(fontWeight: FontWeight.w600)),
+                if (_sucessoMascara == null && atual != null)
+                  Text(
+                    'Recebedor: ${atual.nomeRecebedor}',
+                    style: const TextStyle(color: CoresCotaCerta.textoSecundario),
+                  ),
+                const SizedBox(height: 16),
+              ],
+              if (_sucessoMascara != null) ...[
+                const FaixaAviso('Chave trocada. Todos os participantes foram avisados.', tipo: TipoFaixa.sucesso),
+                const SizedBox(height: 20),
+                FilledButton(
+                  onPressed: () => context.go('/bolao/${widget.bolaoId}'),
+                  child: const Text('Voltar ao painel'),
+                ),
+              ] else if (_bloqueada)
                 Card(
                   color: CoresCotaCerta.vermelho.withValues(alpha: 0.1),
                   child: const Padding(
@@ -177,13 +204,6 @@ class _TelaTrocarChavePixState extends ConsumerState<TelaTrocarChavePix> {
                 if (_erro != null) ...[
                   const SizedBox(height: 12),
                   Text(_erro!, style: const TextStyle(color: CoresCotaCerta.vermelho)),
-                ],
-                if (_sucessoMascara != null) ...[
-                  const SizedBox(height: 12),
-                  Text(
-                    'Chave atualizada para $_sucessoMascara. Todos os participantes foram avisados.',
-                    style: const TextStyle(color: CoresCotaCerta.esmeralda, fontWeight: FontWeight.w600),
-                  ),
                 ],
                 const SizedBox(height: 20),
                 FilledButton(

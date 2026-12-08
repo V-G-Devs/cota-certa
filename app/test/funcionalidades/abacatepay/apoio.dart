@@ -13,12 +13,17 @@ class AbacatePayFalso implements AbacatePayRepositorio {
   final List<Map<String, Object?>> conectados = [];
   int verificacoes = 0;
   int desconexoes = 0;
+  Object? erroNaConexao;
 
   @override
   Future<bool> noBeta() async => beta;
 
   @override
-  Future<ConexaoAbacatePay?> minhaConexao() async => conexaoAtual;
+  Future<ConexaoAbacatePay?> minhaConexao() async {
+    final e = erroNaConexao;
+    if (e != null) throw e;
+    return conexaoAtual;
+  }
 
   @override
   Future<PixTesteConexao> conectar({required String chave, required String taxaPolitica}) async {

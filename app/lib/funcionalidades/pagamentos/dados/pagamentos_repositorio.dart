@@ -60,6 +60,12 @@ class PagamentosRepositorio {
     }
   }
 
+  /// Reserva ativa e ainda não paga de quem está logado no bolão, ou `null` (PGX-462).
+  Future<String?> minhaReservaPendente(String bolaoId) async {
+    final r = await _chamar('minha_reserva_pendente', {'p_bolao_id': bolaoId});
+    return r is Map ? r['reserva_id'] as String? : null;
+  }
+
   Future<String> informarPagamento(String reservaId) async {
     final r = await _chamar('informar_pagamento', {'p_reserva_id': reservaId});
     return (r as Map)['estado'] as String;

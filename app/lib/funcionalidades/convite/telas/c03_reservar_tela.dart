@@ -266,6 +266,8 @@ class _C03ReservarTelaState extends ConsumerState<C03ReservarTela> {
           ],
           const SizedBox(height: 8),
           CheckboxListTile(
+            // PGX-427: caixa à esquerda, como em 'Li e aceito os combinados'.
+            controlAffinity: ListTileControlAffinity.leading,
             key: const Key('c03-dividida'),
             contentPadding: EdgeInsets.zero,
             value: _dividida,
@@ -283,6 +285,8 @@ class _C03ReservarTelaState extends ConsumerState<C03ReservarTela> {
             const Text('O prêmio vai para o titular.', style: TextStyle(color: CoresCotaCerta.textoSecundario)),
           ],
           CheckboxListTile(
+            // PGX-427: caixa à esquerda, como em 'Li e aceito os combinados'.
+            controlAffinity: ListTileControlAffinity.leading,
             key: const Key('c03-18'),
             contentPadding: EdgeInsets.zero,
             value: _dezoito,
@@ -372,7 +376,11 @@ class _Sucesso extends StatelessWidget {
                   style: const TextStyle(fontFamily: 'ClashDisplay', fontSize: 26, color: CoresCotaCerta.nuvem),
                 ),
                 const SizedBox(height: 4),
-                const Text('reservada — NÃO VÁLIDO ATÉ O PAGAMENTO', style: TextStyle(color: CoresCotaCerta.ouro, fontWeight: FontWeight.w700)),
+                // PGX-433: concorda com o número de cotas.
+                Text(
+                  '${n.length == 1 ? 'reservada' : 'reservadas'} — NÃO VÁLIDO ATÉ O PAGAMENTO',
+                  style: const TextStyle(color: CoresCotaCerta.ouro, fontWeight: FontWeight.w700),
+                ),
                 const SizedBox(height: 8),
                 Text(
                   'Total ${formatarCentavos(reserva.totalCt)} · pague até ${formatarDataHora(reserva.expiraEm)}',

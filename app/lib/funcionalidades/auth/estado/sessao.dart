@@ -25,6 +25,10 @@ class SessaoNotifier extends Notifier<Session?> {
 
 final sessaoProvider = NotifierProvider<SessaoNotifier, Session?>(SessaoNotifier.new);
 
+/// Faz o provider que chamou ser relido quando a conta muda (sair e entrar com outra no mesmo
+/// aparelho). Todo provider com dados da pessoa que não seja `autoDispose` deve chamar (PGX-461).
+String? observarUsuario(Ref ref) => ref.watch(sessaoProvider.select((s) => s?.user.id));
+
 final autenticacaoRepositorioProvider = Provider<AutenticacaoRepositorio>((ref) {
   return AutenticacaoRepositorio(
     ref.watch(authProvider),
@@ -54,3 +58,14 @@ class FluxoLoginNotifier extends Notifier<FluxoLogin?> {
 }
 
 final fluxoLoginProvider = NotifierProvider<FluxoLoginNotifier, FluxoLogin?>(FluxoLoginNotifier.new);
+
+/// PGX-441: quantas reautenticações deram certo desde que o app abriu. Quem mandou a pessoa
+/// reautenticar compara com o valor de antes para saber se pode seguir com o pedido.
+class ReautenticacoesNotifier extends Notifier<int> {
+  @override
+  int build() => 0;
+
+  void registrar() => state++;
+}
+
+final reautenticacoesProvider = NotifierProvider<ReautenticacoesNotifier, int>(ReautenticacoesNotifier.new);

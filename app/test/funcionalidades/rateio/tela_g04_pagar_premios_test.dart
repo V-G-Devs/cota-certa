@@ -163,4 +163,29 @@ void main() {
     expect(repo.chamadasDeclarar.length, 1);
     expect(repo.chamadasDeclarar.first['comprovanteId'], 'arq-repasse-1');
   });
+
+  test('PGX-425: o percentual arredonda (3 de 7 = 43%)', () {
+    final p = ProgressoRepasses.fromJson({'pagos': 3, 'total': 7, 'valor_pago_ct': 0, 'valor_total_ct': 0});
+    expect(p.percentual, 43);
+  });
+
+  testWidgets('PGX-425: o fundo da barra é neutro, diferente do preenchimento', (t) async {
+    await t.pumpWidget(_montar(_RepassesFalso(_fixtureRepasses())));
+    await t.pumpAndSettle();
+    final barra = t.widget<LinearProgressIndicator>(find.byType(LinearProgressIndicator));
+    expect(barra.backgroundColor, CoresCotaCerta.linha);
+    expect(barra.color, CoresCotaCerta.esmeralda);
+  });
+
+  testWidgets('PGX-431: em 360 px a aba "Confirmados" não quebra a palavra', (t) async {
+    t.view.physicalSize = const Size(1080, 2400);
+    t.view.devicePixelRatio = 3;
+    addTearDown(t.view.reset);
+    await t.pumpWidget(_montar(_RepassesFalso(_fixtureRepasses())));
+    await t.pumpAndSettle();
+    for (final rotulo in ['A pagar', 'Enviados', 'Confirmados']) {
+      expect(t.getSize(find.text(rotulo)).height, lessThan(30), reason: '$rotulo não pode quebrar');
+    }
+    expect(t.takeException(), isNull);
+  });
 }

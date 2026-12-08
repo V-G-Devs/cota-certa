@@ -9,6 +9,7 @@ import 'package:cota_certa/funcionalidades/transparencia/dados/transparencia_rep
 import 'package:cota_certa/funcionalidades/transparencia/estado/transparencia_providers.dart';
 import 'package:cota_certa/nucleo/erros.dart';
 import 'package:cota_certa/nucleo/tema.dart';
+import 'package:cota_certa/funcionalidades/auth/estado/sessao.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
@@ -125,7 +126,7 @@ class _RateioFalso extends RateioRepositorio {
 
 Widget _appDeTeste({required List<Override> overrides, required Widget child}) {
   return ProviderScope(
-    overrides: overrides,
+    overrides: [sessaoProvider.overrideWith(() => SessaoFixa(sessaoDeTeste())), ...overrides],
     child: MaterialApp(
       theme: temaCotaCerta(),
       locale: const Locale('pt', 'BR'),

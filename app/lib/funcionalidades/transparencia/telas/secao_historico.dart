@@ -5,6 +5,7 @@ import '../../../dominio/verificacao/encadeamento.dart';
 import '../../../nucleo/componentes.dart';
 import '../../../nucleo/formatacao.dart';
 import '../estado/transparencia_providers.dart';
+import '../../../nucleo/rotulos.dart';
 
 class SecaoHistorico extends ConsumerStatefulWidget {
   const SecaoHistorico(this.bolaoId, {super.key});
@@ -94,7 +95,6 @@ class _EventoHistorico extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final data = DateTime.tryParse(evento['ocorrido_em'] as String? ?? '');
-    final tipo = (evento['tipo'] as String).replaceAll('_', ' ');
     final hash = evento['hash_hex'] as String? ?? '';
     final anterior = evento['hash_anterior_hex'] as String? ?? '';
     final papel = switch (evento['papel_ator']) {
@@ -105,7 +105,7 @@ class _EventoHistorico extends StatelessWidget {
       _ => 'Sistema',
     };
     return ListTile(
-      title: Text('${tipo[0].toUpperCase()}${tipo.substring(1)}'),
+      title: Text(rotuloEvento(evento['tipo'] as String)), // PGX-433: com acento
       subtitle: Text(
         [papel, if (data != null) formatarDataHora(data)].join(' · '),
       ),

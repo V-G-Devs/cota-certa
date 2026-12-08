@@ -32,9 +32,17 @@ class SecaoCaixa extends StatelessWidget {
         if (caixa.isEmpty) const Text('Ainda não há movimentações.'),
         for (final item in totais.entries)
           if (item.value case final int valor)
-            ListTile(
-              title: Text(item.key),
-              trailing: Text(formatarCentavos(valor)),
+            // PGX-456: com fonte grande o valor desce para a linha de baixo, sem espremer o rótulo.
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 8),
+              child: Wrap(
+                alignment: WrapAlignment.spaceBetween,
+                spacing: 12,
+                children: [
+                  Text(item.key),
+                  Text(formatarCentavos(valor), style: const TextStyle(fontWeight: FontWeight.w600)),
+                ],
+              ),
             ),
         if (objetos(caixa['linhas']).isNotEmpty) ...[
           const Divider(),

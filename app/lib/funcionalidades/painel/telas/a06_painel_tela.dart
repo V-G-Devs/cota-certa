@@ -80,6 +80,7 @@ class _A06PainelTelaState extends ConsumerState<A06PainelTela> {
               painel: p,
               itens: [
                 ...itensMenuF04(p),
+                ...itensMenuF06(p),
                 ...itensMenuF05(p, novoCodigo: () => confirmarNovoCodigo(context, ref, p.id)),
               ],
             ),
@@ -92,13 +93,9 @@ class _A06PainelTelaState extends ConsumerState<A06PainelTela> {
                 child: _Resumo(painel: p),
               )
             : painel.hasError
-            ? Padding(
-                padding: const EdgeInsets.all(20),
-                child: FaixaAviso(
-                  painel.error is ErroApp ? (painel.error! as ErroApp).mensagem : mensagemDoCodigo('erro_inesperado'),
-                  tipo: TipoFaixa.erro,
-                  acao: TextButton(onPressed: _recarregar, child: const Text('Tentar novamente')),
-                ),
+            ? EstadoErro(
+                painel.error is ErroApp ? (painel.error! as ErroApp).mensagem : mensagemDoCodigo('erro_inesperado'),
+                aoTentar: _recarregar,
               )
             : const Center(child: CircularProgressIndicator()),
       ),
@@ -114,6 +111,12 @@ class _Resumo extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final p = painel;
     final papel = p.organizador ? 'Você organiza' : 'Você co-organiza';
+    // PGX-452: a X15 precisa de uma entrada fixa enquanto houver saldo a devolver.
+    final verDevolucoes = p.organizador && !const {'rascunho', 'aberto', 'cancelado'}.contains(p.estado);
+    final aDevolverCt = verDevolucoes
+        ? (ref.watch(devolucoesProvider(p.id)).value ?? const [])
+            .fold<int>(0, (soma, d) => soma + (d.saldoCt > 0 ? d.saldoCt : 0))
+        : 0;
     return SingleChildScrollView(
       physics: const AlwaysScrollableScrollPhysics(),
       padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
@@ -194,14 +197,27 @@ class _Resumo extends ConsumerWidget {
             spacing: 8,
             runSpacing: 8,
             children: [
-              _Contagem('${p.pagas} pagas', const Color(0xFFE1F6EC), const Color(0xFF0A5E43)),
-              _Contagem('${p.reservadas} reservadas', const Color(0xFFFCEFC9), const Color(0xFF6B4A00)),
-              _Contagem('${p.livres} livres', const Color(0xFFECE8DF), const Color(0xFF4C5A54)),
+              _Contagem(p.pagas == 1 ? '1 paga' : '${p.pagas} pagas', const Color(0xFFE1F6EC), const Color(0xFF0A5E43)),
+              _Contagem(p.reservadas == 1 ? '1 reservada' : '${p.reservadas} reservadas', const Color(0xFFFCEFC9), const Color(0xFF6B4A00)),
+              _Contagem(p.livres == 1 ? '1 livre' : '${p.livres} livres', const Color(0xFFECE8DF), const Color(0xFF4C5A54)),
             ],
           ),
           if (p.pagas + p.reservadas == 0) ...[
             const SizedBox(height: 10),
             const Text('Nenhuma cota reservada ainda', style: TextStyle(color: CoresCotaCerta.textoSecundario)),
+          ],
+          if (p.estado == 'cancelado') ...[
+            const SizedBox(height: 12),
+            FaixaAviso(
+              'Bolão cancelado',
+              tipo: TipoFaixa.erro,
+              acao: p.organizador
+                  ? TextButton(
+                      onPressed: () => context.push('/bolao/${p.id}/devolucoes'),
+                      child: const Text('Ver devoluções'),
+                    )
+                  : null,
+            ),
           ],
           const SizedBox(height: 12),
           const FaixaAviso('O pagamento vai direto para o organizador. O Cota Certa não recebe nem guarda dinheiro.'),
@@ -244,13 +260,13 @@ class _Resumo extends ConsumerWidget {
                     const SizedBox(height: 8),
                     if (p.organizador) ...[
                       FilledButton(
-                        onPressed: () => context.go('/bolao/${p.id}/conciliacao'),
+                        onPressed: () => context.push('/bolao/${p.id}/conciliacao'),
                         child: const Text('Confirmar pagos'),
                       ),
                       const SizedBox(height: 8),
                     ],
                     OutlinedButton(
-                      onPressed: () => context.go('/bolao/${p.id}/fechamento'),
+                      onPressed: () => context.push('/bolao/${p.id}/fechamento'),
                       child: const Text('Revisar e selar jogos'),
                     ),
                   ],
@@ -258,17 +274,36 @@ class _Resumo extends ConsumerWidget {
               ),
             ),
           ],
-          if (p.estado == 'montado') ...[
+          if (p.estado == 'montado' || p.estado == 'registrado') ...[
             const SizedBox(height: 14),
             Card(
               child: ListTile(
                 title: const Text('Lista de jogos selada'),
                 subtitle: const Text('Veja o código público e avise o grupo'),
                 trailing: const Icon(Icons.chevron_right),
-                onTap: () => context.go('/bolao/${p.id}/selado'),
+                onTap: () => context.push('/bolao/${p.id}/selado'),
               ),
             ),
           ],
+          // PGX-449: depois do registro, a etapa atual é publicar as fotos antes do sorteio.
+          if (p.estado == 'registrado' && p.organizador)
+            Card(
+              child: ListTile(
+                title: const Text('Fotos dos volantes'),
+                subtitle: const Text('Publique as fotos antes do sorteio'),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => context.push('/bolao/${p.id}/fotos/capturar'),
+              ),
+            ),
+          if (aDevolverCt > 0)
+            Card(
+              child: ListTile(
+                title: Text('Devoluções pendentes: ${formatarCentavos(aDevolverCt)}'),
+                subtitle: const Text('Registre cada Pix devolvido'),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => context.push('/bolao/${p.id}/devolucoes'),
+              ),
+            ),
           const SizedBox(height: 16),
           Semantics(
             header: true,
@@ -289,11 +324,12 @@ class _Resumo extends ConsumerWidget {
                   title: Text(pend.titulo),
                   subtitle: pend.detalhe == null ? null : Text(pend.detalhe!),
                   trailing: pend.rota == null ? null : const Icon(Icons.chevron_right),
-                  onTap: pend.rota == null ? null : () => context.go(pend.rota!),
+                  onTap: pend.rota == null ? null : () => context.push(pend.rota!),
                 ),
               ),
           ],
-          if (p.organizador && p.codigo != null) ...[
+          // PGX-453: o convite só faz sentido enquanto o bolão aceita reservas.
+          if (p.organizador && p.codigo != null && p.estado == 'aberto') ...[
             const SizedBox(height: 16),
             FilledButton.icon(
               key: const Key('a06-convite'),
@@ -318,7 +354,7 @@ class _Resumo extends ConsumerWidget {
             ),
             const SizedBox(height: 4),
             Text(
-              '${p.livres} cotas ainda livres',
+              p.livres == 1 ? '1 cota ainda livre' : '${p.livres} cotas ainda livres',
               textAlign: TextAlign.center,
               style: const TextStyle(fontSize: 13, color: CoresCotaCerta.textoSecundario),
             ),
@@ -430,7 +466,8 @@ class _LinhaEtapa extends StatelessWidget {
       _ => 'a seguir',
     };
     return Semantics(
-      label: '${etapa.rotulo}, $quando, $situacao',
+      // PGX-459: sem data, ela sai do rótulo (o leitor lia "Aberto, , feita").
+      label: [etapa.rotulo, quando, situacao].where((p) => p.isNotEmpty).join(', '),
       excludeSemantics: true,
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: 6),

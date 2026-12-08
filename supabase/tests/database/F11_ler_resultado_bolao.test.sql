@@ -2,7 +2,7 @@
 -- resumo §8.3, teria_acertado e registro_nao_declarado).
 begin;
 \ir _apoio/F11_cenarios.psql
-select plan(12);
+select plan(13);
 
 select testes.cenario_bolao('registrado', testes.jogos_casos_8_3(), '{1,2,3,5}') as id \gset b_
 select testes.perfil('estranho') as id \gset est_
@@ -32,6 +32,12 @@ select is(
   (public.ler_resultado_bolao(:'b_id') -> 'contagem' ->> 'jogos_registrados')::int,
   4,
   'contagem.jogos_registrados = 4'
+);
+-- PGX-422: o G02 usa o nome no "Avisar o grupo".
+select is(
+  public.ler_resultado_bolao(:'b_id') ->> 'nome_bolao',
+  (select nome from public.bolao where id = :'b_id'),
+  'devolve o nome do bolão'
 );
 select is(
   (public.ler_resultado_bolao(:'b_id') -> 'contagem' ->> 'jogos_nao_registrados')::int,

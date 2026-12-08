@@ -1,4 +1,5 @@
 // B04: conectar o AbacatePay (beta, F16.10).
+import 'package:cota_certa/nucleo/erros.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -68,5 +69,27 @@ void main() {
       overrides: overridesAbacatePay(AbacatePayFalso(beta: false)),
     );
     expect(rotaAtual(c), isNot(_rota));
+  });
+
+  testWidgets('PGX-443: sem rede ao abrir mostra o erro e Tentar de novo', (t) async {
+    final repo = AbacatePayFalso()..erroNaConexao = ErroApp('sem_conexao', mensagemDoCodigo('sem_conexao'));
+    await abrirAssistente(t, rota: _rota, repo: RepoFalso(), overrides: overridesAbacatePay(repo));
+    expect(find.text(mensagemDoCodigo('sem_conexao')), findsOneWidget);
+    expect(find.byType(CircularProgressIndicator), findsNothing);
+    repo.erroNaConexao = null;
+    await t.tap(find.text('Tentar de novo'));
+    await t.pumpAndSettle();
+    expect(find.byKey(const Key('b04-chave')), findsOneWidget);
+  });
+
+  testWidgets('PGX-446: fonte 1.5 em 360 px, título e selo Beta sem estouro', (t) async {
+    await abrirAssistente(t, rota: _rota, repo: RepoFalso(), overrides: overridesAbacatePay(AbacatePayFalso()));
+    t.platformDispatcher.textScaleFactorTestValue = 1.5;
+    addTearDown(t.platformDispatcher.clearTextScaleFactorTestValue);
+    t.view.physicalSize = const Size(720, 1280);
+    t.view.devicePixelRatio = 2;
+    await t.pumpAndSettle();
+    expect(t.takeException(), isNull);
+    expect(find.text('Beta'), findsOneWidget);
   });
 }

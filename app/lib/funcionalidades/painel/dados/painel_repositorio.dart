@@ -1,4 +1,8 @@
+import 'dart:async';
+import 'dart:developer' as developer;
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:http/http.dart' as http;
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../nucleo/erros.dart';
@@ -126,16 +130,27 @@ class PainelRepositorio {
   PainelRepositorio(this._rpc);
   final RpcBruta _rpc;
 
+  /// PGX-458: antes, qualquer falha virava "Sem conexão". Agora só erro de rede vira; a conexão
+  /// reaproveitada que caiu (comum logo depois de outra tela usar o cliente) é repetida uma vez; e
+  /// o erro original vai para o log.
   Future<PainelBolao> painel(String bolaoId) async {
-    final dynamic r;
-    try {
-      r = await _rpc('ler_painel', {'p_bolao_id': bolaoId});
-    } on PostgrestException catch (e) {
-      throw erroDePostgrest(e);
-    } catch (_) {
-      throw ErroApp('sem_conexao', mensagemDoCodigo('sem_conexao'));
+    for (var tentativa = 1; ; tentativa++) {
+      try {
+        final r = await _rpc('ler_painel', {'p_bolao_id': bolaoId}).timeout(const Duration(seconds: 15));
+        return PainelBolao.deJson(Map<String, dynamic>.from(r as Map));
+      } on PostgrestException catch (e) {
+        throw erroDePostgrest(e);
+      } on ErroApp {
+        rethrow;
+      } catch (e, pilha) {
+        final deRede = e is http.ClientException || e is TimeoutException;
+        developer.log('ler_painel falhou (tentativa $tentativa)', name: 'painel', error: e, stackTrace: pilha);
+        if (deRede && tentativa < 2) continue;
+        throw deRede
+            ? ErroApp('sem_conexao', mensagemDoCodigo('sem_conexao'))
+            : ErroApp('erro_inesperado', mensagemDoCodigo('erro_inesperado'));
+      }
     }
-    return PainelBolao.deJson(Map<String, dynamic>.from(r as Map));
   }
 }
 

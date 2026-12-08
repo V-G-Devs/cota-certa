@@ -121,6 +121,65 @@ void main() {
     expect(estado.first.erro, isNotNull);
   });
 
+  ResultadoEnvio ok() => ResultadoEnvio(
+    bilheteId: 'bil-1',
+    recebidoEm: DateTime.utc(2026, 12, 31, 14, 5),
+    classificacao: 'no_prazo',
+    duplicado: false,
+  );
+
+  test('PGX-450: foto em erro pode ser reenviada à mão', () async {
+    var tentativa = 0;
+    final repo = _RepositorioFalso((_) async {
+      if (++tentativa == 1) throw const ErroApp('erro_inesperado', 'Algo deu errado. Tente de novo.');
+      return ok();
+    });
+    final fila = FilaFotosLocal(ArmazenamentoMemoria());
+    final container = ProviderContainer(
+      overrides: [
+        evidenciasRepositorioProvider.overrideWithValue(repo),
+        filaFotosProvider.overrideWithValue(fila),
+        fotosConexaoProvider.overrideWithValue(const Stream.empty()),
+      ],
+    );
+    addTearDown(container.dispose);
+
+    final notifier = container.read(envioFotosProvider('b1').notifier);
+    await notifier.adicionar(_foto('f4', 'e' * 64));
+    expect(container.read(envioFotosProvider('b1')).single.estado, 'erro');
+
+    await notifier.reenviar('f4');
+    expect(container.read(envioFotosProvider('b1')), isEmpty);
+    expect(await fila.pendentes('b1'), isEmpty);
+  });
+
+  test('PGX-450: foto em erro é reenviada sozinha quando a conexão volta', () async {
+    var tentativa = 0;
+    final repo = _RepositorioFalso((_) async {
+      if (++tentativa == 1) throw const ErroApp('erro_inesperado', 'Algo deu errado. Tente de novo.');
+      return ok();
+    });
+    final conexao = StreamController<bool>.broadcast();
+    addTearDown(conexao.close);
+    final container = ProviderContainer(
+      overrides: [
+        evidenciasRepositorioProvider.overrideWithValue(repo),
+        filaFotosProvider.overrideWithValue(FilaFotosLocal(ArmazenamentoMemoria())),
+        fotosConexaoProvider.overrideWithValue(conexao.stream),
+      ],
+    );
+    addTearDown(container.dispose);
+    final assinatura = container.listen(envioFotosProvider('b1'), (_, _) {});
+    addTearDown(assinatura.close);
+
+    await container.read(envioFotosProvider('b1').notifier).adicionar(_foto('f5', 'f' * 64));
+    expect(container.read(envioFotosProvider('b1')).single.estado, 'erro');
+
+    conexao.add(true);
+    await pumpEventQueue();
+    expect(container.read(envioFotosProvider('b1')), isEmpty);
+  });
+
   test('foto com erro definitivo pode ser descartada da tela e da fila local', () async {
     final repo = _RepositorioFalso(
       (_) => throw const ErroApp('formato_nao_suportado', 'Formato não suportado.'),

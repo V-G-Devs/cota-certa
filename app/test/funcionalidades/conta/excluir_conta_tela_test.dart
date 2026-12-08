@@ -5,6 +5,7 @@ import 'dart:io';
 import 'package:cota_certa/funcionalidades/auth/estado/sessao.dart';
 import 'package:cota_certa/funcionalidades/conta/dados/conta_repositorio.dart';
 import 'package:cota_certa/funcionalidades/conta/estado/minha_conta.dart';
+import 'package:cota_certa/rotas.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -249,5 +250,38 @@ void main() {
     addTearDown(t.view.reset);
     await _abrir(t);
     expect(t.takeException(), isNull);
+  });
+
+  testWidgets('PGX-441: na reautenticação, Voltar volta para Excluir conta com EXCLUIR digitado', (t) async {
+    final banco = _BancoExclusao()
+      ..erros['solicitar_exclusao'] = const PostgrestException(message: 'reautenticacao_necessaria', code: 'P0001');
+    final (c, _, _) = await _abrir(t, banco: banco);
+    await _confirmar(t);
+    await _tocar(t, 'Pedir exclusão');
+    expect(find.text('Confirme seu celular'), findsOneWidget);
+    await t.tap(find.byTooltip('Voltar'));
+    await t.pumpAndSettle();
+    expect(rotaAtual(c), _rota);
+    expect(t.widget<TextField>(find.byKey(const Key('campo-confirmacao'))).controller!.text, 'EXCLUIR');
+    expect(banco.chavesDeExclusao, hasLength(1), reason: 'voltar não pede de novo sozinho');
+  });
+
+  testWidgets('PGX-441: depois de reautenticar, o pedido segue sozinho', (t) async {
+    final banco = _BancoExclusao()
+      ..erros['solicitar_exclusao'] = const PostgrestException(message: 'reautenticacao_necessaria', code: 'P0001');
+    final (c, _, _) = await _abrir(t, banco: banco);
+    await _confirmar(t);
+    await _tocar(t, 'Pedir exclusão');
+    // o código confirmado registra a reautenticação e leva ao redirectTo com go (como a CodigoTela)
+    c.read(reautenticacoesProvider.notifier).registrar();
+    c.read(rotasProvider).go(_rota);
+    await t.pumpAndSettle();
+    expect(banco.chavesDeExclusao, hasLength(2));
+    expect(find.text('PRV-7K2M-9QXA'), findsOneWidget);
+  });
+
+  testWidgets('PGX-441: link direto para a tela não dispara pedido sozinho', (t) async {
+    final (_, banco, _) = await _abrir(t);
+    expect(banco.chavesDeExclusao, isEmpty);
   });
 }

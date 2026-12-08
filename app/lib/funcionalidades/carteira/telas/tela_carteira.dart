@@ -8,6 +8,7 @@ import '../../conta/estado/minha_conta.dart';
 import '../../fechamento/dados/modelos.dart';
 import '../../fechamento/estado/fechamento_providers.dart';
 import '../../inicio/estado/meus_boloes.dart';
+import '../../pagamentos/estado/pagamentos_providers.dart';
 
 class TelaCarteira extends ConsumerWidget {
   const TelaCarteira({super.key});
@@ -68,6 +69,8 @@ class _BolaoNaCarteira extends ConsumerWidget {
       perfilId ?? '',
       somenteTitularNaRpc: bolao.papel == 'participante',
     ).toList(growable: false);
+    // PGX-462: caminho de volta ao Pix de quem reservou e fechou a tela sem pagar.
+    final reservaPendente = ref.watch(minhaReservaPendenteProvider(bolao.bolaoId)).asData?.value;
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(16),
@@ -103,10 +106,25 @@ class _BolaoNaCarteira extends ConsumerWidget {
                   ),
                 ),
             ],
-            TextButton(
-              onPressed: () =>
-                  context.push('/bolao/${bolao.bolaoId}/transparencia'),
-              child: const Text('Ver bolão'),
+            Wrap(
+              spacing: 8,
+              children: [
+                if (reservaPendente != null)
+                  FilledButton(
+                    onPressed: () => context.push('/bolao/${bolao.bolaoId}/pix/$reservaPendente'),
+                    child: const Text('Pagar minha cota'),
+                  ),
+                if (bolao.estado == 'aberto')
+                  OutlinedButton(
+                    onPressed: () => context.push('/bolao/${bolao.bolaoId}/sugerir'),
+                    child: const Text('Sugerir números'),
+                  ),
+                TextButton(
+                  onPressed: () =>
+                      context.push('/bolao/${bolao.bolaoId}/transparencia'),
+                  child: const Text('Ver bolão'),
+                ),
+              ],
             ),
           ],
         ),

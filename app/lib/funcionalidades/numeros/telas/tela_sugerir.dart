@@ -6,6 +6,8 @@ import '../../../nucleo/componentes.dart';
 import '../../../nucleo/erros.dart';
 import '../../../nucleo/formatacao.dart';
 import '../../../nucleo/tema.dart';
+import '../../inicio/estado/meus_boloes.dart';
+import '../../pagamentos/estado/pagamentos_providers.dart';
 import '../dados/numeros_repositorio.dart';
 import '../estado/numeros_providers.dart';
 import 'grade_dezenas.dart';
@@ -139,21 +141,25 @@ class _TelaSugerirState extends ConsumerState<TelaSugerir> {
     if (resumo != null) {
       _sincronizarInicial(resumo);
     }
+    // PGX-466: participante volta para a transparência, como no Início; só quem organiza vai ao painel.
+    final papel = ref
+        .watch(meusBoloesProvider)
+        .value
+        ?.where((b) => b.bolaoId == widget.bolaoId)
+        .firstOrNull
+        ?.papel;
+    final destinoVoltar = papel == 'organizador' || papel == 'coorganizador'
+        ? '/bolao/${widget.bolaoId}'
+        : '/bolao/${widget.bolaoId}/transparencia';
+    final semCotaPaga = resumo != null && resumo.ranking == null && resumo.modo == 'sugestoes' && !resumo.possoSugerir;
+    final reservaPendente = semCotaPaga
+        ? ref.watch(minhaReservaPendenteProvider(widget.bolaoId)).value
+        : null;
 
     return Scaffold(
       appBar: AppBar(
         backgroundColor: CoresCotaCerta.nuvem,
-        leading: IconButton(
-          tooltip: 'Voltar',
-          icon: const Icon(Icons.arrow_back),
-          onPressed: () {
-            if (context.canPop()) {
-              context.pop();
-            } else {
-              context.go('/bolao/${widget.bolaoId}');
-            }
-          },
-        ),
+        leading: VoltarOuIr(destinoVoltar),
         title: const Text('Sugerir números', style: TextStyle(fontSize: 16)),
       ),
       body: SafeArea(
@@ -168,6 +174,9 @@ class _TelaSugerirState extends ConsumerState<TelaSugerir> {
                 onAlternar: _alternar,
                 onSalvar: _salvar,
                 onSurpresinha: _surpresinha,
+                onPagar: reservaPendente == null
+                    ? null
+                    : () => context.push('/bolao/${widget.bolaoId}/pix/$reservaPendente'),
               )
             : estado.hasError
             ? Padding(
@@ -200,6 +209,7 @@ class _Conteudo extends StatelessWidget {
     required this.onAlternar,
     required this.onSalvar,
     required this.onSurpresinha,
+    this.onPagar,
   });
 
   final ResumoSugestoes resumo;
@@ -211,12 +221,15 @@ class _Conteudo extends StatelessWidget {
   final ValueChanged<int> onAlternar;
   final VoidCallback onSalvar;
   final VoidCallback onSurpresinha;
+  final VoidCallback? onPagar;
 
   @override
   Widget build(BuildContext context) {
     final fechado = resumo.ranking != null;
     final modoSemSugestoes = !fechado && resumo.modo != 'sugestoes';
-    final somenteLeitura = fechado || modoSemSugestoes;
+    // PGX-466: sem a cota paga (ou com o prazo vencido) a grade fica bloqueada.
+    final bloqueado = !fechado && !modoSemSugestoes && !resumo.possoSugerir;
+    final somenteLeitura = fechado || modoSemSugestoes || bloqueado;
 
     return SingleChildScrollView(
       padding: const EdgeInsets.fromLTRB(20, 8, 20, 28),
@@ -269,14 +282,18 @@ class _Conteudo extends StatelessWidget {
               ],
             ),
             const SizedBox(height: 12),
-            if (!resumo.possoSugerir) ...[
+            if (bloqueado) ...[
               // posso_sugerir também é falso quando fecha_em passou e o cron ainda não fechou.
-              FaixaAviso(
-                DateTime.now().isBefore(resumo.podeAlterarAte)
-                    ? _msgCotaNaoPaga
-                    : mensagemDoCodigo('sugestoes_encerradas'),
-                tipo: TipoFaixa.alerta,
-              ),
+              if (DateTime.now().isBefore(resumo.podeAlterarAte))
+                FaixaAviso(
+                  _msgCotaNaoPaga,
+                  tipo: TipoFaixa.alerta,
+                  acao: onPagar == null
+                      ? null
+                      : TextButton(onPressed: onPagar, child: const Text('Pagar minha cota')),
+                )
+              else
+                FaixaAviso(mensagemDoCodigo('sugestoes_encerradas'), tipo: TipoFaixa.alerta),
               const SizedBox(height: 12),
             ],
             if (aviso != null) ...[
