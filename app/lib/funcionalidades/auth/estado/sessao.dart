@@ -58,3 +58,14 @@ class FluxoLoginNotifier extends Notifier<FluxoLogin?> {
 }
 
 final fluxoLoginProvider = NotifierProvider<FluxoLoginNotifier, FluxoLogin?>(FluxoLoginNotifier.new);
+
+/// PGX-441: quantas reautenticações deram certo desde que o app abriu. Quem mandou a pessoa
+/// reautenticar compara com o valor de antes para saber se pode seguir com o pedido.
+class ReautenticacoesNotifier extends Notifier<int> {
+  @override
+  int build() => 0;
+
+  void registrar() => state++;
+}
+
+final reautenticacoesProvider = NotifierProvider<ReautenticacoesNotifier, int>(ReautenticacoesNotifier.new);

@@ -22,6 +22,26 @@ final impedimentosExclusaoProvider = FutureProvider.autoDispose<ImpedimentosExcl
   return ref.watch(contaRepositorioProvider).consultarImpedimentos();
 }, retry: (_, _) => null);
 
+/// PGX-441: ação que pediu reautenticação ('pedir' ou 'reemitir'). Fica só na memória: um
+/// link direto para a tela nunca dispara o pedido sozinho; só a volta da reautenticação.
+typedef ExclusaoPendente = ({String acao, int reautenticacoes});
+
+class AcaoExclusaoPendente extends Notifier<ExclusaoPendente?> {
+  @override
+  ExclusaoPendente? build() => null;
+
+  void marcar(String acao, int reautenticacoes) => state = (acao: acao, reautenticacoes: reautenticacoes);
+
+  ExclusaoPendente? consumir() {
+    final p = state;
+    state = null;
+    return p;
+  }
+}
+
+final acaoExclusaoPendenteProvider =
+    NotifierProvider<AcaoExclusaoPendente, ExclusaoPendente?>(AcaoExclusaoPendente.new);
+
 String rotuloEstadoPedido(String estado) => switch (estado) {
       'solicitado' => 'Solicitado',
       'agendado' => 'Agendado',
@@ -51,17 +71,44 @@ class _ExcluirContaTelaState extends ConsumerState<ExcluirContaTela> {
   PedidoExclusao? _feito;
 
   @override
+  void initState() {
+    super.initState();
+    // PGX-441: de volta da reautenticação, o pedido segue sem digitar de novo.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _retomar();
+    });
+    // A CodigoTela volta com go para esta mesma rota e a página é reaproveitada (sem novo
+    // initState): segue assim que a reautenticação é registrada.
+    ref.listenManual(reautenticacoesProvider, (_, _) => _retomar());
+  }
+
+  /// Segue com a ação pendente só se a reautenticação deu certo depois que ela foi marcada.
+  void _retomar() {
+    final p = ref.read(acaoExclusaoPendenteProvider.notifier).consumir();
+    if (p == null || ref.read(sessaoProvider) == null) return;
+    if (ref.read(reautenticacoesProvider) <= p.reautenticacoes) return;
+    switch (p.acao) {
+      case 'pedir':
+        _confirmacao.text = 'EXCLUIR';
+        _pedir();
+      case 'reemitir':
+        _reemitir();
+    }
+  }
+
+  @override
   void dispose() {
     _confirmacao.dispose();
     super.dispose();
   }
 
-  Future<void> _pedir() => _executar(() => ref.read(contaRepositorioProvider).solicitarExclusao(chave: _chave));
+  Future<void> _pedir() =>
+      _executar('pedir', () => ref.read(contaRepositorioProvider).solicitarExclusao(chave: _chave));
 
   /// Recibo perdido (resposta sem recibo ou pedido de outra aba): troca por um novo.
-  Future<void> _reemitir() => _executar(() => ref.read(contaRepositorioProvider).reemitirRecibo());
+  Future<void> _reemitir() => _executar('reemitir', () => ref.read(contaRepositorioProvider).reemitirRecibo());
 
-  Future<void> _executar(Future<PedidoExclusao> Function() chamada) async {
+  Future<void> _executar(String acao, Future<PedidoExclusao> Function() chamada) async {
     if (_enviando) return;
     setState(() {
       _enviando = true;
@@ -74,7 +121,12 @@ class _ExcluirContaTelaState extends ConsumerState<ExcluirContaTela> {
     } on ErroApp catch (e) {
       if (!mounted) return;
       if (e.codigo == 'reautenticacao_necessaria') {
-        context.go('/entrar?reautenticar=1&redirectTo=$_rotaCodificada');
+        // PGX-441: push, para o Voltar (e o voltar do Android) trazer de volta esta tela.
+        ref.read(acaoExclusaoPendenteProvider.notifier).marcar(acao, ref.read(reautenticacoesProvider));
+        setState(() => _enviando = false);
+        await context.push('/entrar?reautenticar=1&redirectTo=$_rotaCodificada');
+        // voltou sem reautenticar: descarta a pendência
+        if (mounted) _retomar();
         return;
       }
       setState(() => _erro = e.mensagem);

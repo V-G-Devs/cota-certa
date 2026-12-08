@@ -75,6 +75,7 @@ class _CodigoTelaState extends ConsumerState<CodigoTela> {
           .read(autenticacaoRepositorioProvider)
           .confirmarCodigo(telefoneE164: fluxo.telefoneE164, codigo: _codigo.text);
       if (sessao != null) ref.read(sessaoProvider.notifier).definir(sessao);
+      if (fluxo.reautenticar) ref.read(reautenticacoesProvider.notifier).registrar();
       MinhaConta? conta;
       if (widget.verificarAceites) {
         try {

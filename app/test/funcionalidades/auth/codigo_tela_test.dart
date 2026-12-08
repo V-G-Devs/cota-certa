@@ -177,4 +177,21 @@ void main() {
     await _abrir(t);
     expect(t.getRect(find.byKey(const Key('campo-codigo'))).width, lessThanOrEqualTo(640));
   });
+
+  testWidgets('PGX-441: reautenticação confirmada fica registrada; login comum não', (t) async {
+    final (c, _) = await _abrir(
+      t,
+      fluxo: const FluxoLogin(telefoneE164: '+5569999990002', redirectTo: '/privacidade/excluir-conta', reautenticar: true),
+    );
+    await t.enterText(find.byKey(const Key('campo-codigo')), '123456');
+    await t.pumpAndSettle();
+    expect(c.read(reautenticacoesProvider), 1);
+  });
+
+  testWidgets('PGX-441: login comum não conta como reautenticação', (t) async {
+    final (c, _) = await _abrir(t);
+    await t.enterText(find.byKey(const Key('campo-codigo')), '123456');
+    await t.pumpAndSettle();
+    expect(c.read(reautenticacoesProvider), 0);
+  });
 }

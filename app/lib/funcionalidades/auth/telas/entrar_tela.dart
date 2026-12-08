@@ -112,6 +112,10 @@ class _EntrarTelaState extends ConsumerState<EntrarTela> {
     const muted = TextStyle(fontSize: 14, color: CoresCotaCerta.textoSecundario);
 
     return Scaffold(
+      // PGX-441: na reautenticação dá para desistir e voltar à tela que pediu.
+      appBar: widget.reautenticar
+          ? AppBar(leading: VoltarOuIr(widget.redirectTo ?? '/perfil'))
+          : null,
       body: CorpoLimitado(
         // PGX-440: o rodapé fica embaixo, mas rola junto em tela pequena com fonte grande.
         child: CustomScrollView(
