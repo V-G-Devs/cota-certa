@@ -150,3 +150,11 @@ Os valores de configuração e as credenciais que o time compartilha passam a te
 A regra da D-11 continua: nenhuma credencial real no código, em `.env` versionado ou em docker-compose. A D-17 substitui só o "onde nasce" da D-11.
 Por quê: compartilhar chaves sem mandar por chat, ter um lugar só para trocar e revogar, e caber no plano Free (5 identidades, 3 ambientes por projeto, 10 syncs).
 Limite aceito: o Free não tem audit log, histórico de versões nem aprovações. O portão de produção continua sendo o revisor do Environment `producao` no GitHub. O Infisical Cloud não é zero-knowledge e não tem região no Brasil. Detalhes e fontes: `docs/pesquisa/infisical-segredos.md`.
+
+## D-18 · Sorteio da Virada 2026 em 01/01/2027 (2026-12-07)
+A CAIXA publicou que o concurso **3100**, a Mega da Virada 2026, é sorteado em **1º/01/2027**. O número foi conferido na API oficial de resultados (`numeroConcursoFinal_0_5`). O horário ainda não saiu. As apostas na CAIXA vão até 31/12 às 22h.
+- Substitui o item 17 da reconciliação ("sorteio em 31/12/2026, nunca 01/01") e ajusta a D-15 só no dia do sorteio.
+- `seed_producao.sql` e `fumaca.sql` exigem o sorteio em 01/01/2027 no fuso de São Paulo e recusam outras datas. O horário continua como parâmetro do seed (`sorteio_previsto_em`, com fuso explícito) até a CAIXA publicar.
+- Os prazos do app em 31/12 ficam como estão: aviso às 12h, alerta à equipe às 15h, limite do registro e encerramento das apostas às 17h.
+- Nada pode supor que o sorteio cai no mesmo dia do encerramento. O lembrete de registro (três dias antes até o dia) passa a contar do limite do registro, e não do dia do sorteio (`1825_lembrete_registro_pelo_limite.sql`). O aviso "Hoje é o dia do sorteio" sai na manhã de 01/01.
+Por quê: com o dado oficial, o seed de produção recusaria o calendário. Manter o encerramento em 31/12 às 17h preserva a folga para o registro na lotérica, que fecha antes das 22h da CAIXA.

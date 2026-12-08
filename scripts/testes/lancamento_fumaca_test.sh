@@ -41,9 +41,14 @@ psql_local -v contexto=restauracao -f scripts/lancamento/fumaca.sql | tee "$tmp/
 grep -q '^FUMACA ESTRUTURAL OK$' "$tmp/saida"
 if grep -q '^FUMACA OK$' "$tmp/saida"; then echo 'FALHA: restauracao imprimiu FUMACA OK'; exit 1; fi
 falha 'seed_calendario_pendente' psql_local -f supabase/seed_producao.sql
+# PGX-407: o concurso 3100 é sorteado em 01/01/2027; 31/12 e outras datas são recusadas.
+for data in 2026-12-31T20:00:00-03:00 2027-01-02T00:30:00-03:00 2027-01-01T20:00:00; do
+  falha seed_calendario_invalido psql_local -v numero_concurso=9999 -v sorteio_previsto_em=$data \
+    -v origem_calendario='TESTE LOCAL F17; NAO OFICIAL' -f supabase/seed_producao.sql
+done
 # 9999 é EXCLUSIVAMENTE fixture local, nunca uma confirmação da CAIXA.
 seed() {
-  psql_local -v numero_concurso=9999 -v sorteio_previsto_em=2026-12-31T20:00:00-03:00 \
+  psql_local -v numero_concurso=9999 -v sorteio_previsto_em=2027-01-01T20:00:00-03:00 \
     -v origem_calendario='TESTE LOCAL F17; NAO OFICIAL' -f supabase/seed_producao.sql
 }
 # A fumaça falha depois do UPDATE; o concurso deve continuar 0 em outra conexão.
@@ -54,7 +59,7 @@ psql_local -c "select cron.alter_job(jobid, active := true) from cron.job where 
 seed
 seed # reaplicação idêntica não duplica nem altera configuração publicada
 falha seed_concurso_ja_configurado psql_local -v numero_concurso=9998 \
-  -v sorteio_previsto_em=2026-12-31T20:00:00-03:00 \
+  -v sorteio_previsto_em=2027-01-01T20:00:00-03:00 \
   -v origem_calendario='TESTE LOCAL F17; NAO OFICIAL' -f supabase/seed_producao.sql
 psql_local -f scripts/lancamento/fumaca.sql | tee "$tmp/saida"
 grep -q '^FUMACA OK$' "$tmp/saida"
@@ -66,7 +71,8 @@ mutacao() {
   falha "$esperado" psql_local -f "$tmp/caso.sql"
 }
 mutacao fumaca_concurso "update public.concurso set numero = 0;"
-mutacao fumaca_concurso "update public.concurso set sorteio_previsto_em = '2027-01-01 00:00:00-03';"
+mutacao fumaca_concurso "update public.concurso set sorteio_previsto_em = '2026-12-31 20:00:00-03';"
+mutacao fumaca_concurso "update public.concurso set sorteio_previsto_em = '2027-01-02 00:00:00-03';"
 mutacao fumaca_prazos "update public.concurso set encerra_apostas_em = '2026-12-31 16:00:00-03';"
 mutacao fumaca_rls 'alter table public.concurso disable row level security;'
 mutacao fumaca_rls 'create table public.f17_sem_rls (id int) partition by range(id);'

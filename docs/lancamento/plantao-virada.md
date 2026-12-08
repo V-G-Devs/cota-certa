@@ -1,6 +1,6 @@
 # F17.10 — Plantão da Virada (30/12 08:00 a 02/01)
 
-Roteiro do plantão da Mega da Virada 2026. O sorteio é em 31/12/2026, à noite.
+Roteiro do plantão da Mega da Virada 2026. O sorteio (concurso 3100) é em 01/01/2027, em horário que a CAIXA ainda vai publicar (D-18). Quando sair, ajuste as janelas de sorteio e resultado abaixo.
 
 Os horários são os da configuração publicada (D-15). Se a configuração mudar, confira
 `politicas_prazo` e atualize esta página antes de 30/12.

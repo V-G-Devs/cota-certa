@@ -150,7 +150,7 @@ F00 → F01 → F02 → **F14.1** (`enfileirar_aviso`) → **F15.1–F15.2** (ta
 **Arquitetura (ajusta o texto acima):**
 15. O selo é calculado **dentro do banco** em `selar_lista` (serializador `interno.canonico_lista_v1` + `digest`), na mesma transação do estado e do evento; um pgTAP obriga o vetor `C028-3EBE`. TS e Dart verificam pelo mesmo vetor. A montagem continua na Edge `processar_lista`, assíncrona via pg_net, com o job `repedir_montagens`.
 16. `montarJogos` retorna `Promise<ListaMontada>`.
-17. O sorteio da Mega da Virada 2026 é em **31/12/2026** (o horário e o número do concurso são confirmados na F17; até lá, 31/12 20:00 e número 0 no seed de desenvolvimento). Nunca 01/01.
+17. ~~O sorteio da Mega da Virada 2026 é em **31/12/2026** (o horário e o número do concurso são confirmados na F17; até lá, 31/12 20:00 e número 0 no seed de desenvolvimento). Nunca 01/01.~~ Substituído pela D-18: o concurso 3100 é sorteado em **01/01/2027**.
 
 **Regras de produto escolhidas pelos planos (valem; o Gava pode revisar):**
 18. Formatos: `equilibrado` = metade do orçamento em jogos de 8 (ou 7, se não couber) e o resto em jogos de 6; `concentrado` = três quartos em um jogo de cada tamanho, do maior até 7, e o resto em jogos de 6. Sobra menor que um jogo não entra.
