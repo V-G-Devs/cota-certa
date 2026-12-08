@@ -351,11 +351,21 @@ class _ConteudoCapturaFotoState extends ConsumerState<_ConteudoCapturaFoto> {
                         child: const Text('Reenviar'),
                       )
                     : item.estado == 'erro'
-                    ? TextButton(
-                        onPressed: () => ref
-                            .read(envioFotosProvider(widget.bolaoId).notifier)
-                            .descartar(item.id),
-                        child: const Text('Descartar'),
+                    ? Wrap(
+                        children: [
+                          TextButton(
+                            onPressed: () => ref
+                                .read(envioFotosProvider(widget.bolaoId).notifier)
+                                .reenviar(item.id),
+                            child: const Text('Reenviar'),
+                          ),
+                          TextButton(
+                            onPressed: () => ref
+                                .read(envioFotosProvider(widget.bolaoId).notifier)
+                                .descartar(item.id),
+                            child: const Text('Descartar'),
+                          ),
+                        ],
                       )
                     : null,
               ),

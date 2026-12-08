@@ -365,6 +365,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Formato não suportado.'), findsOneWidget);
+    expect(find.text('Reenviar'), findsOneWidget, reason: 'PGX-450: item com erro pode ser reenviado');
     await tester.tap(find.text('Descartar'));
     await tester.pumpAndSettle();
 
