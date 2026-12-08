@@ -79,6 +79,33 @@ Widget _montar(_RateioFalso rateioRepo, _RepassesFalso repassesRepo) {
 }
 
 void main() {
+  testWidgets('PGX-416: em 360 px os tipos de chave Pix cabem numa linha cada', (t) async {
+    t.view.physicalSize = const Size(1080, 2400);
+    t.view.devicePixelRatio = 3;
+    addTearDown(t.view.reset);
+    final rateio = _fixtureMeuPremio(
+      meuPremio: {
+        'premio_participante_id': 'pp-1',
+        'valor_ct': 2334,
+        'cotas': 1,
+        'estado': 'a_pagar',
+        'enviado_em': null,
+        'recebido_em': null,
+        'comprovante_id': null,
+        'chave_mascara': null,
+        'atrasado': false,
+        'nao_confirmado_pelo_participante': false,
+      },
+    );
+    await t.pumpWidget(_montar(_RateioFalso(rateio), _RepassesFalso()));
+    await t.pumpAndSettle();
+    for (final rotulo in ['CPF', 'Telefone', 'E-mail', 'Aleatória']) {
+      expect(t.getSize(find.text(rotulo)).height, lessThan(30), reason: '$rotulo não pode quebrar');
+    }
+    await t.tap(find.text('Telefone'));
+    await t.pumpAndSettle();
+  });
+
   testWidgets(
     '(c) G05 atrasado true mostra Premio pendente ha mais de 5 dias e Denunciar',
     (t) async {
