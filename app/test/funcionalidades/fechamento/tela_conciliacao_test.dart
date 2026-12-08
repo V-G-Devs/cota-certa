@@ -175,6 +175,8 @@ void main() {
       expect(repoPag.chamadasConciliar.length, 1);
       expect(repoPag.chamadasConciliar.first.first['decisao'], 'achei_pix');
       expect(repoPag.chamadasConciliar.first.first['pagamento_id'], 'p1');
+      expect(find.text('Pix registrado para devolução. Acompanhe em Devoluções.'), findsOneWidget);
+      expect(find.textContaining('X15'), findsNothing);
     });
 
     testWidgets('co-organizador vê aviso de que só o organizador confirma pagamentos', (t) async {

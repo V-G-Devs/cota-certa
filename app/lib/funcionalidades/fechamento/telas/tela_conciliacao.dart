@@ -110,7 +110,7 @@ class _TelaConciliacaoState extends ConsumerState<TelaConciliacao> {
         setState(() {
           _sucesso = switch (decisao) {
             'confirmar' => 'Pagamento confirmado.',
-            'achei_pix' => 'Pix registrado para devolução em X15.',
+            'achei_pix' => 'Pix registrado para devolução. Acompanhe em Devoluções.',
             _ => 'Marcado como não encontrado.',
           };
         });

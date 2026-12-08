@@ -333,9 +333,11 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(
-      find.text('Mantenha esta aba aberta até enviar. Vale o horário em que a foto chega ao servidor.'),
+      find.text('Mantenha o app aberto até enviar. Vale o horário em que a foto chega ao servidor.'),
       findsOneWidget,
     );
+    expect(find.textContaining('1 jogo', findRichText: true), findsOneWidget);
+    expect(find.textContaining('jogo(s)'), findsNothing);
   });
 
   testWidgets('foto recusada pelo servidor mostra o erro e pode ser descartada', (tester) async {
@@ -424,7 +426,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(
-      find.text('Libere a câmera nas configurações do navegador ou escolha a foto da galeria.'),
+      find.text('Libere a câmera nas configurações do aparelho ou escolha a foto da galeria.'),
       findsOneWidget,
     );
   });
