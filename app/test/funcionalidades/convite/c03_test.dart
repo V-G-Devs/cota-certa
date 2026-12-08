@@ -227,4 +227,11 @@ void main() {
     expect(find.text('Reservar e ver o Pix'), findsNothing);
     expect(find.text('Este bolão não está aceitando reservas.'), findsOneWidget);
   });
+
+  testWidgets('PGX-427: as caixas de marcação ficam todas do mesmo lado', (t) async {
+    await abrirReserva(t, ConviteFalso(resumo: resumoAberto()));
+    double x(String chave) => t.getRect(find.descendant(of: find.byKey(Key(chave)), matching: find.byType(Checkbox), matchRoot: true)).left;
+    expect(x('c03-18'), x('c03-aceite'));
+    if (find.byKey(const Key('c03-dividida')).evaluate().isNotEmpty) expect(x('c03-dividida'), x('c03-aceite'));
+  });
 }

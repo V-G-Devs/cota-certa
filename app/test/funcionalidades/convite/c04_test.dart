@@ -190,4 +190,10 @@ void main() {
     expect(c.read(filaPendenteProvider)?.nome, 'Ana Paula');
     expect(repo.chamadas.where((x) => x.startsWith('entrarFila')), isEmpty);
   });
+
+  testWidgets('PGX-427: as caixas de marcação ficam do mesmo lado', (t) async {
+    await abrir(t, ConviteFalso(resumo: resumoAberto(reservadas: 40)));
+    double x(String chave) => t.getRect(find.descendant(of: find.byKey(Key(chave)), matching: find.byType(Checkbox), matchRoot: true)).left;
+    expect(x('c04-18'), x('c04-aceite'));
+  });
 }

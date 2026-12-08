@@ -196,6 +196,8 @@ class _C04RestritoTelaState extends ConsumerState<C04RestritoTela> {
           decoration: const InputDecoration(labelText: 'Seu nome'),
         ),
         CheckboxListTile(
+          // PGX-427: caixa à esquerda, como em 'Li e aceito os combinados'.
+          controlAffinity: ListTileControlAffinity.leading,
           key: const Key('c04-18'),
           contentPadding: EdgeInsets.zero,
           value: _dezoito,
