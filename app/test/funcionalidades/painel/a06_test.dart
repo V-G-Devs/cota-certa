@@ -4,6 +4,7 @@ import 'package:cota_certa/funcionalidades/fechamento/dados/modelos.dart';
 import 'package:cota_certa/funcionalidades/fechamento/estado/fechamento_providers.dart';
 import 'package:cota_certa/funcionalidades/painel/dados/painel_repositorio.dart';
 import 'package:cota_certa/funcionalidades/painel/estado/painel_providers.dart';
+import 'package:cota_certa/nucleo/componentes.dart';
 import 'package:cota_certa/nucleo/erros.dart';
 import 'package:cota_certa/nucleo/relogio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -167,6 +168,19 @@ void main() {
     await t.tap(find.text('Tentar novamente'));
     await t.pumpAndSettle();
     expect(find.text('40 livres'), findsOneWidget);
+  });
+
+  testWidgets('PGX-472: o erro do painel fica centralizado, sem a faixa esticada até o rodapé', (t) async {
+    await _abrir(t, PainelFalso(ErroApp('sem_conexao', mensagemDoCodigo('sem_conexao'))));
+    final msg = find.text(mensagemDoCodigo('sem_conexao'));
+    expect(msg, findsOneWidget);
+    expect(find.byType(FaixaAviso), findsNothing);
+    expect(find.byType(EstadoErro), findsOneWidget);
+    final alturaTela = t.view.physicalSize.height / t.view.devicePixelRatio;
+    final bloco = find.descendant(of: find.byType(EstadoErro), matching: find.byType(Column)).first;
+    expect(t.getSize(bloco).height, lessThan(alturaTela / 2));
+    expect(t.getCenter(msg).dy, greaterThan(alturaTela * .3));
+    expect(t.getCenter(find.text('Tentar novamente')).dy, greaterThan(t.getCenter(msg).dy));
   });
 
   testWidgets('A06: recarrega a cada 30 s enquanto aberto', (t) async {

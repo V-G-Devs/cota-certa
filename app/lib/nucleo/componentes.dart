@@ -134,3 +134,37 @@ class BotoesLadoALado extends StatelessWidget {
     );
   }
 }
+
+/// PGX-472: estado de erro de tela inteira, centralizado (a [FaixaAviso] como corpo esticava até
+/// o rodapé). Mostra a mensagem, "Tentar novamente" e, se houver, uma saída extra.
+class EstadoErro extends StatelessWidget {
+  const EstadoErro(this.mensagem, {super.key, required this.aoTentar, this.saida});
+  final String mensagem;
+  final VoidCallback aoTentar;
+  final Widget? saida;
+
+  @override
+  Widget build(BuildContext context) => Center(
+    child: SingleChildScrollView(
+      padding: const EdgeInsets.all(24),
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 420),
+        child: Semantics(
+          liveRegion: true,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              const Icon(Icons.cloud_off_outlined, size: 40, color: CoresCotaCerta.textoSecundario),
+              const SizedBox(height: 12),
+              Text(mensagem, textAlign: TextAlign.center, style: const TextStyle(fontSize: 15)),
+              const SizedBox(height: 16),
+              FilledButton(onPressed: aoTentar, child: const Text('Tentar novamente')),
+              if (saida != null) ...[const SizedBox(height: 8), saida!],
+            ],
+          ),
+        ),
+      ),
+    ),
+  );
+}

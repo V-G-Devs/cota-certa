@@ -93,13 +93,9 @@ class _A06PainelTelaState extends ConsumerState<A06PainelTela> {
                 child: _Resumo(painel: p),
               )
             : painel.hasError
-            ? Padding(
-                padding: const EdgeInsets.all(20),
-                child: FaixaAviso(
-                  painel.error is ErroApp ? (painel.error! as ErroApp).mensagem : mensagemDoCodigo('erro_inesperado'),
-                  tipo: TipoFaixa.erro,
-                  acao: TextButton(onPressed: _recarregar, child: const Text('Tentar novamente')),
-                ),
+            ? EstadoErro(
+                painel.error is ErroApp ? (painel.error! as ErroApp).mensagem : mensagemDoCodigo('erro_inesperado'),
+                aoTentar: _recarregar,
               )
             : const Center(child: CircularProgressIndicator()),
       ),

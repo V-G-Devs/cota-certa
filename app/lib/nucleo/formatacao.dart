@@ -54,3 +54,12 @@ int? lerCentavos(String texto) {
 
 /// "1 jogo", "3 jogos" (PGX-455).
 String plural(int n, String singular, String pluralForma) => '$n ${n == 1 ? singular : pluralForma}';
+
+/// `+5569999990002` → `(69) 99999-0002`. Entrada que não é celular brasileiro volta como está.
+/// PGX-472: formatador comum (Perfil, Pedidos e Pessoas).
+String formatarTelefoneBr(String e164) {
+  final d = e164.replaceAll(RegExp(r'\D'), '');
+  final local = d.length == 13 && d.startsWith('55') ? d.substring(2) : d;
+  if (local.length != 11) return e164;
+  return '(${local.substring(0, 2)}) ${local.substring(2, 7)}-${local.substring(7)}';
+}

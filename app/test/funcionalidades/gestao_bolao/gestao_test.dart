@@ -128,7 +128,7 @@ void main() {
     final g = GestaoFalsa(pedidos: [pedidoDani()]);
     await abrir(t, '/bolao/b1/pedidos', gestao: g);
     expect(find.text('Dani Souza'), findsOneWidget);
-    expect(find.textContaining('+5569999990009'), findsOneWidget);
+    expect(find.textContaining('(69) 99999-0009'), findsOneWidget); // PGX-472: com máscara
     expect(find.textContaining('2 cotas'), findsOneWidget);
     await t.tap(find.text('Aprovar'));
     await t.pumpAndSettle();

@@ -10,6 +10,9 @@ abstract final class CoresCotaCerta {
   /// Menta só como fundo ou destaque; nunca texto sobre fundo claro (contraste).
   static const menta = Color(0xFF3DDC97);
   static const ouro = Color(0xFFF5B83D);
+
+  /// Texto sobre fundo ouro claro (contraste AA).
+  static const ouroTexto = Color(0xFF6B4A00);
   static const nuvem = Color(0xFFF4F1EA);
   static const papel = Color(0xFFFFFFFF);
   static const linha = Color(0xFFE2DDD2);

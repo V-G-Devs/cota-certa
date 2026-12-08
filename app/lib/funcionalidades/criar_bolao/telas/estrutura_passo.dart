@@ -163,16 +163,9 @@ class ComRascunho extends ConsumerWidget {
       AsyncData(:final value?) => construir(value),
       AsyncError(:final error) => Scaffold(
           appBar: AppBar(backgroundColor: CoresCotaCerta.nuvem),
-          body: Padding(
-            padding: const EdgeInsets.all(20),
-            child: FaixaAviso(
-              error is ErroApp ? error.mensagem : mensagemDoCodigo('erro_inesperado'),
-              tipo: TipoFaixa.erro,
-              acao: TextButton(
-                onPressed: () => ref.invalidate(criarBolaoProvider(bolaoId)),
-                child: const Text('Tentar novamente'),
-              ),
-            ),
+          body: EstadoErro(
+            error is ErroApp ? error.mensagem : mensagemDoCodigo('erro_inesperado'),
+            aoTentar: () => ref.invalidate(criarBolaoProvider(bolaoId)),
           ),
         ),
       _ => const Scaffold(body: Center(child: CircularProgressIndicator())),

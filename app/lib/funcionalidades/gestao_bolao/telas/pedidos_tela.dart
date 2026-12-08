@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../nucleo/componentes.dart';
 import '../../../nucleo/erros.dart';
+import '../../../nucleo/formatacao.dart';
 import '../../../nucleo/tema.dart';
 import '../../painel/estado/painel_providers.dart';
 import '../dados/gestao_repositorio.dart';
@@ -136,7 +137,7 @@ class _PedidosTelaState extends ConsumerState<PedidosTela> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Text(p.nome, style: const TextStyle(fontWeight: FontWeight.w700)),
-            Text([if (p.telefone != null) p.telefone!, cotas].join(' · ')),
+            Text([if (p.telefone != null) formatarTelefoneBr(p.telefone!), cotas].join(' · ')),
             Row(
               mainAxisAlignment: MainAxisAlignment.end,
               children: [

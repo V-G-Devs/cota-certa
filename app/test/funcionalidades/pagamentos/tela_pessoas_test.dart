@@ -1,5 +1,8 @@
+import 'dart:math';
+
 import 'package:cota_certa/funcionalidades/pagamentos/telas/tela_pessoas.dart';
 import 'package:cota_certa/nucleo/erros.dart';
+import 'package:cota_certa/nucleo/tema.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -170,4 +173,32 @@ void main() {
       expect(repo.ultimoLote, isEmpty);
     });
   }
+
+  testWidgets('PGX-472: celular com máscara, selo Informado legível e desistente sem "Cotas:" vazio', (t) async {
+    final dados = pessoasOrganizador(informados: ['r1']);
+    (dados['pessoas'] as List).add({
+      ...(dados['pessoas'] as List).last as Map<String, dynamic>,
+      'participante_id': 'part_des',
+      'reserva_id': 'r_des',
+      'nome_curto': 'Duda',
+      'cotas': <int>[],
+      'cota_ids': <String>[],
+      'txid': null,
+      'estado_exibicao': 'desistente',
+    });
+    await abrirPagamentos(t, rota: '/bolao/b1/pessoas', repo: RepoFalso(pessoas: dados));
+    await t.pumpAndSettle();
+
+    expect(find.text('(11) 98765-0000'), findsOneWidget);
+    expect(find.textContaining('+5511'), findsNothing);
+
+    final selo = t.widget<Text>(find.text('Informado').last);
+    final fundo = Color.alphaBlend(CoresCotaCerta.ouro.withValues(alpha: .15), CoresCotaCerta.papel);
+    final (a, b) = (selo.style!.color!.computeLuminance(), fundo.computeLuminance());
+    final contraste = (max(a, b) + .05) / (min(a, b) + .05);
+    expect(contraste, greaterThanOrEqualTo(4.5));
+
+    await t.scrollUntilVisible(find.text('Duda'), 200, scrollable: find.byType(Scrollable).first);
+    expect(find.text('Cotas: '), findsNothing);
+  });
 }
