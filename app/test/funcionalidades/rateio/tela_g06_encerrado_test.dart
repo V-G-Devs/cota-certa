@@ -58,8 +58,11 @@ void main() {
     await t.pumpAndSettle();
     expect(find.text('Divisão do prêmio'), findsNothing);
     expect(find.text('Sem prêmio'), findsOneWidget);
-    expect(find.text('04 · 10 · 17 · 29 · 44 · 55'), findsOneWidget);
-    expect(find.text('Código do selo ABCD-1234'), findsOneWidget);
+    for (final d in ['04', '10', '17', '29', '44', '55']) {
+      expect(find.text(d), findsOneWidget);
+    }
+    expect(find.text('Código do selo'), findsOneWidget);
+    expect(find.text('ABCD-1234'), findsOneWidget);
     expect(find.textContaining('480,00'), findsOneWidget);
   });
 
@@ -82,5 +85,24 @@ void main() {
     expect(find.text('Voltar ao início'), findsOneWidget);
     expect(find.text('Repetir este bolão'), findsNothing);
     expect(find.text('Baixar dossiê'), findsNothing);
+  });
+
+  testWidgets('PGX-426: resumo, dezenas e divisão ficam em cartões separados', (t) async {
+    await t.pumpWidget(_montar(premiado: true));
+    await t.pumpAndSettle();
+    Card cartaoDe(String texto) => t.widget<Card>(
+          find.ancestor(of: find.text(texto), matching: find.byType(Card)).first,
+        );
+    final resumo = cartaoDe('Cotas pagas');
+    final dezenas = cartaoDe('Dezenas sorteadas');
+    final divisao = cartaoDe('Divisão do prêmio');
+    expect(identical(resumo, dezenas), isFalse);
+    expect(identical(dezenas, divisao), isFalse);
+    expect(identical(resumo, divisao), isFalse);
+    // valor alinhado à direita, como no G03
+    final nome = t.getRect(find.text('Ana P. · 1 cota'));
+    final valor = t.getRect(find.textContaining('23,34'));
+    expect(valor.top, closeTo(nome.top, 4));
+    expect(valor.right, greaterThan(t.getRect(find.text('Divisão do prêmio')).right));
   });
 }
