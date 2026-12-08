@@ -24,6 +24,7 @@ const _chavePublica = String.fromEnvironment('SUPABASE_ANON_KEY');
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   usePathUrlStrategy();
+  GoRouter.optionURLReflectsImperativeAPIs = true; // PGX-415
   if (_url.isEmpty || _chavePublica.isEmpty) {
     runApp(const MaterialApp(home: TelaSemConfiguracao()));
     return;

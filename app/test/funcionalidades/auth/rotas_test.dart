@@ -1,10 +1,24 @@
 // Integração do redirecionamento com o go_router real (rotasProvider + sessão + conta).
 import 'package:cota_certa/funcionalidades/auth/estado/sessao.dart';
+import 'package:cota_certa/rotas.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../apoio/app_teste.dart';
 
 void main() {
+  testWidgets('PGX-415: push atualiza o endereço do navegador', (t) async {
+    final c = await montarApp(
+      t,
+      overrides: overridesDeConta(sessao: sessaoDeTeste(), conta: contaDeTeste()),
+      local: '/perfil',
+    );
+    await t.pumpAndSettle();
+    final rotas = c.read(rotasProvider);
+    rotas.push('/conta/termos?modo=leitura');
+    await t.pumpAndSettle();
+    expect(rotas.routeInformationProvider.value.uri.toString(), '/conta/termos?modo=leitura');
+  });
+
   testWidgets('sem sessão, rota protegida vai para /entrar com o destino', (t) async {
     final c = await montarApp(t, overrides: overridesDeConta(), local: '/inicio');
     expect(rotaAtual(c), '/entrar?redirectTo=%2Finicio');
