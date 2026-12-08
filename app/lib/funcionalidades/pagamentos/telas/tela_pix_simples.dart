@@ -11,6 +11,7 @@ import '../../../nucleo/relogio.dart';
 import '../../../nucleo/tema.dart';
 import '../dados/modelos.dart';
 import '../estado/pagamentos_providers.dart';
+import 'alerta_troca_chave.dart';
 import 'tela_pix_automatico.dart';
 
 /// Tela D01 — Pague sua cota no modo simples (`/bolao/:id/pix/:reservaId`). No automático (F16.11)
@@ -350,46 +351,14 @@ class _CorpoPixSimplesState extends ConsumerState<_CorpoPixSimples> {
     );
   }
 
-  Widget _blocoAlertaChave(PixCota pix, AvisoChavePendente aviso) {
-    return SingleChildScrollView(
-      padding: const EdgeInsets.all(20),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Text('A chave Pix mudou', style: Theme.of(context).textTheme.headlineSmall),
-          const SizedBox(height: 8),
-          Text('Alterada em ${formatarDataHora(aviso.alteradaEm)}'),
-          const SizedBox(height: 16),
-          Card(
-            child: Padding(
-              padding: const EdgeInsets.all(16),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text('Antes: ${aviso.mascaraAnterior}'),
-                  const SizedBox(height: 6),
-                  Text('Agora: ${aviso.mascaraNova}', style: const TextStyle(fontWeight: FontWeight.w600)),
-                  const SizedBox(height: 10),
-                  Text('Recebedor: ${pix.nomeRecebedor}'),
-                  const SizedBox(height: 6),
-                  const Text(_avisoRecebedor),
-                ],
-              ),
-            ),
-          ),
-          const SizedBox(height: 16),
-          if (_erroAcao != null) ...[
-            Text(_erroAcao!, style: const TextStyle(color: CoresCotaCerta.vermelho)),
-            const SizedBox(height: 8),
-          ],
-          FilledButton(
-            onPressed: _enviando ? null : () => _confirmarAvisoChave(aviso),
-            child: const Text('Está tudo certo'),
-          ),
-        ],
-      ),
-    );
-  }
+  Widget _blocoAlertaChave(PixCota pix, AvisoChavePendente aviso) => AlertaTrocaChave(
+    bolaoId: widget.bolaoId,
+    pix: pix,
+    aviso: aviso,
+    enviando: _enviando,
+    erro: _erroAcao,
+    onTudoCerto: () => _confirmarAvisoChave(aviso),
+  );
 
   Widget _blocoErro({
     required String titulo,
