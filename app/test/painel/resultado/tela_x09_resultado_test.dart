@@ -105,6 +105,23 @@ final _versaoPendente = VersaoResultado(
 );
 
 void main() {
+  testWidgets('PGX-417: em 360 px as dezenas e "Ganhadores" têm largura para os rótulos', (t) async {
+    t.view.physicalSize = const Size(1080, 2400);
+    t.view.devicePixelRatio = 3;
+    addTearDown(t.view.reset);
+    await t.pumpWidget(_montar(_RepositorioFalso(versoes: const [])));
+    await t.pumpAndSettle();
+    await t.tap(find.widgetWithText(FilledButton, 'Propor resultado'));
+    await t.pumpAndSettle();
+
+    for (var i = 1; i <= 6; i++) {
+      final campo = find.ancestor(of: find.text('D$i'), matching: find.byType(TextField));
+      expect(t.getSize(campo).width, greaterThanOrEqualTo(80), reason: 'D$i precisa caber');
+    }
+    final ganhadores = find.ancestor(of: find.text('Ganhadores').first, matching: find.byType(TextField));
+    expect(t.getSize(ganhadores).width, greaterThanOrEqualTo(150));
+  });
+
   testWidgets('passo 1 da confirmacao oculta dezenas propostas e desabilita Continuar com repetida',
       (t) async {
     final repo = _RepositorioFalso(versoes: [_versaoPendente]);
