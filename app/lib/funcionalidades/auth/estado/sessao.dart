@@ -47,7 +47,15 @@ class FluxoLogin {
   final String telefoneE164;
   final String? redirectTo;
   final bool reautenticar;
-  const FluxoLogin({required this.telefoneE164, this.redirectTo, this.reautenticar = false});
+
+  /// Canal do primeiro envio (D-19): WhatsApp com a flag `otp_whatsapp` ligada, senão SMS.
+  final OtpChannel canal;
+  const FluxoLogin({
+    required this.telefoneE164,
+    this.redirectTo,
+    this.reautenticar = false,
+    this.canal = OtpChannel.sms,
+  });
 }
 
 class FluxoLoginNotifier extends Notifier<FluxoLogin?> {

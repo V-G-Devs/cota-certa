@@ -158,3 +158,11 @@ A CAIXA publicou que o concurso **3100**, a Mega da Virada 2026, é sorteado em 
 - Os prazos do app em 31/12 ficam como estão: aviso às 12h, alerta à equipe às 15h, limite do registro e encerramento das apostas às 17h.
 - Nada pode supor que o sorteio cai no mesmo dia do encerramento. O lembrete de registro (três dias antes até o dia) passa a contar do limite do registro, e não do dia do sorteio (`1825_lembrete_registro_pelo_limite.sql`). O aviso "Hoje é o dia do sorteio" sai na manhã de 01/01.
 Por quê: com o dado oficial, o seed de produção recusaria o calendário. Manter o encerramento em 31/12 às 17h preserva a folga para o registro na lotérica, que fecha antes das 22h da CAIXA.
+
+## D-19 · Código de login pelo WhatsApp primeiro, SMS como reserva (2026-12-09)
+O Gava decidiu manter os dois canais. Com a flag `otp_whatsapp` ligada, o primeiro código vai pelo WhatsApp, e a tela do código oferece "Receber por SMS" como reserva. Com a flag desligada, tudo fica como antes: só SMS.
+- A03 manda o código pelo canal da flag e guarda o canal no fluxo de login. Em A04, "Reenviar código" usa o mesmo canal do primeiro envio, e o botão de reserva usa o outro.
+- Não há troca automática para SMS: o captcha vale para um envio só, e o Twilio aceita o envio para um número sem WhatsApp e só falha depois, na entrega.
+- A flag continua desligada até o remetente e o template do WhatsApp estarem aprovados no Twilio e o login ser testado no ensaio, como pede `docs/lancamento/sms-e-login.md`. Ela é o interruptor para voltar ao SMS se o WhatsApp falhar no pico.
+- Resolve a pendência de canal da F17.4 (PGX-245). O orçamento segue para o lançamento, junto com os demais pagamentos.
+Por quê: no Brasil o WhatsApp entrega melhor e o código de autenticação custa menos que o SMS da Twilio (cerca de US$ 0,06 por mensagem). O SMS cobre quem não usa WhatsApp.

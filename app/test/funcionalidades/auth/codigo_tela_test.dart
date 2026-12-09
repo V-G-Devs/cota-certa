@@ -154,6 +154,32 @@ void main() {
     expect(repo.enviados.single.$3, OtpChannel.whatsapp);
   });
 
+  testWidgets('D-19: código enviado pelo WhatsApp oferece "Receber por SMS" como reserva', (t) async {
+    final (_, repo) = await _abrir(
+      t,
+      whatsapp: true,
+      fluxo: const FluxoLogin(telefoneE164: '+5569999990002', canal: OtpChannel.whatsapp),
+    );
+    expect(find.textContaining('pelo WhatsApp', findRichText: true), findsWidgets);
+    expect(find.text('Receber pelo WhatsApp'), findsNothing);
+    await t.tap(find.text('Receber por SMS'));
+    await t.pumpAndSettle();
+    expect(repo.enviados.single.$3, OtpChannel.sms);
+    expect(find.text('Código enviado por SMS.'), findsOneWidget);
+  });
+
+  testWidgets('D-19: "Reenviar código" usa o mesmo canal do primeiro envio', (t) async {
+    final (_, repo) = await _abrir(
+      t,
+      whatsapp: true,
+      fluxo: const FluxoLogin(telefoneE164: '+5569999990002', canal: OtpChannel.whatsapp),
+    );
+    await t.pump(const Duration(seconds: 60));
+    await t.tap(find.text('Reenviar código'));
+    await t.pumpAndSettle();
+    expect(repo.enviados.single.$3, OtpChannel.whatsapp);
+  });
+
   testWidgets('A04: "Trocar número" volta para A03 e limpa o fluxo', (t) async {
     final (c, _) = await _abrir(t);
     await t.tap(find.text('Trocar número'));

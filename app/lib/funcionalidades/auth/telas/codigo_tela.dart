@@ -146,7 +146,11 @@ class _CodigoTelaState extends ConsumerState<CodigoTela> {
           .read(autenticacaoRepositorioProvider)
           .enviarCodigo(telefoneE164: fluxo.telefoneE164, captchaToken: token, canal: canal);
       _contar(_espera);
-      setState(() => _info = canal == OtpChannel.whatsapp ? 'Código enviado pelo WhatsApp.' : 'Código reenviado.');
+      setState(() => _info = canal == fluxo.canal
+          ? 'Código reenviado.'
+          : canal == OtpChannel.whatsapp
+              ? 'Código enviado pelo WhatsApp.'
+              : 'Código enviado por SMS.');
     } on ErroLimiteEnvio catch (e) {
       _contar(e.segundos);
     } on ErroApp catch (e) {
@@ -176,6 +180,7 @@ class _CodigoTelaState extends ConsumerState<CodigoTela> {
       return const Scaffold();
     }
     final whatsapp = ref.watch(recursosLoginProvider).value?.otpWhatsapp ?? false;
+    final reserva = fluxo.canal == OtpChannel.whatsapp ? OtpChannel.sms : OtpChannel.whatsapp;
     final podeReenviar = _restante <= 0 && !_reenviando;
     const muted = TextStyle(fontSize: 15, color: CoresCotaCerta.textoSecundario);
 
@@ -204,7 +209,9 @@ class _CodigoTelaState extends ConsumerState<CodigoTela> {
                       children: [
                         Text.rich(
                           TextSpan(children: [
-                            const TextSpan(text: 'Enviado para '),
+                            TextSpan(
+                              text: fluxo.canal == OtpChannel.whatsapp ? 'Enviado pelo WhatsApp para ' : 'Enviado para ',
+                            ),
                             TextSpan(
                               text: formatarTelefoneBr(fluxo.telefoneE164),
                               style: const TextStyle(fontWeight: FontWeight.w700, color: CoresCotaCerta.tinta),
@@ -279,20 +286,21 @@ class _CodigoTelaState extends ConsumerState<CodigoTela> {
                             style: TextStyle(fontSize: 13, color: CoresCotaCerta.textoSecundario),
                           ),
                           TextButton(
-                            onPressed: podeReenviar ? () => _reenviar(fluxo, OtpChannel.sms) : null,
+                            onPressed: podeReenviar ? () => _reenviar(fluxo, fluxo.canal) : null,
                             child: const Text('Reenviar código'),
                           ),
                         ],
                       ),
                     ),
+                    // D-19: com a flag ligada, o outro canal fica como reserva (SMS quando veio pelo WhatsApp).
                     if (whatsapp) ...[
                       const SizedBox(height: 12),
                       SizedBox(
                         width: double.infinity,
                         child: OutlinedButton.icon(
-                          onPressed: _reenviando ? null : () => _reenviar(fluxo, OtpChannel.whatsapp),
-                          icon: const Icon(Icons.chat_outlined),
-                          label: const Text('Receber pelo WhatsApp'),
+                          onPressed: _reenviando ? null : () => _reenviar(fluxo, reserva),
+                          icon: Icon(reserva == OtpChannel.sms ? Icons.sms_outlined : Icons.chat_outlined),
+                          label: Text(reserva == OtpChannel.sms ? 'Receber por SMS' : 'Receber pelo WhatsApp'),
                           style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(52)),
                         ),
                       ),
