@@ -16,6 +16,7 @@ Future<(ProviderContainer, RepoAuthFalso, CaptchaFalso)> _abrir(
   RepoAuthFalso? repo,
   CaptchaFalso? captcha,
   String local = '/entrar',
+  bool whatsapp = false,
 }) async {
   final r = repo ?? RepoAuthFalso();
   final cap = captcha ?? CaptchaFalso(resolveCom: 'tok');
@@ -24,7 +25,7 @@ Future<(ProviderContainer, RepoAuthFalso, CaptchaFalso)> _abrir(
     overrides: [
       ...overridesDeConta(),
       autenticacaoRepositorioProvider.overrideWithValue(r),
-      contaRepositorioProvider.overrideWithValue(contaRepositorioFalso()),
+      contaRepositorioProvider.overrideWithValue(contaRepositorioFalso(whatsapp: whatsapp)),
     ],
     local: local,
     captcha: cap,
@@ -88,10 +89,22 @@ void main() {
     final fluxo = c.read(fluxoLoginProvider)!;
     expect(fluxo.telefoneE164, '+5569999990002');
     expect(fluxo.redirectTo, '/bolao/abc');
+    expect(fluxo.canal, OtpChannel.sms, reason: 'com a flag desligada o código vai só por SMS');
     // PGX-439: o voltar do Android em Código volta para Entrar em vez de fechar o app.
     await t.binding.handlePopRoute();
     await t.pumpAndSettle();
     expect(rotaAtual(c), '/entrar?redirectTo=%2Fbolao%2Fabc');
+  });
+
+  testWidgets('D-19: com a flag ligada o código vai primeiro pelo WhatsApp', (t) async {
+    final (c, repo, _) = await _abrir(t, whatsapp: true);
+    expect(find.text('Sem senha para lembrar. Vamos mandar um código pelo WhatsApp.'), findsOneWidget);
+    await t.enterText(find.byKey(const Key('campo-celular')), '(69) 99999-0002');
+    await t.pump();
+    await t.tap(find.text('Receber código'));
+    await t.pumpAndSettle();
+    expect(repo.enviados.single, ('+5569999990002', 'tok', OtpChannel.whatsapp));
+    expect(c.read(fluxoLoginProvider)!.canal, OtpChannel.whatsapp);
   });
 
   testWidgets('A03: limite de envio mostra contagem regressiva e bloqueia o botão', (t) async {

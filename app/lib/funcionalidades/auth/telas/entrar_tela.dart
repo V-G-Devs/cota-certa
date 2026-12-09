@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:supabase_flutter/supabase_flutter.dart' show OtpChannel;
 
 import '../../../nucleo/componentes.dart';
 import '../../../nucleo/erros.dart';
@@ -83,10 +84,19 @@ class _EntrarTelaState extends ConsumerState<EntrarTela> {
       _enviando = true;
       _erro = null;
     });
+    // D-19: WhatsApp primeiro quando a flag está ligada; o SMS fica como reserva na tela do código.
+    final canal = (ref.read(recursosLoginProvider).value?.otpWhatsapp ?? false) ? OtpChannel.whatsapp : OtpChannel.sms;
     try {
-      await ref.read(autenticacaoRepositorioProvider).enviarCodigo(telefoneE164: tel, captchaToken: token);
+      await ref
+          .read(autenticacaoRepositorioProvider)
+          .enviarCodigo(telefoneE164: tel, captchaToken: token, canal: canal);
       ref.read(fluxoLoginProvider.notifier).iniciar(
-            FluxoLogin(telefoneE164: tel, redirectTo: widget.redirectTo, reautenticar: widget.reautenticar),
+            FluxoLogin(
+              telefoneE164: tel,
+              redirectTo: widget.redirectTo,
+              reautenticar: widget.reautenticar,
+              canal: canal,
+            ),
           );
       if (mounted) context.push('/entrar/codigo');
     } on ErroLimiteEnvio catch (e) {
@@ -143,7 +153,7 @@ class _EntrarTelaState extends ConsumerState<EntrarTela> {
                       widget.reautenticar
                           ? 'Para pedir a exclusão, confirme que o celular é seu com um código novo.'
                           : whatsapp
-                              ? 'Sem senha para lembrar. Vamos mandar um código por SMS ou WhatsApp.'
+                              ? 'Sem senha para lembrar. Vamos mandar um código pelo WhatsApp.'
                               : 'Sem senha para lembrar. Vamos mandar um código por SMS.',
                       style: muted.copyWith(fontSize: 16),
                     ),

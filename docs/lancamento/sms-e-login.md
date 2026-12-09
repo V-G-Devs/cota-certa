@@ -19,8 +19,9 @@ entrega, latência, quantidade de reenvios, custo por login concluído e suporte
 fallback. Não reutilizar estimativas antigas como preço confirmado.
 Fórmula: custo mensal = tentativas × custo por tentativa + custos fixos + taxas;
 custo efetivo por login = custo mensal / logins concluídos.
-WhatsApp só vira padrão se **mais barato e suportado**, com SMS de reserva;
-senão SMS. Não ligar `otp_whatsapp` antes da decisão e validação do fluxo.
+**Decidido (D-19, 09/12):** WhatsApp primeiro, SMS de reserva em A04. O app já
+segue a flag; não ligar `otp_whatsapp` antes de o remetente e o template do
+WhatsApp estarem aprovados no Twilio e o login ser validado no ensaio.
 
 Fontes para Gava cotar: [SMS Brasil](https://www.twilio.com/en-us/sms/pricing/br),
 [Verify](https://www.twilio.com/en-us/verify/pricing),
