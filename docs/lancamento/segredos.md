@@ -31,7 +31,7 @@ fazem parte do inventário de configuração, embora não sejam confidenciais.
 | `TAREFAS_TOKEN` | Infisical → Edge | `enviar_push_pendente` (prioridade sobre `TOKEN_TAREFAS`) | Mesmo valor de `TOKEN_TAREFAS` e Vault `token_tarefas`; atualizar juntos |
 | `CARIMBO_TEMPO_URL` | Infisical → Edge | `carimbar_historico` | Sync; validar carimbo real do provedor |
 | `CARIMBO_TEMPO_NOME` | Infisical → Edge | `carimbar_historico` (default existente) | Sync com a identidade do provedor |
-| `CARIMBO_TEMPO_CREDENCIAL` | Infisical → Edge | `carimbar_historico` | Revogar no provedor após validar nova credencial via Sync |
+| `CARIMBO_TEMPO_CREDENCIAL` (opcional: só se o emissor exigir; a DigiCert não exige, e o `verificar_segredos.sh` não cobra) | Infisical → Edge | `carimbar_historico` | Revogar no provedor após validar nova credencial via Sync |
 | `CARIMBO_TEMPO_RAIZ_PEM` | Infisical → Edge | `carimbar_historico`, raízes de confiança | Sync coordenado com cadeia do provedor |
 | `RESULTADO_URL_CAIXA` | Infisical → Edge | `buscar_resultado` | Sync e validar resposta da fonte oficial |
 | `RESULTADO_URL_COMUNITARIA` | Infisical → Edge | `buscar_resultado` | Sync e validar segunda fonte |

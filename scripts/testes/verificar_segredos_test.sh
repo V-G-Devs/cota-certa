@@ -47,9 +47,14 @@ verificar() {
   else printf 'OK %s\n' "$CENARIO"; fi
 }
 CENARIO=vazio verificar 1 'FALTA URL_WEBHOOK_COTA' projeto-teste
+# CARIMBO_TEMPO_CREDENCIAL é opcional: só existe quando o emissor do carimbo exige (a DigiCert não exige),
+# e o Secret Sync do Infisical não cria secret com valor vazio.
+OPCIONAIS=' CARIMBO_TEMPO_CREDENCIAL '
 for nome in $EDGE_NOMES $VAULT_NOMES; do
+  [[ "$OPCIONAIS" == *" $nome "* ]] && continue
   CENARIO="sem_$nome" verificar 1 "FALTA $nome" projeto-teste
 done
+CENARIO=sem_CARIMBO_TEMPO_CREDENCIAL verificar 0 'SEGREDOS OK' projeto-teste
 CENARIO=cli verificar 1 'FALHA consulta Edge' projeto-teste
 CENARIO=json verificar 1 'FALHA resposta Edge' projeto-teste
 CENARIO=banco verificar 1 'FALHA consulta Vault' projeto-teste
