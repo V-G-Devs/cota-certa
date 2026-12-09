@@ -228,3 +228,18 @@ Deno.test("cadeia: com raiz configurada só aceita TSA emitido por ela", async (
 Deno.test("token real de TSA público tem assinatura válida pelo certificado embutido", async () => {
   assertEquals(await verificarAssinaturaTsa(respostaFixture, []), true);
 });
+
+// Token real da DigiCert (timestamp.digicert.com, 09/12/2026). Ele traz a "Trusted Root G4" em versão
+// cruzada, emitida pela "Assured ID Root CA"; a raiz confiável configurada é a G4 autoassinada.
+const respostaDigicert = Deno.readFileSync(
+  new URL("./fixtures/resposta_digicert.tsr", import.meta.url),
+);
+const raizDigicertG4 = lerRaizesPem(
+  Deno.readTextFileSync(new URL("./fixtures/raiz_digicert_g4.pem", import.meta.url)),
+);
+
+Deno.test("cadeia DigiCert: aceita só com a G4 autoassinada, apesar da G4 cruzada no token", async () => {
+  assertEquals(await verificarAssinaturaTsa(respostaDigicert, raizDigicertG4), true);
+  assertEquals(await verificarAssinaturaTsa(respostaDigicert, outraRaiz), false);
+  assertEquals(await verificarAssinaturaTsa(respostaDigicert, raizTeste), false);
+});

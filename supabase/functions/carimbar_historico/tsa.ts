@@ -130,10 +130,22 @@ export function lerRaizesPem(pem: string): pkijs.Certificate[] {
   });
 }
 
+function derHex(schema: { toSchema(): asn1js.AsnType }): string {
+  return bytesParaHex(new Uint8Array(schema.toSchema().toBER(false)));
+}
+
+/** Mesmo titular e mesma chave pública: a raiz autoassinada e a versão cruzada dela são a mesma entidade. */
+function mesmaEntidade(a: pkijs.Certificate, b: pkijs.Certificate): boolean {
+  return derHex(a.subject) === derHex(b.subject) &&
+    derHex(a.subjectPublicKeyInfo) === derHex(b.subjectPublicKeyInfo);
+}
+
 /**
  * Confere a assinatura CMS do token: o messageDigest dos atributos assinados bate com o TSTInfo e a
  * assinatura confere com o certificado do TSA que veio no token (certReq = true). Com `raizes`,
- * exige também a cadeia até uma delas. O pkijs só verifica TSTInfo junto com os dados originais
+ * exige também a cadeia até uma delas. Certificados do token que são uma raiz confiável (cópia ou
+ * versão cruzada, como a "Trusted Root G4" da DigiCert emitida pela "Assured ID Root CA") saem antes,
+ * para a cadeia terminar na raiz configurada e não subir para uma raiz que não confiamos. O pkijs só verifica TSTInfo junto com os dados originais
  * (que não temos: ancoramos um hash), então a verificação é feita como conteúdo `id-data`; o
  * imprint e o nonce são conferidos à parte, em `carimbarItem`.
  */
@@ -150,6 +162,11 @@ export async function verificarAssinaturaTsa(
     const sd = new pkijs.SignedData({ schema: ci.content });
     if (sd.signerInfos.length !== 1) return false;
     sd.encapContentInfo.eContentType = "1.2.840.113549.1.7.1";
+    if (raizes.length > 0 && sd.certificates) {
+      sd.certificates = sd.certificates.filter((c) =>
+        !(c instanceof pkijs.Certificate && raizes.some((r) => mesmaEntidade(c, r)))
+      );
+    }
     const r = await sd.verify({
       signer: 0,
       checkChain: raizes.length > 0,
