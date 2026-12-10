@@ -17,10 +17,11 @@ cmp hospedagem/_routes.json "$temporario/web/_routes.json"
 cmp "$temporario/web/og/convite-padrao.png" "$temporario/web/og/verificacao.png"
 [[ ! -e "$temporario/painel/functions" && ! -e "$temporario/painel/_routes.json" ]]
 [[ ! -e "$temporario/web/functions/_pagina_test.ts" ]]
-for arquivo in _metatags.ts _pagina.ts _seguranca.ts 'b/[codigo].ts' 'v/[codigo].ts'; do
+[[ ! -e "$temporario/borda/functions/_proxy_caixa_test.ts" ]]
+for arquivo in _metatags.ts _pagina.ts _seguranca.ts _proxy_caixa.ts 'b/[codigo].ts' 'v/[codigo].ts' 'api/caixa/[concurso].ts'; do
   cmp "hospedagem/functions/$arquivo" "$temporario/borda/functions/$arquivo"
 done
-[[ $(find "$temporario/borda/functions" -type f | wc -l) -eq 5 ]]
+[[ $(find "$temporario/borda/functions" -type f | wc -l) -eq 7 ]]
 touch "$temporario/web/404.html"
 if bash scripts/lancamento/preparar_hospedagem.sh "$temporario/web" "$temporario/painel" >/dev/null 2>&1; then
   echo 'FALHA: 404.html desativa fallback SPA' >&2
@@ -43,7 +44,7 @@ regras = [l.split() for l in Path('hospedagem/_redirects').read_text().splitline
 for asset in ('/flutter_bootstrap.js', '/main.dart.js', '/og/convite-padrao.png', '/assets/FontManifest.json', '/push_sw.js'):
     assert not any(fnmatch(asset, r[0]) for r in regras), f'proxy intercepta asset: {asset}'
 assert any(fnmatch('/bolao/abc/pessoas', r[0]) and r[1:] == ['/index.html', '200'] for r in regras)
-assert json.loads(Path('hospedagem/_routes.json').read_text()) == {'version': 1, 'include': ['/b/*', '/v/*'], 'exclude': []}
+assert json.loads(Path('hospedagem/_routes.json').read_text()) == {'version': 1, 'include': ['/b/*', '/v/*', '/api/caixa/*'], 'exclude': []}
 for ambiente in ('ensaio', 'producao'):
     texto = Path(f'.github/workflows/deploy-{ambiente}.yml').read_text()
     preparar = texto.index('bash scripts/lancamento/preparar_hospedagem.sh')

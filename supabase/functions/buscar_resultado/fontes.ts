@@ -178,11 +178,12 @@ export async function buscarFonte(
   url: string,
   timeoutMs = 8000,
   fetchFn: typeof fetch = fetch,
+  cabecalhos: Record<string, string> = {},
 ): Promise<unknown | null> {
   if (!url) return null;
   try {
     const resp = await fetchFn(url, {
-      headers: { Accept: "application/json" },
+      headers: { ...cabecalhos, Accept: "application/json" },
       signal: AbortSignal.timeout(timeoutMs),
     });
     if (!resp.ok) return null;

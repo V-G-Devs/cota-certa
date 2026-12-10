@@ -20,6 +20,8 @@ export type ArgsPropor = {
 
 export type DepsBuscar = {
   tokenTarefas: string;
+  /** Enviada só na chamada da CAIXA (proxy da borda, PGX-477); nunca à fonte comunitária. */
+  chaveProxyCaixa?: string;
   urlCaixa: string;
   urlComunitaria: string;
   fetchFn?: typeof fetch;
@@ -89,7 +91,12 @@ export function criarHandler(deps: DepsBuscar): (req: Request) => Promise<Respon
       const urlR = preencherUrl(deps.urlComunitaria, corpo.concurso_numero);
 
       const [jsonCaixa, jsonComunitaria] = await Promise.all([
-        buscarFonte(urlC, timeoutMs, fetchFn),
+        buscarFonte(
+          urlC,
+          timeoutMs,
+          fetchFn,
+          deps.chaveProxyCaixa ? { "x-cota-chave-proxy": deps.chaveProxyCaixa } : {},
+        ),
         buscarFonte(urlR, timeoutMs, fetchFn),
       ]);
 
@@ -141,6 +148,7 @@ if (import.meta.main) {
   Deno.serve(
     criarHandler({
       tokenTarefas,
+      chaveProxyCaixa: Deno.env.get("CHAVE_PROXY_CAIXA") ?? "",
       urlCaixa,
       urlComunitaria,
       propor: (args) =>
