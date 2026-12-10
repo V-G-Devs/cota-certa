@@ -37,7 +37,7 @@ async function buscarPrevia(ctx: Contexto, tipo: "b" | "v", buscar: Buscar) {
         new Request(alvo, {
           headers,
           signal: controller.signal,
-          redirect: "error",
+          redirect: "manual",
         }),
       );
       if (!resposta.ok || !resposta.body) {
