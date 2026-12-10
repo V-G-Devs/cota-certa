@@ -60,6 +60,7 @@ Ainda não rodou no ensaio nem na produção.
 | 9 | Restauração (F17.9): `restaurar_local.sh` com `RESTAURACAO OK` sobre um dump de produção de até 24 h | — | Gava | antes de 22/12 | pendente | |
 | 10 | Ensaio (F17.10): todas as caixas de `ensaio-geral.md` marcadas e o canário de 28/12 selado e cancelado com devolução | D-13.3 | Gava | 28/12/2026 | pendente | |
 | 11 | Sem resposta do advogado até o lançamento: X03, X04 e X20 saem como regra provisória | D-14.5 | Gava | antes do lançamento | pendente | |
+| 12 | Links do WhatsApp abrem o app: `cotacerta.app` serve `/.well-known/assetlinks.json` (pacote `app.cotacerta` + SHA-256 da chave de assinatura da Play) e `/.well-known/apple-app-site-association` (`<TeamID>.app.cotacerta`). Conferir tocando um link `/b/` no Android e no iPhone | PGX-408; `docs/MANUAL-DO-DESENVOLVEDOR.md` | Gava | depois da Play Console e da conta Apple | pendente | Sem os arquivos, o link abre no navegador, não no app |
 
 ## Antes de abrir o portão na produção
 
