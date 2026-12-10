@@ -30,6 +30,8 @@ psql_fake() {
       [[ "$CENARIO" == "sem_$nome" ]] || echo "$nome"
     done
     [[ "$CENARIO" != dev_ensaio ]] || echo ambiente
+  elif [[ "$*" == *"current_setting('app.url_publica', true)"* ]]; then
+    case "$CENARIO" in sem_url_publica) echo;; url_http) echo http://ensaio.test;; *) echo https://ensaio.test;; esac
   elif [[ "$*" == *'from cron.job'* ]]; then
     case "$CENARIO" in cron) echo 1;; contagem) echo inesperado;; *) echo 0;; esac
   else return 93; fi
@@ -60,6 +62,9 @@ CENARIO=json verificar 1 'FALHA resposta Edge' projeto-teste
 CENARIO=banco verificar 1 'FALHA consulta Vault' projeto-teste
 CENARIO=cron verificar 1 'FALHA cron.job' projeto-teste
 CENARIO=contagem verificar 1 'FALHA resposta cron.job' projeto-teste
+# A cobranca no grupo monta o link com app.url_publica (0610); sem ela o ensaio apontaria para cotacerta.app.
+CENARIO=sem_url_publica verificar 1 'FALTA app.url_publica' projeto-teste
+CENARIO=url_http verificar 1 'FALTA app.url_publica' projeto-teste
 CENARIO=ok verificar 0 'SEGREDOS OK' projeto-teste
 # F16 (revisão E1): chave de sandbox do AbacatePay só no ensaio (Vault com marcador `ambiente`).
 CENARIO=dev_producao verificar 1 'FALHA ABACATEPAY_PERMITE_DEV fora do ensaio' projeto-teste

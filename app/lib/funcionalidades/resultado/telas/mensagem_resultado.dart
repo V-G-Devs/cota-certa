@@ -1,3 +1,4 @@
+import '../../convite/textos_convite.dart' show urlPublica;
 import '../dados/resultado_repositorio.dart';
 
 /// Formata as contagens em "1 sena · 1 quina · 3 quadras".
@@ -25,7 +26,7 @@ String resumoResultadoTexto(ResultadoBolao r) {
 }
 
 /// Mensagem pronta para o grupo no WhatsApp a partir de G02.
-String mensagemResultado(ResultadoBolao r, String nomeBolao, {String? bolaoId}) {
+String mensagemResultado(ResultadoBolao r, String nomeBolao, {String? bolaoId, String base = urlPublica}) {
   final dezenas = r.resultado?.dezenas
           .map((d) => d.toString().padLeft(2, '0'))
           .join(' ') ??
@@ -35,7 +36,7 @@ String mensagemResultado(ResultadoBolao r, String nomeBolao, {String? bolaoId}) 
       ? ' (Provisório · aguardando confirmação)'
       : '';
   final link = bolaoId != null && bolaoId.isNotEmpty
-      ? ' Veja todos os detalhes no app: https://cotacerta.app/bolao/$bolaoId/resultado'
+      ? ' Veja todos os detalhes no app: $base/bolao/$bolaoId/resultado'
       : '';
   return 'Saiu o resultado do $nomeBolao$sufixoProvisorio! '
       'Dezenas: $dezenas. $resumo.$link';

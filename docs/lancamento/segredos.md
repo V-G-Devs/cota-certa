@@ -70,6 +70,20 @@ aceitam simultaneamente duas versões. Validar retomada dos jobs após atualizar
 as duas pontas. Não substituir chaves de cifra às cegas: isso torna dados antigos
 ilegíveis. O verificador lê apenas `vault.secrets.name`, nunca valores decifrados.
 
+### Parâmetro `app.url_publica` do banco
+
+Não é segredo, mas fica no banco: `interno.url_publica()` (0610) monta com ele o
+link da mensagem "Cobrar no grupo". Sem o parâmetro, o link cai em
+`https://cotacerta.app`, errado no ensaio. Aplicar uma vez por projeto, com o
+mesmo valor de `URL_PUBLICA` das Edges e do `SITE_URL` do GitHub Environment:
+
+```sql
+alter database postgres set app.url_publica = 'https://cota-certa-ensaio.pages.dev'; -- ensaio
+alter database postgres set app.url_publica = 'https://cotacerta.app';               -- produção
+```
+
+Vale para conexões novas. O verificador exige um `https://` sem barra no fim.
+
 ## Verificação e testes locais
 
 Requisitos: Bash, Supabase CLI 3.5.0, Python 3 e psql. O serviço libpq deve ter
@@ -84,7 +98,8 @@ bash scripts/lancamento/verificar_segredos.sh "$REF_ENSAIO"
 bash scripts/lancamento/verificar_segredos.sh "$REF_PRODUCAO"
 ```
 
-Com nomes ausentes, a primeira linha é `FALTA URL_WEBHOOK_COTA`. Com todos os
+Com nomes ausentes, a primeira linha é `FALTA URL_WEBHOOK_COTA`; sem `app.url_publica`
+válida, `FALTA app.url_publica`. Com todos os
 nomes e zero jobs suspeitos, imprime somente `SEGREDOS OK`. Falta, erro de
 consulta, JSON inválido ou contagem inválida retorna 1. Não imprime stderr bruto
 dos clientes. A consulta de `cron.job` rejeita padrões de JWT, Bearer literal,
