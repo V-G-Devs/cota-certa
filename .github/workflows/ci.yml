@@ -101,6 +101,7 @@ jobs:
           SUPABASE_ANON_KEY: chave-publica-local
           CAPTCHA_SITE_KEY: 1x00000000000000000000AA
           VAPID_PUBLIC_KEY: chave-publica-vapid-fixture
+          URL_PUBLICA: https://cota-certa-ci.invalid
         run: bash ../scripts/lancamento/build_web.sh
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:

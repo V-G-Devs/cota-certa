@@ -157,6 +157,7 @@ jobs:
           SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
           CAPTCHA_SITE_KEY: ${{ secrets.CAPTCHA_SITE_KEY }}
           VAPID_PUBLIC_KEY: ${{ secrets.VAPID_PUBLIC_KEY }}
+          URL_PUBLICA: ${{ vars.SITE_URL }}
         run: bash scripts/lancamento/build_web.sh
       - name: preparar hospedagem da borda
         run: bash scripts/lancamento/preparar_hospedagem.sh
