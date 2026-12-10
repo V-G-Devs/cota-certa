@@ -31,6 +31,27 @@ A documentação de [login por telefone do Supabase](https://supabase.com/docs/g
 consultada em 04/12/2026 lista WhatsApp para Twilio e Twilio Verify; isso não
 substitui a prova da configuração da conta.
 
+## Ensaio configurado em 10/12/2026 (PGX-477)
+
+- **Provedor no Auth do ensaio: Twilio Verify**, serviço "Cota Certa" com o
+  canal SMS e o Fraud Guard ligados. Conta Twilio ainda em trial: só entrega
+  para números verificados na conta, e o texto sai em inglês com
+  "(SAMPLE TEST)" até o upgrade.
+- **Twilio Messaging não serve para o Brasil sem remetente local.** Com o
+  Messaging Service "Cota Certa ensaio" e um número americano (+1, long code),
+  o Twilio marcou o SMS como `Delivered`, mas ele não chegou ao iPhone: a
+  operadora descartou sem avisar. Pelo Verify, o mesmo número recebeu e o login
+  terminou. Em produção, usar o Verify.
+- Geo permissions: só o Brasil. Validade do código: 300 s, com 6 dígitos.
+  Números de teste do ensaio valem até 31/01/2027.
+- No Infisical (`ensaio/auth`): `SUPABASE_AUTH_SMS_TWILIO_ACCOUNT_SID`,
+  `SUPABASE_AUTH_SMS_TWILIO_AUTH_TOKEN` e
+  `SUPABASE_AUTH_SMS_TWILIO_VERIFY_MESSAGE_SERVICE_SID` (o SID `VA…`). O
+  `SUPABASE_AUTH_SMS_TWILIO_MESSAGE_SERVICE_SID` (`MG…`) ficou como histórico e
+  não é usado.
+- Falta: orçamento e alertas de gasto, upgrade da conta antes do lançamento e o
+  `teste_otp.sh` abaixo.
+
 ## Configurar nos painéis — pendente do Gava
 
 1. Em cada projeto, Authentication → Providers → Phone: habilitar o provedor
