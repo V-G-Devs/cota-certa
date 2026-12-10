@@ -3,7 +3,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/../.."
 export EDGE_NOMES='URL_WEBHOOK_COTA ABACATEPAY_CHAVE_PUBLICA_HMAC CHAVE_CIFRA_CAMPOS CARIMBO_TEMPO_URL CARIMBO_TEMPO_NOME CARIMBO_TEMPO_CREDENCIAL CARIMBO_TEMPO_RAIZ_PEM RESULTADO_URL_CAIXA RESULTADO_URL_COMUNITARIA CHAVE_PROXY_CAIXA TOKEN_SERVICO TOKEN_TAREFAS TAREFAS_TOKEN VAPID_PUBLIC_KEY VAPID_PRIVATE_KEY VAPID_SUBJECT CHAVE_BORDA_PREVIA URL_PUBLICA URL_FUNCAO_PREVIA'
-export VAULT_NOMES='token_servico token_tarefas url_funcoes cifra_dispositivo cifra_chave_pix chave_dados_v1'
+export VAULT_NOMES='token_servico token_tarefas url_funcoes cifra_dispositivo cifra_chave_pix chave_dados_v1 chave_token_cota_v1'
 supabase_fake() {
   [[ "$*" == 'secrets list --remote=projeto-teste -o json' ]] || return 90
   case "$CENARIO" in

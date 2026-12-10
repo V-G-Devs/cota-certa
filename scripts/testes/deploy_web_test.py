@@ -27,6 +27,42 @@ class DeployTest(unittest.TestCase):
             for chave in ('SUPABASE_URL', 'SUPABASE_ANON_KEY'):
                 self.assertEqual(smoke[chave], build[chave])
 
+    def test_build_usa_url_publica_do_ambiente(self):
+        # Ensaio de 10/12: sem URL_PUBLICA o app caia no padrao cotacerta.app e o convite do ensaio
+        # apontava para um dominio que ainda nao existe.
+        for nome in ('ensaio', 'producao'):
+            jobs = yaml.safe_load((ROOT / f'.github/workflows/deploy-{nome}.yml').read_text(encoding='utf-8'))['jobs']
+            build = next(s['env'] for s in jobs['web']['steps'] if s.get('run') == 'bash scripts/lancamento/build_web.sh')
+            self.assertEqual(build.get('URL_PUBLICA'), '${{ vars.SITE_URL }}', nome)
+
+    def _rodar_build(self, **extra):
+        # flutter falso na fronteira do processo: grava os argumentos e para o script ali.
+        tmp = Path(self.id().replace('.', '_'))
+        pasta = ROOT / 'app' / 'build' / 'teste_build_web' / tmp.name
+        pasta.mkdir(parents=True, exist_ok=True)
+        registro = pasta / 'args.txt'
+        registro.unlink(missing_ok=True)
+        falso = pasta / 'flutter'
+        falso.write_text(f'#!/usr/bin/env bash\nprintf "%s\\n" "$@" >> "{registro.as_posix()}"\n'
+                         '[[ "$1" == build ]] && exit 7\nexit 0\n', encoding='utf-8', newline='\n')
+        falso.chmod(0o755)
+        env = dict(os.environ, PATH=f'{pasta.as_posix()}{os.pathsep}{os.environ["PATH"]}',
+                   SUPABASE_URL='https://x.supabase.co', SUPABASE_ANON_KEY='publica',
+                   CAPTCHA_SITE_KEY='captcha', VAPID_PUBLIC_KEY='vapid', **extra)
+        env.pop('URL_PUBLICA', None) if 'URL_PUBLICA' not in extra else None
+        r = subprocess.run([shutil.which('bash'), str(ROOT / 'scripts/lancamento/build_web.sh')],
+                           env=env, text=True, capture_output=True)
+        args = registro.read_text(encoding='utf-8').splitlines() if registro.exists() else []
+        return r, args
+
+    def test_build_web_exige_e_repassa_url_publica(self):
+        r, args = self._rodar_build()
+        self.assertEqual(r.returncode, 1)
+        self.assertIn('URL_PUBLICA', r.stderr)
+        self.assertEqual(args, [])
+        r, args = self._rodar_build(URL_PUBLICA='https://cota-certa-ensaio.pages.dev')
+        self.assertIn('--dart-define=URL_PUBLICA=https://cota-certa-ensaio.pages.dev', args)
+
     def test_rollback_apenas_uploads_concluidos(self):
         jobs = yaml.safe_load((ROOT / '.github/workflows/deploy-producao.yml').read_text(encoding='utf-8'))['jobs']
         for alvo in ('app', 'painel'):

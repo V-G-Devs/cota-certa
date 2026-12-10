@@ -267,7 +267,7 @@ Os nomes vêm dos planos F03, F14, F16 e F17. Conferir com `grep` quando cada fa
 |---|---|---|
 | `/ci` | `SUPABASE_ACCESS_TOKEN`, `SUPABASE_DB_PASSWORD`, `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID` | Sync → GitHub Environment `ensaio` |
 | `/edge` | os mesmos nomes de `dev/edge`, com valores do ensaio | Sync → Supabase (projeto ensaio) |
-| `/vault` | `cron_token_servico`, `token_tarefas`, `url_funcoes`, `cifra_dispositivo` | só referência; aplicado à mão |
+| `/vault` | `token_servico`, `token_tarefas`, `url_funcoes`, `cifra_dispositivo`, `cifra_chave_pix`, `chave_dados_v1`, `chave_token_cota_v1` (lista conferida por `scripts/lancamento/verificar_segredos.sh`) | só referência; aplicado à mão |
 | `/auth` | Twilio e Turnstile do ensaio. Provedor Twilio Verify desde 10/12/2026: `SUPABASE_AUTH_SMS_TWILIO_ACCOUNT_SID`, `SUPABASE_AUTH_SMS_TWILIO_AUTH_TOKEN`, `SUPABASE_AUTH_SMS_TWILIO_VERIFY_MESSAGE_SERVICE_SID` (ver `docs/lancamento/sms-e-login.md`) | só referência; painel do Auth |
 
 **Projeto `cota-certa-producao`** (ambiente `producao`; **só o dono é membro**)

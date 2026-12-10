@@ -62,6 +62,7 @@ exigidos explicitamente no lançamento para evitar configuração implícita.
 | `token_tarefas` | Vault; referência Infisical | F11/F12/F14 | Coordenar com `TOKEN_TAREFAS` e `TAREFAS_TOKEN` nas Edge |
 | `cifra_chave_pix` | Vault; referência Infisical | `interno.cifrar_chave_pix`/`decifrar_chave_pix` (0401) | Recifrar dados antes de substituir; preservar recuperação validada |
 | `chave_dados_v1` | Vault; referência Infisical | Cifra de dados privados e sementes (0401) | Criar versão nova e migrar dados; não sobrescrever sem recifragem |
+| `chave_token_cota_v1` | Vault; referência Infisical | HMAC do token de verificação da cota (0503). Sem ela, `reservar_cotas` falha com `cifra_indisponivel` e ninguém reserva | Trocar invalida todos os QR já mostrados; rotacionar só com novo nome (`_v2`) |
 | `cifra_dispositivo` | Vault; referência Infisical | Inscrições push (1404) | Recifrar inscrições ou renová-las antes de remover chave antiga |
 
 Para tokens, coordenar uma janela de manutenção: os consumidores atuais não

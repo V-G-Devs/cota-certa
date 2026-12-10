@@ -48,6 +48,8 @@ e revertido. Rotas, Pages Functions, DNS e Cloudflare Access sao a entrega F17.6
    Para `producao-leitura`, sincronizar `SUPABASE_URL` e `SUPABASE_ANON_KEY`
    (fumaca noturna), alem de `SUPABASE_ACCESS_TOKEN` e `SUPABASE_DB_PASSWORD`
    (drift); vars `SITE_URL`, `SUPABASE_PROJECT_REF` e `BOLAO_SMOKE` opcional.
+   O `SITE_URL` do Environment tambem vira o `URL_PUBLICA` do build: e a base dos
+   links de convite, QR e transparencia. Sem ele o `build_web.sh` falha.
 3. No GitHub Settings > Environments > producao: exigir revisao do Gava,
    impedir autoaprovacao e permitir somente tags `v*`. Em ensaio permitir main.
    Esta protecao e externa e nao e criada pelo YAML. Conferir sem mostrar valores:
@@ -82,6 +84,7 @@ SUPABASE_URL=http://127.0.0.1:54321 \
 SUPABASE_ANON_KEY=chave-publica-local \
 CAPTCHA_SITE_KEY=1x00000000000000000000AA \
 VAPID_PUBLIC_KEY=chave-publica-vapid-fixture \
+URL_PUBLICA=https://cota-certa-ci.invalid \
 bash scripts/lancamento/build_web.sh
 bash scripts/lancamento/verificar_build.sh app/build/web app/build/painel
 actionlint
