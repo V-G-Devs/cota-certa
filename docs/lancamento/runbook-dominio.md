@@ -97,6 +97,31 @@ printf '%s' "$CHAVE_PROXY_CAIXA" | npx wrangler pages secret put CHAVE_PROXY_CAI
 npx wrangler pages secret list --project-name="$PAGES_PROJECT"
 ```
 
+#### `CHAVE_PROXY_CAIXA` num comando só (PowerShell, validado no ensaio em 10/12)
+
+Gerar a chave e gravar no Infisical e no Pages no **mesmo** comando, para o
+valor não se perder entre janelas nem ficar diferente entre os dois. O comando
+para no `Read-Host`: colar no Infisical (pasta `edge`), salvar, clicar em
+Trigger Sync no Secret Sync e só então apertar Enter. Trocar o projeto Pages
+na produção.
+
+```powershell
+$b = New-Object byte[] 32; [Security.Cryptography.RandomNumberGenerator]::Create().GetBytes($b); $k = ($b | ForEach-Object { $_.ToString('x2') }) -join ''; Set-Clipboard -Value $k; Read-Host 'Chave copiada. Cole no Infisical (edge > CHAVE_PROXY_CAIXA), salve, Trigger Sync e Enter'; $k | npx wrangler pages secret put CHAVE_PROXY_CAIXA --project-name=cota-certa-ensaio; 'hash: ' + ([BitConverter]::ToString([Security.Cryptography.SHA256]::Create().ComputeHash([Text.Encoding]::UTF8.GetBytes($k))).Replace('-','').ToLower()).Substring(0,8); Set-Clipboard -Value ' '
+```
+
+Conferir sem ver valor: o `hash:` impresso deve ser o começo do `value` de
+`CHAVE_PROXY_CAIXA` em `supabase secrets list --remote=<ref> -o json`. Em
+seguida, rodar o deploy (o Pages só usa binding novo em deploy novo) e testar
+na mesma janela; o esperado é 401 sem a chave e 200 com ela:
+
+```powershell
+curl.exe -s -o NUL -w "%{http_code}`n" -H "x-cota-chave-proxy: $k" https://<dominio>/api/caixa/2900; Remove-Variable k, b
+```
+
+Cuidados vistos no ensaio: `$k` vazio grava segredo vazio no Pages (o proxy
+passa a responder 401 a tudo); o `infisical` CLI desta máquina aponta para a
+instância da Prefeitura, então não usá-lo para o Cota Certa.
+
 Configurar os bindings de Production de **cada** projeto: ambos os workflows
 publicam em `--branch=main`, inclusive o projeto de ensaio. Se usar previews,
 configurar tambem Preview no painel Pages > Settings > Variables and Secrets.
