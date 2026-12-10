@@ -66,4 +66,11 @@ void main() {
     final texto = mensagemResultado(r, 'Bolão da Firma');
     expect(texto, contains('Não foi dessa vez — 150 jogos conferidos'));
   });
+
+  test('mensagemResultado aponta o link para a URL publica do ambiente', () {
+    final r = ResultadoBolao.fromJson(_fixtureOficialPremiado);
+    final texto = mensagemResultado(r, 'Bolão da Firma', bolaoId: 'abc', base: 'https://cota-certa-ensaio.pages.dev');
+    expect(texto, endsWith('Veja todos os detalhes no app: https://cota-certa-ensaio.pages.dev/bolao/abc/resultado'));
+    expect(texto, isNot(contains('cotacerta.app')));
+  });
 }
