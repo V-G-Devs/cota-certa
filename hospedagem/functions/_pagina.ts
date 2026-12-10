@@ -13,7 +13,10 @@ export type Contexto = {
 
 type Buscar = (request: Request) => Promise<Response>;
 
-async function buscarPrevia(ctx: Contexto, tipo: "b" | "v", buscar: Buscar) {
+// A Edge em partida a frio passa de 1,5 s; o robo do WhatsApp espera alguns segundos.
+const PRAZO_PREVIA_MS = 3500;
+
+async function buscarPrevia(ctx: Contexto, tipo: "b" | "v", buscar: Buscar, prazoMs: number) {
   const controller = new AbortController();
   let timer: ReturnType<typeof setTimeout> | undefined;
   try {
@@ -84,7 +87,7 @@ async function buscarPrevia(ctx: Contexto, tipo: "b" | "v", buscar: Buscar) {
         timer = setTimeout(() => {
           rejeitar(new Error("timeout"));
           controller.abort();
-        }, 1500);
+        }, prazoMs);
       }),
     ]);
   } catch {
@@ -95,12 +98,16 @@ async function buscarPrevia(ctx: Contexto, tipo: "b" | "v", buscar: Buscar) {
   }
 }
 
-export function criarPagina(tipo: "b" | "v", buscar: Buscar = fetch) {
+export function criarPagina(
+  tipo: "b" | "v",
+  buscar: Buscar = fetch,
+  prazoMs = PRAZO_PREVIA_MS,
+) {
   return async (ctx: Contexto): Promise<Response> => {
     // Pages redireciona /index.html para /; a raiz serve o mesmo index sem 301.
     const [index, previa] = await Promise.all([
       ctx.env.ASSETS.fetch(new Request(new URL("/", ctx.request.url))),
-      buscarPrevia(ctx, tipo, buscar),
+      buscarPrevia(ctx, tipo, buscar, prazoMs),
     ]);
     const url = new URL(ctx.request.url);
     url.search = "";
@@ -117,7 +124,8 @@ export function criarPagina(tipo: "b" | "v", buscar: Buscar = fetch) {
       headers: {
         ...CABECALHOS_SEGURANCA,
         "Content-Type": "text/html; charset=utf-8",
-        "Cache-Control": "public, max-age=60",
+        // A generica nao fica em cache, para a proxima visita tentar a previa de novo.
+        "Cache-Control": previa ? "public, max-age=60" : "no-store",
       },
     });
   };

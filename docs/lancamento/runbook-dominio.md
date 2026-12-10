@@ -11,9 +11,11 @@ Nenhum dominio, secret, projeto, politica Access ou deploy externo foi alterado.
   Ambos retornam `{titulo, descricao, imagem_url}`. O adaptador real de `/v`
   transforma cota inexistente em **200** com titulo de codigo nao encontrado;
   esse resultado publico e preservado, sem inventar uma cota verificada.
-- A espera da Edge, incluindo o corpo, tem limite de 1500 ms e aborta a consulta.
+- A espera da Edge, incluindo o corpo, tem limite de 3500 ms e aborta a consulta.
+  O limite antigo, de 1500 ms, perdia a Edge em partida a frio no ensaio.
   Erro HTTP/rede/JSON, contrato invalido e imagem nao HTTPS usam
-  `Cota Certa · bolão entre amigos`. O bootstrap continua no HTML. Indisponibilidade
+  `Cota Certa · bolão entre amigos`, com `Cache-Control: no-store`; a previa
+  real sai com `public, max-age=60`. O bootstrap continua no HTML. Indisponibilidade
   do proprio asset/index e falha de publicacao, nao falha de previa.
 - Somente os tres campos publicos entram no HTML. As Edges sao responsaveis
   por produzir titulo/descricao sem dados de participantes; nao ha tentativa

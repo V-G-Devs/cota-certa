@@ -91,11 +91,22 @@ for (
   Deno.test(`previa indisponivel (${nome}) devolve metatags genericas`, async () => {
     const r = await criarPagina("b", buscar)(contexto());
     assertEquals(r.status, 200);
+    // Generica nao entra em cache: a proxima visita (ou o robo do WhatsApp) tenta de novo.
+    assertEquals(r.headers.get("cache-control"), "no-store");
     assert((await r.text()).includes('content="Cota Certa · bolão entre amigos"'));
   });
 }
 
-Deno.test("timeout de 1,5 s inclui leitura do corpo e aborta a Edge", async () => {
+Deno.test("Edge em partida a frio (2 s) ainda gera a previa real", async () => {
+  const r = await criarPagina("b", async () => {
+    await new Promise((ok) => setTimeout(ok, 2000));
+    return Response.json({ titulo: "Bolão frio", descricao: "x", imagem_url: "https://x/c.png" });
+  })(contexto());
+  assertEquals(r.headers.get("cache-control"), "public, max-age=60");
+  assert((await r.text()).includes('content="Bolão frio"'));
+});
+
+Deno.test("prazo inclui leitura do corpo e aborta a Edge", async () => {
   const chamada: { sinal?: AbortSignal } = {};
   let cancelado = false;
   const inicio = performance.now();
@@ -110,9 +121,9 @@ Deno.test("timeout de 1,5 s inclui leitura do corpo e aborta a Edge", async () =
         }),
       ),
     );
-  })(contexto());
+  }, 300)(contexto());
   const duracao = performance.now() - inicio;
-  assert(duracao >= 1400 && duracao < 2500);
+  assert(duracao >= 250 && duracao < 1500);
   assert(chamada.sinal?.aborted);
   assert(cancelado);
   assert((await r.text()).includes("Cota Certa · bolão entre amigos"));
