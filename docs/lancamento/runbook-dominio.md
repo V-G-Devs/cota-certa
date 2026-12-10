@@ -84,14 +84,16 @@ correto; executar primeiro no projeto de ensaio, depois no de producao.
 
 ### Bindings runtime (nao sao os defines do Flutter)
 
-No Infisical, fornecer `SUPABASE_URL`, `CHAVE_BORDA_PREVIA`,
+No Infisical, fornecer `SUPABASE_URL`, `CHAVE_BORDA_PREVIA`, `CHAVE_PROXY_CAIXA`,
 `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID` e `PAGES_PROJECT` ao processo.
-Sincronizar a mesma `CHAVE_BORDA_PREVIA` nas duas Edges via processo D-17.
+Sincronizar a mesma `CHAVE_BORDA_PREVIA` nas duas Edges via processo D-17, e a
+mesma `CHAVE_PROXY_CAIXA` na Edge `buscar_resultado` (proxy da CAIXA, PGX-477).
 Aplicar no Pages a partir desse ambiente, sem escrever o valor em arquivo:
 
 ```bash
 printf '%s' "$SUPABASE_URL" | npx wrangler pages secret put SUPABASE_URL --project-name="$PAGES_PROJECT"
 printf '%s' "$CHAVE_BORDA_PREVIA" | npx wrangler pages secret put CHAVE_BORDA_PREVIA --project-name="$PAGES_PROJECT"
+printf '%s' "$CHAVE_PROXY_CAIXA" | npx wrangler pages secret put CHAVE_PROXY_CAIXA --project-name="$PAGES_PROJECT"
 npx wrangler pages secret list --project-name="$PAGES_PROJECT"
 ```
 

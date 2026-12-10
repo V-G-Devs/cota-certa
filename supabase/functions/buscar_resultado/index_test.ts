@@ -128,3 +128,37 @@ Deno.test("buscar_resultado com JSON inesperado das duas fontes alerta so se ped
   assertEquals(r2.status, 200);
   assertEquals(alertas, [{ concursoId: CONCURSO_ID, motivo: "sem_resultado_api" }]);
 });
+
+Deno.test("buscar_resultado manda a chave do proxy so para a CAIXA, nunca para a comunitaria", async () => {
+  for (const chaveProxyCaixa of ["chave-proxy-teste", ""]) {
+    const vistos = new Map<string, string | null>();
+    const handler = criarHandler({
+      tokenTarefas: TOKEN,
+      chaveProxyCaixa,
+      urlCaixa: "https://borda.invalid/api/caixa/{concurso}",
+      urlComunitaria: "https://comunitaria.invalid/{concurso}",
+      fetchFn: (url, init) => {
+        const s = String(url);
+        vistos.set(
+          s.includes("borda.invalid") ? "caixa" : "comunitaria",
+          new Headers(init?.headers).get("x-cota-chave-proxy"),
+        );
+        const corpo = s.includes("borda.invalid") ? caixa : comunitaria;
+        return Promise.resolve(new Response(JSON.stringify(corpo), { status: 200 }));
+      },
+      propor: () => Promise.resolve("r1"),
+      alertar: () => Promise.resolve(),
+    });
+
+    const resp = await handler(
+      new Request("http://localhost/buscar_resultado", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${TOKEN}` },
+        body: JSON.stringify({ concurso_id: CONCURSO_ID, concurso_numero: caixa.numero }),
+      }),
+    );
+    assertEquals(resp.status, 200);
+    assertEquals(vistos.get("caixa"), chaveProxyCaixa || null);
+    assertEquals(vistos.get("comunitaria"), null);
+  }
+});

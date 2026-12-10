@@ -35,6 +35,7 @@ fazem parte do inventário de configuração, embora não sejam confidenciais.
 | `CARIMBO_TEMPO_RAIZ_PEM` | Infisical → Edge | `carimbar_historico`, raízes de confiança | Sync coordenado com cadeia do provedor |
 | `RESULTADO_URL_CAIXA` | Infisical → Edge | `buscar_resultado` | Sync e validar resposta da fonte oficial |
 | `RESULTADO_URL_COMUNITARIA` | Infisical → Edge | `buscar_resultado` | Sync e validar segunda fonte |
+| `CHAVE_PROXY_CAIXA` | Infisical → Edge e binding do Pages | `buscar_resultado` envia; rota `/api/caixa/<concurso>` da borda confere | Sync coordenado com `wrangler pages secret put`; testar o proxy |
 | `VAPID_PUBLIC_KEY` | Infisical → Edge; configuração pública do app | `enviar_push_pendente`, cliente push | Trocar junto da privada e renovar inscrições dos dispositivos |
 | `VAPID_PRIVATE_KEY` | Infisical → Edge | `enviar_push_pendente` | Trocar par por Sync; renovar inscrições |
 | `VAPID_SUBJECT` | Infisical → Edge | `enviar_push_pendente` | Atualizar contato no painel; nunca registrar contato pessoal neste documento |
@@ -142,6 +143,12 @@ isolamento de PGSERVICE e caminho feliz. Nunca contatam projetos hospedados.
 - `RESULTADOS_API_URL` do plano não tem consumidor; os dois nomes reais são
   `RESULTADO_URL_CAIXA` e `RESULTADO_URL_COMUNITARIA`. Exigir o nome antigo
   daria uma falsa indicação de configuração pronta.
+- PGX-477 (10/12): a CAIXA (WAF Azion) responde 403 ao IP do Supabase e 200 à
+  Cloudflare. Por isso `RESULTADO_URL_CAIXA` aponta para o proxy da borda,
+  `https://<dominio do app>/api/caixa/{concurso}`, e não para o `servicebus2`.
+  A rota só busca a Mega-Sena, só aceita número de concurso e exige
+  `x-cota-chave-proxy` igual à `CHAVE_PROXY_CAIXA`. A Edge só manda essa chave
+  para a CAIXA, nunca para a fonte comunitária.
 - F16 está ausente: nomes reservados continuam no contrato, mas deploy de
   `webhook_cota` permanece pendente. Não há consulta a `entrada_webhook` aqui,
   portanto não é necessário criar tabela nem fallback artificial.

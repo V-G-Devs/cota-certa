@@ -14,8 +14,8 @@ done
 cp "$raiz/hospedagem/_routes.json" "$web/"
 # Fontes fora do diretorio publico e sem testes/imports exclusivos do Deno.
 borda="$web/../borda/functions"
-mkdir -p "$borda/b" "$borda/v"
-for arquivo in _metatags.ts _pagina.ts _seguranca.ts 'b/[codigo].ts' 'v/[codigo].ts'; do
+mkdir -p "$borda/b" "$borda/v" "$borda/api/caixa"
+for arquivo in _metatags.ts _pagina.ts _seguranca.ts _proxy_caixa.ts 'b/[codigo].ts' 'v/[codigo].ts' 'api/caixa/[concurso].ts'; do
   cp "$raiz/hospedagem/functions/$arquivo" "$borda/$arquivo"
 done
 # F13.9 referencia esta capa, ainda ausente no app. Usar a marca sem dados pessoais.
