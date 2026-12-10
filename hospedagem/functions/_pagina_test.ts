@@ -45,7 +45,7 @@ for (const tipo of ["b", "v"] as const) {
       assertEquals(req.headers.get("x-cota-ip-visitante"), "192.0.2.1");
       assertEquals(req.headers.get("x-cota-chave-borda"), "fixture");
       assertEquals(req.headers.get("cookie"), null);
-      assertEquals(req.redirect, "error");
+      assertEquals(req.redirect, "manual"); // Cloudflare rejeita "error" sem flag
       return Promise.resolve(Response.json({
         titulo: "Bolão",
         descricao: "Cota 1 de 4",
@@ -74,6 +74,10 @@ for (
     inexistente: () => Promise.resolve(new Response(null, { status: 404 })),
     limite: () => Promise.resolve(new Response(null, { status: 429 })),
     servidor: () => Promise.resolve(new Response(null, { status: 500 })),
+    redirecionamento: () =>
+      Promise.resolve(
+        new Response(null, { status: 302, headers: { location: "https://x.invalid" } }),
+      ),
     json: () => Promise.resolve(new Response("nao json")),
     contrato: () => Promise.resolve(Response.json({ titulo: 123 })),
     imagem: () =>

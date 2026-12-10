@@ -73,6 +73,9 @@ Deno.test("busca so a Mega-Sena na CAIXA, sem repassar a chave nem cabecalhos do
     "https://servicebus2.caixa.gov.br/portaldeloterias/api/megasena/2900",
   );
   assertEquals(chamadas[0].method, "GET");
+  // O fetch da Cloudflare rejeita redirect "error" sem a flag fetch_redirect_error; com "manual",
+  // um 3xx chega como resposta e vira 502, sem seguir o redirecionamento.
+  assertEquals(chamadas[0].redirect, "manual");
   assertEquals(chamadas[0].headers.get("x-cota-chave-proxy"), null);
   assertEquals(chamadas[0].headers.get("accept"), "application/json");
 });
@@ -91,6 +94,10 @@ Deno.test("CAIXA fora do ar, bloqueando ou devolvendo HTML responde 502", async 
   const casos = [
     () => Promise.resolve(new Response("<html>Azion</html>", { status: 403 })),
     () => Promise.resolve(new Response("erro", { status: 500 })),
+    () =>
+      Promise.resolve(
+        new Response('{"numero":1}', { status: 302, headers: { location: "https://x.invalid" } }),
+      ),
     () => Promise.resolve(new Response("<html>ok?</html>", { status: 200 })),
     () => Promise.reject(new TypeError("rede")),
   ];

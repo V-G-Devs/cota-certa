@@ -37,7 +37,7 @@ export function criarProxyCaixa(buscar: Buscar = fetch, prazoMs = 6000) {
       const caixa = await buscar(
         new Request(`${URL_CAIXA}${concurso}`, {
           headers: { accept: "application/json" },
-          redirect: "error",
+          redirect: "manual",
           signal: sinal,
         }),
       );
