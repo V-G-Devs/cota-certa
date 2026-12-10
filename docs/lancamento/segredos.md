@@ -64,25 +64,21 @@ exigidos explicitamente no lançamento para evitar configuração implícita.
 | `chave_dados_v1` | Vault; referência Infisical | Cifra de dados privados e sementes (0401) | Criar versão nova e migrar dados; não sobrescrever sem recifragem |
 | `chave_token_cota_v1` | Vault; referência Infisical | HMAC do token de verificação da cota (0503). Sem ela, `reservar_cotas` falha com `cifra_indisponivel` e ninguém reserva | Trocar invalida todos os QR já mostrados; rotacionar só com novo nome (`_v2`) |
 | `cifra_dispositivo` | Vault; referência Infisical | Inscrições push (1404) | Recifrar inscrições ou renová-las antes de remover chave antiga |
+| `url_publica` | Vault; referência Infisical | Link da mensagem "Cobrar no grupo" (`interno.url_publica()`, 1827). Sem ela, o link cai em `https://cotacerta.app` | Trocar junto com `URL_PUBLICA` das Edges e `SITE_URL` do Environment |
 
 Para tokens, coordenar uma janela de manutenção: os consumidores atuais não
 aceitam simultaneamente duas versões. Validar retomada dos jobs após atualizar
 as duas pontas. Não substituir chaves de cifra às cegas: isso torna dados antigos
 ilegíveis. O verificador lê apenas `vault.secrets.name`, nunca valores decifrados.
 
-### Parâmetro `app.url_publica` do banco
-
-Não é segredo, mas fica no banco: `interno.url_publica()` (0610) monta com ele o
-link da mensagem "Cobrar no grupo". Sem o parâmetro, o link cai em
-`https://cotacerta.app`, errado no ensaio. Aplicar uma vez por projeto, com o
-mesmo valor de `URL_PUBLICA` das Edges e do `SITE_URL` do GitHub Environment:
+`url_publica` não é segredo, mas fica no Vault porque o Supabase hospedado recusa
+`alter database ... set app.url_publica` (42501). Usar o mesmo valor de
+`URL_PUBLICA` das Edges e do `SITE_URL` do GitHub Environment, sem barra no fim:
 
 ```sql
-alter database postgres set app.url_publica = 'https://cota-certa-ensaio.pages.dev'; -- ensaio
-alter database postgres set app.url_publica = 'https://cotacerta.app';               -- produção
+select vault.create_secret('https://cota-certa-ensaio.pages.dev', 'url_publica'); -- ensaio
+select vault.create_secret('https://cotacerta.app', 'url_publica');               -- produção
 ```
-
-Vale para conexões novas. O verificador exige um `https://` sem barra no fim.
 
 ## Verificação e testes locais
 
@@ -98,8 +94,7 @@ bash scripts/lancamento/verificar_segredos.sh "$REF_ENSAIO"
 bash scripts/lancamento/verificar_segredos.sh "$REF_PRODUCAO"
 ```
 
-Com nomes ausentes, a primeira linha é `FALTA URL_WEBHOOK_COTA`; sem `app.url_publica`
-válida, `FALTA app.url_publica`. Com todos os
+Com nomes ausentes, a primeira linha é `FALTA URL_WEBHOOK_COTA`. Com todos os
 nomes e zero jobs suspeitos, imprime somente `SEGREDOS OK`. Falta, erro de
 consulta, JSON inválido ou contagem inválida retorna 1. Não imprime stderr bruto
 dos clientes. A consulta de `cron.job` rejeita padrões de JWT, Bearer literal,
@@ -117,7 +112,7 @@ isolamento de PGSERVICE e caminho feliz. Nunca contatam projetos hospedados.
    `supabase login` e `infisical login`, sem gravar tokens no repositório.
 2. No painel do Infisical pessoal, preencher os nomes deste inventário e
    configurar Secret Sync para o projeto Supabase correspondente. Não editar
-   secrets de Edge diretamente. No painel Supabase, criar/atualizar os sete
+   secrets de Edge diretamente. No painel Supabase, criar/atualizar os oito
    nomes do Vault a partir da referência. Valores somente nos painéis.
 3. Executar os dois comandos de verificação acima; registrar só resultado,
    ambiente e data. Conferir no painel que `token_tarefas` corresponde aos dois
