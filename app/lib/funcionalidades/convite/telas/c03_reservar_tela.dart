@@ -48,21 +48,28 @@ class _C03ReservarTelaState extends ConsumerState<C03ReservarTela> {
     final conta = ref.read(minhaContaProvider).value;
     _nome.text = conta?.nome ?? '';
     // Volta do login com o pedido guardado: envia uma vez (a chave é a mesma da primeira tela).
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted || ref.read(sessaoProvider) == null) return;
-      final p = ref.read(reservaPendenteProvider.notifier).consumir(widget.codigo);
-      if (p == null) return;
-      setState(() {
-        _chave = p.chave;
-        _nome.text = p.nome;
-        _quantidade = p.quantidade;
-        _dividida = p.divididaCom != null;
-        _parceiro.text = p.divididaCom ?? '';
-        _dezoito = p.declarou18;
-        _aceite = true;
-      });
-      _enviar(p);
+    WidgetsBinding.instance.addPostFrameCallback((_) => _retomarPedido());
+    // PGX-488: no primeiro acesso C03 pode montar antes dos termos; o pedido espera o aceite.
+    ref.listenManual(minhaContaProvider, (_, _) => _retomarPedido());
+  }
+
+  void _retomarPedido() {
+    if (!mounted || ref.read(sessaoProvider) == null) return;
+    final conta = ref.read(minhaContaProvider).value;
+    // Sem a conta ou com aceite pendente o servidor recusa (aceite_pendente) e o pedido se perderia.
+    if (conta == null || conta.aceitesPendentes) return;
+    final p = ref.read(reservaPendenteProvider.notifier).consumir(widget.codigo);
+    if (p == null) return;
+    setState(() {
+      _chave = p.chave;
+      _nome.text = p.nome;
+      _quantidade = p.quantidade;
+      _dividida = p.divididaCom != null;
+      _parceiro.text = p.divididaCom ?? '';
+      _dezoito = p.declarou18;
+      _aceite = true;
     });
+    _enviar(p);
   }
 
   @override
